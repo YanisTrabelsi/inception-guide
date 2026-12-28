@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import police from '@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url';
 import { lien, parParties } from '../lib/chapitres';
+import Curseur from '../components/Curseur.astro';
 import Recherche from '../components/Recherche.astro';
 
 interface Props {
@@ -119,6 +120,7 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
       <div class="voile" hidden></div>
       <slot />
     </div>
+    <Curseur />
     <script>
       import '../scripts/coque.ts';
     </script>

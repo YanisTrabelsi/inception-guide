@@ -1,0 +1,95 @@
+---
+/**
+ * Curseur : un rond qui inverse les couleurs situées dessous.
+ * C'est un popover pour rester au-dessus de la fenêtre de recherche. Il ne s'active qu'au premier
+ * mouvement d'une vraie souris : au doigt, sans JavaScript ou en contraste forcé, rien ne change.
+ */
+---
+<div class="curseur" popover="manual" aria-hidden="true"></div>
+<script is:inline>
+  // En ligne, pour que le rond soit en place dès le premier affichage après un changement de page
+  (() => {
+    const rond = document.querySelector('.curseur');
+    const racine = document.documentElement;
+    if (!rond.showPopover || matchMedia('(forced-colors: active)').matches) return;
+    const CLIQUABLE = 'a, button, summary, label, select, [role="button"], input:is([type="checkbox"], [type="radio"])';
+    let x = 0, y = 0;
+
+    const cacher = () => {
+      racine.classList.remove('souris');
+      if (rond.matches(':popover-open')) rond.hidePopover();
+    };
+    const montrer = () => {
+      racine.classList.add('souris');
+      if (!rond.matches(':popover-open')) rond.showPopover();
+    };
+    const placer = () => { rond.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`; };
+    const adapter = (cible) => {
+      if (cible === racine) return; // transition en cours : elle recouvre la page, on garde la forme
+      const actif = cible?.closest?.(CLIQUABLE);
+      rond.dataset.forme = actif
+        ? actif.matches(':disabled, [aria-disabled="true"]') ? '' : 'lien'
+        : cible?.closest?.('input, textarea') ? 'texte' : '';
+    };
+
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return cacher();
+      x = e.clientX; y = e.clientY;
+      placer();
+      montrer();
+      adapter(e.target);
+    }, { passive: true });
+    addEventListener('pointerover', (e) => adapter(e.target), { passive: true });
+    addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse') return cacher();
+      rond.classList.add('appui');
+    }, { passive: true });
+    for (const fin of ['pointerup', 'pointercancel', 'dragend']) addEventListener(fin, () => rond.classList.remove('appui'), { passive: true });
+    racine.addEventListener('mouseleave', cacher);
+
+    // La fenêtre de recherche passe au premier plan en s'ouvrant : le rond repasse devant
+    new MutationObserver(() => {
+      if (!rond.matches(':popover-open')) return;
+      rond.hidePopover();
+      rond.showPopover();
+    }).observe(document.body, { subtree: true, attributeFilter: ['open'] });
+
+    // D'une page à l'autre, le rond reste où était la souris
+    const retenir = () => {
+      try { sessionStorage.setItem('souris', racine.classList.contains('souris') ? `${x},${y}` : ''); } catch {}
+    };
+    const reprendre = () => {
+      let position = '';
+      try { position = sessionStorage.getItem('souris') ?? ''; } catch {}
+      if (!position) return;
+      [x, y] = position.split(',').map(Number);
+      placer();
+      montrer();
+      revoir();
+    };
+    // Pendant la transition, l'élément sous le rond n'est pas encore accessible : on repasse après
+    const revoir = (essais = 10) => {
+      const cible = document.elementFromPoint(x, y);
+      if (cible === racine && essais) setTimeout(revoir, 100, essais - 1);
+      else adapter(cible);
+    };
+    addEventListener('pageswap', retenir);
+    addEventListener('pagehide', retenir);
+    addEventListener('pageshow', (e) => e.persisted && reprendre());
+    document.addEventListener('prerenderingchange', reprendre);
+    reprendre();
+  })();
+</script>
+<style is:global>
+  .curseur {
+    position: fixed; inset: 0 auto auto 0; width: 16px; height: 16px; margin: 0; padding: 0; border: 0; border-radius: 50%;
+    background: #fff; mix-blend-mode: difference; pointer-events: none; overflow: visible; will-change: transform;
+    view-transition-name: curseur; transition: width 0.18s var(--courbe), height 0.18s var(--courbe), border-radius 0.18s;
+  }
+  .curseur[data-forme='lien'] { width: 34px; height: 34px; }
+  .curseur[data-forme='texte'] { width: 2px; height: 24px; border-radius: 1px; }
+  .curseur.appui:not([data-forme='texte']) { width: 12px; height: 12px; }
+  .curseur.appui[data-forme='lien'] { width: 26px; height: 26px; }
+  html.souris, html.souris * { cursor: none !important; }
+  @media print { .curseur { display: none; } }
+</style>
