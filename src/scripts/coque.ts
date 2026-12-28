@@ -11,11 +11,19 @@ const memoire = {
   },
 };
 
+const calme = matchMedia('(prefers-reduced-motion: reduce)');
+
+const prete = () => setTimeout(() => racine.classList.add('prete'), 100);
+if (document.readyState === 'complete') prete();
+else addEventListener('load', prete);
+
 /* Thème */
 $('.theme')?.addEventListener('click', () => {
   const suivant = racine.dataset.theme === 'dark' ? 'light' : 'dark';
-  racine.dataset.theme = suivant;
+  const changer = () => { racine.dataset.theme = suivant; };
   memoire.ecrire('theme', suivant);
+  if (document.startViewTransition && !calme.matches) document.startViewTransition(changer);
+  else changer();
 });
 
 /* Navigation mobile */
@@ -36,10 +44,8 @@ document.addEventListener('keydown', (e) => {
     menu.focus();
   }
 });
-const actif = $<HTMLElement>('a[aria-current]', lateral);
-if (actif) lateral.scrollTop = actif.offsetTop - lateral.clientHeight / 2;
 
-/* Progression de lecture */
+/* Progression de lecture : en CSS quand le navigateur sait la lier au défilement */
 const barre = $<HTMLElement>('.progression')!;
 let attente = false;
 function progresser() {
@@ -53,9 +59,11 @@ const demander = () => {
     requestAnimationFrame(progresser);
   }
 };
-addEventListener('scroll', demander, { passive: true });
-addEventListener('resize', demander);
-progresser();
+if (!CSS.supports('animation-timeline: scroll()')) {
+  addEventListener('scroll', demander, { passive: true });
+  addEventListener('resize', demander);
+  progresser();
+}
 
 /* Sommaire contextuel : surligne la section en cours */
 const liens = $$<HTMLAnchorElement>('.sommaire a');
@@ -63,7 +71,12 @@ if (liens.length) {
   const cibles = liens
     .map((a) => ({ a, titre: document.getElementById(decodeURIComponent(a.hash.slice(1))) }))
     .filter((c): c is { a: HTMLAnchorElement; titre: HTMLElement } => c.titre !== null);
+  const repere = $<HTMLElement>('.repere')!;
+  const cadre = $<HTMLElement>('.sommaire')!;
+  let affiche: HTMLElement | undefined;
+  let prevu = false;
   const suivre = () => {
+    prevu = false;
     const seuil = innerHeight * 0.28;
     let courant = cibles[0];
     for (const c of cibles) if (c.titre.getBoundingClientRect().top <= seuil) courant = c;
@@ -72,8 +85,19 @@ if (liens.length) {
       if (c === courant) c.a.setAttribute('aria-current', 'true');
       else c.a.removeAttribute('aria-current');
     }
+    if (courant.a === affiche) return;
+    affiche = courant.a;
+    repere.style.setProperty('--y', `${affiche.offsetTop}px`);
+    repere.style.setProperty('--h', String(affiche.offsetHeight));
+    const y = affiche.offsetTop - cadre.scrollTop;
+    if (y < 40 || y > cadre.clientHeight - 80) cadre.scrollTo({ top: affiche.offsetTop - cadre.clientHeight / 2 });
   };
-  addEventListener('scroll', () => requestAnimationFrame(suivre), { passive: true });
+  addEventListener('scroll', () => {
+    if (!prevu) {
+      prevu = true;
+      requestAnimationFrame(suivre);
+    }
+  }, { passive: true });
   suivre();
 }
 
@@ -87,11 +111,15 @@ document.addEventListener('click', async (e) => {
     : code;
   try {
     await navigator.clipboard.writeText(texte);
-    bouton.textContent = 'Copié';
+    bouton.textContent = 'Copié ✓';
+    bouton.classList.add('fait');
   } catch {
     bouton.textContent = 'Échec';
   }
-  setTimeout(() => (bouton.textContent = 'Copier'), 1600);
+  setTimeout(() => {
+    bouton.textContent = 'Copier';
+    bouton.classList.remove('fait');
+  }, 1600);
 });
 
 /* Login : remplace « wil » (login d'exemple du sujet) dans tout le code affiché */
@@ -122,3 +150,17 @@ champ.addEventListener('input', () => {
   }
 });
 champ.form!.addEventListener('submit', (e) => e.preventDefault());
+
+/* Une page préparée à l'avance, ou reprise de l'historique, a pu manquer un changement de réglage */
+function synchroniser() {
+  racine.dataset.theme = memoire.lire('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const login = memoire.lire('login') ?? '';
+  if (document.activeElement !== champ) champ.value = login;
+  if (login === '' || valide.test(login)) appliquerLogin(login);
+}
+document.addEventListener('prerenderingchange', () => {
+  synchroniser();
+  (window as Window & { placerLateral?: () => void }).placerLateral?.();
+});
+addEventListener('pageshow', (e) => e.persisted && synchroniser());
+addEventListener('storage', synchroniser);

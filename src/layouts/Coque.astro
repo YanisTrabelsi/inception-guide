@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import police from '@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url';
 import { lien, parParties } from '../lib/chapitres';
 import Recherche from '../components/Recherche.astro';
 
@@ -7,15 +8,21 @@ interface Props {
   titre: string;
   description: string;
   actif?: string;
+  /** Rang du chapitre, 0 pour l'accueil : donne le sens des transitions */
+  ordre?: number;
 }
-const { titre, description, actif } = Astro.props;
+const { titre, description, actif, ordre } = Astro.props;
 const parties = await parParties();
 const accueil = lien('/');
+// Chrome et Edge préparent la page au survol du lien ; les autres navigateurs la préchargent.
+const speculation = JSON.stringify({
+  prerender: [{ where: { href_matches: `${accueil.replace(/\/$/, '')}/*` }, eagerness: 'moderate' }],
+});
 const canonique = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
-<html lang="fr" data-theme="light">
+<html lang="fr" data-theme="light" data-ordre={ordre}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -26,6 +33,7 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:type" content="article" />
     <meta property="og:locale" content="fr_FR" />
+    <link rel="preload" as="font" type="font/woff2" href={police} crossorigin />
     <link rel="icon" type="image/svg+xml" href={lien('/favicon.svg')} />
     <script is:inline>
       (() => {
@@ -33,8 +41,25 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
         try { choix = localStorage.getItem('theme'); } catch {}
         document.documentElement.dataset.theme =
           choix || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+        const ici = document.documentElement.dataset.ordre;
+        addEventListener('pageswap', () => {
+          try {
+            sessionStorage.setItem('ordre', ici ?? '');
+            sessionStorage.setItem('lateral', document.getElementById('lateral').scrollTop);
+          } catch {}
+        });
+        addEventListener('pagereveal', (e) => {
+          const t = e.viewTransition;
+          if (!t) return;
+          for (const p of [t.ready, t.finished]) p.catch(() => {}); // transition interrompue : sans gravité
+          let avant = '';
+          try { avant = sessionStorage.getItem('ordre') ?? ''; } catch {}
+          if (avant && ici && avant !== ici) t.types?.add(+ici > +avant ? 'avance' : 'recule');
+        });
       })();
     </script>
+    <script is:inline type="speculationrules" set:html={speculation} />
   </head>
   <body data-base={accueil}>
     <a class="evitement" href="#contenu">Aller au contenu</a>
@@ -80,6 +105,17 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
           ))
         }
       </nav>
+      <script is:inline>
+        // Avant le premier affichage : le menu garde sa position, chapitre actif visible
+        (window.placerLateral = () => {
+          const menu = document.getElementById('lateral');
+          const lien = menu.querySelector('[aria-current]');
+          try { menu.scrollTop = +sessionStorage.getItem('lateral'); } catch {}
+          if (!lien) return;
+          const haut = lien.offsetTop - menu.scrollTop;
+          if (haut < 110 || haut > menu.clientHeight - 60) menu.scrollTop = lien.offsetTop - menu.clientHeight / 2;
+        })();
+      </script>
       <div class="voile" hidden></div>
       <slot />
     </div>
@@ -93,7 +129,7 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
   .entete {
     position: sticky; top: 0; z-index: 30; height: var(--entete);
     display: flex; align-items: center; gap: 0.75rem; padding: 0 1.25rem;
-    background: var(--fond); border-bottom: 1px solid var(--filet);
+    background: var(--fond); border-bottom: 1px solid var(--filet); view-transition-name: entete;
   }
   .marque {
     display: flex; align-items: center; gap: 0.6rem; color: var(--encre);
@@ -110,13 +146,18 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
     position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%;
     background: var(--accent); transform: scaleX(0); transform-origin: left;
   }
+  @supports (animation-timeline: scroll()) {
+    /* Pas de raccourci « animation » : le minifieur y fusionnerait la timeline, forme que les navigateurs refusent */
+    .progression { animation-name: remplir; animation-timing-function: linear; animation-timeline: scroll(root); animation-duration: auto !important; }
+    @keyframes remplir { to { transform: scaleX(1); } }
+  }
 
   .coque { display: grid; grid-template-columns: var(--lateral) minmax(0, 1fr); }
   .lateral {
     position: sticky; top: var(--entete); height: calc(100dvh - var(--entete));
     overflow-y: auto; overscroll-behavior: contain;
     padding: 1.25rem 0.9rem 3rem; background: var(--fond-lateral); border-right: 1px solid var(--filet);
-    font-size: 0.96875rem; line-height: 1.4;
+    font-size: 0.96875rem; line-height: 1.4; view-transition-name: lateral;
   }
   .lateral section { margin-top: 1.6rem; }
   .login + section { margin-top: 0.9rem; }
@@ -124,10 +165,10 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
   .lateral ol { list-style: none; margin: 0; padding: 0; }
   .lateral a {
     display: flex; gap: 0.6rem; padding: 0.38rem 0.6rem; border-radius: 5px;
-    color: var(--encre-2); text-decoration: none;
+    color: var(--encre-2); text-decoration: none; transition: background-color 0.15s, color 0.15s;
   }
   .lateral a:hover { background: var(--fond-survol); color: var(--encre); }
-  .lateral a[aria-current] { background: var(--accent-doux); color: var(--accent); font-weight: 640; }
+  .lateral a[aria-current] { background: var(--accent-doux); color: var(--accent); font-weight: 640; view-transition-name: actif; }
   .num { flex: none; width: 1.25rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--encre-3); font-weight: 400; }
   a[aria-current] .num { color: inherit; }
 

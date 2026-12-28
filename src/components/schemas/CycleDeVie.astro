@@ -7,29 +7,106 @@ const etats = [
   ['Arrêté (exited)', "Le PID 1 s'est terminé. La couche d'écriture et les logs existent toujours.", '`docker stop`, crash, ou fin normale'],
   ['Supprimé', "La couche d'écriture disparaît. L'image et les volumes restent.", '`docker rm`'],
 ];
+const ACTIONS: [id: string, nom: string][] = [
+  ['create', 'docker create'], ['start', 'docker start'], ['run', 'docker run'], ['stop', 'docker stop'], ['crash', 'crash'], ['rm', 'docker rm'],
+];
 ---
+<cycle-conteneur>
 <figure class="schema cycle">
+  <div class="commandes" hidden>
+    <div class="boutons" role="group" aria-label="Agir sur le conteneur">
+      {ACTIONS.map(([id, nom]) => <button class="bouton" type="button" data-action={id}>{id === 'crash' ? 'Faire planter' : <code>{nom}</code>}</button>)}
+    </div>
+    <p class="etat" role="status">À toi : crée un conteneur, puis démarre-le.</p>
+  </div>
   <ol>
+    <li class="jeton" aria-hidden="true" hidden></li>
     {etats.map(([nom, texte, cmd]) => (
       <li><p class="cmd" set:html={enLigne(cmd)} /><div><b>{nom}</b><p set:html={enLigne(texte)} /></div></li>
     ))}
   </ol>
   <figcaption set:html={enLigne("`docker run` enchaîne la création et le démarrage. Une restart policy ramène automatiquement un conteneur de « Arrêté » à « En marche ».")} />
 </figure>
+</cycle-conteneur>
 <style>
   .cycle { margin: 2rem 0; line-height: 1.5; }
-  ol { list-style: none; margin: 0; padding: 0; }
-  li { display: grid; grid-template-columns: 11rem 1fr; margin: 0 !important; }
+  .commandes { margin-bottom: 1.5rem; }
+  .bouton code { background: none; padding: 0; font-size: 0.9375rem; }
+  .etat { margin: 0.8rem 0 0; min-height: 3em; }
+  ol { list-style: none; margin: 0; padding: 0; position: relative; }
+  .jeton {
+    display: block; position: absolute; left: 0; top: 0; z-index: 1; width: 20px; height: 20px; border-radius: 50%; background: var(--accent);
+    border: 3px solid var(--fond); box-shadow: 0 0 0 2px var(--accent); transition: translate 0.5s var(--courbe);
+  }
+  .jeton[hidden] { display: none; }
+  b { transition: color 0.3s; }
+  .ici b { color: var(--accent); }
+  li:not(.jeton) { display: grid; grid-template-columns: 11rem 1fr; margin: 0 !important; }
   .cmd { margin: 0; font-size: 0.9rem; color: var(--encre-2); text-align: right; padding: 0 1.4rem 0 0; }
   li div { border-left: 2px solid var(--accent); padding: 0 0 1.4rem 1.4rem; position: relative; }
   li div::before { content: ''; position: absolute; left: -7px; top: 0.35rem; width: 12px; height: 12px; border-radius: 50%; background: var(--fond); border: 2px solid var(--accent); }
-  li:nth-child(3) div::before { background: var(--accent); }
   li:last-child div { padding-bottom: 0; border-color: transparent; }
   b { font-weight: 680; }
   li div p { margin: 0.1rem 0 0; font-size: 0.96875rem; color: var(--encre-2); }
   @media (max-width: 40rem) {
-    li { grid-template-columns: 1fr; }
+    li:not(.jeton) { grid-template-columns: 1fr; }
+    .etat { min-height: 4.5em; }
     .cmd { text-align: left; border-left: 2px solid var(--accent); padding: 0 0 0.4rem 1.4rem; }
-    li:first-child .cmd { border-color: transparent; }
+    .jeton + li .cmd { border-color: transparent; }
   }
 </style>
+<script>
+  const IMAGE = 0, CREE = 1, MARCHE = 2, ARRETE = 3, SUPPRIME = 4;
+  /** Pour chaque action : états de départ permis, puis suite des états avec leur message */
+  const ACTIONS: Record<string, { depuis: number[]; suite: [etat: number, message: string][] }> = {
+    create: { depuis: [IMAGE, SUPPRIME], suite: [[CREE, 'Conteneur créé. Aucun processus ne tourne encore.']] },
+    start: { depuis: [CREE, ARRETE], suite: [[MARCHE, 'Le PID 1 est lancé : le conteneur vit.']] },
+    run: { depuis: [IMAGE, SUPPRIME], suite: [[CREE, 'Création…'], [MARCHE, 'Créé, puis démarré : docker run a fait les deux.']] },
+    stop: { depuis: [MARCHE], suite: [[ARRETE, 'Arrêt demandé par toi : la restart policy ne le relance pas.']] },
+    crash: { depuis: [MARCHE], suite: [[ARRETE, 'Le PID 1 est mort sans que tu le demandes…'], [MARCHE, 'La restart policy a relancé le même conteneur.']] },
+    rm: { depuis: [CREE, ARRETE], suite: [[SUPPRIME, "Couche d’écriture perdue. Un prochain docker run repartira de l’image."]] },
+  };
+
+  class CycleConteneur extends HTMLElement {
+    etat = IMAGE;
+    occupe = false;
+    connectedCallback() {
+      this.querySelector<HTMLElement>('.commandes')!.hidden = false;
+      this.querySelector<HTMLElement>('.jeton')!.hidden = false;
+      for (const b of this.querySelectorAll<HTMLButtonElement>('[data-action]'))
+        b.addEventListener('click', () => this.agir(b.dataset.action!));
+      new ResizeObserver(() => this.placer()).observe(this.querySelector('ol')!);
+      this.rendre();
+    }
+    async agir(nom: string) {
+      if (this.occupe || !ACTIONS[nom].depuis.includes(this.etat)) return;
+      this.occupe = true;
+      for (const [i, [etat, message]] of ACTIONS[nom].suite.entries()) {
+        if (i) await new Promise((r) => setTimeout(r, 1300));
+        this.etat = etat;
+        this.querySelector('.etat')!.textContent = message;
+        this.rendre();
+      }
+      this.occupe = false;
+      this.rendre();
+    }
+    /* aria-disabled plutôt que disabled : le bouton qu'on vient d'actionner garde le focus */
+    rendre() {
+      for (const b of this.querySelectorAll<HTMLButtonElement>('[data-action]'))
+        b.ariaDisabled = String(this.occupe || !ACTIONS[b.dataset.action!].depuis.includes(this.etat));
+      this.querySelectorAll('li:not(.jeton)').forEach((li, i) => {
+        li.classList.toggle('ici', i === this.etat);
+        if (i === this.etat) li.setAttribute('aria-current', 'step');
+        else li.removeAttribute('aria-current');
+      });
+      this.placer();
+    }
+    placer() {
+      const ol = this.querySelector('ol')!.getBoundingClientRect();
+      const puce = this.querySelector('.ici > div')!.getBoundingClientRect();
+      const haut = 0.35 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+      this.querySelector<HTMLElement>('.jeton')!.style.translate = `${puce.left - ol.left - 11}px ${puce.top - ol.top + haut - 4}px`;
+    }
+  }
+  customElements.define('cycle-conteneur', CycleConteneur);
+</script>

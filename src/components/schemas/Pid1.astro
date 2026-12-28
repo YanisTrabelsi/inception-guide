@@ -1,20 +1,41 @@
 ---
 import { enLigne } from '../../lib/texte';
-const formes = [
+
+/** Une étape du film : à la fraction « a » de la durée, la ligne « li » change d'état. */
+interface Moment { a: number; li: number; etat: 'signal' | 'mort'; mot: string }
+interface Forme {
+  id: string; nom: string; code: string; arbre: [pid: string, nom: string, cle: boolean][]; texte: string;
+  action: string; bilan: string;
+  /** secondes : temps simulé ; duree : temps réel de l'animation, en ms */
+  secondes?: number; rythme?: string; duree: number; film: Moment[];
+}
+const formes: Forme[] = [
   {
     id: 'exec', nom: 'Forme exec', code: 'CMD ["nginx", "-g", "daemon off;"]',
     arbre: [['1', 'nginx: master process', true], ['7', 'nginx: worker process', false]],
     texte: "`docker stop` envoie le signal au PID 1, donc directement à NGINX. Il termine proprement et rend un code 0. Mesuré dans notre VM : **0,13 s**.",
+    action: 'docker stop', bilan: 'Arrêt propre en 0,13 s, code 0.', secondes: 0.13, rythme: 'ralenti', duree: 2200,
+    film: [
+      { a: 0, li: 0, etat: 'signal', mot: 'SIGTERM' }, { a: 0.35, li: 1, etat: 'signal', mot: 'SIGTERM' },
+      { a: 0.65, li: 1, etat: 'mort', mot: 'terminé' }, { a: 0.95, li: 0, etat: 'mort', mot: 'terminé' },
+    ],
   },
   {
     id: 'shell', nom: 'Forme shell', code: 'CMD nginx -g "daemon off;"',
     arbre: [['1', '/bin/sh -c nginx -g "daemon off;"', false], ['7', 'nginx: master process', true], ['8', 'nginx: worker process', false]],
     texte: "Le PID 1 est un shell, qui ne transmet pas le signal. NGINX n'est jamais prévenu. Après 10 secondes, Docker tue tout avec SIGKILL : code **137**, arrêt brutal.",
+    action: 'docker stop', bilan: 'Après 10 s d’attente, tout est tué : code 137.', secondes: 10, rythme: 'accéléré', duree: 4500,
+    film: [
+      { a: 0, li: 0, etat: 'signal', mot: 'SIGTERM, sans effet' },
+      { a: 1, li: 0, etat: 'mort', mot: 'SIGKILL' }, { a: 1, li: 1, etat: 'mort', mot: 'SIGKILL' }, { a: 1, li: 2, etat: 'mort', mot: 'SIGKILL' },
+    ],
   },
   {
     id: 'daemon', nom: 'Démon en arrière-plan', code: 'CMD ["nginx"]',
     arbre: [['1', 'nginx (se termine tout de suite)', false]],
     texte: "Par défaut, NGINX se dédouble et le processus de départ se termine. Le PID 1 n'existe plus, donc le conteneur s'arrête. C'est ce que les bricolages du type `tail -f` essaient de masquer.",
+    action: 'docker run', bilan: 'Plus de PID 1 : le conteneur s’arrête aussitôt.', duree: 1300,
+    film: [{ a: 0, li: 0, etat: 'signal', mot: 'se dédouble' }, { a: 1, li: 0, etat: 'mort', mot: 'terminé' }],
   },
 ];
 ---
@@ -23,38 +44,100 @@ const formes = [
     {formes.map((f, i) => <button class="bouton" type="button" data-forme={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>{f.nom}</button>)}
   </div>
   {formes.map((f, i) => (
-    <div class="forme" data-panneau={f.id} hidden={i !== 0}>
+    <div class="forme" data-panneau={f.id} data-film={JSON.stringify(f.film)} data-duree={f.duree} data-secondes={f.secondes} data-rythme={f.rythme} data-bilan={f.bilan} hidden={i !== 0}>
       <p class="cmd"><code>{f.code}</code></p>
       <ul>
         {f.arbre.map(([pid, nom, cle], n) => (
-          <li class:list={{ cle, enfant: n > 0 }}><span>PID {pid}</span><code>{nom}</code></li>
+          <li class:list={{ cle, enfant: n > 0 }}><span>PID {pid}</span><code>{nom}</code><em aria-hidden="true"></em></li>
         ))}
       </ul>
+      <div class="essai" hidden>
+        <button class="bouton" type="button" data-lancer><code>{f.action}</code></button>
+        <span class="chrono" aria-hidden="true"></span>
+        <span class="bilan" role="status"></span>
+      </div>
       <p set:html={enLigne(f.texte)} />
     </div>
   ))}
 </pid-un>
 <style>
   pid-un { display: block; margin: 2rem 0; }
+  .forme { animation: apparait 0.25s var(--courbe); min-height: 20.5rem; }
   .cmd { margin: 1.25rem 0 0.9rem; }
   ul { list-style: none; margin: 0; padding: 0; font-size: 0.9375rem; }
-  li { display: flex; gap: 1rem; align-items: baseline; padding: 0.5rem 0.9rem; border: 1px solid var(--filet-fort); border-radius: 5px; margin: 0 0 0.4rem !important; }
+  li { display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: baseline; padding: 0.5rem 0.9rem; border: 1px solid var(--filet-fort); border-radius: 5px; margin: 0 0 0.4rem !important; transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s, color 0.2s; }
   li span { flex: none; min-width: 3.2rem; font-weight: 680; }
-  li code { background: none; padding: 0; }
+  li code { background: none; padding: 0; color: inherit; }
+  li em { margin-left: auto; font-style: normal; font-weight: 620; color: var(--accent); }
   .enfant { margin-left: 2rem !important; }
   .cle { border-color: var(--accent); background: var(--accent-doux); }
-  .forme { min-height: 17rem; }
-  .forme > p:last-child { margin: 1rem 0 0; line-height: 1.6; }
+  .signal { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .mort { border: 1px dashed var(--filet-fort); background: none; color: var(--encre-3); }
+  .mort code { text-decoration: line-through; }
+  .mort em { color: var(--exigence); }
+  .essai { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; margin-top: 0.9rem; min-height: 2.6rem; font-size: 0.9375rem; }
+  .essai[hidden] { display: none; }
+  .essai code { background: none; padding: 0; }
+  .chrono { font-family: var(--mono); color: var(--encre-2); }
+  .chrono:empty { display: none; }
+  .bilan { font-weight: 620; }
+  .forme > p:last-child { margin: 0.9rem 0 0; line-height: 1.6; }
 </style>
 <script>
+  interface Moment { a: number; li: number; etat: 'signal' | 'mort'; mot: string }
+  const calme = matchMedia('(prefers-reduced-motion: reduce)');
+
   class PidUn extends HTMLElement {
+    /** Numéro du film en cours : le changer interrompt le précédent */
+    film = 0;
     connectedCallback() {
       const boutons = [...this.querySelectorAll<HTMLButtonElement>('[data-forme]')];
+      const panneaux = [...this.querySelectorAll<HTMLElement>('[data-panneau]')];
       for (const b of boutons)
         b.addEventListener('click', () => {
+          this.film++;
           boutons.forEach((x) => (x.ariaPressed = String(x === b)));
-          for (const p of this.querySelectorAll<HTMLElement>('[data-panneau]')) p.hidden = p.dataset.panneau !== b.dataset.forme;
+          for (const p of panneaux) {
+            p.hidden = p.dataset.panneau !== b.dataset.forme;
+            this.remettre(p);
+          }
         });
+      for (const p of panneaux) {
+        p.querySelector<HTMLElement>('.essai')!.hidden = false;
+        p.querySelector('[data-lancer]')!.addEventListener('click', () => this.lancer(p));
+      }
+    }
+    remettre(p: HTMLElement) {
+      for (const li of p.querySelectorAll('li')) {
+        li.classList.remove('signal', 'mort');
+        li.querySelector('em')!.textContent = '';
+      }
+      p.querySelector('.chrono')!.textContent = '';
+      p.querySelector('.bilan')!.textContent = '';
+    }
+    lancer(p: HTMLElement) {
+      const film = ++this.film;
+      this.remettre(p);
+      const moments: Moment[] = JSON.parse(p.dataset.film!);
+      const lignes = p.querySelectorAll('li');
+      const chrono = p.querySelector('.chrono')!;
+      const secondes = Number(p.dataset.secondes ?? 0);
+      const duree = calme.matches ? 0 : Number(p.dataset.duree);
+      const debut = performance.now();
+      const image = (t: number) => {
+        if (film !== this.film) return;
+        const x = duree ? Math.min(1, Math.max(0, (t - debut) / duree)) : 1;
+        while (moments.length && moments[0].a <= x) {
+          const { li, etat, mot } = moments.shift()!;
+          lignes[li].classList.remove('signal', 'mort');
+          lignes[li].classList.add(etat);
+          lignes[li].querySelector('em')!.textContent = mot;
+        }
+        if (secondes) chrono.textContent = `${(x * secondes).toFixed(secondes < 1 ? 2 : 1).replace('.', ',')} s (${p.dataset.rythme})`;
+        if (x < 1) requestAnimationFrame(image);
+        else p.querySelector('.bilan')!.textContent = p.dataset.bilan!;
+      };
+      requestAnimationFrame(image);
     }
   }
   customElements.define('pid-un', PidUn);

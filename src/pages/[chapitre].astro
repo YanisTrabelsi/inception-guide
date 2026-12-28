@@ -31,7 +31,7 @@ const components = {
 };
 ---
 
-<Coque titre={`${titre} | Guide Inception`} description={resume} actif={chapitre.id}>
+<Coque titre={`${titre} | Guide Inception`} description={resume} actif={chapitre.id} ordre={ordre}>
   <div class="page">
     <main id="contenu" tabindex="-1">
       <article data-pagefind-body>
@@ -54,6 +54,7 @@ const components = {
     <nav class="sommaire" aria-label="Sur cette page">
       <p>Sur cette page</p>
       <ul>
+        <li class="repere" aria-hidden="true"></li>
         {sommaire.map((h) => <li class:list={{ sous: h.depth === 3 }}><a href={`#${h.slug}`}>{h.text}</a></li>)}
       </ul>
     </nav>
@@ -75,8 +76,12 @@ const components = {
     overflow-y: auto; padding: 3.5rem 0 2rem; font-size: 0.9rem; line-height: 1.4;
   }
   .sommaire p { margin: 0 0 0.6rem; font-weight: 680; }
-  .sommaire ul { list-style: none; margin: 0; padding: 0; }
-  .sommaire a { display: block; padding: 0.28rem 0; color: var(--encre-2); text-decoration: none; }
+  .sommaire ul { list-style: none; margin: 0; padding: 0 0 0 0.9rem; position: relative; border-left: 1px solid var(--filet); }
+  .repere {
+    position: absolute; left: -1.5px; top: 0; width: 2px; height: 1px; background: var(--accent); transform-origin: top;
+    transform: translateY(var(--y, 0)) scaleY(var(--h, 0)); transition: transform 0.25s var(--courbe);
+  }
+  .sommaire a { display: block; padding: 0.28rem 0; color: var(--encre-2); text-decoration: none; transition: color 0.15s; }
   .sommaire .sous a { padding-left: 0.9rem; color: var(--encre-3); }
   .sommaire a:hover { color: var(--encre); }
   .sommaire a[aria-current] { color: var(--accent); font-weight: 640; }

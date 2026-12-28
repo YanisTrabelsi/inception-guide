@@ -35,6 +35,15 @@
   }
   .recherche[open] { display: flex; flex-direction: column; }
   .recherche::backdrop { background: rgb(8 16 20 / 0.45); }
+  .recherche, .recherche::backdrop {
+    opacity: 0; transition: opacity 0.16s, transform 0.2s var(--courbe), display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+  }
+  .recherche { transform: translateY(-10px) scale(0.985); }
+  .recherche[open], .recherche[open]::backdrop { opacity: 1; transform: none; }
+  @starting-style {
+    .recherche[open], .recherche[open]::backdrop { opacity: 0; }
+    .recherche[open] { transform: translateY(-10px) scale(0.985); }
+  }
   form { display: flex; border-bottom: 1px solid var(--filet); }
   input { flex: 1; min-width: 0; padding: 1rem 1.15rem; border: 0; background: none; font-size: 1.0625rem; }
   input:focus { outline: none; }

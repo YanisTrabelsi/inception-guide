@@ -2,7 +2,21 @@
 @import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
 @import '@fontsource-variable/atkinson-hyperlegible-mono/wght.css';
 
+/* ---------- Transitions entre pages ----------
+   L'en-tête et le menu restent en place, l'entrée active du menu glisse vers le nouveau
+   chapitre, et le contenu arrive du côté où l'on va (types posés dans Coque.astro). */
+/* Défilement doux seulement une fois la page chargée : une arrivée sur une ancre reste immédiate */
+html.prete { scroll-behavior: smooth; }
+
 @view-transition { navigation: auto; }
+::view-transition { background: var(--fond); }
+::view-transition-group(*) { animation-duration: 0.3s; animation-timing-function: var(--courbe); }
+::view-transition-old(root) { animation: 0.12s ease-out both sortie; }
+::view-transition-new(root) { animation: 0.3s var(--courbe) both entree; }
+html:active-view-transition-type(avance) { --decalage: 28px; }
+html:active-view-transition-type(recule) { --decalage: -28px; }
+@keyframes sortie { to { opacity: 0; } }
+@keyframes entree { from { opacity: 0; transform: translateX(var(--decalage, 0)); } }
 
 :root {
   color-scheme: light;
@@ -30,6 +44,8 @@
   --code-constante: #5a479e;
   --code-param: #7b4e00;
   --code-ponctuation: #51626d;
+
+  --courbe: cubic-bezier(0.2, 0, 0, 1);
 
   --sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
   --mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
@@ -83,7 +99,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-padding-top: calc(var(--entete) + 1.5rem); -webkit-text-size-adjust: 100%; }
+html { interpolate-size: allow-keywords; scroll-padding-top: calc(var(--entete) + 1.5rem); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   background: var(--fond);
@@ -159,6 +175,7 @@ a > code { color: inherit; }
   font: 0.875rem/1.4 var(--sans); color: var(--encre-2);
 }
 .copier:hover { background: var(--fond-survol); color: var(--encre); }
+.copier.fait { color: var(--pratique); }
 .code--nu .copier {
   position: absolute; top: 0.5rem; right: 0.5rem; background: var(--fond-code);
   opacity: 0; transition: opacity 0.12s;
@@ -172,16 +189,28 @@ a > code { color: inherit; }
   border: 1px solid var(--filet-fort); background: var(--fond); border-radius: 5px;
   padding: 0.4rem 0.9rem; font-size: 0.9375rem; line-height: 1.4; color: var(--encre);
 }
-.bouton:hover:not(:disabled) { background: var(--fond-survol); }
-.bouton:disabled { opacity: 0.45; cursor: default; }
+.bouton { transition: background-color 0.15s, color 0.15s, border-color 0.15s, opacity 0.15s; }
+.bouton:hover:not(:disabled, [aria-disabled='true']) { background: var(--fond-survol); }
+.bouton:active:not(:disabled, [aria-disabled='true']) { transform: translateY(1px); }
+.bouton:is(:disabled, [aria-disabled='true']) { opacity: 0.45; cursor: default; }
 .bouton[aria-pressed='true'], .bouton[aria-selected='true'] { background: var(--encre); color: var(--fond); border-color: var(--encre); }
 .boutons { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 
 .schema { border-block: 1px solid var(--filet-fort); padding-block: 1.5rem; }
 .schema > figcaption { margin-top: 1.25rem; font-size: 0.9375rem; line-height: 1.55; color: var(--encre-2); }
 
+/* Apparition d'un contenu qui en remplace un autre dans un schéma */
+@keyframes apparait { from { opacity: 0; transform: translateY(4px); } }
+
+/* Accordéons : ouverture progressive là où le navigateur le permet */
+details::details-content {
+  block-size: 0; opacity: 0; overflow: clip;
+  transition: block-size 0.28s var(--courbe), opacity 0.2s, content-visibility 0.28s allow-discrete;
+}
+details[open]::details-content { block-size: auto; opacity: 1; }
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
   @view-transition { navigation: none; }
 }
 @media print {

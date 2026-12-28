@@ -65,7 +65,7 @@ const numeroter: ShikiTransformer = {
   fichier-annote { display: block; }
   .prose > fichier-annote { margin-block: 1.75rem; }
   fichier-annote figure { margin: 0; }
-  fichier-annote .line { display: inline-block; min-width: 100%; }
+  fichier-annote .line { display: inline-block; min-width: 100%; transition: background-color 0.18s, box-shadow 0.18s; }
   fichier-annote .line::before {
     content: attr(data-l); display: inline-block; width: 1.6rem; margin-right: 1.1rem;
     text-align: right; color: var(--encre-3); user-select: none; -webkit-user-select: none;

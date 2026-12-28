@@ -35,6 +35,7 @@ const n = acteurs.length;
       })
     }
   </ol>
+  <button class="bouton rejouer" type="button" hidden>Rejouer les échanges</button>
   {legende && <figcaption set:html={enLigne(legende)} />}
 </figure>
 
@@ -67,4 +68,56 @@ const n = acteurs.length;
   }
   .sequence li p { margin: 0.4rem 0 0; font-size: 0.9rem; line-height: 1.5; color: var(--encre-2); text-align: center; }
   .sequence li p { background: var(--fond); padding: 0.1rem 0.5rem; width: fit-content; max-width: 100%; margin-inline: auto; }
+
+  /* Les échanges se tracent dans l'ordre. « attend » et « joue » sont posées par le script. */
+  .sequence .attend > * { opacity: 0; }
+  .sequence .joue .fleche { animation: tracer 0.5s var(--courbe) var(--d) backwards; }
+  .sequence .joue .retour { animation-name: tracer-retour; }
+  .sequence .joue .local, .sequence .joue p { animation: apparait 0.35s var(--courbe) var(--d) backwards; }
+  .sequence .joue p { animation-delay: calc(var(--d) + 0.25s); }
+  @keyframes tracer { from { clip-path: inset(-10px 100% -10px 0); } to { clip-path: inset(-10px 0 -10px 0); } }
+  @keyframes tracer-retour { from { clip-path: inset(-10px 0 -10px 100%); } to { clip-path: inset(-10px 0 -10px 0); } }
+  .sequence .rejouer { margin-top: 1rem; font-size: 0.9375rem; }
+  @media print { .sequence .attend > * { opacity: 1; } .sequence .rejouer { display: none; } }
 </style>
+<script>
+  const ECART = 420;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    for (const figure of document.querySelectorAll<HTMLElement>('.sequence')) {
+      const lignes = [...figure.querySelectorAll('li')];
+      let libre = 0; // instant où la prochaine flèche peut partir
+      const jouer = (li: HTMLElement) => {
+        const t = performance.now();
+        libre = Math.max(libre, t);
+        li.style.setProperty('--d', `${Math.round(libre - t)}ms`);
+        li.classList.replace('attend', 'joue');
+        libre += ECART;
+      };
+      const guetteur = new IntersectionObserver((entrees) => {
+        for (const e of entrees) {
+          if (!e.isIntersecting) continue;
+          for (const li of lignes.slice(0, lignes.indexOf(e.target as HTMLLIElement) + 1)) {
+            if (!li.classList.contains('attend')) continue;
+            if (li.getBoundingClientRect().bottom < 0) li.classList.remove('attend');
+            else jouer(li);
+          }
+          guetteur.unobserve(e.target);
+        }
+      }, { rootMargin: '0px 0px -12% 0px' });
+      // Ce qui est déjà à l'écran reste affiché : rien ne disparaît sous les yeux du lecteur
+      for (const li of lignes)
+        if (li.getBoundingClientRect().top > innerHeight) {
+          li.classList.add('attend');
+          guetteur.observe(li);
+        }
+      const bouton = figure.querySelector<HTMLButtonElement>('.rejouer')!;
+      bouton.hidden = false;
+      bouton.addEventListener('click', () => {
+        guetteur.disconnect();
+        libre = 0;
+        for (const li of lignes) { li.classList.remove('joue'); li.classList.add('attend'); }
+        void figure.offsetWidth; // relance les animations CSS
+        lignes.forEach(jouer);
+      });
+    }
+</script>

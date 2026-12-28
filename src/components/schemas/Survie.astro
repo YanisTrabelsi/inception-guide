@@ -15,7 +15,7 @@ const MOTS: Record<string, string> = { garde: 'conservé', perd: 'supprimé' };
   </div>
   {ACTIONS.map((a, i) => (
     <div data-panneau={i} hidden={i !== 1}>
-      <dl>{COLONNES.map((c, n) => <div class={a.etats[n]}><dt set:html={enLigne(c)} /><dd>{MOTS[a.etats[n]]}</dd></div>)}</dl>
+      <dl>{COLONNES.map((c, n) => <div class={a.etats[n]} style={`--n:${n}`}><dt set:html={enLigne(c)} /><dd>{MOTS[a.etats[n]]}</dd></div>)}</dl>
       <p set:html={enLigne(a.texte)} />
     </div>
   ))}
@@ -28,6 +28,9 @@ const MOTS: Record<string, string> = { garde: 'conservé', perd: 'supprimé' };
   dt :global(code) { background: none; padding: 0; }
   dd { margin: 0.2rem 0 0; font-weight: 680; color: var(--accent); }
   dl .perd { border: 1.5px dashed var(--filet-fort); background: none; color: var(--encre-3); }
+  dl .perd { animation: efface 0.4s var(--courbe) calc(var(--n) * 0.14s + 0.1s) backwards; }
+  .perd dd { animation: apparait 0.3s calc(var(--n) * 0.14s + 0.3s) backwards; }
+  @keyframes efface { from { border-color: var(--accent); background: var(--accent-doux); color: var(--encre); } 45% { transform: scale(0.95); } }
   .perd dt { text-decoration: line-through; }
   .perd dd { color: var(--exigence); }
   p { margin: 1rem 0 0; min-height: 5.1em; line-height: 1.65; }

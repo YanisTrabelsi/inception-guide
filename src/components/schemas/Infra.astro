@@ -63,15 +63,17 @@ const ELEMENTS: Record<string, { titre: string; texte: string; faits?: [string, 
   l3306: { titre: 'Lien 3306 : SQL', texte: "WordPress ouvre une connexion au serveur MariaDB avec l'utilisateur et le mot de passe inscrits dans `wp-config.php`." },
 };
 
-const PARCOURS: { vise: string[]; titre: string; texte: string }[] = [
-  { vise: ['client'], titre: 'Trouver la machine', texte: "Le navigateur doit traduire `wil.42.fr` en adresse IP. Ce nom n'existe pas publiquement : c'est `/etc/hosts` qui répond." },
-  { vise: ['client', 'l443', 'nginx'], titre: 'Ouvrir un canal chiffré', texte: "Connexion TCP sur le port 443, puis négociation TLS. NGINX présente son certificat ; les deux côtés dérivent une clé commune." },
-  { vise: ['nginx', 'mwpn', 'volwp'], titre: 'Fichier statique : NGINX répond seul', texte: "Pour `/wp-content/…/style.css`, `try_files` trouve le fichier dans le volume. NGINX le renvoie sans réveiller PHP. Fin du trajet." },
-  { vise: ['nginx', 'l9000', 'wordpress'], titre: 'Page dynamique : relais vers PHP-FPM', texte: "Pour une page, l'URL aboutit à `index.php`. NGINX résout le nom `wordpress`, ouvre le port 9000 et transmet `SCRIPT_FILENAME` en FastCGI." },
-  { vise: ['wordpress', 'mwp', 'volwp'], titre: 'Lire le code', texte: "Un processus PHP-FPM lit `index.php` dans le même volume, au même chemin, et exécute WordPress." },
-  { vise: ['wordpress', 'l3306', 'mariadb'], titre: 'Interroger la base', texte: "WordPress se connecte à `mariadb:3306` et demande les articles, les réglages, l'utilisateur connecté." },
-  { vise: ['mariadb', 'mdb', 'voldb'], titre: 'Lire les données persistantes', texte: "MariaDB lit ses fichiers dans `/var/lib/mysql`, donc dans le volume. C'est pour cela que recréer le conteneur ne perd rien." },
-  { vise: ['mariadb', 'l3306', 'wordpress', 'l9000', 'nginx', 'l443', 'client'], titre: 'Le chemin du retour', texte: "Les lignes SQL deviennent du HTML, PHP-FPM le rend à NGINX, qui le chiffre et le renvoie au navigateur." },
+/** trajet : liens parcourus par le paquet, dans l'ordre. 1 = sens du tracé, -1 = retour. */
+type Trajet = [lien: string, sens: 1 | -1, mot: string][];
+const PARCOURS: { vise: string[]; trajet: Trajet; titre: string; texte: string }[] = [
+  { vise: ['client'], trajet: [], titre: 'Trouver la machine', texte: "Le navigateur doit traduire `wil.42.fr` en adresse IP. Ce nom n'existe pas publiquement : c'est `/etc/hosts` qui répond." },
+  { vise: ['client', 'l443', 'nginx'], trajet: [['l443', 1, 'ClientHello'], ['l443', -1, 'certificat'], ['l443', 1, 'Finished']], titre: 'Ouvrir un canal chiffré', texte: "Connexion TCP sur le port 443, puis négociation TLS. NGINX présente son certificat ; les deux côtés dérivent une clé commune." },
+  { vise: ['nginx', 'mwpn', 'volwp', 'l443', 'client'], trajet: [['mwpn', 1, ''], ['mwpn', -1, 'style.css'], ['l443', -1, 'style.css']], titre: 'Fichier statique : NGINX répond seul', texte: "Pour `/wp-content/…/style.css`, `try_files` trouve le fichier dans le volume. NGINX le renvoie sans réveiller PHP. Fin du trajet." },
+  { vise: ['nginx', 'l9000', 'wordpress'], trajet: [['l9000', 1, 'FastCGI']], titre: 'Page dynamique : relais vers PHP-FPM', texte: "Pour une page, l'URL aboutit à `index.php`. NGINX résout le nom `wordpress`, ouvre le port 9000 et transmet `SCRIPT_FILENAME` en FastCGI." },
+  { vise: ['wordpress', 'mwp', 'volwp'], trajet: [['mwp', 1, ''], ['mwp', -1, 'index.php']], titre: 'Lire le code', texte: "Un processus PHP-FPM lit `index.php` dans le même volume, au même chemin, et exécute WordPress." },
+  { vise: ['wordpress', 'l3306', 'mariadb'], trajet: [['l3306', 1, 'SQL']], titre: 'Interroger la base', texte: "WordPress se connecte à `mariadb:3306` et demande les articles, les réglages, l'utilisateur connecté." },
+  { vise: ['mariadb', 'mdb', 'voldb'], trajet: [['mdb', 1, ''], ['mdb', -1, 'données']], titre: 'Lire les données persistantes', texte: "MariaDB lit ses fichiers dans `/var/lib/mysql`, donc dans le volume. C'est pour cela que recréer le conteneur ne perd rien." },
+  { vise: ['mariadb', 'l3306', 'wordpress', 'l9000', 'nginx', 'l443', 'client'], trajet: [['l3306', -1, 'lignes SQL'], ['l9000', -1, 'HTML'], ['l443', -1, 'HTTPS']], titre: 'Le chemin du retour', texte: "Les lignes SQL deviennent du HTML, PHP-FPM le rend à NGINX, qui le chiffre et le renvoie au navigateur." },
 ];
 const explorer = mode !== 'parcours';
 const parcours = mode !== 'explorer';
@@ -86,7 +88,8 @@ const parcours = mode !== 'explorer';
   <div class="scene">
     <svg viewBox="0 0 400 520" role="group" aria-label="Architecture : navigateur, NGINX, WordPress avec PHP-FPM, MariaDB, deux volumes, un réseau Docker" data-login>
       <defs>
-        <marker id="pointe" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 .5 8 4 0 7.5z" fill="context-stroke"/></marker>
+        {/* Deux marqueurs plutôt que « context-stroke », que Safari dessine en noir */}
+        {['pointe', 'pointe-vise'].map((id) => <marker id={id} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 .5 8 4 0 7.5z" class={id}/></marker>)}
       </defs>
       <g data-e="hote" class="zone"><rect x="4" y="84" width="392" height="432" rx="8"/><text x="382" y="108" text-anchor="end">Machine virtuelle</text></g>
       <g data-e="reseau" class="zone interne"><rect x="18" y="124" width="222" height="374" rx="6"/><text x="34" y="485">Réseau Docker</text></g>
@@ -104,6 +107,7 @@ const parcours = mode !== 'explorer';
       <g data-e="mariadb" class="boite"><rect x="34" y="404" width="190" height="58" rx="5"/><text x="129" y="438">MariaDB</text></g>
       <g data-e="volwp" class="boite volume"><path d="M280 268v62c0 7 19 12 43 12s43-5 43-12v-62"/><ellipse cx="323" cy="268" rx="43" ry="12"/><text x="323" y="303">Fichiers</text> <text x="323" y="321" class="petit">volume</text></g>
       <g data-e="voldb" class="boite volume"><path d="M280 402v62c0 7 19 12 43 12s43-5 43-12v-62"/><ellipse cx="323" cy="402" rx="43" ry="12"/><text x="323" y="437">Base</text> <text x="323" y="455" class="petit">volume</text></g>
+      {parcours && <g class="paquet" aria-hidden="true"><circle r="6.5"/><text></text></g>}
     </svg>
 
     <div class="panneau" aria-live="polite">
@@ -116,7 +120,7 @@ const parcours = mode !== 'explorer';
         </section>
       ))}
       {parcours && PARCOURS.map((p, i) => (
-        <section data-etape={i} data-vise={p.vise.join(' ')} hidden={explorer || i !== 0}>
+        <section data-etape={i} data-vise={p.vise.join(' ')} data-trajet={JSON.stringify(p.trajet)} hidden={explorer || i !== 0}>
           <p class="rang">Étape {i + 1} sur {PARCOURS.length}</p>
           <p class="nom">{p.titre}</p>
           <p set:html={enLigne(p.texte)} />
@@ -126,6 +130,7 @@ const parcours = mode !== 'explorer';
         <div class="boutons pas" hidden={explorer}>
           <button class="bouton" type="button" data-pas="-1">Précédent</button>
           <button class="bouton" type="button" data-pas="1">Suivant</button>
+          <button class="bouton" type="button" data-lecture>Lecture</button>
         </div>
       )}
       {explorer && <p class="aide">Clique sur un élément du schéma.</p>}
@@ -148,6 +153,9 @@ const parcours = mode !== 'explorer';
   .interne rect { fill: var(--fond); stroke-dasharray: 5 4; }
   .boite rect, .boite path, .boite ellipse { fill: var(--fond); stroke: var(--encre-2); stroke-width: 1.4; }
   .trait path { fill: none; stroke: var(--encre-3); stroke-width: 1.5; marker-end: url(#pointe); marker-start: url(#pointe); }
+  .pointe { fill: var(--encre-3); }
+  .pointe-vise { fill: var(--accent); }
+  svg :global(.trait:is(.vise, [role='button']:hover, [role='button']:focus-visible)) path:not(.prise) { marker-end: url(#pointe-vise); marker-start: url(#pointe-vise); }
   .trait .prise { stroke: transparent; stroke-width: 28; marker: none; }
   .montage path { stroke-dasharray: 4 4; }
   svg :global([role='button']) { cursor: pointer; outline: none; }
@@ -158,9 +166,14 @@ const parcours = mode !== 'explorer';
   svg :global(.vise.trait) path:not(.prise) { stroke: var(--accent); stroke-width: 2.6; }
   svg :global(.vise.trait) text { fill: var(--accent); font-weight: 700; }
   infra-schema[data-mode='parcours'] svg :global([data-e]:not(.vise):not(.zone)) { opacity: 0.42; }
-  svg g { transition: opacity 0.2s; }
+  svg g { transition: opacity 0.25s; }
+  svg :is(rect, path, ellipse) { transition: fill 0.25s, stroke 0.25s; }
+  .paquet { opacity: 0; pointer-events: none; transition: opacity 0.15s; }
+  .paquet circle { fill: var(--accent); stroke: var(--fond); stroke-width: 2.5; }
+  .paquet text { font-size: 13.5px; fill: var(--accent); stroke: var(--fond); stroke-width: 4.5px; stroke-linejoin: round; paint-order: stroke; }
 
   .panneau { font-size: 1rem; line-height: 1.6; min-height: 19rem; display: flex; flex-direction: column; }
+  .panneau section { animation: apparait 0.25s var(--courbe); }
   .panneau p { margin: 0.6rem 0 0; }
   .panneau .nom { margin: 0; font-size: 1.15rem; line-height: 1.35; font-weight: 680; }
   .panneau .rang { margin: 0 0 0.15rem; font-size: 0.9375rem; color: var(--encre-3); }
@@ -180,7 +193,14 @@ const parcours = mode !== 'explorer';
 </style>
 
 <script>
+  type Trajet = [lien: string, sens: 1 | -1, mot: string][];
+  const calme = matchMedia('(prefers-reduced-motion: reduce)');
+  const attendre = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
   class InfraSchema extends HTMLElement {
+    /** Numéro de la course en cours : le changer interrompt la précédente */
+    course = 0;
+    minuterie = 0;
     etape = 0;
     choisi = 'nginx';
     connectedCallback() {
@@ -197,11 +217,76 @@ const parcours = mode !== 'explorer';
         });
       }
       for (const b of this.querySelectorAll<HTMLButtonElement>('[data-choix]'))
-        b.addEventListener('click', () => { this.dataset.mode = b.dataset.choix; this.rendre(); });
+        b.addEventListener('click', () => { this.arreter(); this.dataset.mode = b.dataset.choix; this.rendre(); });
       for (const b of this.querySelectorAll<HTMLButtonElement>('[data-pas]'))
-        b.addEventListener('click', () => { this.etape += Number(b.dataset.pas); this.rendre(); });
+        b.addEventListener('click', () => { this.arreter(); this.etape += Number(b.dataset.pas); this.rendre(); });
+      this.querySelector('[data-lecture]')?.addEventListener('click', () => {
+        if (this.minuterie) return this.arreter();
+        const derniere = this.querySelectorAll('[data-etape]').length - 1;
+        if (this.etape === derniere) this.etape = 0;
+        this.rendre();
+        this.programmer(derniere);
+      });
       this.rendre();
     }
+    disconnectedCallback() { this.arreter(); this.course++; }
+
+    /* Lecture automatique : chaque étape reste affichée le temps de la lire */
+    programmer(derniere: number) {
+      const texte = this.querySelector(`[data-etape="${this.etape}"]`)!.textContent!;
+      this.querySelector('[data-lecture]')!.textContent = 'Pause';
+      this.minuterie = window.setTimeout(() => {
+        this.etape++;
+        this.rendre();
+        if (this.etape < derniere) this.programmer(derniere);
+        else this.arreter();
+      }, 2000 + texte.length * 35);
+    }
+    arreter() {
+      clearTimeout(this.minuterie);
+      this.minuterie = 0;
+      const b = this.querySelector('[data-lecture]');
+      if (b) b.textContent = 'Lecture';
+    }
+
+    /* Le paquet suit les liens de l'étape, dans l'ordre */
+    async circuler(trajet: Trajet) {
+      const course = ++this.course;
+      const paquet = this.querySelector<SVGGElement>('.paquet');
+      if (!paquet) return;
+      paquet.style.opacity = '0';
+      if (calme.matches) return;
+      const mot = paquet.querySelector('text')!;
+      for (const [id, sens, libelle] of trajet) {
+        await attendre(160);
+        if (course !== this.course) return;
+        const chemin = this.querySelector<SVGPathElement>(`[data-e="${id}"] path:not(.prise)`)!;
+        const longueur = chemin.getTotalLength();
+        const duree = Math.min(1100, Math.max(700, longueur * 8));
+        const vertical = id.startsWith('l');
+        mot.textContent = libelle;
+        mot.setAttribute('text-anchor', vertical ? 'end' : 'middle');
+        mot.setAttribute('x', vertical ? '-14' : '0');
+        mot.setAttribute('y', vertical ? '5' : '-13');
+        await new Promise<void>((fin) => {
+          const debut = performance.now();
+          const image = (t: number) => {
+            if (course !== this.course) return fin();
+            const x = Math.min(1, Math.max(0, (t - debut) / duree));
+            const e = x < 0.5 ? 2 * x * x : 1 - 2 * (1 - x) ** 2;
+            const p = chemin.getPointAtLength(longueur * (sens > 0 ? e : 1 - e));
+            paquet.setAttribute('transform', `translate(${p.x} ${p.y})`);
+            paquet.style.opacity = '1';
+            if (x < 1) requestAnimationFrame(image);
+            else fin();
+          };
+          requestAnimationFrame(image);
+        });
+      }
+      await attendre(250);
+      if (course === this.course) paquet.style.opacity = '0';
+    }
+
     rendre() {
       const explorer = this.dataset.mode === 'explorer';
       const etapes = [...this.querySelectorAll<HTMLElement>('[data-etape]')];
@@ -211,6 +296,7 @@ const parcours = mode !== 'explorer';
         s.hidden = explorer || i !== this.etape;
         if (!explorer && i === this.etape) vises = s.dataset.vise!.split(' ');
       });
+      this.circuler(explorer ? [] : JSON.parse(etapes[this.etape].dataset.trajet!));
       const pas = this.querySelector<HTMLElement>('.pas');
       if (pas) {
         pas.hidden = explorer;
