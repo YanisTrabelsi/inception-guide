@@ -23,7 +23,7 @@ Les deux isolent des programmes, mais de manière différente. La différence pr
 
 Le **noyau** est la partie centrale du système d'exploitation. Il contrôle le matériel, répartit la mémoire et lance les processus. Tous les programmes passent par lui.
 
-- Une **machine virtuelle** possède son propre noyau. Elle simule un ordinateur complet, qui doit démarrer avant d'être utilisable.
+- Une **machine virtuelle** possède son propre noyau. VirtualBox simule un ordinateur complet, qui doit démarrer avant d'être utilisable.
 - Un **conteneur** n'a pas de noyau. C'est un processus de la machine, que le noyau **isole** : il ne voit ni les autres processus, ni les fichiers de la machine.
 
 <VmConteneur />
@@ -58,8 +58,8 @@ Un processus de conteneur reste visible depuis la machine. Il y porte un PID dif
 
 Le projet s'exécute sur trois niveaux :
 
-1. ton ordinateur exécute l'hyperviseur ;
-2. l'hyperviseur exécute la machine virtuelle ;
+1. ton ordinateur exécute VirtualBox, l'hyperviseur ;
+2. VirtualBox exécute la machine virtuelle ;
 3. dans la machine virtuelle, Docker exécute trois conteneurs.
 
 La machine sur laquelle s'exécute Docker s'appelle **l'hôte**. Dans ce guide, « l'hôte » désigne donc toujours **la machine virtuelle**, et non ton ordinateur.

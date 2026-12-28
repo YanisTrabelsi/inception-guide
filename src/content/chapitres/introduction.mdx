@@ -25,7 +25,7 @@ Un visiteur ne communique qu'avec NGINX. NGINX s'adresse à WordPress, et WordPr
 
 Chacun de ces programmes s'exécute dans un **conteneur** : un environnement isolé, avec ses propres fichiers. **Docker** est l'outil qui crée et gère les conteneurs. Son fonctionnement est présenté à partir du chapitre 5.
 
-L'ensemble est installé dans une **machine virtuelle**, c'est-à-dire un ordinateur simulé par un logiciel. Le projet reste ainsi séparé du système de ton ordinateur.
+L'ensemble est installé dans une **machine virtuelle**, c'est-à-dire un ordinateur simulé par un logiciel. Ce guide utilise **VirtualBox**, le logiciel le plus courant à 42 pour créer une machine virtuelle. Le projet reste ainsi séparé du système de ton ordinateur.
 
 <Exigence page="6">
 Tu dois mettre en place plusieurs programmes qui travaillent ensemble, dans une machine virtuelle. Chacun s'exécute dans son propre conteneur.
@@ -57,7 +57,7 @@ Recopier les fichiers sans les comprendre conduit à l'échec en soutenance. Le 
 
 Les chapitres se lisent dans l'ordre : chacun s'appuie sur les notions des précédents.
 
-1. **Pour commencer.** Création de la machine virtuelle, utilisation du terminal, fonctionnement d'un site web.
+1. **Pour commencer.** Création de la machine virtuelle avec VirtualBox, utilisation du terminal, fonctionnement d'un site web.
 2. **Découvrir Docker.** Premiers conteneurs, construction d'un conteneur, description de plusieurs conteneurs dans un fichier.
 3. **Données, réseau et secrets.** Conservation des données, communication entre conteneurs, protection des mots de passe.
 4. **Construire les services.** Mise en place du projet : MariaDB, WordPress, puis NGINX, avec une vérification après chaque étape.

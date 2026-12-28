@@ -212,6 +212,16 @@ X509v3 Subject Alternative Name:
 `chmod -R 777` est à éviter : cette commande donne tous les droits à tous les utilisateurs. L'erreur disparaît, mais sa cause n'est pas corrigée et les fichiers ne sont plus protégés.
 </Piege>
 
+## Problèmes de machine virtuelle
+
+| Message ou état | Cause | Solution |
+| --- | --- | --- |
+| VirtualBox affiche une erreur `VT-x` ou `AMD-V` | La virtualisation est désactivée sur ton ordinateur | L'activer dans le BIOS ou l'UEFI ([explication](/machine-virtuelle/#installer-debian)) |
+| La machine ne démarre plus après l'ajout d'une redirection de port | Sous Mac ou Linux, le port de l'ordinateur est inférieur à 1024 | Supprimer la règle et [utiliser le mode pont](/domaine/#sous-mac-ou-linux-utiliser-le-mode-pont) |
+| Le site fonctionne dans la machine virtuelle, mais pas depuis ton ordinateur | VirtualBox ne transmet pas le port 443, ou le nom n'est pas déclaré sur ton ordinateur | Reprendre [cette configuration](/domaine/#ouvrir-le-site-depuis-ton-ordinateur) |
+| La machine est lente | Mémoire ou processeurs insuffisants | Les augmenter dans [les paramètres](/machine-virtuelle/#modifier-les-paramètres-de-la-machine) |
+| `no space left on device` | Le disque de la machine virtuelle est plein | Supprimer les images inutiles avec `docker rmi` |
+
 ## Les données ne sont pas conservées
 
 1. **Présence du volume.** `docker inspect -f '{{json .Mounts}}' mariadb` doit contenir `"Type":"volume"`.

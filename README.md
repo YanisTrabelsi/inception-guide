@@ -88,6 +88,7 @@ Pour ajouter un terme ou une commande, complète ces fichiers.
 
 - Ton sobre et direct, tutoiement uniquement pour les consignes. Phrases courtes, une idée par phrase.
 - Le terme technique exact, défini à sa première apparition : « construire une image », « monter un volume », « publier un port ».
+- VirtualBox est le seul hyperviseur présenté. Le sujet ne l'impose pas : ne pas l'écrire dans un encadré « Exigé par le sujet ».
 - Pas de métaphore filée, de formule orale ni de phrase qui commente le guide ou le niveau du lecteur.
 
 ## Les exemples

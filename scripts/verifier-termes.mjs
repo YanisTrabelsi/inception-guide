@@ -5,7 +5,7 @@ import { occurrences } from '../src/lib/termes.ts';
 /** Emplois volontaires : le mot est annoncé (« on verra… ») ou pris dans son sens courant. */
 const TOLERES = {
   introduction: ['Terminal', 'Linux', 'Secret', 'Service'], // noms des parties, et « si tu connais déjà… »
-  'machine-virtuelle': ['Root', 'HTTP'], // libellés de l'installateur Debian
+  'machine-virtuelle': ['Root', 'HTTP', 'Image'], // libellés de l'installateur Debian et de VirtualBox
   virtualisation: ['Dépôt Git'], // « dépôt » de paquets
   docker: ['Service', 'PHP-FPM'], // expliqués sur place
 };

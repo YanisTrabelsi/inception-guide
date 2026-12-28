@@ -17,7 +17,7 @@ interface Etape { vise: string[]; trajet: Trajet; titre: string; texte: string }
 /** Version pour l'accueil et l'introduction : seuls les termes déjà définis y figurent. */
 const ELEMENTS_SIMPLES: Record<string, Element> = {
   client: { titre: 'Navigateur', texte: "Il affiche le site à l'adresse `https://wil.42.fr` et ne communique qu'avec NGINX." },
-  hote: { titre: 'Machine virtuelle', texte: "Un ordinateur simulé par un logiciel. Il contient l'ensemble du projet." },
+  hote: { titre: 'Machine virtuelle', texte: "Un ordinateur simulé par VirtualBox. Il contient l'ensemble du projet." },
   reseau: { titre: 'Réseau privé', texte: "Il relie les trois programmes. De l'extérieur, seul NGINX est accessible." },
   nginx: { titre: 'NGINX', texte: "Le seul point d'entrée. Il reçoit toutes les demandes. Il envoie directement les fichiers existants, comme une photo, et transmet les autres demandes à WordPress." },
   wordpress: { titre: 'WordPress', texte: "Il gère le contenu du site et génère les pages à partir des informations enregistrées dans MariaDB." },
@@ -45,7 +45,7 @@ const ELEMENTS_COMPLETS: Record<string, Element> = {
   },
   hote: {
     titre: 'Machine virtuelle',
-    texte: "L'hôte. Son noyau Linux est partagé par tous les conteneurs.",
+    texte: "L'hôte, simulé par VirtualBox. Son noyau Linux est partagé par tous les conteneurs.",
     faits: [['Données', '`/home/wil/data`']],
     lien: ['/virtualisation/', 'Comprendre les conteneurs'],
   },

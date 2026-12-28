@@ -4,14 +4,14 @@ import Infra from '../components/schemas/Infra.astro';
 import Note from '../components/Note.astro';
 import { lien, parParties } from '../lib/chapitres';
 const parties = await parParties();
-const description = "Guide du projet Inception de 42 : machine virtuelle, Linux, Docker, puis mise en place de NGINX, WordPress et MariaDB, étape par étape.";
+const description = "Guide du projet Inception de 42 : VirtualBox, Linux, Docker, puis mise en place de NGINX, WordPress et MariaDB, étape par étape.";
 ---
 <Coque titre="Guide Inception : réaliser le projet étape par étape" description={description} ordre={0}>
   <main id="contenu" tabindex="-1">
     <div class="colonne">
       <h1>Réaliser le projet Inception</h1>
       <p class="chapeau">
-        Ce guide couvre l’ensemble du projet, de l’installation de la machine virtuelle à la soutenance.
+        Ce guide couvre l’ensemble du projet, de la création de la machine virtuelle dans VirtualBox à la soutenance.
         Chaque notion est définie, appliquée au projet, puis vérifiée par une commande.
         Aucune expérience de Docker n’est requise.
       </p>

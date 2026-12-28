@@ -45,7 +45,8 @@ const n = acteurs.length;
   .sequence .acteurs { display: grid; grid-template-columns: repeat(var(--n), 1fr); font-weight: 680; font-size: 0.9375rem; line-height: 1.35; text-align: center; padding-bottom: 0.75rem; }
   .sequence ol {
     list-style: none; margin: 0 !important; padding: 0.5rem 0 !important;
-    background: repeating-linear-gradient(90deg, transparent 0 calc(var(--col) / 2 - 0.5px), var(--filet-fort) calc(var(--col) / 2 - 0.5px) calc(var(--col) / 2 + 0.5px), transparent calc(var(--col) / 2 + 0.5px) var(--col));
+    /* Trait un peu plus large qu'un pixel et décalé : centré, il tombait entre deux pixels et disparaissait à certaines largeurs. */
+    background: repeating-linear-gradient(90deg, transparent 0 calc(var(--col) / 2 - 0.3px), var(--filet-fort) calc(var(--col) / 2 - 0.3px) calc(var(--col) / 2 + 0.75px), transparent calc(var(--col) / 2 + 0.75px) var(--col));
   }
   .sequence li { margin: 0 !important; padding: 0.5rem 0; }
   .sequence .fleche {
@@ -64,6 +65,7 @@ const n = acteurs.length;
   }
   .sequence .local::after { display: none; }
   @media (max-width: 40rem) {
+    .sequence .fleche:not(.local) { font-size: 0.875rem; padding-inline: 0.15rem; }
     .sequence .local { width: calc(var(--col) * 1.7); margin-left: clamp(0px, calc(var(--col) * (var(--g) - 0.35)), calc(100% - var(--col) * 1.7)); }
   }
   .sequence li p { margin: 0.4rem 0 0; font-size: 0.9rem; line-height: 1.5; color: var(--encre-2); text-align: center; }

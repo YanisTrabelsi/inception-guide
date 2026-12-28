@@ -3,7 +3,7 @@ ordre: 2
 titre: Créer la machine virtuelle
 court: Machine virtuelle
 partie: Pour commencer
-resume: Installer Linux dans une machine virtuelle, configurer le compte utilisateur et ouvrir un terminal.
+resume: Installer Linux dans VirtualBox, configurer le compte utilisateur et ouvrir un terminal.
 ---
 
 ## Définition
@@ -12,7 +12,7 @@ Un **système d'exploitation** est le logiciel qui gère le matériel d'un ordin
 
 Linux s'installe ici dans une machine virtuelle, abrégée en **VM**. C'est un ordinateur complet, avec son écran, son disque et sa mémoire, mais simulé par un logiciel. Il s'affiche dans une fenêtre, et le système de ton ordinateur n'est pas modifié.
 
-Le logiciel qui réalise cette simulation s'appelle un **hyperviseur**.
+Le logiciel qui réalise cette simulation s'appelle un **hyperviseur**. **VirtualBox** en est un, gratuit. C'est celui qu'utilise ce guide.
 
 <Exigence page="5-6">
 Tout le projet doit être réalisé dans une machine virtuelle.
@@ -20,46 +20,53 @@ Tout le projet doit être réalisé dans une machine virtuelle.
 
 ## Prérequis
 
-**Un hyperviseur.** Deux hyperviseurs gratuits conviennent au projet :
-
-| Ton ordinateur | Hyperviseur conseillé |
-| --- | --- |
-| Windows, Linux, ou Mac avec processeur Intel | [VirtualBox](https://www.virtualbox.org/) |
-| Mac avec puce Apple (M1 ou plus récent) | [UTM](https://mac.getutm.app/), ou une version récente de VirtualBox |
-
-Sur un poste de 42, utilise celui qui est déjà installé.
+**VirtualBox.** Télécharge la dernière version depuis la [page officielle](https://www.virtualbox.org/wiki/Downloads), puis installe-la. Si VirtualBox est déjà présent sur ton poste de 42, cette étape est inutile.
 
 **L'image d'installation de Debian.** Linux existe en plusieurs variantes, appelées **distributions**. Ce guide utilise **Debian**, réputée pour sa stabilité. Elle s'installe à partir d'un fichier `.iso`, qui contient le programme d'installation.
 
-Télécharge l'image « netinst » sur [debian.org](https://www.debian.org/distrib/netinst). Deux versions existent, selon le processeur de ton ordinateur :
+Télécharge l'image « netinst » sur [debian.org](https://www.debian.org/distrib/netinst).
 
-- `amd64` pour un processeur Intel ou AMD, donc la plupart des PC ;
-- `arm64` pour un Mac avec puce Apple.
+Les deux fichiers à télécharger dépendent de ton ordinateur :
+
+| Ton ordinateur | Version de VirtualBox | Image Debian |
+| --- | --- | --- |
+| Windows, avec processeur Intel ou AMD | Windows hosts | `amd64` |
+| Linux, avec processeur Intel ou AMD | Linux distributions | `amd64` |
+| Mac avec processeur Intel | macOS / Intel hosts | `amd64` |
+| Mac avec puce Apple (M1 ou plus récent) | macOS / Apple Silicon hosts | `arm64` |
+
+<Piege>
+Sur un Mac avec puce Apple, VirtualBox n'exécute que des systèmes `arm64`. Une machine créée avec le fichier `amd64` ne fonctionne pas.
+</Piege>
 
 <Choix>
-Le sujet n'impose ni l'hyperviseur, ni la distribution de la machine virtuelle. Tous les exemples de ce guide ont été testés sur Debian.
+Le sujet exige une machine virtuelle, sans imposer d'hyperviseur ni de distribution. Ce guide s'appuie sur VirtualBox, le plus utilisé à 42 : les paramètres de la machine sont décrits pour ce logiciel uniquement.
 </Choix>
 
 ## Créer la machine
 
-Ouvre l'hyperviseur et crée une nouvelle machine. Les écrans varient selon la version, mais les paramètres demandés sont les mêmes :
+Ouvre VirtualBox et clique sur **New** (« Nouvelle »). Un assistant demande les paramètres de la machine. Ses intitulés peuvent s'afficher en anglais, même sur un ordinateur configuré en français, et varient légèrement selon la version :
 
-| Réglage | Valeur conseillée | Pourquoi |
+| Paramètre | Valeur | Rôle |
 | --- | --- | --- |
-| Nom | `inception` | Identifie la machine dans l'hyperviseur. |
-| Image ISO | Le fichier Debian téléchargé | La machine démarre dessus pour lancer l'installation. |
-| Type | Linux, Debian 64 bits | Permet à l'hyperviseur d'appliquer les paramètres adaptés. |
-| Mémoire | 4 Go (2 Go au minimum) | La mémoire disponible pour les programmes en cours d'exécution. |
-| Processeurs | 2 | Suffisant pour ce projet. |
-| Disque | 30 Go, alloués dynamiquement | L'espace de stockage. Seule la place réellement utilisée est occupée sur ton ordinateur. |
+| VM Name | inception | Identifie la machine dans VirtualBox. |
+| VM Folder | Valeur proposée | L'emplacement des fichiers de la machine. Vérifie que l'espace disponible est suffisant. |
+| ISO Image | Le fichier Debian téléchargé | La machine démarre dessus pour lancer l'installation. |
+| OS, OS Distribution, OS Version | Linux, Debian, version 64 bits | Permet à VirtualBox d'appliquer les paramètres adaptés. Ces champs sont en général remplis automatiquement. |
+| Proceed with Unattended Installation | **Décoché** | Désactive l'installation automatique. Cette option n'est pas disponible sur un Mac avec puce Apple. |
+| Base Memory | 4096 MB (2048 au minimum) | La mémoire disponible pour les programmes en cours d'exécution. |
+| Number of CPUs | 2 | Le nombre de processeurs. Ne dépasse pas la moitié de ceux de ton ordinateur. |
+| Disk Size | 30 GB | L'espace de stockage. Seule la place réellement utilisée est occupée sur ton ordinateur. |
+
+Conserve les valeurs proposées pour les autres paramètres, puis valide avec **Finish**.
 
 <Piege>
-Si l'assistant propose une installation automatique (« unattended »), désactive-la. Elle choisit elle-même le nom d'utilisateur et ne présente pas certains écrans nécessaires au projet.
+L'installation automatique définit un mot de passe root, alors que ce guide suppose qu'il n'y en a pas. Dans les versions plus anciennes de VirtualBox, l'option s'appelle « Skip Unattended Installation » : elle doit au contraire être **cochée**.
 </Piege>
 
 ## Installer Debian
 
-Démarre la machine. Un menu s'affiche : choisis **Graphical install**. Le tableau présente les écrans à renseigner. Pour les autres, conserve la valeur proposée.
+Sélectionne la machine dans la liste, puis clique sur **Start** (« Démarrer »). Un menu s'affiche : choisis **Graphical install**. Le tableau présente les écrans à renseigner. Pour les autres, conserve la valeur proposée.
 
 | Écran | Réponse | Pourquoi |
 | --- | --- | --- |
@@ -77,13 +84,31 @@ Démarre la machine. Un menu s'affiche : choisis **Graphical install**. Le table
 
 L'installation prend quelques minutes, puis la machine redémarre.
 
+Si le clavier ou la souris reste bloqué dans la fenêtre de la machine, appuie sur la touche Ctrl de droite, ou sur la touche Commande de gauche sur un Mac.
+
 <Piege>
-Si la machine relance l'installation au lieu de démarrer Debian, elle démarre encore sur le fichier ISO. Éteins-la, retire ce fichier dans les paramètres de stockage, puis redémarre-la.
+Si la machine ne démarre pas et que le message mentionne `VT-x` ou `AMD-V`, la virtualisation est désactivée sur ton ordinateur. Active-la dans le BIOS (ou UEFI), le menu de configuration accessible à l'allumage de l'ordinateur. Ce cas ne concerne que les processeurs Intel et AMD.
+</Piege>
+
+<Piege>
+Si la machine relance l'installation au lieu de démarrer Debian, elle démarre encore sur le fichier ISO. Éteins-la, retire ce fichier du lecteur dans **Settings > Storage** (« Configuration > Stockage »), puis redémarre-la.
 </Piege>
 
 <Piege>
 Si un mot de passe root a été défini pendant l'installation, ton compte n'a pas les droits d'administration. Le message `wil n'est pas dans le fichier sudoers` s'affiche alors. Si la machine est vide, recommence l'installation. Sinon, la page [sudo du wiki Debian](https://wiki.debian.org/sudo) décrit la procédure pour ajouter ces droits.
 </Piege>
+
+## Modifier les paramètres de la machine
+
+Les paramètres choisis à la création peuvent être modifiés. Éteins la machine, sélectionne-la dans la liste de VirtualBox, puis ouvre **Settings** (« Configuration »). Trois sections concernent le projet :
+
+| Section | Contenu | Utilisation dans le projet |
+| --- | --- | --- |
+| System (« Système ») | Mémoire et processeurs | Augmenter **Base Memory** ou **Number of CPUs** si la machine est lente. |
+| Storage (« Stockage ») | Disque et fichier ISO | Retirer le fichier ISO une fois Debian installé. |
+| Network (« Réseau ») | Connexion de la machine au réseau | Conserver **NAT**, la valeur par défaut, qui donne accès à Internet. |
+
+Si un paramètre n'apparaît pas, passe du niveau **Basic** au niveau **Expert** dans cette fenêtre.
 
 ## Ouvrir le terminal
 
@@ -113,16 +138,16 @@ Dans un terminal, les raccourcis sont Ctrl + Maj + C pour copier et Ctrl + Maj +
 </Faire>
 
 <Pratique>
-**Crée un instantané.** Un instantané (*snapshot*) enregistre l'état complet de la machine à un moment donné. En cas de mauvaise manipulation, il permet de revenir à cet état. L'hyperviseur propose cette fonction dans son menu.
+**Crée un instantané.** Un instantané (*snapshot*) enregistre l'état complet de la machine à un moment donné. En cas de mauvaise manipulation, il permet de revenir à cet état. Dans la fenêtre de la machine, utilise le menu **Machine > Take Snapshot** (« Prendre un instantané »).
 </Pratique>
 
 ## À retenir
 
-- Une machine virtuelle est un ordinateur simulé par un hyperviseur. Tout le projet y est réalisé.
+- Une machine virtuelle est un ordinateur simulé par un hyperviseur, ici VirtualBox. Tout le projet y est réalisé.
 - Le compte utilisateur porte ton login 42 et dispose des droits d'administration.
 - Le terminal permet de saisir des commandes. Le `$` des exemples n'en fait pas partie.
 
 ## Pour aller plus loin
 
 - [Guide d'installation de Debian](https://www.debian.org/releases/stable/installmanual)
-- [Manuel de VirtualBox](https://www.virtualbox.org/wiki/Documentation) et [documentation d'UTM](https://docs.getutm.app/)
+- [Manuel de VirtualBox](https://www.virtualbox.org/wiki/Documentation), en anglais
