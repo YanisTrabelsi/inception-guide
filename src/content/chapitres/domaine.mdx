@@ -76,7 +76,15 @@ Par défaut, VirtualBox connecte la machine en mode **NAT** : elle accède à In
   ]}
 />
 
-Ouvre **Settings > Network > Port Forwarding** (« Redirection de ports »), puis ajoute cette règle :
+Dans la fenêtre principale de VirtualBox, sélectionne la machine, puis ouvre **Settings** (« Configuration ») :
+
+<Capture nom="virtualbox-expert" alt="Section Network des paramètres de la machine, au niveau Expert" reperes={[
+  { zone: [64, 31, 118, 32], cote: 'droite', texte: "Passe au niveau **Expert** : le bouton de redirection n'apparaît pas au niveau **Basic**." },
+  { zone: [11, 272, 150, 36], cote: 'droite', texte: "Ouvre la section **Network** (« Réseau »)." },
+  { zone: [374, 353, 100, 25], cote: 'droite', texte: "Clique sur **Port Forwarding** (« Redirection de ports »)." },
+]} />
+
+Ajoute ensuite cette règle :
 
 | Champ | Valeur | Rôle |
 | --- | --- | --- |
@@ -88,6 +96,13 @@ Ouvre **Settings > Network > Port Forwarding** (« Redirection de ports »), pui
 | Guest Port | 443 | Le port de la machine virtuelle. |
 
 Dans VirtualBox, *host* désigne ton ordinateur et *guest* la machine virtuelle.
+
+<Capture nom="virtualbox-redirection" alt="Fenêtre des règles de redirection de ports, avec la règle https" reperes={[
+  { zone: [567, 33, 21, 20], texte: "Ce bouton ajoute une ligne. Double-clique sur une case pour la remplir." },
+  { zone: [206, 54, 61, 27], cote: 'bas', texte: "**Host Port** : 443." },
+  { zone: [366, 54, 196, 27], cote: 'bas', texte: "**Guest Port** : 443." },
+  { zone: [423, 272, 80, 25], texte: "Valide avec **OK**, puis encore avec **OK** dans la fenêtre des paramètres." },
+]} />
 
 Ouvre ensuite le Bloc-notes en tant qu'administrateur et ajoute cette ligne au fichier `C:\Windows\System32\drivers\etc\hosts` :
 
@@ -101,9 +116,14 @@ Sur ces systèmes, les ports inférieurs à 1024 sont réservés à l'administra
 
 Le mode pont évite cette redirection : la machine virtuelle reçoit sa propre adresse IP sur ton réseau.
 
-1. Dans **Settings > Network**, choisis **Bridged Adapter** (« Accès par pont ») pour le champ **Attached to**.
+1. Éteins la machine et ouvre **Settings > Network** (« Configuration > Réseau »). Choisis **Bridged Adapter** (« Accès par pont ») pour le champ **Attached to**, comme sur la capture ci-dessous.
 2. Démarre la machine et affiche ses adresses avec `hostname -I`. Celles qui commencent par `172.` sont en général celles des réseaux Docker : utilise l'autre.
 3. Sur ton ordinateur, ajoute cette adresse et le nom du site au fichier `/etc/hosts`, par exemple `192.168.1.20 wil.42.fr`.
+
+<Capture nom="virtualbox-pont" alt="Section Network des paramètres de la machine, en mode pont" reperes={[
+  { zone: [374, 169, 210, 25], cote: 'droite', texte: "**Attached to** : **Bridged Adapter**." },
+  { zone: [374, 200, 437, 25], cote: 'droite', texte: "**Name** : la connexion utilisée par ton ordinateur, en Wi-Fi ou par câble. Son nom est propre à chaque ordinateur." },
+]} />
 
 <Piege>
 En mode pont, l'adresse est attribuée par ton réseau et peut changer. Si le site ne répond plus, vérifie-la avec `hostname -I` et corrige `/etc/hosts`.

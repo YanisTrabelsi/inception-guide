@@ -56,6 +56,7 @@ BASE_PATH=/<depot> npm run preview
 | --- | --- |
 | `src/content/chapitres/` | Les chapitres, en MDX. L'ordre de lecture est dans leur en-tête (`ordre`) |
 | `src/examples/` | L'infrastructure de référence, affichée telle quelle dans les chapitres |
+| `src/assets/captures/` | Les captures d'écran affichées dans les chapitres |
 | `src/data/` | Exigences du sujet (checklist), glossaire, explication des commandes, parties du menu |
 | `src/components/` | Notes, fichiers annotés, recherche ; `schemas/` pour les schémas interactifs |
 | `src/layouts/Coque.astro` | En-tête, navigation, thème |
@@ -72,8 +73,16 @@ Ces composants sont disponibles sans import :
 - `<Approfondir titre="…">` : un détail replié, facultatif à la première lecture.
 - `<Fichier chemin="…" notes={[['3-5', '…']]} />` : un fichier de `src/examples`, avec des notes liées à ses lignes. Si le fichier change, relis les numéros de lignes.
 - `<Sequence acteurs={[…]} etapes={[…]} />` : un diagramme d'échanges.
+- `<Capture nom="…" alt="…" reperes={[{ zone: [x, y, largeur, hauteur], texte: '…' }]} />` : une capture de `src/assets/captures` (WebP sans perte, recadrée sur l'utile), avec des repères numérotés. Les zones sont en pixels de l'image ; `cote` place le numéro (`gauche`, `droite`, `haut`, `bas`, `dedans`).
 
 Un lien interne commence par `/` (`/nginx/#le-certificat`) : le chemin de base est ajouté tout seul. Écris les exemples avec le login `wil`, que le site remplace par celui du lecteur.
+
+### Refaire les captures
+
+Les écrans se photographient dans des machines temporaires, sans rien installer sur l'ordinateur :
+
+- **Installateur Debian et Firefox** : une VM QEMU, dont l'écran s'enregistre avec la commande QMP `screendump`.
+- **VirtualBox** : son interface s'ouvre dans une VM Debian `amd64`, sur un écran virtuel (Xvfb et openbox). Elle permet de créer et de configurer une machine, mais pas de la démarrer. Si elle plante au deuxième lancement, supprime `~/.config/VirtualBox` dans cette VM.
 
 ### Rester accessible aux débutants
 
@@ -93,7 +102,7 @@ Pour ajouter un terme ou une commande, complète ces fichiers.
 
 ## Les exemples
 
-`src/examples` est un projet complet, construit et lancé en décembre 2026 dans une VM Debian 13 (Docker 29.10, Compose 5.8). Les versions stables de Debian et d'Alpine évoluent : vérifie l'avant-dernière avant de mettre à jour le chapitre « Construire une image avec un Dockerfile ».
+`src/examples` est un projet complet, construit et lancé en décembre 2026 dans une VM Debian 13 (Docker 29.10, Compose 5.8). Les captures viennent de VirtualBox 7.2.24, de l'installateur de Debian 13.8 et de Firefox ESR 153, en décembre 2026. Les versions stables de Debian et d'Alpine évoluent : vérifie l'avant-dernière avant de mettre à jour le chapitre « Construire une image avec un Dockerfile ».
 
 ## Sujet
 

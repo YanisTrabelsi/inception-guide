@@ -1,10 +1,12 @@
-// Vérifie que chaque lien interne de dist/ mène à une page et à une ancre existantes.
+// Vérifie que chaque lien interne de dist/ mène à une page (et à une ancre) ou à un fichier existants.
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 
 const racine = new URL('../dist/', import.meta.url).pathname;
 const base = (process.env.BASE_PATH || '/').replace(/\/?$/, '/');
-const fichiers = (await readdir(racine, { recursive: true })).filter((f) => f.endsWith('.html'));
+const tous = await readdir(racine, { recursive: true });
+const fichiers = tous.filter((f) => f.endsWith('.html'));
+const autres = new Set(tous.filter((f) => /\.\w+$/.test(f) && !f.endsWith('.html')).map((f) => base + f));
 
 const pages = new Map();
 for (const f of fichiers) {
@@ -22,6 +24,7 @@ for (const [page, { liens }] of pages) {
     if (/^(https?|mailto):/.test(href)) continue;
     total++;
     const url = new URL(href, `http://x${page}`);
+    if (autres.has(decodeURIComponent(url.pathname))) continue;
     const cible = pages.get(decodeURIComponent(url.pathname));
     const ancre = decodeURIComponent(url.hash.slice(1));
     if (!cible) erreurs.push(`${page} : page absente, ${href}`);

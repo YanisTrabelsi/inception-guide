@@ -45,7 +45,14 @@ Le sujet exige une machine virtuelle, sans imposer d'hyperviseur ni de distribut
 
 ## Créer la machine
 
-Ouvre VirtualBox et clique sur **New** (« Nouvelle »). Un assistant demande les paramètres de la machine. Ses intitulés peuvent s'afficher en anglais, même sur un ordinateur configuré en français, et varient légèrement selon la version :
+Ouvre VirtualBox. Au premier lancement, choisis le mode d'affichage, puis crée une machine. Les captures de ce chapitre proviennent de VirtualBox 7.2 sous Linux : l'apparence diffère légèrement sous Windows et macOS. Un clic sur une capture l'agrandit.
+
+<Capture nom="virtualbox-accueil" alt="Fenêtre principale de VirtualBox au premier lancement" reperes={[
+  { zone: [791, 405, 200, 25], texte: "**Basic Mode** masque les options avancées. La question n'est posée qu'une fois." },
+  { zone: [48, 42, 40, 57], texte: "**New** (« Nouvelle ») ouvre l'assistant de création." },
+]} />
+
+L'assistant demande les paramètres de la machine. Ses intitulés peuvent s'afficher en anglais, même sur un ordinateur configuré en français, et varient légèrement selon la version :
 
 | Paramètre | Valeur | Rôle |
 | --- | --- | --- |
@@ -53,12 +60,25 @@ Ouvre VirtualBox et clique sur **New** (« Nouvelle »). Un assistant demande le
 | VM Folder | Valeur proposée | L'emplacement des fichiers de la machine. Vérifie que l'espace disponible est suffisant. |
 | ISO Image | Le fichier Debian téléchargé | La machine démarre dessus pour lancer l'installation. |
 | OS, OS Distribution, OS Version | Linux, Debian, version 64 bits | Permet à VirtualBox d'appliquer les paramètres adaptés. Ces champs sont en général remplis automatiquement. |
-| Proceed with Unattended Installation | **Décoché** | Désactive l'installation automatique. Cette option n'est pas disponible sur un Mac avec puce Apple. |
+| Proceed with Unattended Installation | **Décoché** | Désactive l'installation automatique. La case est cochée par défaut. Cette option n'est pas disponible sur un Mac avec puce Apple. |
 | Base Memory | 4096 MB (2048 au minimum) | La mémoire disponible pour les programmes en cours d'exécution. |
 | Number of CPUs | 2 | Le nombre de processeurs. Ne dépasse pas la moitié de ceux de ton ordinateur. |
 | Disk Size | 30 GB | L'espace de stockage. Seule la place réellement utilisée est occupée sur ton ordinateur. |
 
-Conserve les valeurs proposées pour les autres paramètres, puis valide avec **Finish**.
+<Capture nom="virtualbox-nom" alt="Première page de l'assistant de création : nom, fichier ISO et système" reperes={[
+  { zone: [243, 91, 550, 25], cote: 'bas', texte: "**VM Name** : le nom de la machine." },
+  { zone: [772, 153, 21, 25], cote: 'gauche', texte: "**ISO Image** : clique sur la flèche, puis sur **Other…** pour choisir le fichier Debian téléchargé." },
+  { zone: [242, 309, 232, 21], texte: "**Proceed with Unattended Installation** : la case doit être vide." },
+  { zone: [627, 397, 80, 25], texte: "**Next** passe à la page suivante." },
+]} />
+
+<Capture nom="virtualbox-materiel" alt="Deuxième page de l'assistant de création : mémoire, processeurs et disque" reperes={[
+  { zone: [709, 109, 84, 24], cote: 'haut', texte: "**Base Memory** : la mémoire. Reste dans la partie verte de la barre." },
+  { zone: [752, 158, 41, 24], texte: "**Number of CPUs** : le nombre de processeurs." },
+  { zone: [714, 206, 79, 25], cote: 'bas', texte: "**Disk Size** : la taille du disque." },
+]} />
+
+Conserve les valeurs proposées pour les autres paramètres. La dernière page résume les choix : valide avec **Finish**.
 
 <Piege>
 L'installation automatique définit un mot de passe root, alors que ce guide suppose qu'il n'y en a pas. Dans les versions plus anciennes de VirtualBox, l'option s'appelle « Skip Unattended Installation » : elle doit au contraire être **cochée**.
@@ -66,7 +86,22 @@ L'installation automatique définit un mot de passe root, alors que ce guide sup
 
 ## Installer Debian
 
-Sélectionne la machine dans la liste, puis clique sur **Start** (« Démarrer »). Un menu s'affiche : choisis **Graphical install**. Le tableau présente les écrans à renseigner. Pour les autres, conserve la valeur proposée.
+La machine figure maintenant dans la fenêtre principale de VirtualBox.
+
+<Capture nom="virtualbox-demarrer" alt="Fenêtre principale de VirtualBox avec la machine inception" reperes={[
+  { zone: [50, 104, 212, 58], texte: "Sélectionne la machine dans la liste." },
+  { zone: [262, 44, 40, 56], cote: 'gauche', texte: "**Start** (« Démarrer ») allume la machine." },
+]} />
+
+Un menu s'affiche au démarrage :
+
+<Capture nom="debian-menu" alt="Menu de démarrage de l'installation de Debian" reperes={[
+  { zone: [130, 97, 381, 11], texte: "Sélectionne **Graphical install** avec les flèches du clavier, puis appuie sur Entrée." },
+]} />
+
+Appuie sur une touche avant la fin du compte à rebours. Sinon, une installation guidée par la voix démarre : dans ce cas, redémarre la machine. Sur un Mac avec puce Apple, le menu a une autre apparence et la ligne **Install** est sélectionnée au départ.
+
+Le tableau présente les écrans à renseigner. Pour les autres, conserve la valeur proposée.
 
 | Écran | Réponse | Pourquoi |
 | --- | --- | --- |
@@ -76,11 +111,32 @@ Sélectionne la machine dans la liste, puis clique sur **Start** (« Démarrer �
 | Mot de passe du superutilisateur (« root ») | **Laisser vide**, deux fois | Il s'agit du compte administrateur. Sans mot de passe, Debian attribue les droits d'administration à ton propre compte, ce que le guide suppose. |
 | Identifiant du compte | **Ton login 42** | Le sujet impose un dossier de données qui porte ce nom. |
 | Mot de passe du compte | Au choix | Il est demandé à la connexion et pour les commandes d'administration. |
-| Partitionnement des disques | Assisté, utiliser un disque entier, tout dans une seule partition | Il s'agit du disque simulé, et non de celui de ton ordinateur. Confirme l'écriture des changements. |
+| Partitionnement des disques | Assisté, utiliser un disque entier, tout dans une seule partition | Il s'agit du disque simulé, et non de celui de ton ordinateur. Au dernier écran, choisis **Oui** : la réponse proposée est « Non ». |
 | Miroir de l'archive Debian | Un miroir de ton pays | Le site depuis lequel les logiciels sont téléchargés. |
 | Mandataire HTTP | Laisser vide | Nécessaire uniquement sur certains réseaux d'entreprise. |
 | Sélection des logiciels | Environnement de bureau, **Xfce**, utilitaires usuels du système. GNOME décoché. | Xfce est un environnement léger, fourni avec un navigateur. |
 | Programme de démarrage GRUB | Oui, sur le disque proposé | Il est nécessaire au démarrage. Si l'écran n'apparaît pas, il est installé automatiquement. |
+
+Trois écrans demandent une attention particulière. Le premier concerne le mot de passe root :
+
+<Capture nom="debian-root" alt="Écran de l'installateur Debian qui demande le mot de passe du superutilisateur" reperes={[
+  { zone: [20, 231, 984, 23], cote: 'dedans', texte: "Laisse ce champ vide." },
+  { zone: [20, 334, 984, 23], cote: 'dedans', texte: "Laisse aussi la confirmation vide, puis clique sur **Continuer**." },
+]} />
+
+Le deuxième termine le partitionnement :
+
+<Capture nom="debian-disque" alt="Écran de l'installateur Debian qui demande de confirmer l'écriture sur le disque" reperes={[
+  { zone: [22, 242, 48, 21], texte: "Choisis **Oui**, puis clique sur **Continuer**. Avec « Non », l'installation revient à l'étape précédente." },
+]} />
+
+Le troisième porte sur les logiciels à installer :
+
+<Capture nom="debian-logiciels" alt="Écran de l'installateur Debian qui liste les logiciels à installer" reperes={[
+  { zone: [25, 116, 254, 14], cote: 'droite', texte: "Coche « environnement de bureau Debian »." },
+  { zone: [25, 162, 72, 14], cote: 'droite', texte: "Coche « Xfce ». Les autres bureaux, dont GNOME, doivent rester décochés." },
+  { zone: [25, 369, 220, 14], cote: 'droite', texte: "Coche « utilitaires usuels du système »." },
+]} />
 
 L'installation prend quelques minutes, puis la machine redémarre.
 
@@ -91,7 +147,7 @@ Si la machine ne démarre pas et que le message mentionne `VT-x` ou `AMD-V`, la 
 </Piege>
 
 <Piege>
-Si la machine relance l'installation au lieu de démarrer Debian, elle démarre encore sur le fichier ISO. Éteins-la, retire ce fichier du lecteur dans **Settings > Storage** (« Configuration > Stockage »), puis redémarre-la.
+Si la machine relance l'installation au lieu de démarrer Debian, elle démarre encore sur le fichier ISO. Éteins-la, [retire ce fichier du lecteur](#modifier-les-paramètres-de-la-machine), puis redémarre-la.
 </Piege>
 
 <Piege>
@@ -108,11 +164,26 @@ Les paramètres choisis à la création peuvent être modifiés. Éteins la mach
 | Storage (« Stockage ») | Disque et fichier ISO | Retirer le fichier ISO une fois Debian installé. |
 | Network (« Réseau ») | Connexion de la machine au réseau | Conserver **NAT**, la valeur par défaut, qui donne accès à Internet. |
 
-Si un paramètre n'apparaît pas, passe du niveau **Basic** au niveau **Expert** dans cette fenêtre.
+Si un paramètre n'apparaît pas, passe du niveau **Basic** au niveau **Expert** en haut de cette fenêtre.
+
+Pour retirer le fichier ISO :
+
+<Capture nom="virtualbox-iso" alt="Section Storage des paramètres de la machine, avec le menu du lecteur ouvert" reperes={[
+  { zone: [11, 192, 150, 36], cote: 'droite', texte: "Ouvre la section **Storage**." },
+  { zone: [226, 150, 255, 26], cote: 'droite', texte: "Sélectionne le fichier Debian." },
+  { zone: [799, 127, 22, 20], cote: 'haut', texte: "Clique sur l'icône en forme de disque." },
+  { zone: [800, 202, 268, 23], cote: 'bas', texte: "Choisis **Remove Disk From Virtual Drive**, puis valide avec **OK**." },
+]} />
 
 ## Ouvrir le terminal
 
-Connecte-toi avec ton login et ton mot de passe, puis ouvre l'application **Terminal** depuis le menu. Une fenêtre s'affiche, avec une ligne de cette forme :
+Connecte-toi avec ton login et ton mot de passe. Le bureau s'affiche.
+
+<Capture nom="debian-bureau" alt="Bas du bureau Xfce, avec la barre d'icônes" reperes={[
+  { zone: [259, 155, 42, 41], cote: 'haut', texte: "Cette icône, en bas de l'écran, ouvre le terminal." },
+]} />
+
+Une fenêtre s'ouvre, avec une ligne de cette forme :
 
 ```text
 wil@inception:~$
@@ -138,8 +209,13 @@ Dans un terminal, les raccourcis sont Ctrl + Maj + C pour copier et Ctrl + Maj +
 </Faire>
 
 <Pratique>
-**Crée un instantané.** Un instantané (*snapshot*) enregistre l'état complet de la machine à un moment donné. En cas de mauvaise manipulation, il permet de revenir à cet état. Dans la fenêtre de la machine, utilise le menu **Machine > Take Snapshot** (« Prendre un instantané »).
+**Crée un instantané.** Un instantané (*snapshot*) enregistre l'état complet de la machine à un moment donné. En cas de mauvaise manipulation, il permet de revenir à cet état. Les boutons se trouvent dans la fenêtre principale de VirtualBox.
 </Pratique>
+
+<Capture nom="virtualbox-instantane" alt="Onglet des instantanés dans la fenêtre principale de VirtualBox" reperes={[
+  { zone: [311, 104, 111, 35], cote: 'droite', texte: "Sélectionne la machine, puis ouvre l'onglet **Snapshots** (« Instantanés »), à droite de **Details**." },
+  { zone: [48, 44, 40, 56], texte: "**Take** enregistre l'état de la machine. **Restore** permet ensuite d'y revenir." },
+]} />
 
 ## À retenir
 

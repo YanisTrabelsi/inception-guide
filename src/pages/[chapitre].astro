@@ -10,6 +10,7 @@ import Tableau from '../components/mdx/Tableau.astro';
 import * as Notes from '../components/notes';
 import Fichier from '../components/Fichier.astro';
 import Sequence from '../components/Sequence.astro';
+import Capture from '../components/Capture.astro';
 import Approfondir from '../components/Approfondir.astro';
 import Termes from '../components/Termes.astro';
 
@@ -29,7 +30,7 @@ const sommaire = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const minutes = Math.max(1, Math.round((chapitre.body ?? '').split(/\s+/).length / 200));
 
 const components = {
-  h2: Titre2, h3: Titre3, a: Lien, pre: Bloc, table: Tableau, Fichier, Sequence, Approfondir, ...Notes,
+  h2: Titre2, h3: Titre3, a: Lien, pre: Bloc, table: Tableau, Fichier, Sequence, Capture, Approfondir, ...Notes,
 };
 ---
 

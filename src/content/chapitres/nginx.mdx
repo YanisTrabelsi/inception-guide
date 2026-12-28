@@ -201,7 +201,15 @@ docker compose -f srcs/docker-compose.yml up -d nginx
 Ouvre ensuite `https://wil.42.fr` dans le navigateur **de la machine virtuelle**.
 </Faire>
 
-Le navigateur affiche un avertissement, car le certificat est auto-signé. Dans Firefox, choisis « Avancé », puis « Accepter le risque et poursuivre » pour afficher le site.
+Le navigateur affiche un avertissement, car le certificat est auto-signé. Dans Firefox, deux clics suffisent pour afficher le site :
+
+<Capture nom="firefox-avance" alt="Avertissement de sécurité affiché par Firefox" reperes={[
+  { zone: [424, 172, 93, 32], texte: "Clique sur **Avancé**. Des explications s'affichent sous ce bouton." },
+]} />
+
+<Capture nom="firefox-continuer" alt="Explications affichées par Firefox après un clic sur Avancé" reperes={[
+  { zone: [24, 360, 213, 22], cote: 'droite', texte: "Descends en bas de la page, puis clique sur **Continuer vers wil.42.fr (risqué)**. Dans une version plus ancienne, ce bouton s'appelle « Accepter le risque et poursuivre »." },
+]} />
 
 La page de connexion se trouve à l'adresse `https://wil.42.fr/wp-admin`. Les noms des deux comptes sont définis dans `srcs/.env`, et leurs mots de passe dans `secrets/credentials.txt`. Connecte-toi avec chacun d'eux pour vérifier que leurs droits diffèrent.
 
