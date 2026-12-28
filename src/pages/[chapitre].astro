@@ -10,24 +10,26 @@ import Tableau from '../components/mdx/Tableau.astro';
 import * as Notes from '../components/notes';
 import Fichier from '../components/Fichier.astro';
 import Sequence from '../components/Sequence.astro';
+import Approfondir from '../components/Approfondir.astro';
+import Termes from '../components/Termes.astro';
 
 export async function getStaticPaths() {
   const tous = await tousLesChapitres();
   return tous.map((chapitre, i) => ({
     params: { chapitre: chapitre.id },
-    props: { chapitre, precedent: tous[i - 1], suivant: tous[i + 1] },
+    props: { chapitre, precedent: tous[i - 1], suivant: tous[i + 1], total: tous.length },
   }));
 }
 
-interface Props { chapitre: Chapitre; precedent?: Chapitre; suivant?: Chapitre }
-const { chapitre, precedent, suivant } = Astro.props;
+interface Props { chapitre: Chapitre; precedent?: Chapitre; suivant?: Chapitre; total: number }
+const { chapitre, precedent, suivant, total } = Astro.props;
 const { Content, headings } = await render(chapitre);
 const { titre, resume, ordre, partie } = chapitre.data;
 const sommaire = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const minutes = Math.max(1, Math.round((chapitre.body ?? '').split(/\s+/).length / 200));
 
 const components = {
-  h2: Titre2, h3: Titre3, a: Lien, pre: Bloc, table: Tableau, Fichier, Sequence, ...Notes,
+  h2: Titre2, h3: Titre3, a: Lien, pre: Bloc, table: Tableau, Fichier, Sequence, Approfondir, ...Notes,
 };
 ---
 
@@ -36,7 +38,7 @@ const components = {
     <main id="contenu" tabindex="-1">
       <article data-pagefind-body>
         <header>
-          <p class="fil" data-pagefind-ignore>{partie}, chapitre {ordre} sur 16. Environ {minutes} min de lecture.</p>
+          <p class="fil" data-pagefind-ignore>{partie}, chapitre {ordre} sur {total}. Environ {minutes} min de lecture.</p>
           <h1>{titre}</h1>
           <p class="resume">{resume}</p>
         </header>
@@ -44,7 +46,7 @@ const components = {
           <summary>Sur cette page</summary>
           <ul>{sommaire.filter((h) => h.depth === 2).map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
         </details>
-        <div class="prose"><Content components={components} /></div>
+        <div class="prose"><Termes chapitre={chapitre.id} ordre={ordre}><Content components={components} /></Termes></div>
       </article>
       <nav class="suite" aria-label="Chapitre précédent et suivant">
         {precedent && <a class="prec" href={lien(`/${precedent.id}/`)} rel="prev"><span>Précédent</span>{precedent.data.titre}</a>}

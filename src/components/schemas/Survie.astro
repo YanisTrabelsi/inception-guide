@@ -1,11 +1,11 @@
 ---
 import { enLigne } from '../../lib/texte';
-const COLONNES = ['Conteneur', "Couche d'écriture", 'Objet volume', '`/home/wil/data`'];
+const COLONNES = ['Conteneur', 'Fichiers hors volume', 'Volume', '`/home/wil/data`'];
 const ACTIONS: { cmd: string; etats: [string, string, string, string]; texte: string }[] = [
-  { cmd: 'docker compose restart', etats: ['garde', 'garde', 'garde', 'garde'], texte: "Le même conteneur redémarre. Rien n'est supprimé, même un fichier écrit hors volume." },
-  { cmd: 'docker compose down', etats: ['perd', 'perd', 'garde', 'garde'], texte: "Conteneurs et réseau disparaissent. Au prochain `up`, de nouveaux conteneurs remontent les mêmes volumes : le site revient intact." },
-  { cmd: 'docker compose down -v', etats: ['perd', 'perd', 'perd', 'garde'], texte: "Docker oublie les volumes nommés. Mais avec `device`, il se contente de démonter le dossier : les fichiers restent sur l'hôte, et le site revient au prochain `up`. Vérifié dans notre VM." },
-  { cmd: 'make fclean', etats: ['perd', 'perd', 'perd', 'perd'], texte: "Notre règle ajoute `sudo rm -rf` sur les deux dossiers. Là, la base et le site sont vraiment perdus : le prochain démarrage réinstalle tout." },
+  { cmd: 'docker compose restart', etats: ['garde', 'garde', 'garde', 'garde'], texte: "Le même conteneur redémarre. Rien n'est supprimé, même un fichier écrit en dehors du volume." },
+  { cmd: 'docker compose down', etats: ['perd', 'perd', 'garde', 'garde'], texte: "Conteneurs et réseau disparaissent. Au prochain `up`, de nouveaux conteneurs se branchent sur les mêmes volumes : le site revient intact." },
+  { cmd: 'docker compose down -v', etats: ['perd', 'perd', 'perd', 'garde'], texte: "Docker oublie les volumes. Mais avec `device`, il ne fait que débrancher le dossier : les fichiers restent sur l'hôte, et le site revient au prochain `up`. Vérifié dans notre machine virtuelle." },
+  { cmd: 'down -v, puis vider les dossiers', etats: ['perd', 'perd', 'perd', 'perd'], texte: "On efface aussi les deux dossiers de `/home/wil/data`. Là, la base et le site sont vraiment perdus : le prochain démarrage réinstalle tout." },
 ];
 const MOTS: Record<string, string> = { garde: 'conservé', perd: 'supprimé' };
 ---

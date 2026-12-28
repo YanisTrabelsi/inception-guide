@@ -1,0 +1,168 @@
+---
+ordre: 4
+titre: Comment fonctionne un site web
+court: Fonctionnement du web
+partie: Pour commencer
+resume: Ce qui se passe entre le moment où tu tapes une adresse et celui où la page s'affiche. Adresse IP, port, nom de domaine, HTTP, base de données et HTTPS.
+---
+
+Le projet consiste à installer un site web. Avant de l'installer, voyons comment un site répond à un visiteur. Chaque mot de ce chapitre reviendra.
+
+## Un client et un serveur
+
+Quand tu ouvres une page, deux programmes discutent :
+
+- le **client** demande quelque chose. C'est ton navigateur ;
+- le **serveur** attend les demandes et y répond.
+
+La demande s'appelle une **requête**, et ce qui revient une **réponse**.
+
+Le mot « serveur » désigne un **programme**. On l'emploie aussi pour la machine qui le fait tourner, mais dans ce guide ce sera toujours le programme. NGINX et MariaDB sont tous les deux des serveurs, installés dans la même machine virtuelle.
+
+Pour se comprendre, deux programmes doivent suivre les mêmes règles : qui parle en premier, sous quelle forme, comment on signale une erreur. Un ensemble de règles de ce genre s'appelle un **protocole**.
+
+## Trouver la bonne machine : l'adresse IP
+
+Sur un réseau, chaque machine a un numéro qui permet de la joindre, son **adresse IP**. Elle ressemble à ceci : `172.18.0.2`.
+
+Une adresse est particulière : `127.0.0.1`, aussi appelée **localhost**. Elle veut dire « moi-même ». Un programme qui appelle `127.0.0.1` parle à la machine sur laquelle il tourne, jamais à une autre.
+
+## Trouver le bon programme : le port
+
+Une machine peut faire tourner plusieurs serveurs. L'adresse IP est celle de l'immeuble : il faut encore le numéro de l'appartement. Ce numéro est le **port**, entre 1 et 65535.
+
+Un serveur choisit un port et attend dessus. On dit qu'il **écoute** sur ce port. Voici ceux du projet :
+
+| Port | Qui écoute |
+| --- | --- |
+| 443 | NGINX, pour les visiteurs |
+| 9000 | Le programme qui exécute WordPress |
+| 3306 | MariaDB |
+
+On écrit souvent les deux ensemble, séparés par deux-points : `127.0.0.1:3306` désigne le port 3306 de ma propre machine.
+
+## Trouver l'adresse : le nom de domaine
+
+Personne ne retient des adresses IP. On utilise des **noms de domaine**, comme `wil.42.fr`. Avant de se connecter, l'ordinateur doit traduire ce nom en adresse IP. Le système qui fait cette traduction sur Internet s'appelle le **DNS** : une sorte d'annuaire.
+
+## Demander une page : HTTP
+
+Le protocole du web s'appelle **HTTP**. Une requête HTTP est un petit texte qui dit : « donne-moi la page `/mon-article/` du site `wil.42.fr` ».
+
+La réponse commence par un **code** à trois chiffres, qui résume ce qui s'est passé :
+
+| Code | Sens |
+| --- | --- |
+| 200 | Tout va bien, voici la page. |
+| 301, 302 | La page est ailleurs, va voir là-bas. |
+| 403 | Interdit. |
+| 404 | Cette page n'existe pas. |
+| 500 | Le serveur a rencontré une erreur. |
+| 502, 504 | Un serveur intermédiaire n'arrive pas à joindre celui qui devait répondre. |
+
+Viennent ensuite des **en-têtes**, des lignes d'informations sur la réponse, puis la page elle-même.
+
+### Essaie : ton premier serveur
+
+Le langage Python, présent dans Debian, contient un petit serveur web. Il va te permettre de voir tout cela en vrai.
+
+<Faire>
+Prépare un dossier avec une page, puis lance le serveur sur le port 8000 :
+
+```sh
+mkdir -p ~/essai/web
+cd ~/essai/web
+echo '<h1>Bonjour</h1>' > index.html
+python3 -m http.server 8000
+```
+
+Le terminal reste bloqué : le serveur tourne au premier plan et attend. Laisse-le, et ouvre un **second** terminal pour jouer le rôle du client :
+
+```console
+$ curl http://localhost:8000
+<h1>Bonjour</h1>
+$ curl -I http://localhost:8000
+HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.13.5
+$ curl -I http://localhost:8000/absent.html
+HTTP/1.0 404 File not found
+```
+
+`curl` est un client web sans fenêtre : il affiche la réponse telle quelle. Avec `-I`, il ne montre que le code et les en-têtes. Tu en verras quelques-uns de plus qu'ici : seules les premières lignes comptent.
+
+Ouvre aussi `http://localhost:8000` dans Firefox. Regarde ensuite le premier terminal : le serveur a noté chaque visite. Ce sont ses logs. Arrête-le avec Ctrl + C.
+</Faire>
+
+Que se passe-t-il si tu appelles un port où personne n'écoute ?
+
+```console
+$ curl http://localhost:8001
+curl: (7) Failed to connect to localhost port 8001 after 0 ms: Could not connect to server
+```
+
+Retiens ce message. Il veut toujours dire la même chose : la machine existe, mais aucun programme n'attend à cette porte.
+
+## Des pages toutes prêtes ou fabriquées à la demande
+
+Le fichier `index.html` de l'exemple existait déjà sur le disque. Le serveur n'a eu qu'à l'envoyer. On parle de **fichier statique**. Un site en contient plusieurs sortes :
+
+- le **HTML** décrit le contenu de la page ;
+- le **CSS** décrit son apparence : couleurs, tailles, positions ;
+- le **JavaScript** la rend interactive ;
+- les photos et les logos.
+
+Mais une page de blog change à chaque nouvel article ou commentaire. On ne peut pas la préparer à l'avance. Un programme la fabrique au moment où quelqu'un la demande : c'est une **page dynamique**.
+
+WordPress est un programme de ce type. Il est écrit dans un langage appelé **PHP**. Un fichier PHP n'est pas une page : c'est une recette, qu'un autre programme doit exécuter pour obtenir du HTML.
+
+## Ranger les informations : la base de données
+
+Où WordPress trouve-t-il le texte des articles ? Dans une **base de données** : un programme spécialisé qui range des informations dans des tableaux et les retrouve très vite. On appelle ces tableaux des **tables**.
+
+On lui parle dans un langage nommé **SQL**. Par exemple, « donne-moi le titre de tous les articles » s'écrit à peu près ainsi :
+
+```sql
+SELECT post_title FROM wp_posts;
+```
+
+MariaDB est un serveur de base de données. WordPress en est le client.
+
+## Se protéger des curieux : HTTPS
+
+Avec HTTP, tout circule en clair. Quelqu'un placé entre toi et le serveur peut lire les pages, et les mots de passe.
+
+**HTTPS** est la version protégée. Les échanges sont **chiffrés**, c'est-à-dire transformés pour être illisibles sans la bonne clé. Le protocole qui s'en charge s'appelle **TLS**, et le port habituel est le 443.
+
+C'est tout ce qu'il faut savoir pour l'instant. Le chapitre sur [NGINX](/nginx/#protéger-les-échanges-avec-tls) y revient en détail.
+
+## Le trajet complet
+
+Tu as maintenant tous les mots pour décrire ce que fera ton projet :
+
+<Sequence
+  acteurs={['Navigateur', 'NGINX', 'WordPress', 'MariaDB']}
+  etapes={[
+    { de: 0, texte: 'Traduit `wil.42.fr` en adresse IP' },
+    { de: 0, vers: 1, texte: 'Requête HTTPS, port 443' },
+    { de: 1, vers: 2, texte: 'Page dynamique : port 9000' },
+    { de: 2, vers: 3, texte: 'Requête SQL, port 3306' },
+    { de: 3, vers: 2, texte: "Le texte de l'article" },
+    { de: 2, vers: 1, texte: 'La page en HTML' },
+    { de: 1, vers: 0, texte: 'Réponse 200, chiffrée' },
+  ]}
+/>
+
+Pour un fichier statique, comme une photo, NGINX répond tout seul, sans déranger les deux autres.
+
+## À retenir
+
+- Un client envoie une requête, un serveur renvoie une réponse.
+- L'adresse IP désigne la machine, le port désigne le programme.
+- `127.0.0.1` veut toujours dire « moi-même ».
+- Un fichier statique existe déjà ; une page dynamique est fabriquée à la demande.
+- HTTPS, c'est HTTP protégé par TLS.
+
+## Pour aller plus loin
+
+- [Comment fonctionne le web](https://developer.mozilla.org/fr/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works), par Mozilla
+- [Codes de réponse HTTP](https://developer.mozilla.org/fr/docs/Web/HTTP/Reference/Status)

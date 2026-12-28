@@ -4,34 +4,36 @@ import Infra from '../components/schemas/Infra.astro';
 import Note from '../components/Note.astro';
 import { lien, parParties } from '../lib/chapitres';
 const parties = await parParties();
-const description = "Comprendre, construire et défendre le projet Inception de 42 : Docker, NGINX, WordPress, MariaDB, volumes, réseau et secrets.";
+const description = "Le projet Inception de 42 expliqué à partir de zéro : le terminal, Docker, puis la construction du site, étape par étape.";
 ---
-<Coque titre="Guide Inception : de la VM vide à la soutenance" description={description} ordre={0}>
+<Coque titre="Guide Inception : le projet expliqué en partant de zéro" description={description} ordre={0}>
   <main id="contenu" tabindex="-1">
     <div class="colonne">
-      <h1>Inception, de la VM vide à la soutenance</h1>
+      <h1>Inception, en partant de zéro</h1>
       <p class="chapeau">
-        Trois conteneurs, deux volumes, un réseau, un seul port ouvert. Ce guide explique chaque pièce
-        jusqu’à ce que tu puisses la reconstruire et la défendre sans notes.
+        Tu n’as jamais utilisé Docker, et tu connais à peine Linux ? Ce guide est fait pour toi.
+        Chaque mot est expliqué avant d’être utilisé, chaque commande est décodée, et tu construis
+        le projet pas à pas jusqu’à pouvoir le défendre sans notes.
       </p>
       <p class="depart"><a class="principal" href={lien('/introduction/')}>Commencer par l’introduction</a> <a href={lien('/soutenance/')}>Vérifier un projet terminé</a></p>
-      <Infra legende="D'après le schéma du sujet (p. 8). Dans l'onglet « Suivre une requête », avance étape par étape du navigateur à la base de données." />
+      <Infra niveau="simple" legende="Ce que tu vas construire. Clique sur chaque élément, ou suis le trajet d'une demande étape par étape." />
 
       <section>
         <h2>Lire ce guide</h2>
-        <p>Chaque affirmation dit d’où elle vient. Tu sauras toujours ce que le sujet impose et ce qui reste ton choix.</p>
+        <p>Lis les chapitres dans l’ordre : chacun n’utilise que des mots déjà vus. Les encadrés disent toujours de quoi il s’agit.</p>
         <div class="cles">
-          <Note genre="exigence" page="7">Une contrainte du sujet v1.5, avec sa page. Non négociable.</Note>
+          <Note genre="faire">Une étape à réaliser maintenant, sur ta machine.</Note>
+          <Note genre="exigence" page="7">Une règle du sujet v1.5, avec sa page. Non négociable.</Note>
           <Note genre="choix">Une solution parmi d’autres. À toi de la garder ou de la remplacer, et de savoir pourquoi.</Note>
-          <Note genre="pratique">Recommandé par les documentations officielles, mais pas exigé par le sujet.</Note>
-          <Note genre="comprendre">Un détour pour comprendre le mécanisme, utile en soutenance.</Note>
-          <Note genre="piege">Un piège classique, avec son symptôme.</Note>
+          <Note genre="pratique">Une bonne habitude, que le sujet n’exige pas.</Note>
+          <Note genre="comprendre">Un détour pour comprendre, utile le jour de l’évaluation.</Note>
+          <Note genre="piege">Un piège classique, et la façon d’en sortir.</Note>
           <Note genre="verifier">La commande qui prouve que ça marche, et ce qu’elle doit afficher.</Note>
         </div>
       </section>
 
       <section>
-        <h2>Les seize chapitres</h2>
+        <h2>Les {parties.flatMap((p) => p.chapitres).length} chapitres</h2>
         {parties.map((p) => (
           <div class="partie">
             <h3>{p.nom}</h3>

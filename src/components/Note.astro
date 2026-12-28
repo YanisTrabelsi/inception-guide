@@ -1,6 +1,6 @@
 ---
 interface Props {
-  genre: 'exigence' | 'choix' | 'pratique' | 'comprendre' | 'piege' | 'verifier';
+  genre: 'exigence' | 'choix' | 'pratique' | 'comprendre' | 'piege' | 'verifier' | 'faire';
   /** Page du sujet v1.5 (numérotation imprimée) */
   page?: string | number;
 }
@@ -11,6 +11,7 @@ const LIBELLES = {
   comprendre: 'Pour comprendre',
   piege: 'Erreur fréquente',
   verifier: 'Vérifier',
+  faire: 'À faire',
 };
 const { genre, page } = Astro.props;
 ---
@@ -40,7 +41,12 @@ const { genre, page } = Astro.props;
   .note--pratique { --teinte: var(--pratique); }
   .note--piege { --teinte: var(--piege); }
   .note--verifier { --teinte: var(--accent); }
-  .note--exigence + .note, .note + .note--exigence { margin-top: 1.9rem !important; }
+  .note--faire {
+    --teinte: var(--accent); background: var(--accent-doux); border-color: transparent;
+    padding: 1.2rem 1.25rem; border-radius: 6px;
+    grid-template-columns: minmax(0, 1fr); gap: 0.6rem; /* toute la largeur : le code doit tenir */
+  }
+  .note--exigence + .note, .note + .note--exigence, .note--faire + .note, .note + .note--faire { margin-top: 1.9rem !important; }
   @media (max-width: 40rem) {
     .note { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
     .note__libelle span { display: inline; margin-left: 0.6rem; }

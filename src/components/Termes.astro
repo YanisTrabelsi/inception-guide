@@ -1,0 +1,61 @@
+---
+/** Enveloppe le texte d'un chapitre : les termes déjà expliqués ailleurs y deviennent cliquables. */
+import { annoter, ancreDe } from '../lib/termes';
+import { lien, tousLesChapitres } from '../lib/chapitres';
+import { enLigne } from '../lib/texte';
+interface Props { chapitre: string; ordre: number }
+const { chapitre, ordre } = Astro.props;
+const rang = new Map((await tousLesChapitres()).map((c) => [c.id, c.data.ordre]));
+const page = (chemin: string) => chemin.split('/')[1];
+const { html, termes } = annoter(await Astro.slots.render('default'), (t) => {
+  const r = rang.get(page(t.lien));
+  if (r === undefined) throw new Error(`Glossaire : chapitre inconnu pour « ${t.terme} » (${t.lien})`);
+  return page(t.lien) !== chapitre && r < ordre;
+});
+---
+<Fragment set:html={html} />
+{termes.map((t) => (
+  <div popover class="definition" id={`def-${ancreDe(t.terme)}`} data-pagefind-ignore>
+    <p class="definition__terme">{t.terme}</p>
+    <p set:html={enLigne(t.definition)} />
+    <a href={lien(t.lien)}>Relire l’explication</a>
+  </div>
+))}
+<style is:global>
+  .terme {
+    display: inline; border: 0; padding: 0; background: none; color: inherit; font: inherit; line-height: inherit; text-align: inherit; cursor: pointer;
+    text-decoration: underline dotted var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 0.22em;
+    user-select: text; -webkit-user-select: text;
+  }
+  .terme:hover { color: var(--accent); }
+  .definition {
+    position: fixed; inset: auto; width: min(22rem, calc(100vw - 2rem)); margin: 0; padding: 0.9rem 1.1rem 1rem;
+    border: 1px solid var(--filet-fort); border-radius: 7px; background: var(--fond); color: var(--encre);
+    font-size: 0.96875rem; line-height: 1.55; box-shadow: 0 8px 28px rgb(8 16 20 / 0.18);
+    opacity: 0; transition: opacity 0.14s, display 0.14s allow-discrete, overlay 0.14s allow-discrete;
+  }
+  .definition:popover-open { opacity: 1; }
+  @starting-style { .definition:popover-open { opacity: 0; } }
+  .definition p { margin: 0 0 0.45rem; }
+  .definition__terme { font-weight: 680; }
+  .definition a { font-size: 0.9375rem; }
+</style>
+<script>
+  // Sans ce script, la définition s'ouvre quand même, en haut de l'écran
+  const boutonDe = (d: HTMLElement) => document.querySelector<HTMLElement>(`[popovertarget="${d.id}"]`)!;
+  const placer = (d: HTMLElement) => {
+    const b = boutonDe(d).getClientRects()[0];
+    // Le mot est sorti de l'écran : la définition n'a plus rien à montrer
+    if (!b || b.bottom < 60 || b.top > innerHeight) return d.hidePopover();
+    const { offsetWidth: l, offsetHeight: h } = d;
+    d.style.left = `${Math.max(16, Math.min(b.left, innerWidth - l - 16))}px`;
+    d.style.top = `${b.bottom + 8 + h < innerHeight ? b.bottom + 8 : Math.max(8, b.top - h - 8)}px`;
+  };
+  const suivre = () => {
+    const d = document.querySelector<HTMLElement>('.definition:popover-open');
+    if (d) placer(d);
+  };
+  for (const d of document.querySelectorAll<HTMLElement>('.definition')) d.addEventListener('toggle', suivre);
+  addEventListener('scroll', suivre, { passive: true });
+  addEventListener('resize', suivre);
+</script>

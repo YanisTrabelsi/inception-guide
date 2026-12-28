@@ -11,9 +11,9 @@ interface Forme {
 }
 const formes: Forme[] = [
   {
-    id: 'exec', nom: 'Forme exec', code: 'CMD ["nginx", "-g", "daemon off;"]',
+    id: 'exec', nom: 'Avec crochets', code: 'CMD ["nginx", "-g", "daemon off;"]',
     arbre: [['1', 'nginx: master process', true], ['7', 'nginx: worker process', false]],
-    texte: "`docker stop` envoie le signal au PID 1, donc directement à NGINX. Il termine proprement et rend un code 0. Mesuré dans notre VM : **0,13 s**.",
+    texte: "`docker stop` envoie le signal au PID 1, donc directement à NGINX. Il termine proprement et rend un code 0. Mesuré dans notre machine virtuelle : **0,13 s**.",
     action: 'docker stop', bilan: 'Arrêt propre en 0,13 s, code 0.', secondes: 0.13, rythme: 'ralenti', duree: 2200,
     film: [
       { a: 0, li: 0, etat: 'signal', mot: 'SIGTERM' }, { a: 0.35, li: 1, etat: 'signal', mot: 'SIGTERM' },
@@ -21,9 +21,9 @@ const formes: Forme[] = [
     ],
   },
   {
-    id: 'shell', nom: 'Forme shell', code: 'CMD nginx -g "daemon off;"',
+    id: 'shell', nom: 'Sans crochets', code: 'CMD nginx -g "daemon off;"',
     arbre: [['1', '/bin/sh -c nginx -g "daemon off;"', false], ['7', 'nginx: master process', true], ['8', 'nginx: worker process', false]],
-    texte: "Le PID 1 est un shell, qui ne transmet pas le signal. NGINX n'est jamais prévenu. Après 10 secondes, Docker tue tout avec SIGKILL : code **137**, arrêt brutal.",
+    texte: "Le PID 1 est un shell, qui garde le signal pour lui. NGINX n'est jamais prévenu. Après 10 secondes, Docker arrête tout de force avec SIGKILL : code de sortie **137**.",
     action: 'docker stop', bilan: 'Après 10 s d’attente, tout est tué : code 137.', secondes: 10, rythme: 'accéléré', duree: 4500,
     film: [
       { a: 0, li: 0, etat: 'signal', mot: 'SIGTERM, sans effet' },
@@ -31,7 +31,7 @@ const formes: Forme[] = [
     ],
   },
   {
-    id: 'daemon', nom: 'Démon en arrière-plan', code: 'CMD ["nginx"]',
+    id: 'daemon', nom: 'En arrière-plan', code: 'CMD ["nginx"]',
     arbre: [['1', 'nginx (se termine tout de suite)', false]],
     texte: "Par défaut, NGINX se dédouble et le processus de départ se termine. Le PID 1 n'existe plus, donc le conteneur s'arrête. C'est ce que les bricolages du type `tail -f` essaient de masquer.",
     action: 'docker run', bilan: 'Plus de PID 1 : le conteneur s’arrête aussitôt.', duree: 1300,

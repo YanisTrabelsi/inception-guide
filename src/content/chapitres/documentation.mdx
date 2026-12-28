@@ -1,0 +1,138 @@
+---
+ordre: 18
+titre: Rédiger les documents demandés
+court: Documents à rendre
+partie: Terminer le projet
+resume: Trois fichiers font partie du projet, avec un contenu précis. Voici ce que chacun doit contenir, et comment envoyer le tout.
+---
+
+Le sujet demande trois documents, à la racine du projet. Leurs noms finissent par `.md` : ils sont écrits en **Markdown**, un format de texte simple. Un `#` au début d'une ligne fait un titre, un tiret fait une liste, et des étoiles autour d'un mot le mettent en italique.
+
+## README.md
+
+C'est la présentation du projet, celle qu'on lit en premier.
+
+<Exigence page="11">
+À la racine, **en anglais**, il contient au minimum :
+
+- une première ligne en italique, dont le texte est imposé ;
+- une section *Description* : le but et une vue d'ensemble ;
+- une section *Instructions* : installation et exécution ;
+- une section *Resources* : les références utilisées, et la description de l'usage de l'IA, avec les tâches et les parties concernées ;
+- une section *Project description* : l'usage de Docker, les sources incluses, les principaux choix, et quatre comparaisons.
+</Exigence>
+
+Voici un squelette à remplir. Seule la première ligne est à reprendre mot pour mot, avec ton login. Les lignes entre `<!--` et `-->` sont des indications à remplacer.
+
+```markdown
+*This activity has been created as part of the 42 curriculum by wil.*
+
+# Inception
+
+## Description
+<!-- Goal of the activity, services, one-paragraph overview -->
+
+## Instructions
+<!-- Prerequisites, .env and secrets, make, URL to open -->
+
+## Project description
+<!-- How Docker is used, what the repository contains, main design choices -->
+
+### Virtual Machines vs Docker
+### Secrets vs Environment Variables
+### Docker Network vs Host Network
+### Docker Volumes vs Bind Mounts
+
+## Resources
+<!-- Documentation and articles actually used -->
+
+### Use of AI
+<!-- Which tasks, which parts of the project, how the output was checked -->
+```
+
+Pour les quatre comparaisons, relis ces tableaux :
+
+- [machine virtuelle et conteneur](/virtualisation/#conteneur-et-machine-virtuelle) ;
+- [secrets et variables d'environnement](/secrets/#les-secrets-de-docker) ;
+- [réseau Docker et réseau de l'hôte](/reseaux/#ce-qui-est-interdit) ;
+- [volumes et bind mounts](/volumes/#volume-nommé-ou-dossier-branché-directement).
+
+Écris-les avec tes mots, et relie chacune à un choix de **ton** projet.
+
+<Piege>
+Sois honnête et précis dans la section sur l'IA. « AI was used to help » ne suffit pas : le sujet veut savoir pour quelles tâches et quelles parties. Si ce guide t'a servi, cite-le dans *Resources*.
+</Piege>
+
+## USER_DOC.md
+
+C'est le mode d'emploi pour quelqu'un qui **utilise** le site.
+
+<Exigence page="12">
+En termes clairs et simples, ce fichier explique à un utilisateur ou à un administrateur comment :
+
+- comprendre quels services sont fournis ;
+- démarrer et arrêter le projet ;
+- accéder au site et au panneau d'administration ;
+- trouver et gérer les identifiants ;
+- vérifier que les services fonctionnent.
+</Exigence>
+
+Imagine un lecteur qui n'a jamais utilisé Docker, comme toi au début de ce guide. Donne-lui :
+
+- les commandes `make` et `make down` ;
+- les deux adresses, `https://wil.42.fr` et `https://wil.42.fr/wp-admin` ;
+- le nom des fichiers où se trouvent les mots de passe, mais jamais les mots de passe eux-mêmes ;
+- une phrase sur l'avertissement du navigateur, pour qu'il ne s'inquiète pas ;
+- une commande pour vérifier que tout tourne, comme `docker ps`.
+
+## DEV_DOC.md
+
+C'est le mode d'emploi pour quelqu'un qui **modifie** le projet.
+
+<Exigence page="12">
+Ce fichier décrit comment un développeur peut :
+
+- préparer l'environnement à partir de rien : prérequis, fichiers de configuration, secrets ;
+- construire et lancer le projet avec le Makefile et Docker Compose ;
+- utiliser les commandes utiles pour gérer conteneurs et volumes ;
+- savoir où sont stockées les données et comment elles persistent.
+</Exigence>
+
+Tu as déjà la matière : reprends les étapes 3 et 4 du chapitre [Préparer le dossier du projet](/structure/), puis les commandes de Compose que tu as utilisées.
+
+## Envoyer le projet
+
+<Faire>
+Regarde toujours ce que Git s'apprête à prendre en photo **avant** de l'envoyer :
+
+```sh
+git add .
+git status --short
+```
+
+Dans la liste, tu ne dois voir ni `srcs/.env`, ni `secrets/`. Si c'est bon :
+
+```sh
+git commit -m "Projet Inception"
+git push
+```
+
+`git push` suppose que ton dossier vient d'un `git clone` du dépôt fourni par 42.
+</Faire>
+
+<Piege>
+Au premier commit, Git peut répondre `Veuillez me dire qui vous êtes`. Il a besoin d'un nom et d'une adresse pour signer tes commits. Donne-les une fois pour toutes, avec les tiens :
+
+```sh
+git config --global user.name "wil"
+git config --global user.email "wil@exemple.fr"
+```
+</Piege>
+
+<Verifier>
+**Le meilleur test de tes documents** : récupère ton dépôt dans un dossier vide, et suis `DEV_DOC.md` à la lettre, sans rien ajouter de mémoire. S'il manque une étape, tu le sauras avant la personne qui t'évalue. Le chapitre sur la soutenance [détaille cet essai](/soutenance/#lessai-général).
+</Verifier>
+
+## Le sujet lui-même
+
+Les conditions d'utilisation du sujet (page de garde) réservent son contenu à un usage personnel, et interdisent de le diffuser publiquement. N'ajoute pas le PDF à un dépôt public.

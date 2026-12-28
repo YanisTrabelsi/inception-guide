@@ -1,152 +1,208 @@
 ---
-ordre: 6
-titre: Configurer MariaDB
+ordre: 13
+titre: "Premier service : MariaDB"
 court: MariaDB
-partie: Les trois services
-resume: Installer la base de données dans son conteneur, l'initialiser une seule fois, et lui donner juste les droits nécessaires.
+partie: Construire les services
+resume: Écrire les quatre fichiers de la base de données, comprendre chaque ligne, puis la lancer et vérifier qu'elle répond.
 ---
 
-## Ce que fait un serveur de base de données
+## Ce qu'on va obtenir
 
-**MariaDB** est un serveur de base de données relationnelle, issu de MySQL et largement compatible avec lui. WordPress y range tout ce qui n'est pas un fichier : articles, pages, comptes, réglages, commentaires.
-
-Le mot important est *serveur*. WordPress ne lit jamais les fichiers de la base. Il ouvre une connexion réseau vers le port 3306, s'authentifie, envoie du SQL et reçoit des lignes. Seul le processus `mariadbd` touche aux fichiers, dans `/var/lib/mysql`.
-
-## Pourquoi un conteneur séparé
+MariaDB est la réserve du restaurant : elle garde les articles, les comptes et les réglages du site. À la fin de ce chapitre, elle tournera dans son conteneur, avec une base vide prête à accueillir WordPress.
 
 <Exigence page="6">
-Un conteneur contient MariaDB seul, sans nginx.
+Un conteneur contient MariaDB seul, sans NGINX.
 </Exigence>
 
-Ce n'est pas qu'une règle. Séparer la base apporte quatre choses concrètes :
+WordPress ne lira jamais directement les fichiers de la base. Il se connectera au port 3306, donnera un nom et un mot de passe, puis posera ses questions en SQL. Seul le programme `mariadbd` touche aux fichiers, rangés dans `/var/lib/mysql`. C'est donc sur ce dossier qu'on branche le volume.
 
-- **un cycle de vie propre** : tu reconstruis WordPress dix fois par jour sans jamais arrêter la base ;
-- **un PID 1 clair** : un conteneur ne surveille qu'un processus principal. Avec deux services dedans, la mort du second passerait inaperçue ;
-- **une surface d'attaque réduite** : une faille dans une extension WordPress donne accès au conteneur WordPress, pas aux fichiers de la base ;
-- **des secrets cloisonnés** : le mot de passe root de MariaDB n'est monté que dans MariaDB.
+Il y a quatre fichiers à créer, tous dans `srcs/requirements/mariadb/` :
 
-## Le Dockerfile
+| Fichier | Rôle |
+| --- | --- |
+| `.dockerignore` | Ce que Docker ne doit pas recevoir |
+| `Dockerfile` | La recette de l'image |
+| `conf/50-server.cnf` | Les réglages de MariaDB |
+| `tools/entrypoint.sh` | Le script d'entrée, qui prépare la base |
+
+## Étape 1 : la recette
+
+<Faire>
+Crée d'abord `srcs/requirements/mariadb/.dockerignore`, avec le contenu vu au [chapitre 7](/docker/#le-contexte-et-dockerignore) :
+
+<Fichier
+  chemin="srcs/requirements/mariadb/.dockerignore"
+/>
+
+Puis `srcs/requirements/mariadb/Dockerfile` :
 
 <Fichier
   chemin="srcs/requirements/mariadb/Dockerfile"
   notes={[
-    ['4', "Installe le serveur 10.11, la version de Debian 12. Le client en ligne de commande vient avec."],
-    ['5', "Le paquet Debian initialise lui-même une base pendant l'installation. On l'efface pour partir d'un dossier vide."],
-    ['6', "Le dossier de la socket locale. Sur un système complet, c'est systemd qui le crée. Ici, il faut le faire."],
-    ['8', "Remplace la configuration par défaut."],
-    ['13-14', "Le script initialise la base si besoin, puis lance `mariadbd`."],
+    ['1', "Part de Debian 12 en version allégée."],
+    ['3-4', "Rafraîchit la liste des paquets, puis installe le serveur MariaDB."],
+    ['5', "Efface la liste des paquets, puis la base que Debian a créée toute seule pendant l'installation. On veut partir d'un dossier vide."],
+    ['6', "Crée le dossier `/run/mysqld` et le donne à l'utilisateur `mysql`. MariaDB en a besoin pour démarrer."],
+    ['8', "Copie nos réglages à l'endroit où MariaDB les cherche."],
+    ['9', "Copie le script d'entrée. `--chmod=755` le rend exécutable."],
+    ['11', "Note que ce service utilise le port 3306. Rappel : cela n'ouvre rien."],
+    ['13-14', "Au démarrage : lance le script, en lui donnant `mariadbd` comme argument."],
   ]}
 />
+</Faire>
 
 <Piege>
-C'est un piège très courant. Quand un volume nommé **vide** est monté sur un dossier de l'image qui contient des fichiers, Docker copie ces fichiers dans le volume. Si l'image contient déjà un `/var/lib/mysql/mysql`, un script qui teste « la base existe-t-elle ? » répond oui et saute l'initialisation. Résultat : ni base `wordpress`, ni utilisateur, et `Access denied` partout.
+N'oublie pas d'effacer `/var/lib/mysql/*` à la ligne 5. Quand un volume est vide, Docker y recopie ce que l'image contient au même endroit. Le volume recevrait alors la base créée par Debian, sans ton utilisateur ni ton mot de passe.
 </Piege>
 
-## La configuration
+## Étape 2 : les réglages
+
+<Faire>
+Crée `srcs/requirements/mariadb/conf/50-server.cnf` :
 
 <Fichier
   chemin="srcs/requirements/mariadb/conf/50-server.cnf"
   notes={[
-    ['2', "`mariadbd` démarre en root puis prend l'identité `mysql`."],
-    ['4', "Socket utilisée par les commandes lancées dans le conteneur."],
-    ['6', "Écoute sur toutes les interfaces du conteneur. La valeur livrée par Debian, `127.0.0.1`, n'accepterait que le conteneur lui-même."],
-    ['7-8', "`utf8mb4` est le véritable UTF-8 complet, émojis compris."],
+    ['1', "Les lignes suivantes concernent le serveur, `mariadbd`."],
+    ['2', "Il travaille sous le nom de l'utilisateur `mysql`, qui a peu de droits. Si quelqu'un prenait le contrôle du serveur, il ne serait pas root."],
+    ['3', "Le dossier où sont rangées les données."],
+    ['4', "Un fichier spécial, qui permet aux commandes lancées **dans le conteneur** de parler au serveur sans passer par le réseau."],
+    ['5-6', "Écoute sur le port 3306, sur toutes les adresses du conteneur. D'origine, Debian écrit `127.0.0.1` : WordPress serait refusé."],
+    ['7-8', "La façon d'enregistrer le texte. `utf8mb4` accepte toutes les langues, et les émojis."],
   ]}
 />
+</Faire>
 
 <Comprendre>
-`bind-address = 0.0.0.0` paraît dangereux, mais le conteneur n'a qu'une interface, celle du réseau Docker privé. Comme aucun port n'est publié, la base n'est pas joignable depuis l'extérieur de la VM.
+Écouter sur `0.0.0.0` n'ouvre pas la base à tout le monde. Le conteneur n'est branché qu'au réseau privé de Docker, et son port n'est pas publié.
 </Comprendre>
 
-## L'initialisation
+## Étape 3 : le script d'entrée
 
-Au premier démarrage, le volume est vide : il faut créer les tables système, la base et les comptes. Aux démarrages suivants, il ne faut **surtout rien refaire**. Toute la logique du script tient dans cette question.
+La première fois, le volume est vide. Il faut créer la base et le compte de WordPress. Les fois suivantes, il ne faut **surtout rien refaire**, sinon les données seraient perdues.
+
+Tu connais déjà la solution : un fichier témoin, comme dans le script du [chapitre 3](/linux/#lire-un-petit-script).
+
+<Faire>
+Crée `srcs/requirements/mariadb/tools/entrypoint.sh` :
 
 <Fichier
   chemin="srcs/requirements/mariadb/tools/entrypoint.sh"
   notes={[
-    ['5', "Un fichier témoin, écrit dans le volume **après** une initialisation réussie."],
-    ['7', "S'il existe, on saute tout le bloc. Tester le témoin plutôt qu'un dossier évite de prendre une initialisation interrompue pour une base prête."],
-    ['8-9', "Les mots de passe viennent des secrets, jamais de l'environnement."],
-    ['11', "Le dossier de l'hôte appartient à ton utilisateur. MariaDB doit pouvoir y écrire."],
-    ['12', "Crée les tables système (comptes, droits). `--skip-test-db` évite la base de test."],
-    ['14', "Le mode `--bootstrap` exécute le SQL reçu puis se termine, sans ouvrir de port. Pas besoin de lancer un serveur temporaire, d'attendre, puis de l'arrêter."],
-    ['15', "En mode bootstrap, les droits ne sont pas chargés. Cette ligne les charge et rend `CREATE USER` et `GRANT` utilisables."],
-    ['16-19', "La base, le compte et ses droits. Les commandes acceptent d'être rejouées si le conteneur a été coupé au milieu."],
-    ['20', "Donne un mot de passe à root, qui ne peut se connecter que depuis le conteneur."],
-    ['24', "L'initialisation est complète : on pose le témoin."],
-    ['27', "`mariadbd` prend la place du script et devient le PID 1."],
+    ['1-2', "Lu par `/bin/sh`. S'arrête à la première erreur, ou si une variable manque."],
+    ['4-5', "Deux variables : le dossier des données, et le fichier témoin rangé dedans, donc dans le volume."],
+    ['7', "Si le témoin **n'existe pas**, c'est la première fois : on prépare la base. Sinon, on saute directement à la ligne 27."],
+    ['8-9', "Lit les deux mots de passe dans les secrets."],
+    ['11', "Donne le dossier à l'utilisateur `mysql`. Sur ta machine, c'est toi qui l'as créé : il t'appartient encore."],
+    ['12', "Crée les fichiers dont MariaDB a besoin pour fonctionner. `> /dev/null` cache un long message."],
+    ['14', "Lance MariaDB dans un mode spécial : il exécute les ordres qu'on lui donne, puis s'arrête. `<<SQL` lui envoie tout ce qui suit, jusqu'à la ligne `SQL`."],
+    ['15-21', "Les ordres, en langage SQL. Ils sont expliqués juste en dessous."],
+    ['24', "Tout a marché : on crée le témoin."],
+    ['27', "Laisse la place à `mariadbd`, qui devient le PID 1."],
   ]}
 />
+</Faire>
 
-<Choix>
-D'autres scripts démarrent un serveur temporaire en arrière-plan, attendent qu'il réponde, exécutent le SQL avec le client, puis l'arrêtent. C'est valable, mais plus long, et la boucle d'attente demande une limite. L'option `--init-file` existe aussi : MariaDB exécute alors le fichier SQL à **chaque** démarrage.
-</Choix>
+### Les ordres SQL
 
-<Pratique>
-Les mots de passe sont insérés dans du SQL entre apostrophes. Un mot de passe contenant `'` ou `\` casserait la requête. Génère-les en hexadécimal (`openssl rand -hex 16`) et le problème disparaît.
-</Pratique>
+Un ordre SQL se lit presque comme une phrase en anglais :
 
-## Utilisateurs et privilèges
+| Ordre | Traduction |
+| --- | --- |
+| `FLUSH PRIVILEGES` | Relis la liste des comptes et de leurs droits. |
+| `CREATE DATABASE IF NOT EXISTS` | Crée la base, si elle n'existe pas déjà. |
+| `CREATE USER IF NOT EXISTS` | Crée le compte de WordPress, s'il n'existe pas déjà. |
+| `ALTER USER … IDENTIFIED BY` | Donne ce mot de passe à ce compte. |
+| `GRANT ALL PRIVILEGES ON … TO` | Donne à ce compte tous les droits, sur cette base seulement. |
 
-Dans MariaDB, un compte est un couple **nom et hôte d'origine**. `'wp_user'@'localhost'` et `'wp_user'@'%'` sont deux comptes différents.
+Une base et un compte se créent donc avec leur nom, pris dans les variables d'environnement, et leur mot de passe, pris dans les secrets.
+
+Dans le script, le nom de la base est entouré de `` \` ``. En SQL, ces accents graves encadrent un nom. La barre oblique inverse empêche le shell de les interpréter à sa façon.
+
+### Un compte, c'est un nom et une provenance
+
+Dans MariaDB, un compte s'écrit en deux parties : qui se connecte, et **depuis où**.
 
 | Compte | Peut se connecter depuis | Droits |
 | --- | --- | --- |
-| `'root'@'localhost'` | Le conteneur MariaDB uniquement | Tous |
-| `'wp_user'@'%'` | N'importe quel hôte, donc le conteneur WordPress | Tous, sur la base `wordpress` seulement |
+| `'root'@'localhost'` | Le conteneur de MariaDB seulement | Tous |
+| `'wp_user'@'%'` | N'importe où, donc le conteneur de WordPress | Tous, sur la base du site seulement |
 
-`%` signifie « n'importe où ». C'est nécessaire, car WordPress se connecte depuis une autre adresse IP, qui peut changer. C'est acceptable, car seul le réseau Docker peut atteindre le serveur.
+Le `%` veut dire « n'importe quelle adresse ». Il est nécessaire, car l'adresse IP de WordPress peut changer. Il est sans danger ici, puisque seul le réseau Docker permet d'atteindre la base.
 
-<Piege>
-Ne confonds pas ces comptes avec ceux de WordPress. Le sujet demande deux utilisateurs **WordPress**, enregistrés dans la table `wp_users`. `wp_user` est un compte **MariaDB**, que le site utilise pour se connecter.
-</Piege>
+<Comprendre>
+Le « root » de MariaDB n'est pas le root de Linux. C'est un autre compte, dans un autre programme, qui porte le même nom parce qu'il a le même rôle : l'administrateur.
+</Comprendre>
 
-## La persistance
+## Étape 4 : lancer et vérifier
 
-`/var/lib/mysql` est le point de montage du volume `mariadb_data`. Tout ce que MariaDB écrit va dans `/home/login/data/mariadb`, sur l'hôte. Supprimer le conteneur ne supprime rien, et le témoin, rangé au même endroit, empêche de réinitialiser une base existante.
+<Faire>
+Depuis la racine du projet, fabrique l'image et lance ce seul service :
 
-Conséquence à retenir : **changer un mot de passe dans `secrets/` ne change rien dans une base déjà créée**. Il faut soit modifier le compte en SQL, soit repartir de zéro avec `make fclean`.
-
-## Vérifier
-
-<Verifier>
-**La base, les comptes WordPress et les droits**
-
-```console
-$ docker exec -it mariadb sh -c 'mariadb -u"$MYSQL_USER" -p"$(cat /run/secrets/db_password)" "$MYSQL_DATABASE"'
-MariaDB [wordpress]> SELECT ID, user_login FROM wp_users;
-+----+------------+
-| ID | user_login |
-+----+------------+
-|  2 | redacteur  |
-|  1 | wil_boss   |
-+----+------------+
-MariaDB [wordpress]> SHOW GRANTS;
-GRANT ALL PRIVILEGES ON `wordpress`.* TO `wp_user`@`%`
+```sh
+docker compose -f srcs/docker-compose.yml build mariadb
+docker compose -f srcs/docker-compose.yml up -d --wait mariadb
 ```
 
-**Root est protégé**
+`--wait` attend que le test de santé réussisse avant de te rendre la main.
+</Faire>
+
+<Verifier>
+**La base existe.** Cette commande se connecte avec le compte de WordPress et demande la liste des bases :
+
+```console
+$ docker exec mariadb sh -c 'mariadb -u"$MYSQL_USER" -p"$(cat /run/secrets/db_password)" -e "SHOW DATABASES"'
+Database
+information_schema
+wordpress
+```
+
+`sh -c '…'` lance un shell dans le conteneur. C'est lui qui remplace `$MYSQL_USER` et lit le secret : ces deux valeurs n'existent que là-bas.
+
+**L'administrateur est protégé.** Sans mot de passe, il est refusé :
 
 ```console
 $ docker exec mariadb mariadb -uroot
 ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: NO)
 ```
 
-**Aucun port n'est publié sur la VM**
+**La porte est fermée de l'extérieur.** Le port n'est pas publié :
 
 ```console
 $ curl telnet://127.0.0.1:3306
-curl: (7) Failed to connect to 127.0.0.1 port 3306
+curl: (7) Failed to connect to 127.0.0.1 port 3306 after 0 ms: Could not connect to server
 ```
 </Verifier>
 
-<Comprendre>
-Le test de santé utilise `mariadb-admin ping`. Cette commande renvoie 0 dès que le serveur répond, même s'il refuse le mot de passe. On lui donne quand même le bon, pour ne pas remplir les logs de lignes `Access denied`.
-</Comprendre>
+Si l'une de ces vérifications échoue, lis `docker logs mariadb`. La dernière ligne avant l'arrêt contient presque toujours l'explication.
+
+<Piege>
+Tu as corrigé une erreur, mais rien ne change ? Si la préparation a déjà réussi une fois, le témoin existe et le script ne la refait pas. En particulier, **changer un mot de passe dans `secrets/` ne le change pas dans la base**. Tant que le site est vide, le plus simple est d'effacer les données et de recommencer :
+
+```sh
+docker compose -f srcs/docker-compose.yml down -v
+sudo rm -rf /home/wil/data/mariadb
+mkdir -p /home/wil/data/mariadb
+```
+</Piege>
+
+<Approfondir titre="D'autres façons de préparer la base">
+Le mode `--bootstrap` exécute les ordres sans ouvrir de port. D'autres projets lancent un serveur temporaire en arrière-plan, attendent qu'il réponde, envoient le SQL, puis l'arrêtent. C'est valable, mais plus long, et l'attente demande une limite.
+
+Il existe aussi l'option `--init-file` : MariaDB exécute alors le fichier à **chaque** démarrage.
+</Approfondir>
+
+<Approfondir titre="Pourquoi le test de santé donne un mot de passe">
+`mariadb-admin ping` réussit dès que le serveur répond, même s'il refuse le mot de passe. On lui donne quand même le bon, pour ne pas remplir les logs de lignes `Access denied`.
+</Approfondir>
+
+## À retenir
+
+- MariaDB écoute sur le port 3306, réservé au réseau Docker.
+- Le script d'entrée prépare la base une seule fois, grâce à un fichier témoin rangé dans le volume.
+- Un compte MariaDB est un nom plus une provenance. Il n'a rien à voir avec les comptes du site.
 
 ## Pour aller plus loin
 
 - [mariadb-install-db](https://mariadb.com/kb/en/mariadb-install-db/)
 - [CREATE USER](https://mariadb.com/kb/en/create-user/) et [GRANT](https://mariadb.com/kb/en/grant/)
-- [Configurer l'accès distant](https://mariadb.com/kb/en/configuring-mariadb-for-remote-client-access/)

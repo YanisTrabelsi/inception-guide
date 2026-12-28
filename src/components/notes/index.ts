@@ -4,3 +4,4 @@ export { default as Pratique } from './Pratique.astro';
 export { default as Comprendre } from './Comprendre.astro';
 export { default as Piege } from './Piege.astro';
 export { default as Verifier } from './Verifier.astro';
+export { default as Faire } from './Faire.astro';

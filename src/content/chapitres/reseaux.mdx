@@ -1,21 +1,114 @@
 ---
-ordre: 9
+ordre: 10
 titre: Relier les conteneurs avec un réseau
 court: Réseaux
-partie: Données et réseau
-resume: Comment deux conteneurs se trouvent par leur nom, pourquoi network host est interdit, et ce que publier un port veut dire.
+partie: Données, réseau et secrets
+resume: Comment deux conteneurs se trouvent par leur nom, et comment n'ouvrir qu'une seule porte vers l'extérieur.
 ---
-import Infra from '../../components/schemas/Infra.astro';
 
-## Ce qu'est un réseau Docker
+## Isolés par défaut
 
-Chaque conteneur possède son propre espace réseau : son interface, son adresse IP, ses ports. Deux conteneurs peuvent écouter tous les deux sur le port 80 sans se gêner. Par défaut, ils sont donc isolés, et il faut les **relier**.
+Chaque conteneur a sa propre adresse IP et ses propres ports. Dix conteneurs peuvent écouter sur le port 80 sans se gêner, puisque chacun a le sien.
 
-Un **réseau Docker** de type `bridge` est un commutateur virtuel, créé par le noyau de l'hôte. Chaque conteneur y est branché par un câble virtuel et reçoit une adresse dans un sous-réseau privé.
+Mais cette isolation pose un problème : WordPress doit pouvoir parler à MariaDB. Il faut donc les **relier**.
 
-<Exigence page="6">
-Un réseau Docker établit la connexion entre tes conteneurs. La ligne `network` doit être présente dans `docker-compose.yml` (p. 7).
+Un **réseau Docker** est un réseau privé, à l'intérieur de ta machine. C'est comme une multiprise à laquelle on branche des conteneurs : ceux qui y sont branchés peuvent se parler, les autres non.
+
+## Essaie
+
+<Faire>
+Crée un réseau et branche dessus le petit site du chapitre 7 :
+
+```console
+$ docker network create essai
+$ docker run -d --name site --network essai mon-site:1
+```
+
+Lance maintenant un second conteneur sur le même réseau, et demande-lui la page du premier :
+
+```console
+$ docker run --rm --network essai mon-site:1 curl -s http://site
+<h1>Version 2</h1>
+```
+</Faire>
+
+Regarde l'adresse utilisée : `http://site`. Ce n'est ni une adresse IP, ni un vrai nom de domaine. C'est **le nom du conteneur**.
+
+## Se trouver par son nom
+
+Les adresses IP des conteneurs sont distribuées au démarrage. Elles peuvent changer la fois suivante. Il ne faut donc jamais les écrire dans un fichier.
+
+À la place, Docker fait tourner un petit DNS dans chaque réseau que tu crées. Souviens-toi : le DNS est l'annuaire qui traduit un nom en adresse IP. Celui-ci connaît le nom de tous les conteneurs du réseau.
+
+```console
+$ docker run --rm --network essai mon-site:1 getent hosts site
+172.18.0.2      site
+```
+
+`getent hosts` demande « quelle est l'adresse de ce nom ? ». Voici ce qui se passera dans le projet :
+
+<Sequence
+  acteurs={['WordPress', 'DNS de Docker', 'MariaDB']}
+  etapes={[
+    { de: 0, vers: 1, texte: 'Quelle est l\'adresse de `mariadb` ?' },
+    { de: 1, texte: 'Cherche parmi les conteneurs du réseau' },
+    { de: 1, vers: 0, texte: '`172.18.0.2`' },
+    { de: 0, vers: 2, texte: 'Connexion à `172.18.0.2`, port 3306' },
+  ]}
+  legende="Avec Docker Compose, le nom à utiliser est celui du service."
+/>
+
+Un conteneur qui n'est pas branché au réseau ne trouve personne :
+
+```console
+$ docker run --rm mon-site:1 curl http://site
+curl: (6) Could not resolve host: site
+```
+
+## Le piège de 127.0.0.1
+
+`127.0.0.1` veut dire « moi-même ». Dans un conteneur, c'est **ce conteneur**, jamais la machine virtuelle ni le conteneur voisin. Cela provoque deux erreurs très courantes :
+
+- WordPress cherche la base à l'adresse `localhost` : il la cherche chez lui, et ne trouve rien. Il faut écrire `mariadb` ;
+- MariaDB n'accepte que les demandes venues de `127.0.0.1` : elle refuse alors tous ses voisins. Il faut lui dire d'écouter sur toutes ses adresses, ce qui s'écrit `0.0.0.0`.
+
+## Ouvrir une porte vers l'extérieur
+
+Tous les conteneurs d'un réseau peuvent se joindre, sur n'importe quel port. Mais personne ne peut entrer **depuis l'extérieur**, sauf si tu ouvres une porte. Tu l'as déjà fait, avec `-p 8080:80`.
+
+Cela s'appelle **publier un port** : Docker redirige un port de la machine vers un port du conteneur.
+
+| Écriture dans Compose | Depuis un autre conteneur | Depuis l'extérieur |
+| --- | --- | --- |
+| Rien | Joignable | Injoignable |
+| `expose: 3306` | Joignable | Injoignable |
+| `ports: "443:443"` | Joignable | **Joignable** |
+
+Vérifie avec ton essai, lancé sans `-p` :
+
+```console
+$ curl http://localhost:80
+curl: (7) Failed to connect to localhost port 80 after 0 ms: Could not connect to server
+```
+
+Le site marche pour ses voisins, mais il est invisible de l'extérieur. C'est exactement ce qu'on veut pour WordPress et MariaDB.
+
+<Faire>
+Supprime ton essai :
+
+```sh
+docker rm -f site
+docker network rm essai
+```
+</Faire>
+
+## Ce que demande le projet
+
+<Exigence page="6-7">
+Un réseau Docker relie tes conteneurs, et la ligne `network` doit figurer dans `docker-compose.yml`. NGINX est le seul point d'entrée, par le port 443 uniquement.
 </Exigence>
+
+Dans Compose, un réseau se déclare comme un volume : une fois en bas, puis dans chaque service qui l'utilise.
 
 ```yaml
 services:
@@ -28,89 +121,38 @@ networks:
     driver: bridge
 ```
 
-<Comprendre>
-Si tu ne déclares rien, Compose crée quand même un réseau par défaut et tout fonctionne. Le sujet demande malgré tout la déclaration explicite : tu dois montrer que tu sais ce qui relie tes services.
-</Comprendre>
+`bridge` est le type de réseau le plus courant : un réseau privé à l'intérieur d'une seule machine.
 
-## Communiquer entre conteneurs
-
-Deux conteneurs du même réseau peuvent se joindre sur **tous** leurs ports, sans rien publier. NGINX atteint `wordpress:9000` et WordPress atteint `mariadb:3306`, alors qu'aucun de ces ports n'est ouvert sur l'hôte.
-
-Deux conditions seulement :
-
-1. être sur le même réseau ;
-2. que le service écoute sur son interface réseau, pas seulement sur `127.0.0.1`.
-
-La seconde est la cause d'un grand nombre de pannes. Dans un conteneur, `127.0.0.1` désigne **ce conteneur**, jamais l'hôte ni un voisin.
-
-## La résolution DNS interne
-
-Les adresses IP sont attribuées au démarrage et peuvent changer. On utilise donc des noms. Docker fait tourner un serveur DNS dans chaque réseau créé par l'utilisateur, accessible depuis les conteneurs à l'adresse `127.0.0.11`.
-
-<Sequence
-  acteurs={['WordPress', 'DNS de Docker', 'MariaDB']}
-  etapes={[
-    { de: 0, vers: 1, texte: 'Quelle est l\'adresse de `mariadb` ?', detail: 'Requête envoyée à `127.0.0.11`, inscrit dans `/etc/resolv.conf`.' },
-    { de: 1, texte: 'Cherche parmi les services du réseau' },
-    { de: 1, vers: 0, texte: '`172.18.0.2`' },
-    { de: 0, vers: 2, texte: 'Connexion à `172.18.0.2:3306`' },
-  ]}
-  legende="Si le nom n'est pas celui d'un conteneur, Docker transmet la question aux serveurs DNS de l'hôte. C'est ainsi que WordPress peut aussi joindre `wordpress.org`."
-/>
-
-<Piege>
-Ce DNS n'existe que sur les réseaux **que tu crées**. Sur le réseau `bridge` par défaut, celui d'un simple `docker run`, les noms ne sont pas résolus. C'est l'une des raisons d'être de l'ancienne option `--link`, aujourd'hui dépassée et interdite par le sujet.
-</Piege>
-
-<Piege>
-N'écris jamais une adresse comme `172.18.0.2` dans une configuration. Elle dépend de l'ordre de démarrage et sera différente un jour, sans doute celui de la soutenance.
-</Piege>
-
-## Publier un port
-
-`ports: "443:443"` demande à Docker de rediriger le port 443 de l'hôte vers le port 443 du conteneur. C'est la façon normale d'entrer dans le réseau depuis l'extérieur de la VM.
-
-| Écriture | Dans le réseau Docker | Depuis l'extérieur de la VM |
-| --- | --- | --- |
-| `expose: 3306`, ou rien | Joignable | Injoignable |
-| `ports: "3306:3306"` | Joignable | Joignable, à éviter |
+Pourquoi une seule porte ? Parce que chaque port publié est un endroit à surveiller. Si MariaDB publiait le sien, n'importe qui pourrait essayer des mots de passe. Avec une seule entrée, tous les visiteurs passent par le même contrôle.
 
 <Comprendre>
-La VM est un cas à part : elle est branchée sur le bridge, dont elle est la passerelle (`172.18.0.1`). Depuis la VM, tu peux donc joindre `172.18.0.2:3306` directement, même sans port publié. C'est normal, et cela n'ouvre rien vers l'extérieur. Pour vérifier qu'un port n'est pas publié, teste `127.0.0.1:3306`, pas l'adresse du conteneur.
+Si tu ne déclares aucun réseau, Compose en crée un sans te le dire, et tout fonctionne. Le sujet demande de l'écrire quand même : tu dois montrer que tu sais ce qui relie tes services.
 </Comprendre>
 
-## Pourquoi NGINX est le seul point d'entrée
-
-<Exigence page="7">
-NGINX est le seul point d'entrée de l'infrastructure, par le port 443 uniquement.
-</Exigence>
-
-Chaque port publié est une porte à surveiller. Si MariaDB publiait le sien, n'importe qui sur le réseau de la VM pourrait tenter des mots de passe. Si PHP-FPM publiait le port 9000, ce serait pire : FastCGI n'a **aucune authentification**, et quiconque peut lui parler peut lui faire exécuter un script PHP présent sur le disque.
-
-Avec une seule porte, toutes les requêtes passent par le même contrôle : même chiffrement, mêmes règles, mêmes logs.
-
-<Infra mode="parcours" />
-
-## Réseau Docker ou réseau de l'hôte
-
-Avec `network_mode: host`, un conteneur n'a pas d'espace réseau à lui. Il utilise directement celui de l'hôte.
-
-| Critère | Réseau bridge | Réseau de l'hôte |
-| --- | --- | --- |
-| Adresse IP | Propre au conteneur | Celle de l'hôte |
-| Ports | Internes, sauf publication | Ouverts directement sur l'hôte |
-| Deux services sur le même port | Possible | Conflit |
-| DNS par nom de service | Oui | Non |
-| Isolation | Oui | Aucune |
+### Ce qui est interdit
 
 <Exigence page="7">
 `network: host`, `--link` et `links:` sont interdits.
 </Exigence>
 
-L'interdiction découle du reste : avec le réseau de l'hôte, MariaDB et PHP-FPM seraient accessibles sans passer par NGINX.
+- **`network: host`** supprime l'isolation : le conteneur utilise directement le réseau de la machine. Tous ses ports seraient ouverts, et NGINX ne serait plus la seule porte.
+- **`links`** est l'ancienne façon de relier deux conteneurs. Les réseaux l'ont remplacée.
 
-<Choix>
-Un seul réseau suffit au sujet. Tu peux aller plus loin avec deux réseaux, l'un pour NGINX et WordPress, l'autre pour WordPress et MariaDB. NGINX ne pourrait alors plus joindre la base, même s'il était compromis :
+| Critère | Réseau Docker | Réseau de l'hôte |
+| --- | --- | --- |
+| Adresse IP | Une par conteneur | Celle de la machine |
+| Ports | Fermés à l'extérieur, sauf publication | Tous ouverts |
+| Se trouver par son nom | Oui | Non |
+| Isolation | Oui | Aucune |
+
+<Approfondir titre="Ce que la machine virtuelle peut joindre">
+La machine virtuelle est un cas à part. Elle est elle-même branchée au réseau Docker, pour pouvoir y faire entrer le trafic. Depuis son terminal, tu peux donc joindre `172.18.0.2:3306` directement, même sans port publié. Cela n'ouvre rien vers l'extérieur.
+
+Pour vérifier qu'un port n'est pas publié, teste `127.0.0.1:3306`, pas l'adresse du conteneur.
+</Approfondir>
+
+<Approfondir titre="Aller plus loin avec deux réseaux">
+Un seul réseau suffit au sujet. On peut faire mieux avec deux : l'un pour NGINX et WordPress, l'autre pour WordPress et MariaDB. NGINX ne pourrait alors plus joindre la base du tout.
 
 ```yaml
 services:
@@ -125,40 +167,15 @@ networks:
   facade:
   donnees:
 ```
-</Choix>
+</Approfondir>
 
-## Vérifier
+## À retenir
 
-<Verifier>
-**Le réseau existe et contient les trois conteneurs**
-
-```console
-$ docker network inspect -f '{{range .Containers}}{{.Name}} {{.IPv4Address}}{{println}}{{end}}' inception_inception
-nginx 172.18.0.4/16
-mariadb 172.18.0.2/16
-wordpress 172.18.0.3/16
-```
-
-**Les noms sont résolus**
-
-```console
-$ docker exec nginx getent hosts wordpress
-172.18.0.3      wordpress
-```
-
-**Un seul port est publié.** `9000/tcp` et `3306/tcp`, sans flèche, sont des ports internes :
-
-```console
-$ docker ps --format 'table {{.Names}}\t{{.Ports}}'
-NAMES       PORTS
-nginx       0.0.0.0:443->443/tcp, [::]:443->443/tcp
-wordpress   9000/tcp
-mariadb     3306/tcp
-```
-</Verifier>
+- Deux conteneurs du même réseau se parlent en utilisant leur nom.
+- Dans un conteneur, `127.0.0.1` désigne ce conteneur.
+- Seul un port publié est joignable de l'extérieur. Dans le projet, il n'y en a qu'un : 443.
 
 ## Pour aller plus loin
 
 - [Réseaux Docker](https://docs.docker.com/engine/network/)
-- [Pilote bridge](https://docs.docker.com/engine/network/drivers/bridge/)
 - [Réseaux dans Compose](https://docs.docker.com/compose/how-tos/networking/)

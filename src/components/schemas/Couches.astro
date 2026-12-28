@@ -1,6 +1,6 @@
 ---
 const couches = [
-  ['CMD, ENTRYPOINT, EXPOSE, ENV', 'métadonnées, aucun fichier', 'meta'],
+  ['CMD, ENTRYPOINT, EXPOSE, ENV', 'réglages, aucun fichier', 'meta'],
   ['COPY tools/entrypoint.sh', 'quelques Ko', ''],
   ['COPY conf/nginx.conf.template', 'quelques Ko', ''],
   ['RUN apt-get install nginx…', 'la plus grosse', ''],
@@ -9,14 +9,14 @@ const couches = [
 ---
 <figure class="schema couches">
   <div class="conteneurs">
-    <div><b>Conteneur A</b><span>couche d’écriture</span></div>
-    <div><b>Conteneur B</b><span>couche d’écriture</span></div>
+    <div><b>Conteneur A</b><span>ses propres fichiers</span></div>
+    <div><b>Conteneur B</b><span>ses propres fichiers</span></div>
   </div>
-  <p class="lien">s’appuient sur la même image, en lecture seule</p>
+  <p class="lien">s’appuient sur la même image, qui ne change jamais</p>
   <ol>
     {couches.map(([nom, note, genre]) => <li class={genre}><code>{nom}</code><span>{note}</span></li>)}
   </ol>
-  <figcaption>Lire l’image de bas en haut, dans l’ordre du Dockerfile. Supprimer un conteneur supprime sa couche d’écriture, jamais l’image.</figcaption>
+  <figcaption>Lire l’image de bas en haut, dans l’ordre du Dockerfile. Ce qu’un conteneur écrit va dans un calque à lui, supprimé en même temps que lui. L’image reste intacte.</figcaption>
 </figure>
 <style>
   .couches { margin: 2rem 0; font-size: 0.9375rem; line-height: 1.4; }

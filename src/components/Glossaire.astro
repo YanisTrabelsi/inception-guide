@@ -2,8 +2,8 @@
 import { GLOSSAIRE } from '../data/glossaire';
 import { lien } from '../lib/chapitres';
 import { enLigne } from '../lib/texte';
-const ancre = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-');
-const termes = [...GLOSSAIRE].sort((a, b) => a[0].localeCompare(b[0], 'fr'));
+import { ancreDe } from '../lib/termes';
+const termes = [...GLOSSAIRE].sort((a, b) => a.terme.localeCompare(b.terme, 'fr'));
 ---
 <filtre-glossaire>
   <label data-pagefind-ignore>
@@ -12,10 +12,10 @@ const termes = [...GLOSSAIRE].sort((a, b) => a[0].localeCompare(b[0], 'fr'));
   </label>
   <p class="vide" role="status" data-pagefind-ignore></p>
   <dl>
-    {termes.map(([terme, definition, chemin]) => (
-      <div id={ancre(terme)}>
+    {termes.map(({ terme, definition, lien: chemin }) => (
+      <div id={ancreDe(terme)}>
         <dt>{terme}</dt>
-        <dd><span set:html={enLigne(definition)} /> <a data-pagefind-ignore href={lien(chemin)} aria-label={`Voir le chapitre : ${terme}`}>Voir le chapitre</a></dd>
+        <dd><span set:html={enLigne(definition)} /> <a data-pagefind-ignore href={lien(chemin)} aria-label={`Lire l’explication : ${terme}`}>Lire l’explication</a></dd>
       </div>
     ))}
   </dl>

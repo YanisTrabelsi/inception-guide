@@ -47,12 +47,14 @@
     for (const fin of ['pointerup', 'pointercancel', 'dragend']) addEventListener(fin, () => rond.classList.remove('appui'), { passive: true });
     racine.addEventListener('mouseleave', cacher);
 
-    // La fenêtre de recherche passe au premier plan en s'ouvrant : le rond repasse devant
-    new MutationObserver(() => {
+    // La recherche et les définitions passent au premier plan en s'ouvrant : le rond repasse devant
+    const devant = () => {
       if (!rond.matches(':popover-open')) return;
       rond.hidePopover();
       rond.showPopover();
-    }).observe(document.body, { subtree: true, attributeFilter: ['open'] });
+    };
+    new MutationObserver(devant).observe(document.body, { subtree: true, attributeFilter: ['open'] });
+    document.addEventListener('toggle', (e) => e.target.matches?.('.definition:popover-open') && devant(), true);
 
     // D'une page à l'autre, le rond reste où était la souris
     const retenir = () => {

@@ -1,6 +1,6 @@
 # Guide Inception
 
-Documentation interactive, en français, du projet **Inception** de 42 : seize chapitres, de la machine virtuelle à la soutenance.
+Le projet **Inception** de 42 expliqué en français à partir de zéro, pour des personnes qui n'ont jamais utilisé Docker et débutent sous Linux : le terminal, le web, Docker, puis la construction du projet, étape par étape.
 
 **Site en ligne : https://yanistrabelsi.github.io/inception-guide/**
 
@@ -19,6 +19,7 @@ npm run build     # site complet et index de recherche dans dist/
 npm run preview   # sert dist/
 npm run check     # types et contenu
 npm run links     # liens et ancres internes (après un build)
+npm run termes    # aucun mot technique avant son explication (après un build)
 ```
 
 L'index de recherche est créé par `npm run build`. Pour essayer la recherche, utilise `build` puis `preview`.
@@ -53,28 +54,39 @@ BASE_PATH=/<depot> npm run preview
 
 | Chemin | Contenu |
 | --- | --- |
-| `src/content/chapitres/` | Les seize chapitres, en MDX |
+| `src/content/chapitres/` | Les chapitres, en MDX. L'ordre de lecture est dans leur en-tête (`ordre`) |
 | `src/examples/` | L'infrastructure de référence, affichée telle quelle dans les chapitres |
-| `src/data/` | Exigences du sujet (checklist) et glossaire |
+| `src/data/` | Exigences du sujet (checklist), glossaire, explication des commandes, parties du menu |
 | `src/components/` | Notes, fichiers annotés, recherche ; `schemas/` pour les schémas interactifs |
 | `src/layouts/Coque.astro` | En-tête, navigation, thème |
 | `src/styles/global.css` | Couleurs, typographie, blocs de code |
-| `scripts/verifier-liens.mjs` | Contrôle des liens internes |
+| `scripts/` | Contrôle des liens internes et de l'ordre d'apparition des termes |
 
 ### Écrire un chapitre
 
 Ces composants sont disponibles sans import :
 
 - `<Exigence page="7">` : contrainte du sujet, avec sa page. À réserver à ce que le PDF dit vraiment.
+- `<Faire>` : une étape que le lecteur réalise maintenant.
 - `<Choix>`, `<Pratique>`, `<Comprendre>`, `<Piege>`, `<Verifier>` : les autres statuts.
+- `<Approfondir titre="…">` : un détail replié, facultatif à la première lecture.
 - `<Fichier chemin="…" notes={[['3-5', '…']]} />` : un fichier de `src/examples`, avec des notes liées à ses lignes. Si le fichier change, relis les numéros de lignes.
 - `<Sequence acteurs={[…]} etapes={[…]} />` : un diagramme d'échanges.
 
-Un lien interne commence par `/` (`/nginx/#https-et-tls`) : le chemin de base est ajouté tout seul. Écris les exemples avec le login `wil`, que le site remplace par celui du lecteur.
+Un lien interne commence par `/` (`/nginx/#le-certificat`) : le chemin de base est ajouté tout seul. Écris les exemples avec le login `wil`, que le site remplace par celui du lecteur.
+
+### Rester accessible aux débutants
+
+Deux contrôles automatiques, exécutés aussi avant chaque publication :
+
+- **Aucun mot technique avant son explication.** `src/data/glossaire.ts` indique où chaque terme est expliqué. `npm run termes` échoue si un chapitre l'emploie plus tôt. Dans les chapitres suivants, le terme devient cliquable et affiche sa définition.
+- **Aucune commande sans explication.** Sous chaque bloc `sh` ou `console`, le site explique chaque commande, option et symbole à partir de `src/data/commandes.ts`. S'il manque une entrée, la construction s'arrête et dit laquelle.
+
+Pour ajouter un terme ou une commande, complète ces fichiers.
 
 ## Les exemples
 
-`src/examples` est un projet complet, construit et lancé en décembre 2026 dans une VM Debian 13 (Docker 29.10, Compose 5.8). Les versions stables de Debian et d'Alpine évoluent : vérifie l'avant-dernière avant de mettre à jour le chapitre 3.
+`src/examples` est un projet complet, construit et lancé en décembre 2026 dans une VM Debian 13 (Docker 29.10, Compose 5.8). Les versions stables de Debian et d'Alpine évoluent : vérifie l'avant-dernière avant de mettre à jour le chapitre « Fabriquer une image avec un Dockerfile ».
 
 ## Sujet
 

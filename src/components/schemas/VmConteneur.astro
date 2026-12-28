@@ -1,7 +1,7 @@
 ---
 const vm = [
-  ['Application', 'Application', 'Application'],
-  ['Système invité', 'Système invité', 'Système invité'],
+  ['Programme', 'Programme', 'Programme'],
+  ['Système complet', 'Système complet', 'Système complet'],
 ];
 ---
 <figure class="schema vm">
@@ -19,14 +19,14 @@ const vm = [
     <p class="titre">Trois conteneurs</p>
     <div class="trio">
       {['NGINX', 'WordPress', 'MariaDB'].map((n) => (
-        <div class="colonne"><span>{n}</span><span>Fichiers de l’image</span></div>
+        <div class="colonne"><span>{n}</span><span>Ses fichiers</span></div>
       ))}
     </div>
-    <span class="couche">Docker Engine</span>
+    <span class="couche">Docker</span>
     <span class="couche fort">Un seul noyau Linux, partagé</span>
-    <span class="couche">Matériel (ou VM)</span>
+    <span class="couche">Matériel (vrai ou simulé)</span>
   </div>
-  <figcaption>Les blocs colorés sont les noyaux. Chaque VM embarque le sien ; les conteneurs utilisent tous celui de l’hôte.</figcaption>
+  <figcaption>Les blocs colorés sont les noyaux. Chaque machine virtuelle a le sien. Les conteneurs utilisent tous celui de la machine où ils tournent.</figcaption>
 </figure>
 <style>
   .vm { margin: 2rem 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 1.75rem; font-size: 0.9rem; line-height: 1.35; text-align: center; }

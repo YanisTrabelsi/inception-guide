@@ -1,56 +1,85 @@
 ---
-ordre: 8
-titre: Persister les données avec les volumes
+ordre: 9
+titre: Conserver les données avec les volumes
 court: Volumes
-partie: Données et réseau
-resume: Pourquoi un conteneur oublie tout, ce qu'un volume nommé change, et comment ranger ses données dans /home/login/data.
+partie: Données, réseau et secrets
+resume: Pourquoi un conteneur oublie tout, comment lui donner un espace qui lui survit, et comment ranger ses données là où le sujet le demande.
 ---
 import Survie from '../../components/schemas/Survie.astro';
 
 ## Un conteneur oublie tout
 
-Tout fichier écrit dans un conteneur va dans sa couche d'écriture. Cette couche est supprimée avec lui. C'est voulu : un conteneur doit pouvoir être jeté et recréé à l'identique.
+Au chapitre 6, tu as écrit un fichier dans un conteneur, et il a disparu avec lui. Pour un programme, c'est pratique : on peut repartir d'un état propre à tout moment.
 
-Un site web, lui, ne peut pas perdre ses articles à chaque mise à jour. Un **volume** est un emplacement de stockage géré par Docker, dont la vie ne dépend d'aucun conteneur. On le **monte** sur un dossier du conteneur : tout ce qui s'écrit là va dans le volume.
+Pour les articles d'un site, ce serait une catastrophe. Il faut donc un endroit **en dehors** du conteneur, qui continue d'exister quand on le supprime. Cet endroit s'appelle un **volume**.
 
-<Exigence page="6">
-Deux volumes : un pour la base de données WordPress, un pour les fichiers du site.
-</Exigence>
+On **monte** le volume sur un dossier du conteneur. Cela veut dire qu'on branche l'un sur l'autre, comme une clé USB. Le programme croit écrire dans un dossier ordinaire, mais tout arrive dans le volume.
 
-## Volume nommé ou bind mount
+## Essaie
 
-Les deux montent un dossier de l'hôte dans un conteneur. La différence est de savoir **qui en est responsable**.
+<Faire>
+Crée un volume, que tu appelles `coffre`. Un premier conteneur y écrit, un second y lit :
 
-| Critère | Volume nommé | Bind mount |
-| --- | --- | --- |
-| On désigne | Un nom : `mariadb_data` | Un chemin de l'hôte : `/home/wil/x` |
-| Géré par | Docker | Toi |
-| Visible dans `docker volume ls` | Oui | Non |
-| S'il est vide au premier montage | Reçoit les fichiers de l'image | Masque les fichiers de l'image |
-| Type dans `docker inspect` | `volume` | `bind` |
-| Usage habituel | Données d'une application | Code source en développement |
+```console
+$ docker volume create coffre
+coffre
+$ docker run --rm -v coffre:/donnees debian:12-slim sh -c 'echo "toujours là" > /donnees/note.txt'
+$ docker run --rm -v coffre:/donnees debian:12-slim cat /donnees/note.txt
+toujours là
+```
+</Faire>
 
-Dans un fichier Compose, la partie gauche fait la différence :
+L'option `-v coffre:/donnees` se lit « branche le volume `coffre` sur le dossier `/donnees` ». Le premier conteneur a été supprimé, mais son fichier est toujours là.
+
+Dans un fichier Compose, la même chose s'écrit en deux endroits. On déclare le volume, puis on dit qui l'utilise :
 
 ```yaml
+services:
+  mariadb:
+    volumes:
+      - mariadb_data:/var/lib/mysql    # utilisation : nom:dossier dans le conteneur
+
 volumes:
-  - mariadb_data:/var/lib/mysql            # nom : volume nommé
-  - /home/wil/data/mariadb:/var/lib/mysql  # chemin : bind mount, interdit ici
+  mariadb_data:                        # déclaration
+```
+
+Supprime ton essai :
+
+```sh
+docker volume rm coffre
 ```
 
 <Exigence page="6">
-Ces deux stockages doivent être des volumes nommés. Les bind mounts ne sont pas autorisés pour eux.
+Il te faut deux volumes : un pour la base de données, un pour les fichiers du site.
 </Exigence>
 
-## Des volumes nommés dans /home/login/data
+## Volume nommé ou dossier branché directement
 
-Par défaut, Docker range ses volumes dans `/var/lib/docker/volumes`. Le sujet veut les données ailleurs :
+Il existe deux façons de brancher un espace de stockage. La partie gauche, avant les deux-points, fait la différence :
+
+- un **nom**, comme `mariadb_data` : c'est un **volume nommé**. Docker le crée et s'en occupe ;
+- un **chemin**, comme `/home/wil/data` : c'est un *bind mount*, ou **montage direct**. Tu branches un dossier de la machine, et Docker ne gère rien.
+
+| Critère | Volume nommé | Montage direct (*bind mount*) |
+| --- | --- | --- |
+| On écrit | Un nom | Un chemin |
+| Qui s'en occupe | Docker | Toi |
+| Visible avec `docker volume ls` | Oui | Non |
+| Usage habituel | Données d'une application | Fichiers qu'on modifie en développant |
 
 <Exigence page="6">
-Les volumes nommés doivent être configurés pour que leurs données arrivent dans `/home/login/data` sur l'hôte. Ils restent des volumes nommés, pas des bind mounts.
+Tes deux espaces de stockage doivent être des volumes nommés. Les *bind mounts* ne sont pas autorisés pour eux.
 </Exigence>
 
-Les deux contraintes semblent se contredire. La solution passe par les options du pilote `local` :
+## Choisir où vont les données
+
+D'habitude, Docker range ses volumes dans un dossier à lui, au fond du système. Le sujet demande autre chose :
+
+<Exigence page="6">
+Les données des volumes nommés doivent arriver dans `/home/login/data`, sur la machine hôte.
+</Exigence>
+
+Il faut donc un volume nommé, mais dont on choisit l'emplacement. On ajoute pour cela des options à sa déclaration :
 
 ```yaml
 volumes:
@@ -62,67 +91,51 @@ volumes:
       device: /home/wil/data/mariadb
 ```
 
-Ces options sont celles de la commande `mount` de Linux :
-
-- `device` désigne le dossier à monter ;
-- `o: bind` demande de rendre ce dossier visible à un second endroit ;
-- `type: none` précise qu'il n'y a pas de système de fichiers à monter, puisque le dossier existe déjà.
-
-Au démarrage d'un conteneur, Docker monte `/home/wil/data/mariadb` sur `/var/lib/docker/volumes/inception_mariadb_data/_data`, puis monte ce volume dans le conteneur.
+- `driver: local` : le volume est sur cette machine ;
+- `device` : le dossier à utiliser ;
+- `o: bind` : fais apparaître ce dossier à l'endroit attendu ;
+- `type: none` : c'est un dossier qui existe déjà, il n'y a pas de disque à préparer.
 
 <Comprendre>
-Est-ce un bind mount déguisé ? Il faut savoir répondre à cette question. Côté noyau, le pilote utilise bien le mécanisme `bind`. Côté Docker, c'est un **volume nommé** : il a un nom, un pilote, un cycle de vie, il apparaît dans `docker volume ls`, et `docker inspect` lui donne le type `volume`. C'est exactement la distinction que fait le sujet.
+On te demandera sans doute : « tu utilises `bind`, n'est-ce pas un *bind mount* ? » Non. Le mot désigne ici la technique employée pour choisir l'emplacement. Pour Docker, c'est bien un volume nommé : il a un nom, il apparaît dans `docker volume ls`, et `docker inspect` lui donne le type `volume`.
 </Comprendre>
-
-<Choix>
-Le sujet impose le résultat, pas la méthode. Les `driver_opts` sont la solution la plus répandue, et celle que ce guide a testée.
-</Choix>
 
 ### Les dossiers doivent exister
 
-Docker crée le volume, mais pas le dossier désigné par `device`. S'il manque, le conteneur ne démarre pas :
+Docker crée le volume, mais pas le dossier indiqué dans `device`. S'il manque, le conteneur refuse de démarrer. Le message est long, mais la fin dit tout :
 
-```console
-$ docker compose -f srcs/docker-compose.yml up -d
-Error response from daemon: failed to populate volume: error while mounting volume '/var/lib/docker/volumes/inception_mariadb_data/_data': failed to mount local volume: mount /home/wil/data/mariadb:/var/lib/docker/volumes/inception_mariadb_data/_data, flags: 0x1000: no such file or directory
+```text
+failed to mount local volume: mount /home/wil/data/mariadb: … no such file or directory
 ```
 
-C'est pour cette raison que le [Makefile](/makefile/) crée les deux dossiers avant de lancer Compose.
-
-## Le trajet d'une donnée
-
-<Sequence
-  acteurs={['MariaDB', 'Volume nommé', 'Disque de la VM']}
-  etapes={[
-    { de: 0, vers: 1, texte: 'Écrit dans `/var/lib/mysql`', detail: "Le conteneur ignore qu'il s'agit d'un volume." },
-    { de: 1, vers: 2, texte: 'Écrit dans `/home/wil/data/mariadb`', detail: "Le montage bind fait des deux chemins un seul et même dossier." },
-    { de: 0, texte: 'Le conteneur est supprimé' },
-    { de: 2, texte: 'Les fichiers sont toujours là' },
-    { de: 2, vers: 0, texte: 'Un nouveau conteneur monte le même volume et retrouve la base' },
-  ]}
-/>
+Tu créeras ces dossiers à la main au chapitre 12. Plus tard, une commande s'en chargera.
 
 ## Ce qui survit, et à quoi
 
-Choisis une commande pour voir ce qu'elle détruit :
+Choisis une action pour voir ce qu'elle détruit :
 
 <Survie />
 
 <Piege>
-Beaucoup croient repartir de zéro avec `down -v`. Avec `device`, c'est faux : au `up` suivant, MariaDB retrouve ses anciens fichiers et son ancien mot de passe. Pour vraiment recommencer, il faut vider `/home/login/data`.
+Beaucoup croient repartir de zéro avec `docker compose down -v`, qui supprime les volumes. Avec `device`, c'est faux : les fichiers restent dans `/home/login/data`. MariaDB retrouvera ses anciennes données et son ancien mot de passe. Pour vraiment recommencer, il faut vider ces dossiers.
 </Piege>
 
-<Piege>
-Si tu changes `device` dans `docker-compose.yml`, un volume déjà créé garde son ancien chemin. Compose te prévient : `Volume "inception_wordpress_data" exists but doesn't match configuration in compose file`. Supprime le volume avec `docker compose down -v`, puis relance.
-</Piege>
+## Un volume pour deux conteneurs
 
-## Un volume, deux conteneurs
+Le volume des fichiers du site est branché sur **deux** conteneurs. WordPress y écrit son code et les photos envoyées. NGINX y lit les fichiers statiques pour les donner aux visiteurs.
 
-`wordpress_data` est monté dans WordPress et dans NGINX. Le premier crée les fichiers, le second les lit. Dans l'exemple, NGINX le monte avec `:ro`, en lecture seule. S'il était compromis, il ne pourrait pas modifier le code du site.
+NGINX n'a aucune raison d'y écrire. On le branche donc en lecture seule, en ajoutant `:ro` (*read-only*) :
 
-## Propriétaires et permissions
+```yaml
+    volumes:
+      - wordpress_data:/var/www/html:ro
+```
 
-Un système de fichiers n'enregistre pas de noms, seulement des **numéros** d'utilisateur. Le même numéro peut porter deux noms différents dans le conteneur et sur l'hôte :
+Si quelqu'un prenait le contrôle de NGINX, il ne pourrait pas modifier le site.
+
+## À qui appartiennent les fichiers
+
+Linux n'enregistre pas le nom du propriétaire d'un fichier, mais son **numéro d'utilisateur**, l'**UID**. Or chaque conteneur a sa propre liste d'utilisateurs. Le même numéro peut donc porter deux noms différents :
 
 ```console
 $ docker exec mariadb id mysql
@@ -132,45 +145,27 @@ drwxr-xr-x 6 dhcpcd   uuidd    4096 mariadb
 drwxr-xr-x 5 www-data www-data 4096 wordpress
 ```
 
-Sur notre VM, l'utilisateur 100 s'appelle `dhcpcd`. Ce n'est pas une erreur : c'est le numéro qui compte. Conséquence pratique : ton utilisateur ne peut pas supprimer ces dossiers sans `sudo`.
+Tu verras cela une fois le projet lancé. Dans le conteneur, le numéro 100 s'appelle `mysql`. Dans la machine virtuelle, le même numéro s'appelle `dhcpcd`. Ce n'est pas une erreur.
 
-## Vérifier
+Conséquence pratique : ces dossiers ne t'appartiennent plus, et il faut `sudo` pour les supprimer.
 
-<Verifier>
-**Ce sont bien des volumes nommés**
+<Approfondir titre="Quand le volume est vide au premier démarrage">
+Si un volume nommé est vide et que l'image contient déjà des fichiers dans le dossier où on le branche, Docker **recopie ces fichiers** dans le volume. Un montage direct, lui, les cacherait.
 
-```console
-$ docker volume ls
-DRIVER    VOLUME NAME
-local     inception_mariadb_data
-local     inception_wordpress_data
-$ docker inspect -f '{{range .Mounts}}{{.Type}} {{.Name}} -> {{.Destination}}{{println}}{{end}}' nginx
-volume inception_wordpress_data -> /var/www/html
-```
+Ce détail a deux conséquences dans le projet : il faut vider certains dossiers pendant la fabrication des images de MariaDB et de NGINX. Les chapitres concernés le signalent.
+</Approfondir>
 
-Dans MariaDB et WordPress, la même commande montre aussi des montages de type `bind` vers `/run/secrets/` : ce sont les [secrets](/secrets/#docker-secrets-avec-compose). L'interdiction ne vise que les deux stockages persistants.
+<Approfondir titre="Changer l'emplacement d'un volume existant">
+Un volume déjà créé garde son ancien emplacement, même si tu modifies `device`. Compose te prévient avec `Volume "…" exists but doesn't match configuration in compose file`. Supprime le volume avec `docker compose down -v`, puis relance.
+</Approfondir>
 
-**Leurs données sont au bon endroit**
+## À retenir
 
-```console
-$ docker volume inspect -f '{{.Options.device}}' inception_mariadb_data
-/home/wil/data/mariadb
-```
-
-Le champ `Mountpoint` affiche toujours `/var/lib/docker/volumes/…` : c'est normal, c'est le point de montage. Regarde `Options.device`.
-
-**Les données survivent.** Publie un article, puis :
-
-```sh
-docker compose -f srcs/docker-compose.yml down
-docker compose -f srcs/docker-compose.yml up -d
-```
-
-L'article doit toujours être là. Refais le test après un redémarrage de la VM.
-</Verifier>
+- Un volume est un espace de stockage qui survit aux conteneurs.
+- À gauche des deux-points, un nom donne un volume nommé, un chemin donne un *bind mount*.
+- Les options `device` et `o: bind` placent un volume nommé dans `/home/login/data`.
 
 ## Pour aller plus loin
 
 - [Volumes](https://docs.docker.com/engine/storage/volumes/) et [bind mounts](https://docs.docker.com/engine/storage/bind-mounts/)
 - [Options du pilote local](https://docs.docker.com/reference/cli/docker/volume/create/)
-- [mount(8)](https://man7.org/linux/man-pages/man8/mount.8.html)

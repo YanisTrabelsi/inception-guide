@@ -1,0 +1,326 @@
+---
+ordre: 3
+titre: Les bases du terminal Linux
+court: Terminal Linux
+partie: Pour commencer
+resume: Se déplacer dans les dossiers, modifier un fichier, installer un logiciel, comprendre les droits et lire un petit script. Tout ce dont la suite a besoin.
+---
+
+Tout ce projet se fait dans le terminal. Ce chapitre te donne les gestes nécessaires, et seulement ceux-là. Tape chaque exemple toi-même : c'est en les essayant qu'on les retient.
+
+## Écrire une commande
+
+Une **commande** est un ordre écrit. Elle commence par le nom d'un programme, suivi de précisions séparées par des espaces :
+
+```console
+$ echo Bonjour
+Bonjour
+$ ls -l /home
+total 4
+drwx------ 4 wil wil 4096 28 déc.  22:08 wil
+```
+
+- `echo` et `ls` sont les programmes. `echo` affiche un texte, `ls` liste un dossier.
+- `Bonjour` et `/home` sont des **arguments** : ce sur quoi la commande travaille.
+- `-l` est une **option** : elle change la façon de travailler. Une option commence par un ou deux tirets.
+
+Quatre habitudes te feront gagner beaucoup de temps :
+
+- la touche **Tab** complète un nom commencé ;
+- la **flèche du haut** rappelle les commandes précédentes ;
+- **Ctrl + C** arrête une commande qui ne rend pas la main ;
+- quand une commande réussit, elle n'affiche souvent **rien**. C'est bon signe.
+
+Le programme qui lit ce que tu tapes et l'exécute s'appelle le **shell**. Celui de Debian se nomme `bash`.
+
+## Se repérer dans les dossiers
+
+Sous Linux, tous les fichiers sont dans un seul grand arbre. Il commence par `/`, qu'on appelle la **racine**. L'adresse d'un fichier dans cet arbre est son **chemin** :
+
+```text
+/                      la racine
+├── home/
+│   └── wil/           ton dossier personnel
+├── etc/               les réglages du système
+└── var/               les données des programmes
+```
+
+Le chemin de ton dossier personnel est donc `/home/wil`. Quelques raccourcis reviennent sans cesse :
+
+| Écriture | Désigne |
+| --- | --- |
+| `~` | Ton dossier personnel, ici `/home/wil` |
+| `.` | Le dossier où tu te trouves |
+| `..` | Le dossier juste au-dessus |
+
+Un chemin qui commence par `/` part de la racine : il marche depuis n'importe où. Un chemin qui ne commence pas par `/` part du dossier où tu te trouves.
+
+```console
+$ pwd
+/home/wil
+$ mkdir -p essai/notes
+$ cd essai
+$ pwd
+/home/wil/essai
+$ ls
+notes
+```
+
+`pwd` dit où tu es, `mkdir` crée un dossier, `cd` te déplace dedans et `ls` montre son contenu.
+
+Un fichier dont le nom commence par un point, comme `.env`, est **caché** : `ls` ne le montre pas, mais `ls -a` oui.
+
+## Créer et lire un fichier
+
+La façon la plus courte de créer un fichier est d'y envoyer du texte avec `>` :
+
+```console
+$ echo "Bonjour" > notes/a.txt
+$ cat notes/a.txt
+Bonjour
+$ echo "Encore" >> notes/a.txt
+$ cat notes/a.txt
+Bonjour
+Encore
+```
+
+`>` **remplace** le contenu du fichier. `>>` **ajoute** à la fin. `cat` affiche le contenu.
+
+Pour écrire un fichier plus long, on utilise un éditeur de texte. Le plus simple dans un terminal est **nano** :
+
+```sh
+nano notes/a.txt
+```
+
+Le fichier s'ouvre dans la fenêtre. Écris ou colle ton texte, puis :
+
+1. **Ctrl + O**, puis Entrée, pour enregistrer ;
+2. **Ctrl + X** pour quitter.
+
+C'est ainsi que tu créeras tous les fichiers du projet. Pour les copier, les déplacer ou les supprimer :
+
+```sh
+cp notes/a.txt notes/b.txt
+mv notes/b.txt notes/c.txt
+rm notes/c.txt
+```
+
+<Piege>
+`rm` supprime **définitivement** : il n'y a pas de corbeille. `rm -r dossier` efface un dossier et tout son contenu. Relis toujours la ligne avant d'appuyer sur Entrée.
+</Piege>
+
+## Les utilisateurs et les droits
+
+Linux est fait pour être partagé entre plusieurs utilisateurs. Chacun a ses fichiers, et n'a pas le droit de toucher à ceux des autres.
+
+Un utilisateur particulier, **root**, a tous les droits. C'est l'administrateur de la machine. Pour éviter les accidents, on ne travaille pas sous son nom. On lui emprunte ses droits le temps d'une commande, avec `sudo` :
+
+```console
+$ ls /root
+ls: impossible d'ouvrir le répertoire '/root': Permission non accordée
+$ sudo ls /root
+[sudo] Mot de passe de wil :
+```
+
+`/root` est le dossier personnel de root : tu n'as pas le droit d'y entrer. Avec `sudo`, la commande passe. Elle n'affiche rien, car ce dossier est vide. `sudo` demande **ton** mot de passe. Rien ne s'affiche pendant que tu le tapes, pas même des étoiles : c'est normal.
+
+Chaque fichier appartient à un utilisateur et à un **groupe** d'utilisateurs. `ls -l` les affiche, avec les droits au début de la ligne :
+
+```console
+$ ls -l notes/a.txt
+-rw-rw-r-- 1 wil wil 15 28 déc.  22:08 notes/a.txt
+```
+
+Les droits se lisent trois lettres par trois lettres, après le premier caractère :
+
+| Morceau | Concerne | Ici |
+| --- | --- | --- |
+| `rw-` | Le propriétaire, `wil` | Il peut lire (`r`) et écrire (`w`). |
+| `rw-` | Les membres du groupe `wil` | Pareil. |
+| `r--` | Tous les autres | Ils peuvent seulement lire. |
+
+La troisième lettre, `x`, donne le droit d'**exécuter** le fichier, c'est-à-dire de le lancer comme un programme.
+
+Deux commandes modifient tout cela. `chmod` change les droits, et `chown` change le propriétaire. Avec `chmod`, on écrit souvent les droits en chiffres :
+
+| Écriture | Signification |
+| --- | --- |
+| `chmod 600 fichier` | Le propriétaire lit et écrit. Les autres ne peuvent rien. |
+| `chmod 755 fichier` | Tout le monde peut lire et exécuter. Seul le propriétaire peut modifier. |
+| `chmod +x fichier` | Ajoute le droit d'exécuter. |
+
+## Installer un logiciel
+
+Sous Debian, les logiciels sont distribués sous forme de **paquets**, rangés sur Internet dans des **dépôts de paquets**. La commande `apt-get` les télécharge et les installe :
+
+```sh
+sudo apt-get update
+sudo apt-get install -y curl git make openssl
+```
+
+La première ligne rafraîchit la liste des paquets disponibles. La seconde installe quatre outils dont tu te serviras plus tard.
+
+<Faire>
+Lance ces deux commandes maintenant.
+</Faire>
+
+## Les programmes qui tournent
+
+Un programme rangé sur le disque ne fait rien. Quand tu le lances, Linux crée un **processus** : c'est le programme en train de tourner. Le même programme lancé deux fois donne deux processus.
+
+Chaque processus porte un numéro, le **PID** (*process identifier*). La commande `ps` les montre. Dans cet exemple, `sleep 300` est un programme qui attend 300 secondes, et le `&` final le lance sans bloquer le terminal :
+
+```console
+$ sleep 300 &
+[1] 850
+$ ps -o pid,user,cmd
+    PID USER     CMD
+    835 wil      -bash
+    850 wil      sleep 300
+    852 wil      ps -o pid,user,cmd
+$ kill 850
+```
+
+`kill` envoie un **signal** à un processus. Un signal est un message très court, reconnu par tous les programmes. Deux d'entre eux vont revenir souvent :
+
+- **SIGTERM** : « arrête-toi, s'il te plaît ». Le programme peut finir son travail avant de partir. C'est ce qu'envoie `kill` ;
+- **SIGKILL** : « tu es arrêté ». Le programme n'a pas son mot à dire. On l'envoie avec `kill -9`.
+
+### Au premier plan ou en arrière-plan
+
+Un programme lancé normalement occupe le terminal jusqu'à ce qu'il se termine. On dit qu'il tourne **au premier plan**.
+
+D'autres programmes tournent **en arrière-plan** : ils travaillent sans terminal, souvent dès le démarrage de la machine. Un programme de ce genre s'appelle un **démon**. Un site web, par exemple, doit répondre jour et nuit, même si personne n'est devant l'écran.
+
+Comme un démon n'a pas de terminal où s'exprimer, il écrit ce qu'il fait dans un journal. Ces lignes s'appellent des **logs**. C'est là qu'on cherche la cause d'une panne.
+
+### Le code de sortie
+
+En se terminant, chaque commande rend un nombre, son **code de sortie**. Zéro veut dire « tout s'est bien passé ». Tout autre nombre signale un problème. `$?` contient celui de la dernière commande :
+
+```console
+$ ls /home
+wil
+$ echo $?
+0
+$ ls /nexiste
+ls: impossible d'accéder à '/nexiste': Aucun fichier ou dossier de ce nom
+$ echo $?
+2
+```
+
+## Donner des informations à un programme
+
+### Les variables
+
+Une **variable** est un nom auquel on associe une valeur. On écrit le nom avec un `$` pour obtenir la valeur :
+
+```console
+$ PRENOM=wil
+$ echo "Bonjour $PRENOM"
+Bonjour wil
+$ echo 'Bonjour $PRENOM'
+Bonjour $PRENOM
+```
+
+Remarque la différence : entre guillemets doubles, le shell remplace la variable. Entre apostrophes, il laisse le texte tel quel. Et il ne faut **pas d'espace** autour du signe `=`.
+
+Une variable transmise à un programme au moment où on le lance s'appelle une **variable d'environnement**. C'est une façon courante de régler un programme sans modifier ses fichiers.
+
+### Relier deux commandes
+
+Le symbole `|` envoie ce qu'affiche une commande à la commande suivante. On l'appelle un **tube** :
+
+```console
+$ cat /etc/passwd | grep wil
+wil:x:1000:1000::/home/wil:/bin/bash
+```
+
+`grep` ne garde que les lignes qui contiennent le texte demandé.
+
+Un programme a deux façons de parler : la **sortie standard** pour ses résultats, et la **sortie d'erreur** pour ses problèmes. Les deux s'affichent dans le terminal. Tu croiseras parfois ces écritures :
+
+| Écriture | Effet |
+| --- | --- |
+| `commande > fichier` | Envoie les résultats dans un fichier. |
+| `commande 2>&1` | Mélange les erreurs aux résultats. |
+| `commande > /dev/null` | Jette les résultats. `/dev/null` est une poubelle sans fond. |
+| `a && b` | Lance `b` seulement si `a` a réussi. |
+
+## Lire un petit script
+
+Un **script** est un fichier qui contient des commandes, exécutées de haut en bas. Le projet en contient trois. Celui-ci utilise presque tout ce que tu y verras :
+
+```bash
+#!/bin/sh
+set -eu
+
+nom=$1
+fichier=/tmp/vu.txt
+
+if [ ! -f "$fichier" ]; then
+    echo "Premier passage, bonjour $nom"
+    touch "$fichier"
+else
+    echo "Déjà vu, $nom"
+fi
+
+echo "Nous sommes le $(date +%d/%m)"
+```
+
+| Ligne | Ce qu'elle veut dire |
+| --- | --- |
+| `#!/bin/sh` | Ce fichier doit être lu par le programme `/bin/sh`. |
+| `set -eu` | Arrête le script à la première erreur (`e`), ou si une variable n'existe pas (`u`). |
+| `nom=$1` | `$1` est le premier argument donné au script. `$@` les désigne tous. |
+| `if [ … ]; then` | Si la condition est vraie, fais ce qui suit. `else` veut dire « sinon », et `fi` ferme le `if`. |
+| `! -f "$fichier"` | `-f` teste si le fichier existe, `!` veut dire « ne pas ». Donc : si le fichier n'existe pas. |
+| `touch` | Crée un fichier vide. |
+| `$(date +%d/%m)` | Exécute la commande entre parenthèses et la remplace par son résultat. |
+
+<Faire>
+Crée ce script avec `nano ~/essai/bonjour.sh` et colle le contenu. Rends-le exécutable, puis lance-le **deux fois** :
+
+```console
+$ cd ~/essai
+$ chmod +x bonjour.sh
+$ ./bonjour.sh wil
+Premier passage, bonjour wil
+Nous sommes le 28/12
+$ ./bonjour.sh wil
+Déjà vu, wil
+Nous sommes le 28/12
+```
+
+`./` veut dire « dans le dossier où je suis ». Sans `chmod +x`, tu obtiendrais `Permission non accordée`.
+</Faire>
+
+Ce script ne fait pas la même chose la première fois et les suivantes, grâce à un fichier témoin. Retiens cette idée : toute l'installation automatique du projet repose dessus.
+
+## Quand ça ne marche pas
+
+Lis le message : il dit presque toujours ce qui manque.
+
+Ta machine parle français, mais Docker et les programmes installés dans les conteneurs répondent en anglais. Apprends à reconnaître ces quatre messages dans les deux langues :
+
+| En français | En anglais | Premier réflexe |
+| --- | --- | --- |
+| `commande introuvable` | `command not found` | Vérifier l'orthographe, ou installer le paquet. |
+| `Aucun fichier ou dossier de ce nom` | `No such file or directory` | `pwd`, puis `ls`, pour voir où tu es. |
+| `Permission non accordée` | `Permission denied` | `ls -l` pour voir à qui est le fichier. |
+| `est un dossier` | `Is a directory` | Revoir le chemin : ce n'est pas un fichier. |
+
+Pour connaître les options d'une commande, essaie `ls --help`, ou `man ls` pour le manuel complet (la touche `q` permet d'en sortir).
+
+## À retenir
+
+- Une commande, c'est un programme, des options et des arguments.
+- `sudo` lance une seule commande avec les droits d'administrateur.
+- Un processus est un programme en train de tourner. Son numéro est son PID.
+- Un démon tourne en arrière-plan et raconte ce qu'il fait dans ses logs.
+- Le code de sortie 0 signifie que tout va bien.
+
+## Pour aller plus loin
+
+- [The Linux command line for beginners](https://ubuntu.com/tutorials/command-line-for-beginners), un tutoriel d'Ubuntu, en anglais
+- [Manuel de Debian : référence](https://www.debian.org/doc/manuals/debian-reference/)

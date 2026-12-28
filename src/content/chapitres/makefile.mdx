@@ -1,99 +1,133 @@
 ---
-ordre: 12
-titre: Écrire le Makefile
+ordre: 17
+titre: Tout lancer d'un seul mot avec un Makefile
 court: Makefile
-partie: Assembler le projet
-resume: Un seul mot, make, doit suffire à construire et lancer l'infrastructure sur une machine propre.
+partie: Terminer le projet
+resume: Rassembler les commandes tapées jusqu'ici dans un fichier, pour que make suffise à construire et lancer le projet sur une machine neuve.
 ---
 
-## À quoi il sert ici
+## À quoi il sert
 
-En C, `make` compile. Ici, il ne fait qu'enchaîner des commandes, mais il apporte une chose précieuse : une seule façon de lancer le projet, identique pour toi et pour ton évaluateur.
+Pour lancer ton projet, il faut créer deux dossiers, fabriquer trois images et démarrer trois conteneurs. Toi, tu le sais. La personne qui t'évalue, non.
+
+`make` est un outil qui exécute des commandes rangées sous un nom, dans un fichier appelé **Makefile**. Il suffira de taper `make` pour tout faire.
 
 <Exigence page="5">
 Un Makefile est placé à la racine. Il doit mettre en place toute l'application, c'est-à-dire construire les images Docker à travers `docker-compose.yml`.
 </Exigence>
 
-<Choix>
-Le sujet n'impose aucun nom de règle. `build`, `up`, `down`, `clean`, `fclean` et `re` suivent les habitudes de 42 et de Docker.
-</Choix>
+## Lire une règle
 
-## Comment fonctionne une règle
+Un Makefile est une suite de **règles**. En voici une complète :
 
 ```makefile
-cible: prérequis
-	commande
+gateau: ingredients
+	echo "Je prépare le gâteau"
 ```
 
-Make lit la cible demandée, s'occupe d'abord de ses prérequis, puis lance les commandes. Si la cible est un fichier déjà à jour, il ne fait rien.
+- `gateau` est la **cible** : le nom à taper, avec `make gateau` ;
+- `ingredients` est un **prérequis** : une autre règle, à exécuter avant ;
+- la ligne décalée est la commande à lancer.
 
-Trois détails de syntaxe comptent ici :
+<Piege>
+La commande doit commencer par une **vraie tabulation** (la touche Tab), jamais par des espaces. Sinon, tu verras `séparateur manquant`. C'est l'inverse du YAML. Après avoir collé le fichier, vérifie-le.
+</Piege>
 
-- une commande commence par une **tabulation**, jamais par des espaces ;
-- `$(NOM)` insère une variable du Makefile. Pour une variable du shell, il faut doubler le dollar : `$$HOME` ;
-- `.PHONY` déclare des cibles qui ne sont pas des fichiers. Sans elle, un fichier nommé `build` suffirait à bloquer `make build`.
+## Écrire le Makefile
 
-## Le Makefile commenté
+<Faire>
+Crée `Makefile` à la racine du projet, sans extension :
 
 <Fichier
   chemin="Makefile"
   notes={[
-    ['1', "Lit le login dans `.env`, pour ne l'écrire qu'à un seul endroit."],
-    ['2-4', "Garde-fou. Sans `.env`, `LOGIN` serait vide et `fclean` travaillerait sur un mauvais chemin. On s'arrête avec un message clair."],
-    ['6', "Le dossier des données exigé par le sujet."],
-    ['8', "Sans cette ligne, chaque construction ajoute des métadonnées datées et change l'empreinte des images, même sans modification. Après un second `make`, `docker ps` afficherait alors une suite de chiffres au lieu de `nginx:inception`."],
-    ['10', "La première cible est celle de `make` sans argument."],
-    ['12-13', "Crée les dossiers des volumes. Docker ne le fait pas, et refuserait de démarrer. `$@` désigne la cible en cours."],
-    ['15-16', "Construit les trois images."],
-    ['18-19', "Construit, prépare les dossiers, puis lance. Ce qui suit `|` doit **exister** avant, mais sa date de modification est ignorée."],
-    ['21-22', "Supprime conteneurs et réseau. Les données restent."],
-    ['24-25', "Supprime aussi les images et les volumes Docker. Les fichiers dans `/home/login/data` restent."],
-    ['27-28', "Efface les données. `sudo` est nécessaire, car elles appartiennent aux utilisateurs `mysql` et `www-data`."],
-    ['30', "Repart vraiment de zéro."],
-    ['32-36', "Deux raccourcis pratiques, non demandés."],
+    ['1', "Crée la variable `LOGIN`. Elle va chercher ton login dans `srcs/.env`, pour ne l'écrire qu'à un seul endroit."],
+    ['2-4', "Une sécurité. Si `LOGIN` est vide, tout s'arrête avec un message clair. Sinon, la règle qui efface les données travaillerait sur un mauvais dossier."],
+    ['6-7', "Deux raccourcis : le dossier des données, et le début de toutes les commandes Compose."],
+    ['8', "Empêche Docker d'ajouter à chaque image une fiche datée. Sans cette ligne, relancer `make` recréerait les images sans raison."],
+    ['10', "`make` tout seul exécute la première règle. Elle renvoie vers `up`."],
+    ['12-13', "Crée les deux dossiers des données. `$@` est remplacé par le nom de la cible."],
+    ['15-16', "Fabrique les trois images."],
+    ['18-19', "Fabrique, crée les dossiers s'ils manquent, puis lance tout."],
+    ['21-22', "Supprime les conteneurs et le réseau. Les données restent."],
+    ['24-25', "Supprime aussi les images et les volumes. Les fichiers de `/home/login/data` restent."],
+    ['27-28', "Efface les données pour de bon. `sudo` est nécessaire : ces fichiers ne t'appartiennent pas."],
+    ['30', "Efface tout, puis recommence."],
+    ['32-36', "Deux raccourcis pratiques, que le sujet ne demande pas."],
+    ['38', "Dit que ces noms sont des actions, pas des fichiers. Sans cette ligne, un fichier nommé `build` bloquerait `make build`."],
   ]}
 />
+</Faire>
 
-<Piege>
-`docker compose down --rmi local` ne supprime **pas** les images de ce projet. `local` ne vise que les images sans nom personnalisé, or le sujet impose de les nommer. Il faut `--rmi all`.
-</Piege>
+<Choix>
+Le sujet n'impose aucun nom de règle. `clean`, `fclean` et `re` sont des habitudes de 42.
+</Choix>
 
-<Piege>
-Évite `docker system prune -a` dans un `fclean`. La commande supprime tout ce qui est inutilisé sur la machine, y compris les images d'autres projets. Un Makefile ne doit nettoyer que ce qu'il a créé.
-</Piege>
-
-## Ce que chaque règle détruit
+## Ce que chaque règle efface
 
 | Règle | Conteneurs | Images | Volumes | `/home/login/data` |
 | --- | --- | --- | --- | --- |
-| `make` | Créés | Construites | Créés | Conservé |
+| `make` | Créés | Fabriquées | Créés | Conservé |
 | `make down` | Supprimés | Conservées | Conservés | Conservé |
 | `make clean` | Supprimés | Supprimées | Supprimés | Conservé |
 | `make fclean` | Supprimés | Supprimées | Supprimés | **Effacé** |
-| `make re` | Recréés | Reconstruites | Recréés | **Effacé**, puis réinstallé |
+| `make re` | Recréés | Refaites | Recréés | **Effacé**, puis réinstallé |
 
 ## Vérifier
 
 <Verifier>
-**La commande unique suffit.** Après un `make fclean`, `make` doit mener à un site fonctionnel sans autre intervention :
+**Repartir de rien doit marcher.** Attention, `fclean` efface ton site : c'est voulu.
 
 ```console
+$ make fclean
 $ make
-$ docker compose -f srcs/docker-compose.yml ps
-NAME        IMAGE                 SERVICE     STATUS                   PORTS
-mariadb     mariadb:inception     mariadb     Up 2 minutes (healthy)   3306/tcp
-nginx       nginx:inception       nginx       Up 2 minutes             0.0.0.0:443->443/tcp
-wordpress   wordpress:inception   wordpress   Up 2 minutes             9000/tcp
+$ docker compose -f srcs/docker-compose.yml ps --format 'table {{.Name}}\t{{.Image}}\t{{.Status}}'
+NAME        IMAGE                 STATUS
+mariadb     mariadb:inception     Up 2 minutes (healthy)
+nginx       nginx:inception       Up 2 minutes
+wordpress   wordpress:inception   Up 2 minutes
 ```
 
-**Le relancer ne casse rien.** Un second `make` se termine vite et laisse les conteneurs en marche.
+Après quelques secondes d'installation, `https://wil.42.fr` affiche un site tout neuf.
+
+**Relancer ne casse rien.** Un second `make` se termine vite et laisse les conteneurs en marche.
 </Verifier>
 
 <Comprendre>
-Juste après un premier `make`, le site peut répondre 403 puis 502 pendant quelques secondes : NGINX est prêt avant que WordPress ait fini de s'installer. Suis l'avancement avec `make logs`.
+Juste après `make`, le site peut répondre 403 puis 502 pendant quelques secondes. NGINX est prêt avant que WordPress ait fini de s'installer. Suis l'avancement avec `make logs`.
 </Comprendre>
+
+## Mettre le projet à l'épreuve
+
+Le projet est complet. Vérifie qu'il résiste, comme le fera la personne qui t'évalue.
+
+<Faire>
+1. **Les données restent.** Publie un article sur le site. Lance `make down`, puis `make`. L'article doit être là.
+2. **Une panne se répare seule.** Tue le programme principal de NGINX, puis regarde-le revenir :
+
+   ```sh
+   sudo kill -9 $(docker inspect -f '{{.State.Pid}}' nginx)
+   docker ps
+   ```
+
+3. **La machine redémarre.** Redémarre la machine virtuelle, attends une minute et ouvre le site sans rien lancer.
+</Faire>
+
+<Approfondir titre="Deux commandes de nettoyage à éviter">
+`docker compose down --rmi local` ne supprime **pas** les images de ce projet. `local` ne concerne que les images sans nom choisi, or le sujet impose de les nommer. Il faut `--rmi all`.
+
+`docker system prune -a` supprime tout ce qui est inutilisé sur la machine, y compris pour d'autres projets. Un Makefile ne doit nettoyer que ce qu'il a créé.
+</Approfondir>
+
+<Approfondir titre="Le trait vertical de la ligne 18">
+Dans `up: build | …`, ce qui suit le `|` doit seulement **exister** avant de continuer. Make ne regarde pas sa date de modification. Sans ce trait, il comparerait des dates de dossiers, ce qui n'a pas de sens ici.
+</Approfondir>
+
+## À retenir
+
+- Une règle, c'est une cible, des prérequis et des commandes décalées par une tabulation.
+- `make` construit et lance. `make down` arrête. `make fclean` efface tout, données comprises.
 
 ## Pour aller plus loin
 
 - [Manuel de GNU Make](https://www.gnu.org/software/make/manual/make.html)
-- [docker compose down](https://docs.docker.com/reference/cli/docker/compose/down/)

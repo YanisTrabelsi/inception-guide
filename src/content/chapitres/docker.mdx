@@ -1,21 +1,85 @@
 ---
-ordre: 3
-titre: Comprendre Docker
-court: Docker
-partie: Fondations
-resume: Écrire un Dockerfile, comprendre les couches, et savoir ce que fait vraiment le PID 1. C'est le chapitre qui explique la moitié des interdits du sujet.
+ordre: 7
+titre: Fabriquer une image avec un Dockerfile
+court: Dockerfile
+partie: Découvrir Docker
+resume: Écrire la recette d'une image, comprendre ce que Docker garde en mémoire, et savoir pourquoi le programme principal compte autant.
 ---
 import Couches from '../../components/schemas/Couches.astro';
-import CycleDeVie from '../../components/schemas/CycleDeVie.astro';
 import Pid1 from '../../components/schemas/Pid1.astro';
 
-## Le Dockerfile
+Jusqu'ici, tu as utilisé une image toute faite. Dans le projet, tu dois fabriquer les tiennes.
 
-Un **Dockerfile** est la recette d'une image : une suite d'instructions que Docker exécute de haut en bas. Le résultat est reproductible, versionné, et lisible par ton évaluateur.
+## Ton premier Dockerfile
+
+Un **Dockerfile** est une recette : une suite d'instructions que Docker suit de haut en bas pour fabriquer une image.
 
 <Exigence page="6">
-Tu écris un Dockerfile par service. Il est interdit de récupérer des images toutes faites, sur Docker Hub ou ailleurs. Seules les images de base Alpine et Debian font exception.
+Tu écris un Dockerfile par service, donc un pour chacun des trois programmes. Il est interdit de récupérer des images toutes faites. Seules les images de base font exception : celles de Debian, et celles d'Alpine, une autre distribution Linux.
 </Exigence>
+
+Commençons par une image qui contient un petit site.
+
+<Faire>
+Prépare un dossier avec une page :
+
+```sh
+mkdir -p ~/essai/site
+cd ~/essai/site
+echo '<h1>Mon premier conteneur</h1>' > index.html
+```
+
+Puis crée, avec `nano Dockerfile`, un fichier nommé exactement `Dockerfile`, sans extension :
+
+```dockerfile
+FROM debian:12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends nginx curl
+COPY index.html /var/www/html/index.html
+CMD ["nginx", "-g", "daemon off;"]
+```
+</Faire>
+
+Les quatre lignes disent :
+
+1. **FROM** : pars de l'image Debian 12 allégée ;
+2. **RUN** : exécute cette commande, ici l'installation de NGINX et de `curl` ;
+3. **COPY** : copie ma page dans le dossier où NGINX cherche ses fichiers ;
+4. **CMD** : voici le programme à lancer quand un conteneur démarrera.
+
+Fabrique l'image, lance-la, puis visite ton site :
+
+```console
+$ docker build -t mon-site:1 .
+$ docker run -d --name site -p 8080:80 mon-site:1
+$ curl http://localhost:8080
+<h1>Mon premier conteneur</h1>
+```
+
+- `docker build` lit le Dockerfile. `-t` donne un nom et un tag à l'image. Le point final désigne le dossier où se trouve la recette : ici.
+- `-p 8080:80` relie le port 8080 de ta machine virtuelle au port 80 du conteneur, celui où NGINX écoute par défaut.
+
+Ouvre aussi `http://localhost:8080` dans le navigateur de la VM. Tu viens de servir une page web depuis un conteneur que tu as construit.
+
+## Construire et démarrer : deux moments différents
+
+C'est la distinction la plus utile à retenir :
+
+- `RUN` et `COPY` agissent **pendant la fabrication**, une seule fois ;
+- `CMD` agit **à chaque démarrage** d'un conteneur.
+
+Un programme lancé dans un `RUN` n'existe donc plus une fois l'image terminée. Seuls les fichiers qu'il a écrits restent.
+
+| Instruction | Quand | Rôle |
+| --- | --- | --- |
+| `FROM` | Fabrication | Choisit l'image de départ. |
+| `RUN` | Fabrication | Exécute une commande et garde le résultat. |
+| `COPY` | Fabrication | Copie des fichiers dans l'image. |
+| `ARG` | Fabrication | Définit une variable qui n'existe que pendant la fabrication. |
+| `ENV` | Les deux | Définit une variable d'environnement. |
+| `WORKDIR` | Les deux | Choisit le dossier de travail. |
+| `EXPOSE` | Aucun | Note le port utilisé, pour information. **N'ouvre rien.** |
+| `ENTRYPOINT` | Démarrage | Le programme lancé en premier. |
+| `CMD` | Démarrage | La commande par défaut. |
 
 ### Choisir l'image de base
 
@@ -25,67 +89,40 @@ Les conteneurs sont construits à partir de l'avant-dernière version stable d'A
 
 « Avant-dernière » se calcule le jour où tu rends le projet. Fin décembre 2026 :
 
-| Distribution | Dernière stable | Avant-dernière stable | Ligne `FROM` |
+| Distribution | Dernière stable | Avant-dernière stable | Première ligne du Dockerfile |
 | --- | --- | --- | --- |
-| Debian | 13 (trixie) | **12 (bookworm)** | `FROM debian:12-slim` |
+| Debian | 13 | **12** | `FROM debian:12-slim` |
 | Alpine | 3.25 | **3.24** | `FROM alpine:3.24` |
 
 Vérifie sur [debian.org/releases](https://www.debian.org/releases/) et [alpinelinux.org/releases](https://alpinelinux.org/releases/). Alpine sort deux versions par an : la bonne réponse peut changer pendant ton projet.
 
 <Choix>
-**Debian** utilise la glibc et `apt`. Les chemins de configuration sont ceux de la plupart des tutoriels, mais les images sont plus lourdes. **Alpine** est très légère et utilise musl et `apk`. Les paquets et les chemins ont d'autres noms. Ce guide prend Debian ; `-slim` est la même version de Debian, sans les pages de manuel ni les fichiers rarement utiles.
+**Alpine** est une distribution minuscule, mais ses commandes et ses chemins diffèrent de ce que tu as appris. Ce guide prend Debian, que tu connais déjà. Le mot `slim` désigne la même version de Debian, sans les fichiers rarement utiles.
 </Choix>
 
-## Les instructions
+## Les couches et le cache
 
-| Instruction | Quand elle agit | Rôle |
-| --- | --- | --- |
-| `FROM` | Construction | Choisit l'image de départ. |
-| `RUN` | Construction | Exécute une commande et enregistre le résultat dans une couche. |
-| `COPY` | Construction | Copie des fichiers du contexte vers l'image. |
-| `ADD` | Construction | Comme `COPY`, mais sait aussi télécharger une URL et décompresser une archive locale. |
-| `WORKDIR` | Les deux | Définit le dossier courant, en le créant si besoin. |
-| `EXPOSE` | Documentation | Indique le port écouté. **N'ouvre rien.** |
-| `ENTRYPOINT` | Démarrage | Le programme lancé à chaque démarrage. |
-| `CMD` | Démarrage | Les arguments par défaut, ou la commande s'il n'y a pas d'`ENTRYPOINT`. |
-
-La distinction qui compte : `RUN` s'exécute **une fois**, sur la machine qui construit l'image. `CMD` et `ENTRYPOINT` s'exécutent **à chaque démarrage** d'un conteneur. Un service démarré dans un `RUN` n'existe plus une fois l'image construite.
-
-### COPY ou ADD
-
-Utilise `COPY` par défaut. `ADD` a des comportements implicites : il extrait une archive locale sans te prévenir. La documentation de Docker conseille de réserver `ADD` aux cas où l'on veut précisément cela.
-
-### ENTRYPOINT et CMD ensemble
-
-Quand les deux sont présents, Docker colle `CMD` à la suite d'`ENTRYPOINT`. C'est la base du motif utilisé dans tout ce guide :
-
-```dockerfile
-ENTRYPOINT ["entrypoint.sh"]
-CMD ["nginx", "-g", "daemon off;"]
-```
-
-Au démarrage, Docker exécute donc `entrypoint.sh nginx -g "daemon off;"`. Le script prépare le terrain, puis sa dernière ligne laisse la place au vrai programme :
+<Faire>
+Modifie `index.html`, puis fabrique l'image une seconde fois :
 
 ```sh
-exec "$@"
+echo '<h1>Version 2</h1>' > index.html
+docker build -t mon-site:1 .
 ```
+</Faire>
 
-`"$@"` contient les arguments reçus, ici la commande NGINX. `exec` **remplace** le processus du script par cette commande, sans en créer un nouveau. NGINX hérite du PID 1.
+Cette fois, c'est presque instantané. Docker affiche `CACHED` devant l'installation de NGINX : il ne l'a pas refaite.
 
-### EXPOSE n'ouvre pas de port
-
-`EXPOSE 3306` documente que MariaDB écoute sur 3306. Les autres conteneurs du réseau peuvent le joindre, avec ou sans cette ligne. Personne ne le peut depuis l'extérieur de la VM. Seul `ports:` dans Compose publie un port.
-
-## Construire une image
+Chaque instruction qui modifie des fichiers ajoute une **couche** à l'image, comme un calque posé sur les précédents. Docker garde ces couches en réserve : c'est le **cache**. Si une instruction n'a pas changé, il réutilise sa couche. Dès que l'une change, elle et **toutes les suivantes** sont refaites.
 
 <Couches />
 
-Chaque instruction qui modifie des fichiers ajoute une **couche**. Docker garde les couches en cache : si rien n'a changé, il les réutilise. Dès qu'une instruction change, elle et **toutes les suivantes** sont refaites. Deux conséquences :
+Deux conséquences pratiques :
 
-- place ce qui change rarement (l'installation des paquets) avant ce qui change souvent (tes scripts) ;
-- supprimer un fichier dans une couche suivante ne réduit pas l'image, puisque la couche précédente le contient toujours.
+- place ce qui change rarement (installer des paquets) **avant** ce qui change souvent (tes fichiers) ;
+- supprimer un fichier dans une couche suivante ne réduit pas l'image : le calque du dessous le contient toujours.
 
-C'est pourquoi l'installation et le nettoyage tiennent dans un seul `RUN` :
+C'est pourquoi, dans le projet, l'installation et le nettoyage tiennent dans un seul `RUN` :
 
 ```dockerfile
 RUN apt-get update \
@@ -93,86 +130,124 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 ```
 
-`apt-get update` est dans la même instruction que `install` pour une autre raison : séparé, il resterait en cache pendant des mois, et l'installation chercherait des versions disparues des dépôts.
+La barre oblique inverse `\` en fin de ligne veut dire « la commande continue en dessous ». `--no-install-recommends` évite les paquets facultatifs, et la dernière ligne efface la liste des paquets, devenue inutile.
 
 ### Le contexte et .dockerignore
 
-`docker build requirements/nginx` envoie le contenu de ce dossier au démon : c'est le **contexte**. `COPY` ne peut rien prendre en dehors. Le fichier `.dockerignore` exclut ce qui n'a rien à faire dans une image, par exemple un `.env` oublié. Dans ce projet, le même fichier convient aux trois services :
+Le point de `docker build … .` désigne le **contexte** : le dossier que Docker reçoit pour travailler. `COPY` ne peut rien prendre en dehors.
 
-<Fichier chemin="srcs/requirements/nginx/.dockerignore" />
+Un fichier `.dockerignore` dresse la liste de ce que Docker ne doit pas recevoir. Dans le projet, le même convient aux trois images :
 
-<Piege>
-`ARG` et `ENV` ne protègent pas un secret. Une valeur passée par `--build-arg` se retrouve dans l'historique de l'image, lisible avec `docker history --no-trunc`. Aucun mot de passe ne doit servir pendant la construction.
-</Piege>
+<Fichier
+  chemin="srcs/requirements/nginx/.dockerignore"
+/>
 
-## Le cycle de vie d'un conteneur
+Il évite surtout qu'un fichier de réglages privés se retrouve dans une image par accident.
 
-<CycleDeVie />
+## Le programme principal, ou PID 1
 
-Un conteneur vit exactement aussi longtemps que son processus principal. Il n'y a pas de système d'exploitation derrière pour le maintenir en vie. Si le programme se termine, avec ou sans erreur, le conteneur est arrêté.
+Tu sais qu'un conteneur vit aussi longtemps que son programme principal. À l'intérieur, ce programme porte toujours le même numéro : le **PID 1**, puisqu'il est le premier lancé.
 
-## PID 1 et gestion des processus
+### Rester au premier plan
 
-Le premier processus d'un conteneur porte le numéro 1. Sur un système Linux complet, ce rôle revient à `init` ou `systemd`. Dans un conteneur, c'est **ton programme**. Le noyau traite le PID 1 à part, sur deux points.
+Dans ton Dockerfile, la commande est `nginx -g "daemon off;"`. Voyons ce qui arrive sans la fin :
 
-**Les signaux.** Un processus ordinaire qui reçoit SIGTERM sans l'avoir prévu est tué par défaut. Pas le PID 1 : s'il n'a pas installé de gestionnaire pour ce signal, le noyau l'ignore. Or `docker stop` envoie SIGTERM (ou le signal choisi par `STOPSIGNAL`) au PID 1, attend 10 secondes, puis envoie SIGKILL, que personne ne peut refuser.
+```console
+$ docker run -d --name rate mon-site:1 nginx
+$ docker ps -a --format 'table {{.Names}}\t{{.Status}}'
+NAMES     STATUS
+rate      Exited (0) 2 seconds ago
+site      Up 5 minutes
+```
 
-**Les orphelins.** Quand un processus meurt, son parent doit lire son code de sortie. S'il ne le fait pas, il reste un « zombie » dans la table des processus. Les processus qui ont perdu leur parent sont rattachés au PID 1, qui doit s'en charger. NGINX, PHP-FPM et MariaDB gèrent correctement leurs propres enfants.
+`rate` s'est arrêté aussitôt, sans aucune erreur. En effet, NGINX se comporte par défaut comme un démon : le processus lancé en crée un autre en arrière-plan, puis se termine. Pour Docker, le programme principal vient de finir, donc il arrête tout.
 
-Compare les trois façons de lancer NGINX :
+`daemon off;` demande à NGINX de rester au premier plan. Chaque programme du projet a sa façon de le dire :
+
+| Programme | Commande au premier plan |
+| --- | --- |
+| NGINX | `nginx -g "daemon off;"` |
+| PHP-FPM, qui exécute WordPress | `php-fpm8.2 -F` |
+| MariaDB | `mariadbd` (c'est son comportement par défaut) |
+
+### Recevoir l'ordre de s'arrêter
+
+`docker stop` envoie un signal au PID 1, et à lui seul : SIGTERM, « arrête-toi, s'il te plaît ». S'il ne réagit pas au bout de 10 secondes, Docker envoie SIGKILL, qui ne se refuse pas.
+
+Le programme principal doit donc être **le bon**. La façon d'écrire `CMD` change tout. Essaie les trois, en appuyant sur le bouton sous chaque liste :
 
 <Pid1 />
 
-### Démon ou premier plan
-
-Un **démon** se détache du terminal : le programme se duplique, l'original se termine, la copie continue en arrière-plan. C'est utile sur un serveur classique. Dans un conteneur, c'est l'inverse de ce qu'on veut, puisque la fin de l'original arrête tout. Chaque service a son option pour rester au premier plan :
-
-| Service | Commande au premier plan |
-| --- | --- |
-| NGINX | `nginx -g "daemon off;"` |
-| PHP-FPM | `php-fpm8.2 -F` (`--nodaemonize`) |
-| MariaDB | `mariadbd` (premier plan par défaut) |
+La forme avec des crochets, `["nginx", "-g", "daemon off;"]`, lance NGINX directement. C'est celle qu'il faut utiliser. L'autre passe par un shell, qui prend la place de PID 1.
 
 ### Pourquoi les boucles infinies sont interdites
 
 <Exigence page="7">
-Un conteneur ne doit pas être lancé avec une commande qui tourne en boucle infinie. L'interdiction vaut aussi pour l'`ENTRYPOINT` et les scripts d'entrée. Exemples cités : `tail -f`, `bash`, `sleep infinity`, `while true`.
+Un conteneur ne doit pas être lancé avec une commande qui tourne en boucle infinie. L'interdiction vaut aussi pour les scripts de démarrage. Exemples cités : `tail -f`, `bash`, `sleep infinity`, `while true`.
 </Exigence>
 
-Imagine `service nginx start && tail -f /dev/null`. Le conteneur reste « Up », mais le PID 1 est un `tail` ou un shell, pas NGINX. Ce que tu perds :
+Face à un conteneur qui s'arrête tout de suite, beaucoup ajoutent une commande qui ne finit jamais. Par exemple : démarrer NGINX en arrière-plan, puis lancer `tail -f /dev/null`, qui attend pour toujours.
 
-- **la détection des pannes** : si NGINX plante, `tail` continue. Docker croit que tout va bien et la restart policy ne se déclenche jamais ;
-- **l'arrêt propre** : le signal d'arrêt n'atteint pas NGINX, qui finit tué ;
-- **les logs** : ils restent dans un fichier du conteneur au lieu de sortir dans `docker logs`.
+Le conteneur reste en marche, mais son programme principal est `tail`. Si NGINX plante, `tail` continue, et Docker croit que tout va bien. De plus, l'ordre d'arrêt n'atteint jamais NGINX.
 
-La boucle ne répare rien. Elle masque le fait que le service n'est pas le processus principal.
+La boucle cache le problème au lieu de le résoudre. La bonne solution est toujours de lancer le vrai programme au premier plan.
 
-<Comprendre>
-Et une boucle d'attente du type « réessayer tant que la base ne répond pas » ? Si elle a une limite, ce n'est pas une boucle infinie. Mais tu n'en as pas besoin : un `healthcheck` associé à `depends_on` fait le même travail, sans script. Voir [Docker Compose](/docker-compose/).
-</Comprendre>
+<Approfondir titre="Pourquoi le PID 1 ignore SIGTERM">
+Un processus ordinaire qui reçoit SIGTERM sans l'avoir prévu est arrêté par le noyau. Le PID 1 est protégé : s'il n'a rien prévu pour ce signal, le noyau l'ignore. C'est pour cela que `sleep 300` a mis dix secondes à s'arrêter au chapitre précédent.
 
-<Verifier>
-Demande à chaque conteneur ce qu'est son PID 1. L'image `slim` n'a pas la commande `ps`, on lit donc directement `/proc` :
+Le PID 1 a une seconde responsabilité. Quand un processus se termine, celui qui l'a créé doit lire son code de sortie. Sinon, il reste dans la liste sans rien faire : on parle de processus **zombie**. Ceux qui ont perdu leur créateur sont confiés au PID 1. NGINX, PHP-FPM et MariaDB s'occupent correctement des leurs.
+</Approfondir>
 
-```console
-$ for c in nginx wordpress mariadb; do docker exec $c cat /proc/1/cmdline | tr '\0' ' '; echo; done
-nginx: master process nginx -g daemon off;
-php-fpm: master process (/etc/php/8.2/fpm/php-fpm.conf)
-mariadbd
+## Préparer le terrain avec un script d'entrée
+
+Les trois programmes du projet ont besoin d'une préparation avant de démarrer : créer une base de données, télécharger WordPress, écrire un fichier de réglages. On la confie à un script, lancé à chaque démarrage. C'est le **script d'entrée**.
+
+On utilise pour cela les deux instructions ensemble :
+
+```dockerfile
+ENTRYPOINT ["entrypoint.sh"]
+CMD ["nginx", "-g", "daemon off;"]
 ```
 
-Puis chronomètre l'arrêt. S'il dure 10 secondes, le signal n'arrive pas :
+Quand les deux sont présentes, Docker les met bout à bout. Il lance donc le script, en lui donnant la commande NGINX comme arguments. Le script fait son travail, et se termine toujours par cette ligne :
 
-```console
-$ time docker stop nginx
-nginx
-real    0m0.134s
+```bash
+exec "$@"
 ```
-</Verifier>
+
+- `"$@"` désigne tous les arguments reçus, donc ici `nginx -g "daemon off;"` ;
+- `exec` lance cette commande **à la place** du script, au lieu de la lancer à côté.
+
+Le script disparaît, et NGINX hérite de son numéro : le PID 1. C'est exactement ce qu'on veut.
+
+<Piege>
+Sans `exec`, le script resterait le programme principal et NGINX ne serait que son second. Les ordres d'arrêt ne lui parviendraient plus.
+</Piege>
+
+<Approfondir titre="`COPY` ou `ADD`, et les mots de passe dans une image">
+Il existe une instruction proche de `COPY`, nommée `ADD`. Elle sait aussi télécharger un fichier et ouvrir une archive, sans prévenir. La documentation de Docker conseille d'utiliser `COPY`, sauf si tu veux précisément cela.
+
+Ne mets jamais un mot de passe dans un Dockerfile, même avec `ARG` ou `ENV`. Il resterait lisible dans l'image avec `docker history --no-trunc`. Le chapitre 11 montre la bonne méthode.
+</Approfondir>
+
+## Nettoyer
+
+<Faire>
+Supprime les deux conteneurs. Garde l'image et le dossier `~/essai/site`, ils serviront au chapitre suivant.
+
+```sh
+docker rm -f site rate
+```
+</Faire>
+
+## À retenir
+
+- Le Dockerfile est la recette, `docker build` la suit, `docker run` lance le résultat.
+- `RUN` agit une fois, à la fabrication. `CMD` agit à chaque démarrage.
+- Le programme principal doit rester au premier plan et être le PID 1.
+- Un script d'entrée prépare le terrain, puis cède sa place avec `exec "$@"`.
 
 ## Pour aller plus loin
 
 - [Référence du Dockerfile](https://docs.docker.com/reference/dockerfile/)
 - [Bonnes pratiques de construction](https://docs.docker.com/build/building/best-practices/)
-- [Cache de construction](https://docs.docker.com/build/cache/)
-- [pid_namespaces(7)](https://man7.org/linux/man-pages/man7/pid_namespaces.7.html), sur le rôle particulier du PID 1

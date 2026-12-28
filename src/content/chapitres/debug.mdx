@@ -1,25 +1,27 @@
 ---
-ordre: 14
-titre: Diagnostiquer une panne
-court: Debug
-partie: Valider
-resume: Une méthode pour remonter à la cause, les quatre commandes qui suffisent presque toujours, et les pannes classiques avec leur vrai message d'erreur.
+ordre: 19
+titre: Réparer une panne
+court: Réparer une panne
+partie: Terminer le projet
+resume: Une méthode pour trouver la cause au lieu de relancer au hasard, quatre commandes, et les pannes classiques avec leur vrai message.
 ---
+
+Tu tomberas en panne, c'est certain. Ce n'est pas du temps perdu : savoir trouver une cause est exactement ce que la soutenance vérifie.
 
 ## La méthode
 
-Relancer au hasard peut faire disparaître une panne sans l'expliquer. Suis plutôt le trajet d'une requête et cherche **le premier maillon qui casse**.
+Relancer au hasard peut faire disparaître une panne sans l'expliquer. Suis plutôt le trajet d'une requête, et cherche **le premier endroit où ça casse**.
 
-1. **Observer.** Quel message exact, où, depuis quand ?
-2. **Localiser.** Quel conteneur est en cause ? `docker ps -a`, puis ses logs.
-3. **Isoler.** Teste chaque lien séparément : le DNS, le port, puis l'authentification.
-4. **Supposer une seule cause**, et choisir le test qui peut la contredire.
+1. **Observer.** Quel est le message exact ?
+2. **Localiser.** Quel conteneur est concerné ?
+3. **Isoler.** Teste un seul lien à la fois.
+4. **Supposer** une seule cause, et chercher le test qui la confirme ou l'élimine.
 5. **Corriger une seule chose**, puis refaire le même test.
 6. **Comprendre.** Si tu ne sais pas pourquoi ça remarche, ce n'est pas réparé.
 
-## Les quatre commandes
+## Quatre commandes suffisent
 
-### docker ps
+### Qui est en marche ?
 
 ```console
 $ docker ps -a --format 'table {{.Names}}\t{{.Status}}'
@@ -29,110 +31,125 @@ wordpress   Restarting (1) 4 seconds ago
 mariadb     Up 2 minutes (healthy)
 ```
 
-`-a` montre aussi les conteneurs arrêtés. Le nombre entre parenthèses est le **code de sortie** :
+Ici, WordPress démarre, échoue et recommence. Le nombre entre parenthèses est le code de sortie :
 
 | Code | Sens habituel |
 | --- | --- |
 | 0 | Fin normale. Le programme n'avait plus rien à faire, ou il est passé en arrière-plan. |
-| 1 | Erreur signalée par le programme ou par `set -e`. |
+| 1 | Le programme ou le script a signalé une erreur. |
 | 126 | Le fichier existe, mais n'est pas exécutable. |
 | 127 | Commande introuvable. |
-| 137 | Tué par SIGKILL : arrêt trop lent, ou mémoire épuisée. |
-| 143 | Terminé par SIGTERM. |
+| 137 | Tué par SIGKILL : arrêt trop lent, ou mémoire insuffisante. |
+| 143 | Arrêté par SIGTERM. |
 
-### docker logs
+### Que dit-il ?
 
 ```sh
-docker logs --tail 50 -f wordpress
+docker logs --tail 50 wordpress
 ```
 
-Affiche ce que le PID 1 et ses enfants écrivent sur leurs sorties. Si c'est vide, le service écrit sans doute dans un fichier : c'est un défaut de configuration à corriger.
+C'est la commande la plus utile du projet. `--tail 50` n'affiche que les 50 dernières lignes. Lis-les **de bas en haut** : la première erreur en partant de la fin est souvent la bonne.
 
-### docker exec
+### Que voit-il de l'intérieur ?
 
-Exécute une commande **dans** un conteneur qui tourne. C'est l'outil pour tester un lien depuis le bon endroit :
+`docker exec` permet de tester un lien depuis le bon endroit, c'est-à-dire depuis le conteneur qui a le problème :
 
 ```sh
 docker exec -it wordpress bash
-docker exec nginx getent hosts wordpress
 ```
 
-Si le conteneur ne tient pas debout, `exec` est impossible. Lance alors son image avec un shell à la place du script d'entrée :
+Si le conteneur s'arrête tout de suite, `exec` est impossible. Lance alors son image avec un shell à la place du script d'entrée, pour regarder dedans :
 
 ```sh
 docker run --rm -it --entrypoint bash wordpress:inception
 ```
 
 <Comprendre>
-Lancer `bash` ainsi pour explorer est un usage normal du débogage. Ce que le sujet interdit, c'est d'en faire la commande de démarrage de ton service.
+Lancer `bash` ainsi, pour explorer, ne pose aucun problème. Ce que le sujet interdit, c'est d'en faire la commande de démarrage de ton service.
 </Comprendre>
 
-### docker inspect
+### Comment est-il réglé ?
 
-Donne l'état complet au format JSON. L'option `-f` extrait un champ :
+`docker inspect` donne toute la fiche d'un conteneur. L'option `-f` en extrait une partie :
 
 ```sh
 docker inspect -f '{{.State.ExitCode}} {{.State.Error}}' wordpress
-docker inspect -f '{{json .State.Health}}' mariadb
 docker inspect -f '{{json .Mounts}}' nginx
 ```
+
+La première montre son code de sortie et son erreur éventuelle, la seconde les volumes branchés.
 
 ## Un conteneur ne démarre pas
 
 | Ce que tu vois | Cause probable | Que faire |
 | --- | --- | --- |
-| `Exited (0)` tout de suite | Le service est passé en arrière-plan | Le lancer au premier plan ([PID 1](/docker/#pid-1-et-gestion-des-processus)) |
-| `Restarting (1)` | Le script d'entrée échoue en boucle | Lire la dernière erreur dans `docker logs` |
-| `exec …: no such file or directory` | Script absent, ou fins de ligne Windows (`\r\n`) | Vérifier le `COPY`, puis `file entrypoint.sh` |
-| `exec …: permission denied` | Script non exécutable | `COPY --chmod=755` |
-| `bind source path does not exist: …/credentials.txt` | Fichier de secret manquant | Recréer `secrets/` |
-| `failed to mount local volume … no such file or directory` | Dossier de `/home/login/data` manquant | `mkdir -p`, ou passer par `make` |
-| `port is already allocated`, `address already in use` | Un autre programme occupe le port 443 | `sudo ss -tlnp \| grep :443` |
+| `Exited (0)` tout de suite | Le programme est passé en arrière-plan | Le lancer [au premier plan](/docker/#rester-au-premier-plan) |
+| `Restarting (1)` | Le script d'entrée échoue en boucle | Lire la dernière erreur dans les logs |
+| `exec …: no such file or directory` | Script absent, ou écrit sous Windows | Vérifier la ligne `COPY`, puis lancer `file` sur le script |
+| `exec …: permission denied` | Script non exécutable | Ajouter `--chmod=755` à la ligne `COPY` |
+| `bind source path does not exist: …/credentials.txt` | Un fichier de `secrets/` manque | Le recréer |
+| `failed to mount local volume … no such file or directory` | Un dossier de `/home/login/data` manque | Lancer `make`, qui le crée |
+| `port is already allocated`, `address already in use` | Un autre programme écoute déjà sur le port 443 | Le trouver avec la commande ci-dessous |
 
-Pour suivre pas à pas un script d'entrée, ajoute temporairement `set -x`. Il affiche chaque commande avec ses valeurs, **mots de passe compris** : retire-le ensuite.
+```sh
+sudo ss -tlnp | grep :443
+```
+
+Un fichier écrit sous Windows contient des fins de ligne différentes. Linux cherche alors un programme nommé `/bin/sh` suivi d'un caractère invisible, et ne le trouve pas. `file` signale ce cas avec les mots `CRLF line terminators`.
+
+<Pratique>
+Pour suivre un script ligne par ligne, remplace `set -eu` par `set -eux` le temps d'un essai. Il affichera chaque commande avant de l'exécuter, **mots de passe compris**. Retire le `x` ensuite.
+</Pratique>
 
 ## WordPress ne joint pas MariaDB
 
-Le site affiche « Erreur lors de la connexion à la base de données » avec un code 500. Trois tests, du plus bas au plus haut, disent où ça casse :
+Le site affiche « Erreur lors de la connexion à la base de données ». Trois tests, du plus simple au plus complet, disent où ça casse. Fais-les dans l'ordre et arrête-toi au premier qui échoue.
+
+**1. Le nom est-il trouvé ?** Tu dois voir une adresse IP :
 
 ```sh
-# 1. Le nom est-il résolu ?
 docker exec wordpress getent hosts mariadb
+```
 
-# 2. Le port répond-il ?
+**2. Le port répond-il ?** Ce petit morceau de PHP essaie de s'y connecter. Tu dois lire `bool(true)` :
+
+```sh
 docker exec wordpress php -r 'var_dump((bool) @fsockopen("mariadb", 3306));'
+```
 
-# 3. Le compte est-il accepté ?
+**3. Le compte est-il accepté ?** Tu dois voir le chiffre 1 :
+
+```sh
 docker exec mariadb sh -c 'mariadb -u"$MYSQL_USER" -p"$(cat /run/secrets/db_password)" -e "SELECT 1"'
 ```
 
 | Test qui échoue | Cause probable |
 | --- | --- |
-| 1. Rien ne s'affiche | Conteneur arrêté, ou pas sur le même réseau |
-| 2. `bool(false)` | `bind-address` resté à `127.0.0.1`, ou serveur pas encore prêt |
-| 3. `ERROR 1045 Access denied` | Mot de passe différent de celui enregistré, ou compte jamais créé |
+| 1. Rien ne s'affiche | MariaDB est arrêtée, ou n'est pas sur le même réseau |
+| 2. `bool(false)` | `bind-address` est resté à `127.0.0.1`, ou MariaDB n'est pas encore prête |
+| 3. `Access denied` | Le mot de passe est différent de celui enregistré, ou le compte n'a jamais été créé |
 
 <Piege>
-Le cas le plus courant du test 3 : tu as changé `secrets/db_password.txt` alors que la base existait déjà. L'initialisation n'est pas rejouée, donc l'ancien mot de passe reste valable. En développement, `make re` règle le problème en effaçant toutes les données.
+Le cas le plus fréquent du test 3 : tu as changé `secrets/db_password.txt` alors que la base existait déjà. L'ancien mot de passe reste valable. Pendant la construction du projet, `make re` règle le problème, en effaçant toutes les données.
 </Piege>
 
-## NGINX répond 502, 504, 403 ou 404
+## NGINX répond par une erreur
 
-Le code indique à quel endroit la chaîne se rompt. Lis toujours la ligne correspondante dans `docker logs nginx`.
+Le code indique où la chaîne se rompt. Lis toujours la ligne correspondante dans `docker logs nginx`.
 
 ### 502 Bad Gateway
 
-NGINX a trouvé la machine, mais la connexion est refusée :
+NGINX a trouvé le conteneur WordPress, mais personne n'écoute sur le port 9000 :
 
 ```text
 connect() failed (111: Connection refused) while connecting to upstream, … upstream: "fastcgi://172.18.0.3:9000"
 ```
 
-PHP-FPM n'écoute pas là où NGINX l'appelle. Les causes :
+*Upstream* désigne le programme situé derrière NGINX. Les causes possibles :
 
-- WordPress est encore en train de s'installer : attends, et regarde `docker logs wordpress` ;
-- `listen` désigne une socket Unix ou `127.0.0.1:9000` au lieu de `9000` ;
-- les deux ports ne correspondent pas.
+- WordPress est encore en train de s'installer. Attends, et regarde ses logs ;
+- la ligne `listen` de `www.conf` contient autre chose que `9000` ;
+- le port est différent dans les réglages de NGINX.
 
 ### 504 Gateway Time-out
 
@@ -140,7 +157,7 @@ PHP-FPM n'écoute pas là où NGINX l'appelle. Les causes :
 upstream timed out (110: Connection timed out) while connecting to upstream
 ```
 
-Personne ne répond à cette adresse. Le conteneur WordPress est arrêté, ou il a été recréé avec une autre IP : NGINX résout le nom `wordpress` **une seule fois**, à son démarrage. `docker restart nginx` le lui fait relire. Selon les cas, tu peux aussi voir un 502 avec `No route to host` : même cause, même remède.
+Personne ne répond à cette adresse. Le conteneur WordPress est arrêté, ou il a été recréé avec une autre adresse IP : NGINX ne cherche l'adresse de `wordpress` **qu'une fois**, à son démarrage. `docker restart nginx` la lui fait relire. Tu peux aussi voir un 502 avec `No route to host` : même cause, même remède.
 
 ### 403 Forbidden
 
@@ -148,11 +165,11 @@ Personne ne répond à cette adresse. Le conteneur WordPress est arrêté, ou il
 directory index of "/var/www/html/" is forbidden
 ```
 
-Il n'y a pas d'`index.php` dans le dossier. Le volume est vide, parce que WordPress n'est pas encore téléchargé ou parce que les deux conteneurs ne partagent pas le même volume.
+Il n'y a pas d'`index.php` dans le dossier du site. WordPress n'est pas encore téléchargé, ou les deux conteneurs ne partagent pas le même volume.
 
 ### File not found
 
-La page n'affiche que `File not found.` et `docker logs nginx` contient `FastCGI sent in stderr: "Primary script unknown"`. Le chemin envoyé dans `SCRIPT_FILENAME` n'existe pas dans le conteneur WordPress. Vérifie que le volume est monté au même endroit des deux côtés.
+La page n'affiche que `File not found.` et les logs de NGINX contiennent `Primary script unknown`. PHP-FPM ne trouve pas le fichier demandé. Vérifie que le volume est branché sur `/var/www/html` des deux côtés.
 
 ### NGINX s'arrête au démarrage
 
@@ -160,18 +177,18 @@ La page n'affiche que `File not found.` et `docker logs nginx` contient `FastCGI
 [emerg] host not found in upstream "wordpress" in /etc/nginx/nginx.conf
 ```
 
-Le nom n'existe pas sur le réseau : service absent, mal nommé, ou sur un autre réseau.
+Le nom `wordpress` n'existe pas sur le réseau. Le service est absent, mal nommé, ou sur un autre réseau.
 
-## Problèmes de certificat TLS
+## Problèmes de certificat
 
-| Symptôme | Explication |
+| Ce que tu vois | Explication |
 | --- | --- |
 | Avertissement du navigateur, `self-signed certificate` avec `curl` | Normal. Personne d'autre que toi ne garantit ce certificat. |
-| Le nom ne correspond pas | `subjectAltName` différent du domaine demandé. Le certificat a été créé avec un autre `DOMAIN_NAME`. |
-| `cannot load certificate` dans les logs | Chemin erroné dans `ssl_certificate`, ou certificat jamais généré. |
-| `wrong version number` | Tu parles en TLS à un port qui n'en fait pas : `ssl` manque dans `listen 443 ssl`. |
+| Le nom ne correspond pas | Le certificat a été créé avec un autre `DOMAIN_NAME`. Recrée le conteneur NGINX. |
+| `cannot load certificate` dans les logs | Le chemin de `ssl_certificate` est faux, ou le certificat n'a pas été créé. |
+| `wrong version number` | Tu parles en TLS à un port qui n'en fait pas : il manque `ssl` dans `listen 443 ssl`. |
 
-Pour voir le certificat réellement servi :
+Pour lire le certificat réellement présenté :
 
 ```console
 $ openssl s_client -connect wil.42.fr:443 < /dev/null 2>/dev/null | openssl x509 -noout -subject -dates -ext subjectAltName
@@ -182,29 +199,34 @@ X509v3 Subject Alternative Name:
     DNS:wil.42.fr
 ```
 
-## Problèmes de permissions
+## Problèmes de droits
 
-| Symptôme | Cause | Correction |
+| Ce que tu vois | Cause | Correction |
 | --- | --- | --- |
-| WordPress demande des identifiants FTP pour installer une extension | Les fichiers n'appartiennent pas à `www-data` | `chown -R www-data:www-data /var/www/html` dans le conteneur |
-| MariaDB : `Permission denied` sur `/var/lib/mysql` | Le dossier n'appartient pas à `mysql` | `chown` dans le script d'entrée |
-| `rm: cannot remove` dans `/home/login/data` | Fichiers créés par un autre utilisateur | `sudo`, voir [Volumes](/volumes/#propriétaires-et-permissions) |
-| `permission denied` sur `docker.sock` | Tu n'es pas dans le groupe `docker` | `usermod -aG docker`, puis rouvrir la session |
+| WordPress demande des identifiants FTP pour installer une extension | Les fichiers n'appartiennent pas à `www-data` | Relire le script d'entrée : la ligne `chown` et la fonction `wp` |
+| MariaDB : `Permission denied` sur `/var/lib/mysql` | Le dossier n'appartient pas à `mysql` | Relire la ligne `chown` du script d'entrée |
+| `rm: impossible de supprimer` dans `/home/login/data` | Ces fichiers appartiennent à un autre utilisateur | Utiliser `sudo` ([pourquoi](/volumes/#à-qui-appartiennent-les-fichiers)) |
+| `permission denied` sur `docker.sock` | Tu n'es pas dans le groupe `docker` | Refaire [cette étape](/virtualisation/#utiliser-docker-sans-sudo), puis redémarrer la machine |
 
 <Piege>
-`chmod -R 777` fait taire l'erreur en donnant tous les droits à tout le monde. C'est une mauvaise réponse à la question « pourquoi ça ne marchait pas ? ».
+Tu liras souvent le conseil `chmod -R 777`. Il fait taire l'erreur en donnant tous les droits à tout le monde. C'est une mauvaise réponse à la question « pourquoi ça ne marchait pas ? ».
 </Piege>
 
-## Les données ne persistent pas
+## Les données ne restent pas
 
-1. **Le volume est-il monté ?** `docker inspect -f '{{json .Mounts}}' mariadb` doit montrer `"Type":"volume"` et la bonne destination.
-2. **Au bon endroit ?** Un volume monté sur `/var/lib/mariadb` ne sert à rien : MariaDB écrit dans `/var/lib/mysql`.
-3. **L'hôte reçoit-il des fichiers ?** `sudo ls /home/wil/data/mariadb`.
-4. **Ton script efface-t-il la base ?** Une initialisation sans condition recrée tout à chaque démarrage.
+1. **Le volume est-il branché ?** `docker inspect -f '{{json .Mounts}}' mariadb` doit montrer `"Type":"volume"`.
+2. **Au bon endroit ?** MariaDB écrit dans `/var/lib/mysql`. Un volume branché ailleurs ne sert à rien.
+3. **Des fichiers arrivent-ils sur la machine ?** Regarde avec `sudo ls /home/wil/data/mariadb`.
+4. **Le script efface-t-il la base ?** Une préparation sans condition recrée tout à chaque démarrage.
 
 Le problème inverse existe aussi : des données qui **refusent de disparaître**. Voir [Ce qui survit, et à quoi](/volumes/#ce-qui-survit-et-à-quoi).
+
+## À retenir
+
+- `docker ps -a`, puis `docker logs`, dans cet ordre, à chaque panne.
+- Teste un lien à la fois : le nom, le port, puis le compte.
+- Une panne n'est réparée que lorsque tu sais l'expliquer.
 
 ## Pour aller plus loin
 
 - [docker logs](https://docs.docker.com/reference/cli/docker/container/logs/), [exec](https://docs.docker.com/reference/cli/docker/container/exec/) et [inspect](https://docs.docker.com/reference/cli/docker/inspect/)
-- [Déboguer NGINX](https://nginx.org/en/docs/debugging_log.html)

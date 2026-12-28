@@ -2,10 +2,10 @@
 import { enLigne } from '../../lib/texte';
 const etats = [
   ['Image', "Rien ne tourne. L'image attend sur le disque.", '`docker build`'],
-  ['Créé (created)', "La couche d'écriture existe et les volumes sont rattachés. Aucun processus ne tourne encore.", '`docker create`'],
-  ['En marche (running)', "Le PID 1 existe. Tant qu'il vit, le conteneur vit.", '`docker start`'],
-  ['Arrêté (exited)', "Le PID 1 s'est terminé. La couche d'écriture et les logs existent toujours.", '`docker stop`, crash, ou fin normale'],
-  ['Supprimé', "La couche d'écriture disparaît. L'image et les volumes restent.", '`docker rm`'],
+  ['Créé (created)', "Le conteneur existe, avec ses fichiers à lui. Aucun programme ne tourne encore.", '`docker create`'],
+  ['En marche (running)', "Le programme principal tourne. Tant qu'il vit, le conteneur vit.", '`docker start`'],
+  ['Arrêté (exited)', "Le programme principal s'est terminé. Les fichiers du conteneur et ses logs existent toujours.", '`docker stop`, panne, ou fin normale'],
+  ['Supprimé', "Les fichiers du conteneur disparaissent. L'image reste.", '`docker rm`'],
 ];
 const ACTIONS: [id: string, nom: string][] = [
   ['create', 'docker create'], ['start', 'docker start'], ['run', 'docker run'], ['stop', 'docker stop'], ['crash', 'crash'], ['rm', 'docker rm'],
@@ -25,7 +25,7 @@ const ACTIONS: [id: string, nom: string][] = [
       <li><p class="cmd" set:html={enLigne(cmd)} /><div><b>{nom}</b><p set:html={enLigne(texte)} /></div></li>
     ))}
   </ol>
-  <figcaption set:html={enLigne("`docker run` enchaîne la création et le démarrage. Une restart policy ramène automatiquement un conteneur de « Arrêté » à « En marche ».")} />
+  <figcaption set:html={enLigne("`docker run` enchaîne la création (`docker create`) et le démarrage (`docker start`).")} />
 </figure>
 </cycle-conteneur>
 <style>
@@ -59,12 +59,12 @@ const ACTIONS: [id: string, nom: string][] = [
   const IMAGE = 0, CREE = 1, MARCHE = 2, ARRETE = 3, SUPPRIME = 4;
   /** Pour chaque action : états de départ permis, puis suite des états avec leur message */
   const ACTIONS: Record<string, { depuis: number[]; suite: [etat: number, message: string][] }> = {
-    create: { depuis: [IMAGE, SUPPRIME], suite: [[CREE, 'Conteneur créé. Aucun processus ne tourne encore.']] },
-    start: { depuis: [CREE, ARRETE], suite: [[MARCHE, 'Le PID 1 est lancé : le conteneur vit.']] },
+    create: { depuis: [IMAGE, SUPPRIME], suite: [[CREE, 'Conteneur créé. Aucun programme ne tourne encore.']] },
+    start: { depuis: [CREE, ARRETE], suite: [[MARCHE, 'Le programme principal est lancé : le conteneur vit.']] },
     run: { depuis: [IMAGE, SUPPRIME], suite: [[CREE, 'Création…'], [MARCHE, 'Créé, puis démarré : docker run a fait les deux.']] },
-    stop: { depuis: [MARCHE], suite: [[ARRETE, 'Arrêt demandé par toi : la restart policy ne le relance pas.']] },
-    crash: { depuis: [MARCHE], suite: [[ARRETE, 'Le PID 1 est mort sans que tu le demandes…'], [MARCHE, 'La restart policy a relancé le même conteneur.']] },
-    rm: { depuis: [CREE, ARRETE], suite: [[SUPPRIME, "Couche d’écriture perdue. Un prochain docker run repartira de l’image."]] },
+    stop: { depuis: [MARCHE], suite: [[ARRETE, 'Arrêté à ta demande. docker start peut le relancer.']] },
+    crash: { depuis: [MARCHE], suite: [[ARRETE, 'Le programme a planté, donc le conteneur s’arrête. Le faire redémarrer tout seul : c’est au chapitre 8.']] },
+    rm: { depuis: [CREE, ARRETE], suite: [[SUPPRIME, "Ses fichiers sont perdus. Un prochain docker run repartira de l’image."]] },
   };
 
   class CycleConteneur extends HTMLElement {

@@ -6,7 +6,8 @@
     "build": "astro build && pagefind --site dist --silent",
     "preview": "astro preview",
     "check": "astro check",
-    "links": "node scripts/verifier-liens.mjs"
+    "links": "node scripts/verifier-liens.mjs",
+    "termes": "node --disable-warning=ExperimentalWarning scripts/verifier-termes.mjs"
   },
   "description": "Guide interactif du projet Inception (42)",
   "dependencies": {

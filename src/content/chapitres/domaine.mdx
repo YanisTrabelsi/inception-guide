@@ -1,121 +1,86 @@
 ---
-ordre: 13
-titre: Configurer le domaine
-court: Domaine
-partie: Assembler le projet
-resume: Faire pointer login.42.fr vers ta VM, depuis la VM ou depuis ton ordinateur, et comprendre qui répond à la question.
+ordre: 15
+titre: Donner un nom au site
+court: Nom de domaine
+partie: Construire les services
+resume: Faire en sorte que login.42.fr mène à ta machine, alors que ce nom n'existe pas sur Internet.
 ---
 
 ## Un nom qui n'existe que chez toi
 
-Un **nom de domaine** est un nom lisible, que le système traduit en adresse IP avant toute connexion.
+Ton site doit répondre à l'adresse `wil.42.fr`. Pour qu'un navigateur le trouve, il faut que ce nom soit traduit en adresse IP. D'habitude, c'est le travail du DNS.
+
+Mais ce nom n'est déclaré nulle part sur Internet, et tu ne peux pas l'y ajouter : le domaine `42.fr` ne t'appartient pas. Il faut donc le déclarer **sur ta machine**.
 
 <Exigence page="7">
 Le domaine `login.42.fr`, avec ton propre login, doit pointer vers ton adresse IP locale. Le sujet donne cet exemple : si ton login est `wil`, `wil.42.fr` mène au site de `wil`.
 </Exigence>
 
-Tu ne contrôles pas la zone DNS de `42.fr`, et ta VM n'est pas sur Internet. Le nom doit donc être déclaré **localement**.
-
 ## Le fichier /etc/hosts
 
-Quand un programme cherche une adresse, le système consulte des sources dans un ordre fixé par `/etc/nsswitch.conf`. En général, le fichier `/etc/hosts` passe avant le DNS.
+Linux possède un petit carnet d'adresses personnel : le fichier `/etc/hosts`. Il le consulte **avant** de demander au DNS.
 
 <Sequence
-  acteurs={['Navigateur', 'Système', 'Serveur DNS']}
+  acteurs={['Navigateur', 'Linux', 'Serveur DNS']}
   etapes={[
-    { de: 0, vers: 1, texte: 'Adresse de `wil.42.fr` ?' },
-    { de: 1, texte: 'Lit `/etc/hosts` : une ligne correspond' },
+    { de: 0, vers: 1, texte: 'Quelle est l\'adresse de `wil.42.fr` ?' },
+    { de: 1, texte: 'Lit `/etc/hosts` : ce nom y est' },
     { de: 1, vers: 0, texte: '`127.0.0.1`', detail: "Le serveur DNS n'est jamais consulté." },
   ]}
 />
 
-Chaque ligne associe une adresse à un ou plusieurs noms :
+Chaque ligne du fichier contient une adresse, puis un nom. L'adresse à utiliser est `127.0.0.1`, « moi-même » : NGINX publiera son port sur la machine virtuelle, et le navigateur sera dans cette même machine.
+
+<Faire>
+Dans le terminal de la machine virtuelle :
 
 ```sh
 echo "127.0.0.1 wil.42.fr" | sudo tee -a /etc/hosts
 ```
+</Faire>
+
+`tee -a` ajoute ce qu'il reçoit à la fin d'un fichier. Lancé avec `sudo`, il a le droit de modifier celui-ci, qui appartient à root.
 
 <Piege>
-`sudo echo "…" >> /etc/hosts` échoue avec `Permission denied`. La redirection est faite par ton shell, pas par `sudo`. D'où l'usage de `sudo tee -a`.
+`sudo echo "…" >> /etc/hosts` échoue avec `Permission non accordée`. `sudo` ne s'applique qu'à `echo`. L'écriture dans le fichier, elle, est faite par ton shell, qui n'a pas les droits.
 </Piege>
-
-## Quelle adresse utiliser
-
-Tout dépend de l'endroit où se trouve ton navigateur.
-
-### Le navigateur est dans la VM
-
-Le port 443 est publié sur la VM elle-même. Dans le `/etc/hosts` **de la VM** :
-
-```text
-127.0.0.1 wil.42.fr
-```
-
-C'est le cas le plus simple, et il correspond à « ton adresse IP locale ».
-
-### Le navigateur est sur ton ordinateur
-
-Il faut modifier le `/etc/hosts` **de ton ordinateur**, avec une adresse qui mène à la VM. Celle-ci dépend du mode réseau de l'hyperviseur.
-
-| Mode réseau de la VM | Adresse à inscrire | Remarque |
-| --- | --- | --- |
-| Pont (bridged) ou réseau privé hôte | L'adresse de la VM | Affichée par `hostname -I` dans la VM |
-| NAT avec redirection de port | `127.0.0.1` | Il faut rediriger un port de ton ordinateur vers le 443 de la VM |
-
-```console
-$ hostname -I
-10.0.2.15 172.17.0.1 172.18.0.1
-```
-
-Ici, `10.0.2.15` est l'adresse de la VM. Les adresses en `172.` sont celles des réseaux Docker.
-
-<Piege>
-`10.0.2.15` est l'adresse typique d'un réseau NAT, par exemple celui de VirtualBox. Ton ordinateur ne peut **pas** la joindre directement. Choisis un autre mode réseau, ou ajoute une redirection de port.
-</Piege>
-
-<Comprendre>
-Les ports inférieurs à 1024 demandent souvent des droits d'administrateur sur ton ordinateur. Si tu rediriges plutôt le port 8443, l'adresse devient `https://wil.42.fr:8443`. La page répond, mais ses liens et ses feuilles de style pointent vers l'adresse **sans** port, celle que WordPress a enregistrée à l'installation : le site s'affiche sans mise en forme et l'administration est inaccessible. Pour la soutenance, un navigateur dans la VM évite le problème.
-</Comprendre>
-
-## Le nom doit être le même partout
-
-`wil.42.fr` apparaît à quatre endroits, et ils doivent concorder :
-
-1. `/etc/hosts`, pour trouver la machine ;
-2. `server_name` dans NGINX ;
-3. le certificat, dans `subjectAltName` ;
-4. l'adresse du site enregistrée par WordPress dans sa base.
-
-Les trois derniers viennent de la variable `DOMAIN_NAME` de `srcs/.env`. Si tu changes ce fichier après l'installation, NGINX suit en recréant son conteneur, mais WordPress garde l'ancienne adresse dans sa base. Mets-la à jour :
-
-```sh
-docker exec -u www-data wordpress wp option update home "https://wil.42.fr"
-docker exec -u www-data wordpress wp option update siteurl "https://wil.42.fr"
-```
-
-## Vérifier
 
 <Verifier>
-**Le nom est résolu**
-
 ```console
 $ getent hosts wil.42.fr
 127.0.0.1       wil.42.fr
 ```
 
-`getent` suit le même ordre que les programmes. `dig` et `nslookup` interrogent un serveur DNS, pas le fichier. Selon la configuration de la VM, ils peuvent répondre autre chose : ne t'y fie pas ici.
-
-**Le site répond**
-
-```console
-$ curl -kI https://wil.42.fr
-HTTP/1.1 200 OK
-```
-
-Ouvre ensuite `https://wil.42.fr` dans un navigateur. L'avertissement de certificat est normal : voir [HTTPS et TLS](/nginx/#https-et-tls).
+Le nom est trouvé. Le site, lui, ne répond pas encore : personne n'écoute sur le port 443. C'est le sujet du prochain chapitre.
 </Verifier>
+
+<Piege>
+Pour ce test, évite `dig` et `nslookup`, souvent cités dans les tutoriels. Ils interrogent directement un serveur DNS, sans regarder `/etc/hosts`.
+</Piege>
+
+<Approfondir titre="Ouvrir le site depuis ton ordinateur, hors de la machine virtuelle">
+C'est facultatif : un navigateur dans la machine virtuelle suffit, même pour la soutenance.
+
+Il faut modifier le `/etc/hosts` **de ton ordinateur**, avec une adresse qui mène à la machine virtuelle. Elle dépend du réglage réseau de l'hyperviseur :
+
+| Réglage réseau | Adresse à écrire | Remarque |
+| --- | --- | --- |
+| Pont (*bridged*) ou réseau privé hôte | L'adresse de la VM | Affichée par `hostname -I` dans la VM |
+| NAT, avec une redirection de port | `127.0.0.1` | Il faut rediriger un port de ton ordinateur vers le 443 de la VM |
+
+`hostname -I` affiche plusieurs adresses. Celles qui commencent par `172.` sont en général celles des réseaux Docker. `10.0.2.15` est l'adresse typique du réglage NAT : ton ordinateur ne peut **pas** la joindre directement.
+
+Si tu rediriges un autre port que le 443, par exemple 8443, le site s'affichera mal : WordPress écrit dans ses pages l'adresse **sans** numéro de port.
+
+Sous Windows, le fichier équivalent est `C:\Windows\System32\drivers\etc\hosts`.
+</Approfondir>
+
+## À retenir
+
+- `/etc/hosts` associe un nom à une adresse IP, sur une seule machine.
+- Il est consulté avant le DNS.
+- Dans la machine virtuelle, `wil.42.fr` mène à `127.0.0.1`.
 
 ## Pour aller plus loin
 
-- [hosts(5)](https://man7.org/linux/man-pages/man5/hosts.5.html)
-- [nsswitch.conf(5)](https://man7.org/linux/man-pages/man5/nsswitch.conf.5.html)
+- [hosts(5)](https://man7.org/linux/man-pages/man5/hosts.5.html), le manuel de ce fichier

@@ -1,14 +1,8 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { PARTIES } from '../data/parties';
 
 export type Chapitre = CollectionEntry<'chapitres'>;
 
-export const PARTIES = [
-  'Fondations',
-  'Les trois services',
-  'Données et réseau',
-  'Assembler le projet',
-  'Valider',
-] as const;
 
 export async function tousLesChapitres(): Promise<Chapitre[]> {
   const chapitres = await getCollection('chapitres');
