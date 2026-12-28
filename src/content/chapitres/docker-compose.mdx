@@ -1,0 +1,177 @@
+---
+ordre: 4
+titre: Docker Compose
+court: Docker Compose
+partie: Fondations
+resume: Décrire les trois services, leur réseau et leurs volumes dans un seul fichier, et comprendre ce que Compose en fait.
+---
+
+## Une description, pas un script
+
+`docker-compose.yml` décrit l'état voulu : tels services, tel réseau, tels volumes. `docker compose up` compare cette description à ce qui tourne, puis crée, recrée ou laisse en place. Relancer la commande sans rien changer ne fait donc rien.
+
+Le fichier du guide comporte quatre sections de premier niveau : `services`, `networks`, `volumes` et `secrets`.
+
+<Fichier
+  chemin="srcs/docker-compose.yml"
+  notes={[
+    ['1', "Le nom du projet. Compose préfixe avec lui le réseau et les volumes : `inception_inception`, `inception_mariadb_data`."],
+    ['5-6', "`build` pointe vers le dossier du Dockerfile. `image` nomme le résultat. Le nom doit être celui du service (sujet p. 6), avec un tag explicite, car sans tag Docker utilise `latest`, interdit (p. 7)."],
+    ['8-10', "Les valeurs `${…}` viennent de `srcs/.env`. Seules les variables listées ici entrent dans le conteneur."],
+    ['11-13', "Les secrets autorisés pour ce service. Ils apparaissent dans `/run/secrets/`."],
+    ['18-23', "Le test de santé. `$$` produit un `$` littéral : c'est le shell du conteneur qui lit le secret, pas Compose."],
+    ['24', "Relance le conteneur après un crash."],
+    ['30-32', "WordPress attend que MariaDB soit en bonne santé, pas seulement démarrée."],
+    ['60-61', "Le seul port publié de toute l'infrastructure."],
+    ['62-63', "Le même volume que WordPress, en lecture seule : NGINX n'a aucune raison d'y écrire."],
+    ['68-70', "Le réseau, déclaré explicitement comme l'exige le sujet."],
+    ['72-84', "Les deux volumes nommés et leur emplacement sur l'hôte. Expliqué dans le chapitre Volumes."],
+    ['86-92', "Chaque secret est lu dans un fichier situé hors de `srcs`, ignoré par Git."],
+  ]}
+/>
+
+<Piege>
+La ligne `version: "3.8"` que tu verras dans d'anciens tutoriels est obsolète. Compose l'ignore et affiche un avertissement. Supprime-la.
+</Piege>
+
+## Les services
+
+Chaque entrée de `services` décrit un conteneur. Son nom, par exemple `mariadb`, a trois usages : c'est le nom que tu donnes aux commandes Compose, celui que doit porter l'image, et surtout **le nom DNS** du conteneur sur le réseau.
+
+<Exigence page="6">
+Chaque image porte le même nom que son service.
+</Exigence>
+
+### Construire avant de lancer
+
+Quand un service possède à la fois `build` et `image`, et que l'image n'existe pas encore en local, `docker compose up` tente d'abord de la **télécharger**. Voici ce que nous avons observé :
+
+```console
+$ docker compose -f srcs/docker-compose.yml up -d
+ Image nginx:inception Pulling
+ Image nginx:inception failed to resolve reference "docker.io/library/nginx:inception": not found
+ Image nginx:inception Building
+```
+
+Le tag `inception` n'existe pas sur Docker Hub, donc Compose finit par construire. Avec un tag comme `nginx:1.27`, il aurait récupéré l'image officielle, ce que le sujet interdit.
+
+<Pratique>
+Construis toujours avant de lancer (`docker compose build`, ou `up --build`) et choisis un tag qui n'existe pas en ligne. Tu peux aussi ajouter `pull_policy: build` à chaque service.
+</Pratique>
+
+## Les dépendances entre services
+
+WordPress a besoin d'une base prête. `depends_on` seul ne garantit que l'**ordre de démarrage** : le conteneur MariaDB est lancé avant, mais son serveur peut mettre plusieurs secondes à accepter des connexions.
+
+La solution tient en deux parties :
+
+1. `healthcheck` sur MariaDB : Docker exécute régulièrement une commande dans le conteneur. Un code de sortie 0 signifie « en bonne santé » ;
+2. `condition: service_healthy` sur WordPress : Compose attend ce signal avant de le démarrer.
+
+| Réglage | Effet |
+| --- | --- |
+| `interval` | Temps entre deux tests |
+| `timeout` | Durée au-delà de laquelle un test est un échec |
+| `retries` | Nombre d'échecs consécutifs avant l'état `unhealthy` |
+| `start_period` | Délai de grâce au démarrage, pendant lequel les échecs ne comptent pas |
+
+<Piege>
+`depends_on` n'est appliqué que par les commandes Compose. Si la VM redémarre, ou si un conteneur plante, le démon Docker relance les conteneurs sans attendre qui que ce soit. Tes scripts d'entrée doivent donc supporter une base momentanément absente. Ici, ils s'arrêtent en erreur et la restart policy réessaie.
+</Piege>
+
+## Les variables d'environnement
+
+Compose lit automatiquement le fichier `.env` placé dans le même dossier que `docker-compose.yml`. Il sert à **remplacer les `${…}` dans le fichier YAML**. Il n'injecte rien dans les conteneurs par lui-même : c'est la clé `environment` qui le fait.
+
+<Fichier chemin="srcs/.env.example" />
+
+<Verifier>
+`docker compose config` affiche le fichier après remplacement des variables. Si une variable manque, tu le vois tout de suite :
+
+```console
+$ docker compose -f srcs/docker-compose.yml config
+time="…" level=warning msg="The \"WP_TITLE\" variable is not set. Defaulting to a blank string."
+```
+</Verifier>
+
+Les mots de passe suivent un autre chemin, celui des secrets. Voir [Secrets et variables](/secrets/).
+
+## Réseaux et volumes
+
+Un réseau ou un volume se déclare à deux endroits : une fois au premier niveau, où on le définit, puis dans chaque service qui l'utilise.
+
+```yaml
+services:
+  mariadb:
+    networks:
+      - inception                      # utilisation
+    volumes:
+      - mariadb_data:/var/lib/mysql    # utilisation : nom:chemin dans le conteneur
+
+networks:
+  inception:                           # définition
+
+volumes:
+  mariadb_data:                        # définition
+```
+
+<Exigence page="7">
+La ligne `network` doit figurer dans `docker-compose.yml`. `network: host`, `--link` et `links:` sont interdits.
+</Exigence>
+
+Les chapitres [Volumes](/volumes/) et [Réseaux](/reseaux/) expliquent ces mécanismes.
+
+## Les restart policies
+
+<Exigence page="6">
+Tes conteneurs doivent redémarrer en cas de crash.
+</Exigence>
+
+| Valeur | Après un crash | Après un arrêt normal (code 0) | Après un redémarrage de la VM |
+| --- | --- | --- | --- |
+| `no` (défaut) | Non | Non | Non |
+| `on-failure` | Oui | Non | Seulement si le service s'était arrêté en erreur |
+| `always` | Oui | Oui | Oui, même si tu l'avais arrêté à la main |
+| `unless-stopped` | Oui | Oui | Oui, sauf si tu l'avais arrêté à la main |
+
+<Choix>
+Le sujet ne nomme aucune valeur. `on-failure`, `always` et `unless-stopped` répondent toutes à « redémarrer en cas de crash ». Le guide prend `unless-stopped`, qui respecte un arrêt volontaire.
+</Choix>
+
+<Verifier>
+Pour simuler un crash, tue le processus principal **depuis l'hôte** :
+
+```console
+$ sudo kill -9 $(docker inspect -f '{{.State.Pid}}' nginx)
+$ docker inspect -f '{{.State.Status}}, redémarrages : {{.RestartCount}}' nginx
+running, redémarrages : 1
+```
+
+Deux faux tests à éviter. `docker kill nginx` compte comme un arrêt manuel : le conteneur reste arrêté. Et `docker exec nginx sh -c 'kill -9 1'` ne fait rien, car le noyau protège le PID 1 des signaux envoyés depuis son propre espace de noms.
+</Verifier>
+
+## Les commandes essentielles
+
+Lance-les depuis la racine du dépôt avec `-f srcs/docker-compose.yml`, ou depuis `srcs/` sans l'option.
+
+| Commande | Effet |
+| --- | --- |
+| `docker compose build` | Construit les images |
+| `docker compose up -d` | Crée et démarre tout, en arrière-plan |
+| `docker compose ps` | État des conteneurs du projet |
+| `docker compose logs -f wordpress` | Suit les logs d'un service |
+| `docker compose exec mariadb bash` | Ouvre un shell dans un conteneur qui tourne |
+| `docker compose restart nginx` | Redémarre un service, sans le recréer |
+| `docker compose stop` | Arrête sans supprimer |
+| `docker compose down` | Supprime conteneurs et réseau, garde les volumes |
+| `docker compose down -v` | Supprime aussi les volumes nommés |
+
+<Comprendre>
+`restart` ne relit pas `docker-compose.yml`. Après une modification du fichier ou du `.env`, utilise `up -d`, qui recrée les conteneurs dont la définition a changé.
+</Comprendre>
+
+## Pour aller plus loin
+
+- [Référence du fichier Compose](https://docs.docker.com/reference/compose-file/)
+- [Ordre de démarrage](https://docs.docker.com/compose/how-tos/startup-order/)
+- [Restart policies](https://docs.docker.com/engine/containers/start-containers-automatically/)

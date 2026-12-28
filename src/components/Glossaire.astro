@@ -1,0 +1,55 @@
+---
+import { GLOSSAIRE } from '../data/glossaire';
+import { lien } from '../lib/chapitres';
+import { enLigne } from '../lib/texte';
+const ancre = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-');
+const termes = [...GLOSSAIRE].sort((a, b) => a[0].localeCompare(b[0], 'fr'));
+---
+<filtre-glossaire>
+  <label data-pagefind-ignore>
+    <span>Filtrer les termes</span>
+    <input type="search" autocomplete="off" spellcheck="false" />
+  </label>
+  <p class="vide" role="status" data-pagefind-ignore></p>
+  <dl>
+    {termes.map(([terme, definition, chemin]) => (
+      <div id={ancre(terme)}>
+        <dt>{terme}</dt>
+        <dd><span set:html={enLigne(definition)} /> <a data-pagefind-ignore href={lien(chemin)} aria-label={`Voir le chapitre : ${terme}`}>Voir le chapitre</a></dd>
+      </div>
+    ))}
+  </dl>
+</filtre-glossaire>
+<style>
+  filtre-glossaire { display: block; }
+  label { display: grid; gap: 0.35rem; font-weight: 640; }
+  input { width: 100%; max-width: 24rem; padding: 0.55rem 0.8rem; border: 1px solid var(--filet-fort); border-radius: 5px; background: var(--fond); font-weight: 400; }
+  .vide { margin: 1rem 0 0; color: var(--encre-2); }
+  .vide:empty { display: none; }
+  dl { margin: 1.75rem 0 0; }
+  dl div { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 0 1.5rem; padding: 0.85rem 0; border-top: 1px solid var(--filet); line-height: 1.6; }
+  dl div:target { background: var(--accent-doux); box-shadow: -0.75rem 0 var(--accent-doux), 0.75rem 0 var(--accent-doux); }
+  dt { font-weight: 680; }
+  dd { margin: 0; }
+  a { white-space: nowrap; font-size: 0.9375rem; }
+  @media (max-width: 40rem) { dl div { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<script>
+  const plat = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  class FiltreGlossaire extends HTMLElement {
+    connectedCallback() {
+      const champ = this.querySelector('input')!;
+      const lignes = [...this.querySelectorAll<HTMLElement>('dl > div')].map((el) => ({ el, texte: plat(el.textContent ?? '') }));
+      champ.addEventListener('input', () => {
+        const q = plat(champ.value.trim());
+        let visibles = 0;
+        for (const { el, texte } of lignes) {
+          el.hidden = !texte.includes(q);
+          if (!el.hidden) visibles++;
+        }
+        this.querySelector('.vide')!.textContent = visibles ? '' : 'Aucun terme ne correspond.';
+      });
+    }
+  }
+  customElements.define('filtre-glossaire', FiltreGlossaire);
+</script>

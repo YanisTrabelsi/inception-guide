@@ -1,0 +1,7 @@
+---
+const { class: classe, style, ...reste } = Astro.props;
+---
+<div class="code code--nu" data-langage={reste['data-language']}>
+  <pre class={classe} tabindex="0"><slot /></pre>
+  <button class="copier" type="button">Copier</button>
+</div>

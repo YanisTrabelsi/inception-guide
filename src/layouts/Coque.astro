@@ -1,0 +1,157 @@
+---
+import '../styles/global.css';
+import { lien, parParties } from '../lib/chapitres';
+import Recherche from '../components/Recherche.astro';
+
+interface Props {
+  titre: string;
+  description: string;
+  actif?: string;
+}
+const { titre, description, actif } = Astro.props;
+const parties = await parParties();
+const accueil = lien('/');
+const canonique = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="fr" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titre}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonique} />
+    <meta property="og:title" content={titre} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="article" />
+    <meta property="og:locale" content="fr_FR" />
+    <link rel="icon" type="image/svg+xml" href={lien('/favicon.svg')} />
+    <script is:inline>
+      (() => {
+        let choix = null;
+        try { choix = localStorage.getItem('theme'); } catch {}
+        document.documentElement.dataset.theme =
+          choix || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      })();
+    </script>
+  </head>
+  <body data-base={accueil}>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+    <header class="entete">
+      <button class="icone menu" type="button" aria-controls="lateral" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span class="sr">Chapitres</span>
+      </button>
+      <a class="marque" href={accueil}>
+        <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 3h26v26H3zM6 6v20h20V6zM9 9h14v14H9zm3 3v8h8v-8z"/><path fill="currentColor" d="M14.5 14.5h3v3h-3z"/></svg>
+        Guide Inception
+      </a>
+      <Recherche />
+      <button class="icone theme" type="button">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg>
+        <span class="sr">Changer de thème</span>
+      </button>
+      <div class="progression" aria-hidden="true"></div>
+    </header>
+
+    <div class="coque">
+      <nav class="lateral" id="lateral" aria-label="Chapitres">
+        <form class="login">
+          <label for="login">Ton login</label>
+          <input id="login" name="login" placeholder="wil" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="16" aria-describedby="login-aide" />
+          <p id="login-aide">Remplace <code data-fixe>wil</code> dans tous les exemples.</p>
+        </form>
+        {
+          parties.map((partie) => (
+            <section>
+              <h2>{partie.nom}</h2>
+              <ol>
+                {partie.chapitres.map((c) => (
+                  <li>
+                    <a href={lien(`/${c.id}/`)} aria-current={c.id === actif ? 'page' : undefined}>
+                      <span class="num">{c.data.ordre}</span>
+                      {c.data.court}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))
+        }
+      </nav>
+      <div class="voile" hidden></div>
+      <slot />
+    </div>
+    <script>
+      import '../scripts/coque.ts';
+    </script>
+  </body>
+</html>
+
+<style>
+  .entete {
+    position: sticky; top: 0; z-index: 30; height: var(--entete);
+    display: flex; align-items: center; gap: 0.75rem; padding: 0 1.25rem;
+    background: var(--fond); border-bottom: 1px solid var(--filet);
+  }
+  .marque {
+    display: flex; align-items: center; gap: 0.6rem; color: var(--encre);
+    text-decoration: none; font-weight: 680; margin-right: auto; white-space: nowrap;
+  }
+  .marque svg { color: var(--accent); }
+  .icone {
+    display: grid; place-items: center; width: 2.5rem; height: 2.5rem; flex: none;
+    border: 0; border-radius: 5px; background: none; color: var(--encre-2);
+  }
+  .icone:hover { background: var(--fond-survol); color: var(--encre); }
+  .menu { display: none; margin-left: -0.6rem; }
+  .progression {
+    position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%;
+    background: var(--accent); transform: scaleX(0); transform-origin: left;
+  }
+
+  .coque { display: grid; grid-template-columns: var(--lateral) minmax(0, 1fr); }
+  .lateral {
+    position: sticky; top: var(--entete); height: calc(100dvh - var(--entete));
+    overflow-y: auto; overscroll-behavior: contain;
+    padding: 1.25rem 0.9rem 3rem; background: var(--fond-lateral); border-right: 1px solid var(--filet);
+    font-size: 0.96875rem; line-height: 1.4;
+  }
+  .lateral section { margin-top: 1.6rem; }
+  .login + section { margin-top: 0.9rem; }
+  .lateral h2 { margin: 0 0 0.35rem; padding-inline: 0.6rem; font-size: 0.875rem; font-weight: 680; color: var(--encre); }
+  .lateral ol { list-style: none; margin: 0; padding: 0; }
+  .lateral a {
+    display: flex; gap: 0.6rem; padding: 0.38rem 0.6rem; border-radius: 5px;
+    color: var(--encre-2); text-decoration: none;
+  }
+  .lateral a:hover { background: var(--fond-survol); color: var(--encre); }
+  .lateral a[aria-current] { background: var(--accent-doux); color: var(--accent); font-weight: 640; }
+  .num { flex: none; width: 1.25rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--encre-3); font-weight: 400; }
+  a[aria-current] .num { color: inherit; }
+
+  .login { position: sticky; top: -1.25rem; z-index: 1; margin: -1.25rem 0 0; background: var(--fond-lateral); padding: 1.25rem 0.6rem 0.6rem; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.35rem 0.7rem; }
+  .login label { font-size: 0.875rem; font-weight: 680; }
+  .login input {
+    min-width: 0; width: 100%; padding: 0.3rem 0.55rem; font: 0.9375rem/1.4 var(--mono);
+    border: 1px solid var(--filet-fort); border-radius: 5px; background: var(--fond);
+  }
+  .login input::placeholder { color: var(--encre-3); opacity: 1; }
+  .login input:invalid { border-color: var(--exigence); }
+  .login p { grid-column: 1 / -1; margin: 0; font-size: 0.8125rem; color: var(--encre-3); }
+
+  @media (max-width: 60rem) {
+    .menu { display: grid; }
+    .coque { display: block; }
+    .lateral {
+      position: fixed; z-index: 25; left: 0; bottom: 0; width: min(20rem, 86vw); height: auto;
+      transform: translateX(-100%); visibility: hidden; transition: transform 0.2s ease, visibility 0.2s;
+    }
+    .lateral.ouvert { transform: none; visibility: visible; }
+    .voile { position: fixed; inset: var(--entete) 0 0; z-index: 20; background: rgb(8 16 20 / 0.45); }
+  }
+  @media (max-width: 26rem) {
+    .entete { gap: 0.35rem; padding-inline: 1rem; }
+  }
+</style>

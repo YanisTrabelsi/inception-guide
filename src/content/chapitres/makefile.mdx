@@ -1,0 +1,99 @@
+---
+ordre: 12
+titre: Écrire le Makefile
+court: Makefile
+partie: Assembler le projet
+resume: Un seul mot, make, doit suffire à construire et lancer l'infrastructure sur une machine propre.
+---
+
+## À quoi il sert ici
+
+En C, `make` compile. Ici, il ne fait qu'enchaîner des commandes, mais il apporte une chose précieuse : une seule façon de lancer le projet, identique pour toi et pour ton évaluateur.
+
+<Exigence page="5">
+Un Makefile est placé à la racine. Il doit mettre en place toute l'application, c'est-à-dire construire les images Docker à travers `docker-compose.yml`.
+</Exigence>
+
+<Choix>
+Le sujet n'impose aucun nom de règle. `build`, `up`, `down`, `clean`, `fclean` et `re` suivent les habitudes de 42 et de Docker.
+</Choix>
+
+## Comment fonctionne une règle
+
+```makefile
+cible: prérequis
+	commande
+```
+
+Make lit la cible demandée, s'occupe d'abord de ses prérequis, puis lance les commandes. Si la cible est un fichier déjà à jour, il ne fait rien.
+
+Trois détails de syntaxe comptent ici :
+
+- une commande commence par une **tabulation**, jamais par des espaces ;
+- `$(NOM)` insère une variable du Makefile. Pour une variable du shell, il faut doubler le dollar : `$$HOME` ;
+- `.PHONY` déclare des cibles qui ne sont pas des fichiers. Sans elle, un fichier nommé `build` suffirait à bloquer `make build`.
+
+## Le Makefile commenté
+
+<Fichier
+  chemin="Makefile"
+  notes={[
+    ['1', "Lit le login dans `.env`, pour ne l'écrire qu'à un seul endroit."],
+    ['2-4', "Garde-fou. Sans `.env`, `LOGIN` serait vide et `fclean` travaillerait sur un mauvais chemin. On s'arrête avec un message clair."],
+    ['6', "Le dossier des données exigé par le sujet."],
+    ['8', "Sans cette ligne, chaque construction ajoute des métadonnées datées et change l'empreinte des images, même sans modification. Après un second `make`, `docker ps` afficherait alors une suite de chiffres au lieu de `nginx:inception`."],
+    ['10', "La première cible est celle de `make` sans argument."],
+    ['12-13', "Crée les dossiers des volumes. Docker ne le fait pas, et refuserait de démarrer. `$@` désigne la cible en cours."],
+    ['15-16', "Construit les trois images."],
+    ['18-19', "Construit, prépare les dossiers, puis lance. Ce qui suit `|` doit **exister** avant, mais sa date de modification est ignorée."],
+    ['21-22', "Supprime conteneurs et réseau. Les données restent."],
+    ['24-25', "Supprime aussi les images et les volumes Docker. Les fichiers dans `/home/login/data` restent."],
+    ['27-28', "Efface les données. `sudo` est nécessaire, car elles appartiennent aux utilisateurs `mysql` et `www-data`."],
+    ['30', "Repart vraiment de zéro."],
+    ['32-36', "Deux raccourcis pratiques, non demandés."],
+  ]}
+/>
+
+<Piege>
+`docker compose down --rmi local` ne supprime **pas** les images de ce projet. `local` ne vise que les images sans nom personnalisé, or le sujet impose de les nommer. Il faut `--rmi all`.
+</Piege>
+
+<Piege>
+Évite `docker system prune -a` dans un `fclean`. La commande supprime tout ce qui est inutilisé sur la machine, y compris les images d'autres projets. Un Makefile ne doit nettoyer que ce qu'il a créé.
+</Piege>
+
+## Ce que chaque règle détruit
+
+| Règle | Conteneurs | Images | Volumes | `/home/login/data` |
+| --- | --- | --- | --- | --- |
+| `make` | Créés | Construites | Créés | Conservé |
+| `make down` | Supprimés | Conservées | Conservés | Conservé |
+| `make clean` | Supprimés | Supprimées | Supprimés | Conservé |
+| `make fclean` | Supprimés | Supprimées | Supprimés | **Effacé** |
+| `make re` | Recréés | Reconstruites | Recréés | **Effacé**, puis réinstallé |
+
+## Vérifier
+
+<Verifier>
+**La commande unique suffit.** Après un `make fclean`, `make` doit mener à un site fonctionnel sans autre intervention :
+
+```console
+$ make
+$ docker compose -f srcs/docker-compose.yml ps
+NAME        IMAGE                 SERVICE     STATUS                   PORTS
+mariadb     mariadb:inception     mariadb     Up 2 minutes (healthy)   3306/tcp
+nginx       nginx:inception       nginx       Up 2 minutes             0.0.0.0:443->443/tcp
+wordpress   wordpress:inception   wordpress   Up 2 minutes             9000/tcp
+```
+
+**Le relancer ne casse rien.** Un second `make` se termine vite et laisse les conteneurs en marche.
+</Verifier>
+
+<Comprendre>
+Juste après un premier `make`, le site peut répondre 403 puis 502 pendant quelques secondes : NGINX est prêt avant que WordPress ait fini de s'installer. Suis l'avancement avec `make logs`.
+</Comprendre>
+
+## Pour aller plus loin
+
+- [Manuel de GNU Make](https://www.gnu.org/software/make/manual/make.html)
+- [docker compose down](https://docs.docker.com/reference/cli/docker/compose/down/)

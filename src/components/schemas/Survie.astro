@@ -1,0 +1,48 @@
+---
+import { enLigne } from '../../lib/texte';
+const COLONNES = ['Conteneur', "Couche d'écriture", 'Objet volume', '`/home/wil/data`'];
+const ACTIONS: { cmd: string; etats: [string, string, string, string]; texte: string }[] = [
+  { cmd: 'docker compose restart', etats: ['garde', 'garde', 'garde', 'garde'], texte: "Le même conteneur redémarre. Rien n'est supprimé, même un fichier écrit hors volume." },
+  { cmd: 'docker compose down', etats: ['perd', 'perd', 'garde', 'garde'], texte: "Conteneurs et réseau disparaissent. Au prochain `up`, de nouveaux conteneurs remontent les mêmes volumes : le site revient intact." },
+  { cmd: 'docker compose down -v', etats: ['perd', 'perd', 'perd', 'garde'], texte: "Docker oublie les volumes nommés. Mais avec `device`, il se contente de démonter le dossier : les fichiers restent sur l'hôte, et le site revient au prochain `up`. Vérifié dans notre VM." },
+  { cmd: 'make fclean', etats: ['perd', 'perd', 'perd', 'perd'], texte: "Notre règle ajoute `sudo rm -rf` sur les deux dossiers. Là, la base et le site sont vraiment perdus : le prochain démarrage réinstalle tout." },
+];
+const MOTS: Record<string, string> = { garde: 'conservé', perd: 'supprimé' };
+---
+<survie-donnees class="schema">
+  <div class="boutons" role="group" aria-label="Commande à simuler">
+    {ACTIONS.map((a, i) => <button class="bouton" type="button" data-i={i} aria-pressed={i === 1 ? 'true' : 'false'}><code>{a.cmd}</code></button>)}
+  </div>
+  {ACTIONS.map((a, i) => (
+    <div data-panneau={i} hidden={i !== 1}>
+      <dl>{COLONNES.map((c, n) => <div class={a.etats[n]}><dt set:html={enLigne(c)} /><dd>{MOTS[a.etats[n]]}</dd></div>)}</dl>
+      <p set:html={enLigne(a.texte)} />
+    </div>
+  ))}
+</survie-donnees>
+<style>
+  survie-donnees { display: block; margin: 2rem 0; }
+  .bouton code { background: none; padding: 0; font-size: 0.9375rem; }
+  dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin: 1.25rem 0 0; }
+  dl div { border: 1.5px solid var(--accent); border-radius: 5px; padding: 0.8rem; background: var(--accent-doux); line-height: 1.4; font-size: 0.9375rem; }
+  dt :global(code) { background: none; padding: 0; }
+  dd { margin: 0.2rem 0 0; font-weight: 680; color: var(--accent); }
+  dl .perd { border: 1.5px dashed var(--filet-fort); background: none; color: var(--encre-3); }
+  .perd dt { text-decoration: line-through; }
+  .perd dd { color: var(--exigence); }
+  p { margin: 1rem 0 0; min-height: 5.1em; line-height: 1.65; }
+  @media (max-width: 40rem) { dl { grid-template-columns: 1fr 1fr; } }
+</style>
+<script>
+  class SurvieDonnees extends HTMLElement {
+    connectedCallback() {
+      const boutons = [...this.querySelectorAll<HTMLButtonElement>('[data-i]')];
+      for (const b of boutons)
+        b.addEventListener('click', () => {
+          boutons.forEach((x) => (x.ariaPressed = String(x === b)));
+          for (const p of this.querySelectorAll<HTMLElement>('[data-panneau]')) p.hidden = p.dataset.panneau !== b.dataset.i;
+        });
+    }
+  }
+  customElements.define('survie-donnees', SurvieDonnees);
+</script>

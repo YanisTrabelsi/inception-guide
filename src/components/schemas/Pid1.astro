@@ -1,0 +1,61 @@
+---
+import { enLigne } from '../../lib/texte';
+const formes = [
+  {
+    id: 'exec', nom: 'Forme exec', code: 'CMD ["nginx", "-g", "daemon off;"]',
+    arbre: [['1', 'nginx: master process', true], ['7', 'nginx: worker process', false]],
+    texte: "`docker stop` envoie le signal au PID 1, donc directement à NGINX. Il termine proprement et rend un code 0. Mesuré dans notre VM : **0,13 s**.",
+  },
+  {
+    id: 'shell', nom: 'Forme shell', code: 'CMD nginx -g "daemon off;"',
+    arbre: [['1', '/bin/sh -c nginx -g "daemon off;"', false], ['7', 'nginx: master process', true], ['8', 'nginx: worker process', false]],
+    texte: "Le PID 1 est un shell, qui ne transmet pas le signal. NGINX n'est jamais prévenu. Après 10 secondes, Docker tue tout avec SIGKILL : code **137**, arrêt brutal.",
+  },
+  {
+    id: 'daemon', nom: 'Démon en arrière-plan', code: 'CMD ["nginx"]',
+    arbre: [['1', 'nginx (se termine tout de suite)', false]],
+    texte: "Par défaut, NGINX se dédouble et le processus de départ se termine. Le PID 1 n'existe plus, donc le conteneur s'arrête. C'est ce que les bricolages du type `tail -f` essaient de masquer.",
+  },
+];
+---
+<pid-un class="schema">
+  <div class="boutons" role="group" aria-label="Façon de lancer NGINX">
+    {formes.map((f, i) => <button class="bouton" type="button" data-forme={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>{f.nom}</button>)}
+  </div>
+  {formes.map((f, i) => (
+    <div class="forme" data-panneau={f.id} hidden={i !== 0}>
+      <p class="cmd"><code>{f.code}</code></p>
+      <ul>
+        {f.arbre.map(([pid, nom, cle], n) => (
+          <li class:list={{ cle, enfant: n > 0 }}><span>PID {pid}</span><code>{nom}</code></li>
+        ))}
+      </ul>
+      <p set:html={enLigne(f.texte)} />
+    </div>
+  ))}
+</pid-un>
+<style>
+  pid-un { display: block; margin: 2rem 0; }
+  .cmd { margin: 1.25rem 0 0.9rem; }
+  ul { list-style: none; margin: 0; padding: 0; font-size: 0.9375rem; }
+  li { display: flex; gap: 1rem; align-items: baseline; padding: 0.5rem 0.9rem; border: 1px solid var(--filet-fort); border-radius: 5px; margin: 0 0 0.4rem !important; }
+  li span { flex: none; min-width: 3.2rem; font-weight: 680; }
+  li code { background: none; padding: 0; }
+  .enfant { margin-left: 2rem !important; }
+  .cle { border-color: var(--accent); background: var(--accent-doux); }
+  .forme { min-height: 17rem; }
+  .forme > p:last-child { margin: 1rem 0 0; line-height: 1.6; }
+</style>
+<script>
+  class PidUn extends HTMLElement {
+    connectedCallback() {
+      const boutons = [...this.querySelectorAll<HTMLButtonElement>('[data-forme]')];
+      for (const b of boutons)
+        b.addEventListener('click', () => {
+          boutons.forEach((x) => (x.ariaPressed = String(x === b)));
+          for (const p of this.querySelectorAll<HTMLElement>('[data-panneau]')) p.hidden = p.dataset.panneau !== b.dataset.forme;
+        });
+    }
+  }
+  customElements.define('pid-un', PidUn);
+</script>

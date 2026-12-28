@@ -1,0 +1,14 @@
+---
+import Coque from '../layouts/Coque.astro';
+import { lien } from '../lib/chapitres';
+---
+<Coque titre="Page introuvable | Guide Inception" description="Cette page n'existe pas.">
+  <main id="contenu" tabindex="-1">
+    <h1>Cette page n’existe pas</h1>
+    <p>Le chapitre a peut-être changé d’adresse. Choisis-le dans la liste, cherche un mot-clé, ou <a href={lien('/')}>reviens au sommaire</a>.</p>
+  </main>
+</Coque>
+<style>
+  main { padding: 4rem 2.5rem; max-width: 42rem; outline: none; }
+  h1 { margin: 0; font-size: 2rem; line-height: 1.2; }
+</style>

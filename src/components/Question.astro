@@ -1,0 +1,20 @@
+---
+import { enLigne } from '../lib/texte';
+const { q } = Astro.props;
+---
+<details class="question">
+  <summary set:html={enLigne(q)} />
+  <div><slot /></div>
+</details>
+<style is:global>
+  .question { border-bottom: 1px solid var(--filet); }
+  .prose > .question { margin: 0; }
+  .prose > :not(.question) + .question { margin-top: 1.5rem; border-top: 1px solid var(--filet); }
+  .question summary { cursor: pointer; padding: 0.9rem 0; font-weight: 640; line-height: 1.45; list-style: none; display: flex; gap: 1rem; justify-content: space-between; }
+  .question summary::-webkit-details-marker { display: none; }
+  .question summary::after { content: '+'; flex: none; font: 1.25rem/1.2 var(--mono); color: var(--accent); }
+  .question[open] summary::after { content: '−'; }
+  .question > div { padding: 0 2.5rem 1.2rem 0; }
+  .question > div > * { margin: 0; }
+  .question > div > * + * { margin-top: 0.8rem; }
+</style>

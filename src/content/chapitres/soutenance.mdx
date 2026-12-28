@@ -1,0 +1,198 @@
+---
+ordre: 15
+titre: Vérification et soutenance
+court: Soutenance
+partie: Valider
+resume: La liste complète des exigences à cocher, un contrôle en une seule passe, et les questions auxquelles tu dois savoir répondre sans notes.
+---
+import Checklist from '../../components/Checklist.astro';
+import Question from '../../components/Question.astro';
+
+## La checklist des exigences
+
+Elle reprend les contraintes du sujet v1.5, avec leur page. Tes coches sont enregistrées dans ce navigateur. Les commandes se lancent depuis la racine du dépôt.
+
+<Checklist />
+
+## Contrôle en une passe
+
+Avant de rendre, fais un essai complet dans les conditions de l'évaluation, sur un clone neuf :
+
+```sh
+git clone <ton-depot> /tmp/inception-test
+cd /tmp/inception-test
+# recréer srcs/.env et secrets/ en suivant DEV_DOC.md, puis :
+make
+```
+
+Pense d'abord à faire `make fclean` dans ton dépôt d'origine : les deux copies utilisent les mêmes noms de conteneurs et le même port. Cette commande efface les données du site.
+
+### Conteneurs
+
+```console
+$ docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+NAMES       IMAGE                 STATUS                   PORTS
+nginx       nginx:inception       Up 2 minutes             0.0.0.0:443->443/tcp, [::]:443->443/tcp
+wordpress   wordpress:inception   Up 2 minutes             9000/tcp
+mariadb     mariadb:inception     Up 2 minutes (healthy)   3306/tcp
+```
+
+Trois conteneurs, trois images au nom de leur service, aucun `latest`, un seul port publié. En une commande, tu montres quatre exigences.
+
+### Volumes
+
+```sh
+docker volume ls
+docker volume inspect -f '{{.Name}} -> {{.Options.device}}' inception_mariadb_data inception_wordpress_data
+sudo ls /home/wil/data/mariadb /home/wil/data/wordpress
+```
+
+Puis la preuve par l'usage : publie un commentaire, redémarre la VM, relance le projet. Le commentaire doit être là.
+
+### Réseau
+
+```sh
+docker network ls
+docker network inspect inception_inception
+docker exec nginx getent hosts wordpress
+```
+
+### TLS
+
+```sh
+curl -kI https://wil.42.fr
+curl -I http://wil.42.fr      # doit échouer
+openssl s_client -connect wil.42.fr:443 -tls1_2 < /dev/null 2>&1 | grep ^New
+openssl s_client -connect wil.42.fr:443 -tls1_3 < /dev/null 2>&1 | grep ^New
+```
+
+### Utilisateurs WordPress
+
+```sh
+docker exec -u www-data wordpress wp user list --fields=ID,user_login,roles
+```
+
+Connecte-toi aussi avec les deux comptes, et modifie une page pour montrer que l'administration fonctionne.
+
+## La modification demandée en direct
+
+<Exigence page="13">
+Pendant l'évaluation, une petite modification du projet peut être demandée : un changement de comportement mineur, quelques lignes à écrire ou une fonctionnalité simple à ajouter. Elle doit être faisable en quelques minutes et sert à vérifier que tu comprends ton travail.
+</Exigence>
+
+Le sujet ne dit pas laquelle. Voici de bons entraînements, à faire sans aide :
+
+- n'accepter que TLS 1.3 ;
+- ajouter un en-tête HTTP dans NGINX et le montrer avec `curl -kI` ;
+- changer le port interne de PHP-FPM, dans les **deux** fichiers concernés ;
+- augmenter la taille maximale des envois, côté NGINX **et** côté PHP ;
+- ajouter une variable dans `.env` et la faire arriver jusqu'à un script ;
+- créer un troisième utilisateur WordPress ;
+- changer la restart policy et montrer l'effet.
+
+Après chaque changement, pose-toi la question : faut-il reconstruire l'image, recréer le conteneur ou seulement le redémarrer ?
+
+| Tu as modifié | Il faut |
+| --- | --- |
+| Un Dockerfile, `conf/` ou `tools/` | Reconstruire et recréer : `make` |
+| `docker-compose.yml` ou `.env` | Recréer : `make` ou `docker compose up -d` |
+| Un fichier du site, dans le volume | Rien |
+
+## Questions probables
+
+Ces questions sont les nôtres, pas une grille officielle. Réponds à voix haute **avant** d'ouvrir la réponse.
+
+### Docker
+
+<Question q="Quelle est la différence entre un conteneur et une machine virtuelle ?">
+Une VM exécute son propre noyau sur du matériel simulé par un hyperviseur. Un conteneur est un processus de l'hôte, isolé par les namespaces, limité par les cgroups, avec son propre système de fichiers. Il partage le noyau de l'hôte : il démarre plus vite et pèse moins lourd, mais son isolation est moins forte.
+</Question>
+
+<Question q="Quelle est la différence entre une image et un conteneur ?">
+L'image est un modèle en lecture seule, fait de couches. Le conteneur est une exécution de cette image, avec une couche d'écriture qui disparaît avec lui. On peut lancer plusieurs conteneurs depuis la même image.
+</Question>
+
+<Question q="Pourquoi `tail -f` est-il interdit ?">
+Parce qu'il devient le PID 1 à la place du vrai service. Docker surveille alors `tail` : si NGINX plante, le conteneur reste « Up » et ne redémarre pas. Les signaux d'arrêt n'atteignent pas le service non plus. La bonne solution est de lancer le service au premier plan.
+</Question>
+
+<Question q="Que se passe-t-il quand tu tapes `docker stop` ?">
+Docker envoie SIGTERM au PID 1, ou le signal défini par `STOPSIGNAL`. Il attend 10 secondes, puis envoie SIGKILL si le processus est toujours là. C'est pour cela que le service doit être le PID 1 : un shell ne lui transmettrait pas le signal.
+</Question>
+
+<Question q="À quoi sert `exec &quot;$@&quot;` à la fin de ton script ?">
+`"$@"` est la commande reçue de `CMD`. `exec` remplace le processus du script par cette commande au lieu d'en créer un nouveau. Le service hérite du PID 1 et reçoit directement les signaux.
+</Question>
+
+<Question q="Quelle différence entre `CMD` et `ENTRYPOINT` ?">
+`ENTRYPOINT` est le programme toujours exécuté. `CMD` fournit ses arguments par défaut, qu'on remplace facilement en ajoutant une commande après `docker run image`. Sans `ENTRYPOINT`, `CMD` est la commande elle-même.
+</Question>
+
+<Question q="Pourquoi le tag `latest` est-il interdit ?">
+Il ne désigne pas une version, seulement « ce qui a été publié sans autre précision ». Deux constructions à un mois d'écart peuvent donner deux résultats différents. Un tag explicite rend la construction prévisible.
+</Question>
+
+### NGINX et TLS
+
+<Question q="Pourquoi NGINX ne communique-t-il pas en HTTP avec WordPress ?">
+WordPress n'est pas un serveur, c'est du code PHP. Le programme qui l'exécute, PHP-FPM, parle FastCGI. NGINX traduit donc la requête HTTP en FastCGI et transmet le chemin du script dans `SCRIPT_FILENAME`.
+</Question>
+
+<Question q="Pourquoi NGINX a-t-il besoin du volume de WordPress ?">
+Pour servir lui-même les images, le CSS et le JavaScript, et pour vérifier avec `try_files` qu'un fichier existe. Seuls les fichiers PHP passent par PHP-FPM.
+</Question>
+
+<Question q="Pourquoi ton navigateur affiche-t-il un avertissement ?">
+Le certificat est auto-signé : aucune autorité connue du navigateur ne garantit que ce serveur est bien `login.42.fr`. Les échanges sont chiffrés normalement ; c'est l'identité qui n'est pas prouvée.
+</Question>
+
+<Question q="Que se passe-t-il pendant la négociation TLS ?">
+Le client annonce les versions et chiffrements qu'il accepte. Le serveur choisit, envoie son certificat et signe l'échange avec sa clé privée. Les deux côtés calculent la même clé temporaire sans jamais la transmettre, puis chiffrent tout avec elle.
+</Question>
+
+### Données et réseau
+
+<Question q="Comment les données survivent-elles à la suppression d'un conteneur ?">
+Elles ne sont pas dans le conteneur. MariaDB écrit dans `/var/lib/mysql`, sur lequel est monté un volume nommé dont les fichiers sont dans `/home/login/data`. Un nouveau conteneur monte le même volume et retrouve tout.
+</Question>
+
+<Question q="Ton volume utilise `o: bind`. N'est-ce pas un bind mount ?">
+Pour Docker, c'est un volume nommé : il a un nom, un pilote, il apparaît dans `docker volume ls` et `docker inspect` indique `"Type":"volume"`. Le pilote `local` utilise bien un montage bind du noyau pour placer les données dans `/home/login/data`. Le sujet demande précisément ce résultat, avec des volumes qui « restent des volumes nommés ».
+</Question>
+
+<Question q="Comment WordPress trouve-t-il MariaDB ?">
+Par le nom du service, `mariadb`. Le conteneur interroge le DNS interne de Docker, à l'adresse `127.0.0.11`, qui renvoie l'adresse IP actuelle du conteneur sur ce réseau.
+</Question>
+
+<Question q="Pourquoi MariaDB n'a-t-il pas de section `ports` ?">
+Parce que personne ne doit l'atteindre depuis l'extérieur. Les conteneurs d'un même réseau communiquent sans publier de port. En publier un ouvrirait une seconde entrée, ce que le sujet interdit.
+</Question>
+
+<Question q="Pourquoi `network: host` est-il interdit ?">
+Le conteneur partagerait l'espace réseau de l'hôte. Tous ses ports seraient exposés, il n'y aurait plus de DNS par nom de service, et NGINX ne serait plus le seul point d'entrée.
+</Question>
+
+### Sécurité et démarrage
+
+<Question q="Pourquoi un secret plutôt qu'une variable d'environnement ?">
+Une variable est visible dans `docker inspect`, transmise à tous les processus enfants, et finit facilement dans un log. Un secret est un fichier, monté seulement dans les conteneurs qui en ont besoin.
+</Question>
+
+<Question q="Que se passe-t-il si MariaDB est plus lent que WordPress ?">
+Au lancement avec Compose, `depends_on` et le `healthcheck` font attendre WordPress. Si la base est absente à un autre moment, le script s'arrête en erreur et la restart policy relance le conteneur jusqu'à ce que la base réponde.
+</Question>
+
+<Question q="Ton script d'initialisation est relancé à chaque démarrage. Pourquoi n'efface-t-il rien ?">
+Chaque étape vérifie si elle a déjà été faite : un fichier témoin pour MariaDB, la présence des fichiers et `wp core is-installed` pour WordPress. Le script est idempotent.
+</Question>
+
+<Question q="Pourquoi un conteneur par service, plutôt qu'un seul pour tout ?">
+Docker surveille un seul processus principal par conteneur. Séparer permet de redémarrer, mettre à jour et isoler chaque service indépendamment, et de ne donner à chacun que ses propres fichiers et secrets.
+</Question>
+
+## Le jour J
+
+- Relis chaque fichier de ton dépôt. Si une ligne t'échappe, comprends-la ou supprime-la.
+- Aie `srcs/.env` et `secrets/` prêts à être recréés, sans passer par Git.
+- Vérifie `docker logs` : aucune erreur récurrente, aucun mot de passe.
+- « Je ne sais pas, mais voici comment je le vérifierais » est une bonne réponse. Une réponse inventée ne l'est pas.

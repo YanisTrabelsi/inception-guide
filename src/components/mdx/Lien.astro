@@ -1,0 +1,6 @@
+---
+import { lien } from '../../lib/chapitres';
+const { href = '', ...reste } = Astro.props;
+const interne = href.startsWith('/');
+---
+<a href={interne ? lien(href) : href} {...reste}><slot /></a>

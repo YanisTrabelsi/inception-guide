@@ -1,0 +1,161 @@
+---
+ordre: 2
+titre: Comprendre la virtualisation
+court: Virtualisation
+partie: Fondations
+resume: La différence entre une machine virtuelle et un conteneur, les pièces qui composent Docker, et l'installation dans ta VM.
+---
+import VmConteneur from '../../components/schemas/VmConteneur.astro';
+
+## Machine virtuelle et conteneur
+
+Une **machine virtuelle** imite un ordinateur entier : elle a son propre noyau, qui croit parler à du vrai matériel. Un **conteneur** est un processus Linux ordinaire, à qui le noyau de l'hôte cache le reste du système.
+
+<VmConteneur />
+
+### Comment le noyau isole un processus
+
+Un conteneur n'est pas un objet du noyau. C'est la combinaison de trois mécanismes :
+
+- les **namespaces** limitent ce que le processus voit. Dans son espace de noms PID, il porte le numéro 1. Dans son espace réseau, il a sa propre interface et sa propre adresse IP ;
+- les **cgroups** permettent de limiter ce qu'il consomme : mémoire, processeur, nombre de processus ;
+- un **système de fichiers racine** séparé, fourni par l'image, remplace celui de l'hôte.
+
+Tu peux le constater. Un processus de conteneur apparaît dans la liste des processus de l'hôte, avec un autre numéro :
+
+```console
+$ docker inspect -f '{{.State.Pid}}' nginx
+19306
+$ ps -p 19306 -o pid,user,cmd
+    PID USER     CMD
+  19306 root     nginx: master process nginx -g daemon off;
+$ docker exec nginx cat /proc/1/cmdline
+nginx: master process nginx -g daemon off;
+```
+
+C'est le même processus : PID 19306 vu de l'hôte, PID 1 vu du conteneur.
+
+### Ce que ça change
+
+| Critère | Machine virtuelle | Conteneur Docker |
+| --- | --- | --- |
+| Noyau | Le sien | Celui de l'hôte |
+| Démarrage | Un système complet s'amorce | Un processus se lance |
+| Taille | Souvent plusieurs Go | Ici, de 160 à 470 Mo par image |
+| Isolation | Forte, assurée par l'hyperviseur | Plus légère, assurée par le noyau |
+| Systèmes possibles | N'importe lequel | Linux seulement, sur un noyau Linux |
+| Rôle dans Inception | Héberger Docker | Héberger un service |
+
+<Exigence page="7">
+Un conteneur Docker n'est pas une machine virtuelle. Le sujet déconseille de le maintenir en vie avec un bricolage du type `tail -f`, et t'invite à te demander comment fonctionnent les démons.
+</Exigence>
+
+<Comprendre>
+Pourquoi faire tourner Docker dans une VM si les conteneurs isolent déjà ? Parce que les deux répondent à des besoins différents. La VM te donne une machine Linux à toi, avec les droits root, que tu peux casser et recréer. Les conteneurs découpent ensuite les services à l'intérieur.
+</Comprendre>
+
+## Les pièces de Docker
+
+Quand tu tapes `docker run`, plusieurs programmes se relaient :
+
+1. le **client** `docker` traduit ta commande en requête vers une API ;
+2. le démon **dockerd** reçoit la requête et gère images, réseaux et volumes ;
+3. **containerd** supervise les conteneurs ;
+4. **runc** crée les namespaces et les cgroups, lance ton programme, puis se retire.
+
+L'ensemble formé par le démon, son API et le client s'appelle **Docker Engine**. Le client et le démon communiquent par la socket `/var/run/docker.sock`. Pouvoir y écrire revient à être root sur la machine, ce qui explique les erreurs de permission quand ton utilisateur n'est pas dans le groupe `docker`.
+
+### Image et conteneur
+
+Une **image** est un modèle en lecture seule : des fichiers et quelques métadonnées. Un **conteneur** est une exécution de cette image, avec une fine couche d'écriture en plus. Le rapport est le même qu'entre un programme sur le disque et un processus.
+
+Une image peut donner naissance à dix conteneurs. Supprimer un conteneur ne supprime pas l'image. Le chapitre [Comprendre Docker](/docker/) détaille les couches.
+
+### Docker Compose
+
+Lancer trois conteneurs à la main demande trois longues commandes `docker run`, dans le bon ordre, avec un réseau et des volumes créés avant. **Docker Compose** remplace tout cela par un fichier qui décrit le résultat voulu. Compose compare cette description à l'état réel et fait ce qui manque.
+
+<Exigence page="6">
+`docker compose` est obligatoire. Les Dockerfiles sont appelés par ton `docker-compose.yml`, lui-même lancé par ton `Makefile`.
+</Exigence>
+
+## L'architecture générale
+
+Chaque niveau en contient un autre :
+
+1. ton ordinateur fait tourner un hyperviseur ;
+2. l'hyperviseur fait tourner ta **VM**, qui est l'hôte Docker ;
+3. dans la VM, Docker Engine fait tourner **trois conteneurs** reliés par **un réseau** ;
+4. les données de deux d'entre eux sortent vers **deux volumes**, rangés dans `/home/login/data`.
+
+Dans tout le projet, « l'hôte » désigne donc la VM, pas ton ordinateur. C'est important pour les [volumes](/volumes/) comme pour le [domaine](/domaine/).
+
+## Préparer la VM
+
+<Choix>
+Le sujet n'impose ni hyperviseur, ni système pour la VM. L'avant-dernière version stable concerne les images de tes conteneurs, pas la VM. Debian stable, sans environnement graphique lourd, est un choix simple.
+</Choix>
+
+Prévois assez de place : au moins 20 Go de disque et 2 Go de mémoire sont confortables. Un navigateur doit pouvoir atteindre la VM, soit dans la VM elle-même, soit depuis ton ordinateur (voir [Configuration du domaine](/domaine/)).
+
+Trois points à régler dès l'installation de Debian :
+
+- **Le nom d'utilisateur.** Crée ton compte avec ton login 42. Le sujet attend les données dans `/home/login/data` : autant que ce dossier personnel existe déjà.
+- **sudo.** Si tu as défini un mot de passe root pendant l'installation, Debian n'a pas donné `sudo` à ton compte. Passe root avec `su -`, puis lance `apt-get install -y sudo` et `usermod -aG sudo wil`. Rouvre ensuite ta session.
+- **L'accès au site.** Prévois un navigateur dans la VM, ou un mode réseau qui permet de la joindre.
+
+### Installer Docker Engine
+
+Debian fournit un paquet `docker.io`, mais la documentation de Docker recommande son propre dépôt, plus à jour et livré avec Compose. Ces commandes suivent la [procédure officielle](https://docs.docker.com/engine/install/debian/) :
+
+```sh
+# Clé de signature du dépôt
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl git make openssl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+# Déclaration du dépôt
+sudo tee /etc/apt/sources.list.d/docker.sources > /dev/null <<EOF_SOURCES
+Types: deb
+URIs: https://download.docker.com/linux/debian
+Suites: $(. /etc/os-release && echo "$VERSION_CODENAME")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF_SOURCES
+
+# Installation
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+Ajoute ensuite ton utilisateur au groupe `docker`, puis **déconnecte-toi et reconnecte-toi** :
+
+```sh
+sudo usermod -aG docker "$USER"
+```
+
+<Piege>
+`docker-compose`, avec un tiret, est la commande de la première version de Compose, écrite en Python et abandonnée. Le sujet écrit `docker compose`, avec une espace : c'est le plugin actuel. Ne mélange pas les deux dans ton Makefile.
+</Piege>
+
+<Verifier>
+```console
+$ docker run --rm debian:12-slim echo "Docker fonctionne"
+Docker fonctionne
+$ docker compose version
+Docker Compose version v5.8.1
+```
+
+Au premier lancement, Docker affiche aussi le téléchargement de l'image Debian. Tes numéros de version peuvent être plus récents.
+
+Si tu lis `permission denied … docker.sock`, tu n'as pas rouvert ta session après `usermod`.
+</Verifier>
+
+## Pour aller plus loin
+
+- [Docker : vue d'ensemble](https://docs.docker.com/get-started/docker-overview/)
+- [Docker Engine sur Debian](https://docs.docker.com/engine/install/debian/)
+- [namespaces(7)](https://man7.org/linux/man-pages/man7/namespaces.7.html) et [cgroups(7)](https://man7.org/linux/man-pages/man7/cgroups.7.html)

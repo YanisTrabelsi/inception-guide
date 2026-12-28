@@ -1,0 +1,42 @@
+---
+const vm = [
+  ['Application', 'Application', 'Application'],
+  ['Système invité', 'Système invité', 'Système invité'],
+];
+---
+<figure class="schema vm">
+  <div class="cote">
+    <p class="titre">Trois machines virtuelles</p>
+    <div class="trio">
+      {[0, 1, 2].map((i) => (
+        <div class="colonne"><span>{vm[0][i]}</span><span class="fort">{vm[1][i]}<small>avec son noyau</small></span></div>
+      ))}
+    </div>
+    <span class="couche">Hyperviseur</span>
+    <span class="couche">Matériel</span>
+  </div>
+  <div class="cote">
+    <p class="titre">Trois conteneurs</p>
+    <div class="trio">
+      {['NGINX', 'WordPress', 'MariaDB'].map((n) => (
+        <div class="colonne"><span>{n}</span><span>Fichiers de l’image</span></div>
+      ))}
+    </div>
+    <span class="couche">Docker Engine</span>
+    <span class="couche fort">Un seul noyau Linux, partagé</span>
+    <span class="couche">Matériel (ou VM)</span>
+  </div>
+  <figcaption>Les blocs colorés sont les noyaux. Chaque VM embarque le sien ; les conteneurs utilisent tous celui de l’hôte.</figcaption>
+</figure>
+<style>
+  .vm { margin: 2rem 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 1.75rem; font-size: 0.9rem; line-height: 1.35; text-align: center; }
+  .cote { display: flex; flex-direction: column; gap: 0.3rem; justify-content: flex-end; }
+  .titre { margin: 0 0 0.6rem; font-weight: 680; font-size: 1rem; }
+  .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.3rem; }
+  .colonne { display: grid; gap: 0.3rem; grid-template-rows: auto 1fr; }
+  span { display: flex; flex-direction: column; justify-content: center; border: 1px solid var(--filet-fort); border-radius: 4px; padding: 0.55rem 0.25rem; hyphens: auto; }
+  small { font-size: 0.8125rem; }
+  .fort { background: var(--accent-doux); border-color: var(--accent); color: var(--accent); font-weight: 640; }
+  figcaption { grid-column: 1 / -1; text-align: left; margin: 0 !important; }
+  @media (max-width: 40rem) { .vm { grid-template-columns: 1fr; } }
+</style>

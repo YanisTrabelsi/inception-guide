@@ -1,0 +1,90 @@
+---
+ordre: 1
+titre: Introduction au projet
+court: Introduction
+partie: Fondations
+resume: Ce que le sujet demande vraiment, ce que tu vas apprendre, et la carte de l'infrastructure à construire.
+---
+import Infra from '../../components/schemas/Infra.astro';
+
+## Le projet en une minute
+
+Inception est un exercice d'administration système. Tu pars d'une machine virtuelle vide et tu y installes un site WordPress complet, découpé en trois conteneurs Docker que tu construis toi-même :
+
+- **NGINX** reçoit les visiteurs en HTTPS ;
+- **WordPress**, exécuté par PHP-FPM, fabrique les pages ;
+- **MariaDB** conserve les données.
+
+Le site n'est qu'un prétexte. Ce qui est évalué, c'est ta capacité à expliquer comment ces trois programmes démarrent, se trouvent, se parlent, et ce qui se passe quand l'un d'eux tombe.
+
+<Exigence page="6">
+Tu dois mettre en place une petite infrastructure de plusieurs services, dans une machine virtuelle, avec `docker compose`. Chaque service tourne dans un conteneur dédié.
+</Exigence>
+
+## L'infrastructure attendue
+
+Voici le schéma du sujet, en version interactive. Clique sur chaque élément pour savoir à quoi il sert, puis passe en mode « Suivre une requête ».
+
+<Infra />
+
+Trois idées tiennent toute l'architecture :
+
+1. **Une seule porte.** Seul le port 443 de NGINX est accessible de l'extérieur. WordPress et MariaDB n'existent que sur le réseau interne.
+2. **Un conteneur, un rôle.** On peut reconstruire, redémarrer ou remplacer NGINX sans toucher à la base.
+3. **Le jetable et le durable sont séparés.** Les conteneurs peuvent disparaître à tout moment ; les données vivent dans deux volumes.
+
+## Ce que le sujet impose
+
+Voici l'essentiel. La liste complète, à cocher, se trouve dans le chapitre [Vérification et soutenance](/soutenance/).
+
+| Domaine | Contrainte | Page |
+| --- | --- | --- |
+| Images | Un Dockerfile par service, écrit par toi. Pas d'image toute faite. | 6 |
+| Base | Avant-dernière version stable d'Alpine ou de Debian. Tag `latest` interdit. | 6, 7 |
+| TLS | TLS 1.2 ou 1.3 seulement, port 443 seulement. | 6, 7 |
+| Données | Deux volumes nommés, dont les données arrivent dans `/home/login/data`. | 6 |
+| Réseau | Un réseau Docker déclaré. Ni `network: host`, ni `links:`. | 6, 7 |
+| Processus | Redémarrage en cas de crash. Pas de boucle infinie pour garder un conteneur en vie. | 6, 7 |
+| Comptes | Deux utilisateurs WordPress. Le nom de l'administrateur ne contient pas « admin ». | 7 |
+| Secrets | Aucun mot de passe dans les Dockerfiles ni dans Git. | 7, 10 |
+| Documentation | `README.md`, `USER_DOC.md` et `DEV_DOC.md` à la racine. | 11, 12 |
+
+<Comprendre>
+Le sujet v1.5 dont ce guide est tiré ne contient pas de partie bonus. Si ta version en propose une, ou si ta grille d'évaluation diffère, c'est ton document qui fait foi.
+</Comprendre>
+
+## Ce que tu vas apprendre
+
+À la fin du projet, tu sauras :
+
+- expliquer ce qu'est un conteneur, sans dire « une petite VM » ;
+- écrire un Dockerfile dont tu peux justifier chaque ligne ;
+- choisir le bon processus principal, et dire pourquoi `tail -f` est interdit ;
+- décrire une infrastructure avec Docker Compose ;
+- configurer TLS et lire un certificat ;
+- relier NGINX à PHP-FPM en FastCGI ;
+- initialiser une base de données de façon reproductible ;
+- gérer des données persistantes et des secrets ;
+- diagnostiquer une panne avec méthode.
+
+## Comment utiliser ce guide
+
+Lis les quatre premiers chapitres dans l'ordre : ils donnent le vocabulaire. Ensuite, construis les services dans cet ordre, en vérifiant chacun avant de passer au suivant :
+
+1. **MariaDB**, qui ne dépend de personne ;
+2. **WordPress**, qui a besoin de MariaDB ;
+3. **NGINX**, qui a besoin de WordPress.
+
+Le guide présente NGINX en premier parce que c'est par lui qu'arrive une requête, mais on construit de l'intérieur vers l'extérieur.
+
+Quand les notions sont claires, suis le [pas à pas du chapitre 11](/structure/#construire-le-projet-pas-à-pas) : il enchaîne toutes les étapes, d'un dossier vide au site en ligne, avec un contrôle après chacune.
+
+<Choix>
+Les exemples utilisent Debian 12 et forment un projet complet et cohérent. Ils ont été construits et lancés dans une VM Debian 13, avec Docker 29.10 et Compose 5.8, en décembre 2026. C'est une solution qui fonctionne, pas la solution attendue.
+</Choix>
+
+<Piege>
+Copier ces fichiers sans les comprendre te mènera à l'échec le jour de la soutenance. Le sujet demande (p. 3) de n'utiliser du contenu généré par une IA que si tu le comprends pleinement et peux en assumer la responsabilité. Applique la même règle à ce guide : chaque fichier y est annoté pour que tu puisses le réécrire toi-même.
+</Piege>
+
+Le login d'exemple est `wil`, comme dans le sujet. Entre le tien en haut du menu : il remplacera `wil` dans toutes les commandes.

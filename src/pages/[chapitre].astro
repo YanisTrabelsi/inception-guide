@@ -1,0 +1,104 @@
+---
+import { render } from 'astro:content';
+import Coque from '../layouts/Coque.astro';
+import { lien, tousLesChapitres, type Chapitre } from '../lib/chapitres';
+import Titre2 from '../components/mdx/Titre2.astro';
+import Titre3 from '../components/mdx/Titre3.astro';
+import Lien from '../components/mdx/Lien.astro';
+import Bloc from '../components/mdx/Bloc.astro';
+import Tableau from '../components/mdx/Tableau.astro';
+import * as Notes from '../components/notes';
+import Fichier from '../components/Fichier.astro';
+import Sequence from '../components/Sequence.astro';
+
+export async function getStaticPaths() {
+  const tous = await tousLesChapitres();
+  return tous.map((chapitre, i) => ({
+    params: { chapitre: chapitre.id },
+    props: { chapitre, precedent: tous[i - 1], suivant: tous[i + 1] },
+  }));
+}
+
+interface Props { chapitre: Chapitre; precedent?: Chapitre; suivant?: Chapitre }
+const { chapitre, precedent, suivant } = Astro.props;
+const { Content, headings } = await render(chapitre);
+const { titre, resume, ordre, partie } = chapitre.data;
+const sommaire = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const minutes = Math.max(1, Math.round((chapitre.body ?? '').split(/\s+/).length / 200));
+
+const components = {
+  h2: Titre2, h3: Titre3, a: Lien, pre: Bloc, table: Tableau, Fichier, Sequence, ...Notes,
+};
+---
+
+<Coque titre={`${titre} | Guide Inception`} description={resume} actif={chapitre.id}>
+  <div class="page">
+    <main id="contenu" tabindex="-1">
+      <article data-pagefind-body>
+        <header>
+          <p class="fil" data-pagefind-ignore>{partie}, chapitre {ordre} sur 16. Environ {minutes} min de lecture.</p>
+          <h1>{titre}</h1>
+          <p class="resume">{resume}</p>
+        </header>
+        <details class="sommaire-mobile" data-pagefind-ignore>
+          <summary>Sur cette page</summary>
+          <ul>{sommaire.filter((h) => h.depth === 2).map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+        </details>
+        <div class="prose"><Content components={components} /></div>
+      </article>
+      <nav class="suite" aria-label="Chapitre précédent et suivant">
+        {precedent && <a class="prec" href={lien(`/${precedent.id}/`)} rel="prev"><span>Précédent</span>{precedent.data.titre}</a>}
+        {suivant && <a class="suiv" href={lien(`/${suivant.id}/`)} rel="next"><span>Suivant</span>{suivant.data.titre}</a>}
+      </nav>
+    </main>
+    <nav class="sommaire" aria-label="Sur cette page">
+      <p>Sur cette page</p>
+      <ul>
+        {sommaire.map((h) => <li class:list={{ sous: h.depth === 3 }}><a href={`#${h.slug}`}>{h.text}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+</Coque>
+
+<style>
+  .page {
+    display: grid; grid-template-columns: minmax(0, var(--lecture)) var(--sommaire);
+    justify-content: center; gap: 4rem; padding: 0 2.5rem;
+  }
+  main { padding: 3.25rem 0 6rem; min-width: 0; outline: none; }
+  .fil { margin: 0; font-size: 0.9375rem; color: var(--encre-3); }
+  h1 { margin: 0.5rem 0 0; font-size: clamp(2rem, 1.6rem + 1.6vw, 2.6rem); line-height: 1.12; font-weight: 720; letter-spacing: -0.025em; text-wrap: balance; }
+  .resume { margin: 1rem 0 2.75rem; font-size: 1.1875rem; line-height: 1.6; color: var(--encre-2); text-wrap: pretty; }
+
+  .sommaire {
+    position: sticky; top: var(--entete); align-self: start; max-height: calc(100dvh - var(--entete));
+    overflow-y: auto; padding: 3.5rem 0 2rem; font-size: 0.9rem; line-height: 1.4;
+  }
+  .sommaire p { margin: 0 0 0.6rem; font-weight: 680; }
+  .sommaire ul { list-style: none; margin: 0; padding: 0; }
+  .sommaire a { display: block; padding: 0.28rem 0; color: var(--encre-2); text-decoration: none; }
+  .sommaire .sous a { padding-left: 0.9rem; color: var(--encre-3); }
+  .sommaire a:hover { color: var(--encre); }
+  .sommaire a[aria-current] { color: var(--accent); font-weight: 640; }
+
+  .sommaire-mobile { display: none; margin: -1rem 0 2.25rem; border-block: 1px solid var(--filet); padding: 0.7rem 0; }
+  .sommaire-mobile summary { font-weight: 640; cursor: pointer; }
+  .sommaire-mobile ul { margin: 0.6rem 0 0.3rem; padding-left: 1.2rem; }
+  .sommaire-mobile a { display: inline-block; padding: 0.2rem 0; }
+
+  .suite { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 5rem; padding-top: 1.5rem; border-top: 1px solid var(--filet-fort); }
+  .suite a { color: var(--encre); font-weight: 640; line-height: 1.4; text-decoration: none; }
+  .suite a:hover { color: var(--accent); }
+  .suite span { display: block; font-weight: 400; font-size: 0.9375rem; color: var(--encre-3); }
+  .suiv { grid-column: 2; text-align: right; }
+
+  @media (max-width: 82rem) {
+    .page { grid-template-columns: minmax(0, var(--lecture)); }
+    .sommaire { display: none; }
+    .sommaire-mobile { display: block; }
+  }
+  @media (max-width: 40rem) {
+    .page { padding: 0 1.15rem; }
+    main { padding-top: 2rem; }
+  }
+</style>

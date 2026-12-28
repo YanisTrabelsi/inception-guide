@@ -1,0 +1,162 @@
+<button class="declencheur" type="button" aria-haspopup="dialog">
+  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="4.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.5"/></svg>
+  <span class="texte">Rechercher</span>
+  <kbd>Ctrl K</kbd>
+</button>
+
+<dialog class="recherche" aria-label="Rechercher dans le guide">
+  <form method="dialog">
+    <input
+      type="search" role="combobox" aria-expanded="false" aria-controls="resultats" aria-autocomplete="list"
+      aria-label="Rechercher dans le guide" placeholder="502, PID 1, volume nommé…"
+      autocomplete="off" autocapitalize="none" spellcheck="false"
+    />
+    <button class="fermer" type="submit">Fermer</button>
+  </form>
+  <p class="etat" role="status"></p>
+  <ul id="resultats" role="listbox" aria-label="Résultats"></ul>
+</dialog>
+
+<style>
+  .declencheur {
+    display: flex; align-items: center; gap: 0.6rem; width: min(19rem, 34vw); height: 2.4rem;
+    padding: 0 0.5rem 0 0.8rem; border: 1px solid var(--filet-fort); border-radius: 5px;
+    background: var(--fond); color: var(--encre-2); font-size: 0.9375rem;
+  }
+  .declencheur:hover { border-color: var(--encre-3); color: var(--encre); }
+  .declencheur kbd {
+    margin-left: auto; font: 0.8125rem/1.4 var(--sans); border: 1px solid var(--filet);
+    border-radius: 3px; padding: 0.05rem 0.4rem; background: var(--fond-lateral);
+  }
+  .recherche {
+    width: min(42rem, calc(100vw - 2rem)); max-height: min(38rem, 80dvh); margin: 10dvh auto auto; padding: 0;
+    border: 1px solid var(--filet-fort); border-radius: 8px; background: var(--fond); color: var(--encre);
+    box-shadow: var(--ombre); overflow: hidden;
+  }
+  .recherche[open] { display: flex; flex-direction: column; }
+  .recherche::backdrop { background: rgb(8 16 20 / 0.45); }
+  form { display: flex; border-bottom: 1px solid var(--filet); }
+  input { flex: 1; min-width: 0; padding: 1rem 1.15rem; border: 0; background: none; font-size: 1.0625rem; }
+  input:focus { outline: none; }
+  input::placeholder { color: var(--encre-3); opacity: 1; }
+  input::-webkit-search-cancel-button { display: none; }
+  .fermer { border: 0; background: none; padding: 0 1.15rem; color: var(--encre-2); font-size: 0.9375rem; }
+  .fermer:hover { color: var(--encre); }
+  .etat { margin: 0; padding: 0.7rem 1.15rem; font-size: 0.9375rem; color: var(--encre-2); }
+  .etat:empty { display: none; }
+  ul { list-style: none; margin: 0; padding: 0.4rem; overflow-y: auto; }
+  ul:empty { display: none; }
+  ul :global(a) { display: block; padding: 0.6rem 0.75rem; border-radius: 5px; color: inherit; text-decoration: none; line-height: 1.45; }
+  ul :global([aria-selected='true'] a) { background: var(--accent-doux); }
+  ul :global(b) { display: block; font-weight: 640; }
+  ul :global(small) { font-size: 0.875rem; color: var(--encre-2); }
+  ul :global(mark) { background: none; color: var(--accent); font-weight: 680; }
+  @media (max-width: 40rem) {
+    .declencheur { width: 2.5rem; height: 2.5rem; padding: 0; justify-content: center; border-color: transparent; }
+    .declencheur .texte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .declencheur kbd { display: none; }
+    .recherche { margin-top: 1rem; }
+  }
+</style>
+
+<script>
+  interface SousResultat { title: string; url: string; excerpt: string }
+  interface Donnees { meta: { title: string }; url: string; sub_results: SousResultat[] }
+  interface Pagefind {
+    options(o: object): Promise<void>;
+    debouncedSearch(q: string): Promise<{ results: { data(): Promise<Donnees> }[] } | null>;
+  }
+
+  const dialogue = document.querySelector<HTMLDialogElement>('.recherche')!;
+  const declencheur = document.querySelector<HTMLButtonElement>('.declencheur')!;
+  const champ = dialogue.querySelector('input')!;
+  const liste = dialogue.querySelector('ul')!;
+  const etat = dialogue.querySelector<HTMLElement>('.etat')!;
+  const base = document.body.dataset.base!.replace(/\/?$/, '/');
+  let index: Promise<Pagefind> | undefined;
+  let choix = -1;
+
+  if (/Mac|iPhone|iPad/.test(navigator.userAgent)) declencheur.querySelector('kbd')!.textContent = '⌘ K';
+
+  function charger() {
+    index ??= import(/* @vite-ignore */ `${base}pagefind/pagefind.js`).then(async (pf: Pagefind) => {
+      await pf.options({ excerptLength: 18 });
+      return pf;
+    });
+    return index;
+  }
+  function ouvrir() {
+    if (dialogue.open) return;
+    dialogue.showModal();
+    champ.select();
+    charger().catch(() => {
+      index = undefined;
+      etat.textContent = "L'index de recherche est créé par « npm run build » : il n'existe pas en mode développement.";
+    });
+  }
+  function selectionner(i: number) {
+    const options = [...liste.children] as HTMLElement[];
+    choix = options.length ? (i + options.length) % options.length : -1;
+    options.forEach((o, n) => o.setAttribute('aria-selected', String(n === choix)));
+    champ.setAttribute('aria-expanded', String(options.length > 0));
+    if (choix >= 0) {
+      champ.setAttribute('aria-activedescendant', options[choix].id);
+      options[choix].scrollIntoView({ block: 'nearest' });
+    } else champ.removeAttribute('aria-activedescendant');
+  }
+  async function chercher() {
+    const requete = champ.value.trim();
+    if (!requete) {
+      liste.replaceChildren();
+      etat.textContent = '';
+      return selectionner(-1);
+    }
+    const pf = await charger().catch(() => null);
+    const reponse = await pf?.debouncedSearch(requete);
+    if (!reponse) return;
+    const pages = await Promise.all(reponse.results.slice(0, 8).map((r) => r.data()));
+    if (champ.value.trim() !== requete) return;
+    const entrees = pages.flatMap((p) => p.sub_results.slice(0, 3).map((s) => ({ page: p.meta.title, ...s })));
+    liste.replaceChildren(
+      ...entrees.map((r, i) => {
+        const li = document.createElement('li');
+        li.id = `resultat-${i}`;
+        li.setAttribute('role', 'option');
+        const a = document.createElement('a');
+        a.href = r.url;
+        a.tabIndex = -1;
+        const titre = document.createElement('b');
+        titre.textContent = r.title === r.page ? r.page : `${r.page} › ${r.title}`;
+        const extrait = document.createElement('small');
+        extrait.innerHTML = r.excerpt; // HTML échappé par Pagefind, seules les balises <mark> sont ajoutées
+        a.append(titre, extrait);
+        li.append(a);
+        li.addEventListener('pointermove', () => choix !== i && selectionner(i));
+        return li;
+      }),
+    );
+    etat.textContent = entrees.length ? '' : `Aucun résultat pour « ${requete} ».`;
+    selectionner(0);
+  }
+
+  declencheur.addEventListener('click', ouvrir);
+  champ.addEventListener('input', chercher);
+  champ.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      selectionner(choix + (e.key === 'ArrowDown' ? 1 : -1));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      liste.children[choix]?.querySelector('a')?.click();
+    }
+  });
+  liste.addEventListener('click', () => dialogue.close());
+  dialogue.addEventListener('click', (e) => e.target === dialogue && dialogue.close());
+  document.addEventListener('keydown', (e) => {
+    const saisie = (e.target as Element).closest('input, textarea');
+    if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !saisie)) {
+      e.preventDefault();
+      ouvrir();
+    }
+  });
+</script>

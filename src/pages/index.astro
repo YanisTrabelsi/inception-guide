@@ -1,0 +1,76 @@
+---
+import Coque from '../layouts/Coque.astro';
+import Infra from '../components/schemas/Infra.astro';
+import Note from '../components/Note.astro';
+import { lien, parParties } from '../lib/chapitres';
+const parties = await parParties();
+const description = "Comprendre, construire et défendre le projet Inception de 42 : Docker, NGINX, WordPress, MariaDB, volumes, réseau et secrets.";
+---
+<Coque titre="Guide Inception : de la VM vide à la soutenance" description={description}>
+  <main id="contenu" tabindex="-1">
+    <div class="colonne">
+      <h1>Inception, de la VM vide à la soutenance</h1>
+      <p class="chapeau">
+        Trois conteneurs, deux volumes, un réseau, un seul port ouvert. Ce guide explique chaque pièce
+        jusqu’à ce que tu puisses la reconstruire et la défendre sans notes.
+      </p>
+      <p class="depart"><a class="principal" href={lien('/introduction/')}>Commencer par l’introduction</a> <a href={lien('/soutenance/')}>Vérifier un projet terminé</a></p>
+      <Infra legende="D'après le schéma du sujet (p. 8). Dans l'onglet « Suivre une requête », avance étape par étape du navigateur à la base de données." />
+
+      <section>
+        <h2>Lire ce guide</h2>
+        <p>Chaque affirmation dit d’où elle vient. Tu sauras toujours ce que le sujet impose et ce qui reste ton choix.</p>
+        <div class="cles">
+          <Note genre="exigence" page="7">Une contrainte du sujet v1.5, avec sa page. Non négociable.</Note>
+          <Note genre="choix">Une solution parmi d’autres. À toi de la garder ou de la remplacer, et de savoir pourquoi.</Note>
+          <Note genre="pratique">Recommandé par les documentations officielles, mais pas exigé par le sujet.</Note>
+          <Note genre="comprendre">Un détour pour comprendre le mécanisme, utile en soutenance.</Note>
+          <Note genre="piege">Un piège classique, avec son symptôme.</Note>
+          <Note genre="verifier">La commande qui prouve que ça marche, et ce qu’elle doit afficher.</Note>
+        </div>
+      </section>
+
+      <section>
+        <h2>Les seize chapitres</h2>
+        {parties.map((p) => (
+          <div class="partie">
+            <h3>{p.nom}</h3>
+            <ol>
+              {p.chapitres.map((c) => (
+                <li value={c.data.ordre}><a href={lien(`/${c.id}/`)}>{c.data.titre}</a><p>{c.data.resume}</p></li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </section>
+      <p class="mention">Guide indépendant, non affilié à 42. En cas de doute, c’est ton sujet et ta grille d’évaluation qui font foi. Exemples testés en décembre 2026.</p>
+    </div>
+  </main>
+</Coque>
+<style>
+  main { padding: 4rem 2.5rem 6rem; outline: none; min-width: 0; }
+  .colonne { max-width: var(--lecture); margin-inline: auto; }
+  h1 { margin: 0; font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.2rem); line-height: 1.06; letter-spacing: -0.03em; font-weight: 740; text-wrap: balance; }
+  .chapeau { margin: 1.25rem 0 0; font-size: 1.1875rem; line-height: 1.6; color: var(--encre-2); max-width: 36em; text-wrap: pretty; }
+  .depart { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin: 1.75rem 0 3rem; }
+  .principal { background: var(--accent); color: var(--fond); padding: 0.6rem 1.15rem; border-radius: 5px; text-decoration: none; font-weight: 640; }
+  .principal:hover { background: var(--encre); }
+  section { margin-top: 4.5rem; }
+  h2 { margin: 0; font-size: 1.65rem; letter-spacing: -0.015em; line-height: 1.25; font-weight: 680; }
+  section > p { margin: 0.8rem 0 0; }
+  .cles { margin-top: 1.5rem; }
+  .cles :global(.note + .note) { border-top: 0; }
+  .partie { display: grid; grid-template-columns: 8.5rem 1fr; gap: 0 1.5rem; padding: 1.75rem 0 0; margin-top: 1.75rem; border-top: 1px solid var(--filet); }
+  .partie h3 { margin: 0; font-size: 1rem; line-height: 1.5; font-weight: 680; }
+  ol { margin: 0; padding: 0 0 0 1.6rem; }
+  li { padding-left: 0.3rem; }
+  li::marker { color: var(--encre-3); font-variant-numeric: tabular-nums; }
+  li + li { margin-top: 1rem; }
+  li a { font-weight: 640; }
+  li p { margin: 0.1rem 0 0; color: var(--encre-2); font-size: 1rem; line-height: 1.55; }
+  .mention { margin: 4rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--filet); font-size: 0.9375rem; color: var(--encre-2); }
+  @media (max-width: 40rem) {
+    main { padding: 2.25rem 1.15rem 4rem; }
+    .partie { grid-template-columns: 1fr; gap: 0.8rem; }
+  }
+</style>

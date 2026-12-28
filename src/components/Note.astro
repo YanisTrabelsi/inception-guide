@@ -1,0 +1,48 @@
+---
+interface Props {
+  genre: 'exigence' | 'choix' | 'pratique' | 'comprendre' | 'piege' | 'verifier';
+  /** Page du sujet v1.5 (numérotation imprimée) */
+  page?: string | number;
+}
+const LIBELLES = {
+  exigence: 'Exigé par le sujet',
+  choix: "Choix d'implémentation",
+  pratique: 'Bonne pratique',
+  comprendre: 'Pour comprendre',
+  piege: 'Erreur fréquente',
+  verifier: 'Vérifier',
+};
+const { genre, page } = Astro.props;
+---
+<div role="note" class:list={['note', `note--${genre}`]}>
+  <p class="note__libelle">{LIBELLES[genre]}{page && <span>Sujet, p.&nbsp;{page}</span>}</p>
+  <div class="note__corps"><slot /></div>
+</div>
+
+<style is:global>
+  .note {
+    --teinte: var(--encre-2);
+    display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 0 1.5rem;
+    padding: 1.1rem 0; border-block: 1px solid var(--filet);
+    font-size: 1rem; line-height: 1.65;
+  }
+  .prose > .note { margin-block: 1.9rem; }
+  .prose > .note + .note { margin-top: calc(-1.9rem - 1px); }
+  .note__libelle { margin: 0; font-weight: 680; font-size: 0.9375rem; line-height: 1.4; padding-top: 0.13rem; color: var(--teinte); }
+  .note__libelle span { display: block; font-weight: 400; font-size: 0.875rem; color: var(--encre-2); }
+  .note__corps > * { margin: 0; }
+  .note__corps > * + * { margin-top: 0.8rem; }
+  .note--exigence {
+    --teinte: var(--exigence); background: var(--exigence-doux); border-color: transparent;
+    padding: 1.2rem 1.25rem; border-radius: 6px;
+  }
+  .note--choix { --teinte: var(--choix); }
+  .note--pratique { --teinte: var(--pratique); }
+  .note--piege { --teinte: var(--piege); }
+  .note--verifier { --teinte: var(--accent); }
+  .note--exigence + .note, .note + .note--exigence { margin-top: 1.9rem !important; }
+  @media (max-width: 40rem) {
+    .note { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
+    .note__libelle span { display: inline; margin-left: 0.6rem; }
+  }
+</style>

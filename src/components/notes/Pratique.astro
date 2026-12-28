@@ -1,0 +1,5 @@
+---
+import Note from '../Note.astro';
+const { page } = Astro.props;
+---
+<Note genre="pratique" page={page}><slot /></Note>

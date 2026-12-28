@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+.env
+
+# Sujet de 42 : usage personnel uniquement, ne pas le republier
+*.pdf

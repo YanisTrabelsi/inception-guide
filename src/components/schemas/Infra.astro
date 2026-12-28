@@ -1,0 +1,237 @@
+---
+import { lien } from '../../lib/chapitres';
+import { enLigne } from '../../lib/texte';
+
+/**
+ * Schéma d'architecture du sujet (p. 8), redessiné et interactif.
+ * mode « explorer » : cliquer un élément ; mode « parcours » : suivre une requête.
+ */
+interface Props { mode?: 'explorer' | 'parcours' | 'deux'; legende?: string }
+const { mode = 'deux', legende } = Astro.props;
+
+const ELEMENTS: Record<string, { titre: string; texte: string; faits?: [string, string][]; lien?: [string, string] }> = {
+  client: {
+    titre: 'Navigateur',
+    texte: "Le client est hors de l'infrastructure. Il ne connaît qu'une adresse, `https://wil.42.fr`, et une seule porte : le port 443.",
+    faits: [['Protocole', 'HTTPS (HTTP chiffré par TLS)']],
+    lien: ['/domaine/', 'Configurer le domaine'],
+  },
+  hote: {
+    titre: 'Machine virtuelle',
+    texte: "C'est l'hôte Docker : son noyau Linux fait tourner tous les conteneurs. Le sujet impose de réaliser tout le projet dans une machine virtuelle.",
+    faits: [['Données', '`/home/wil/data`']],
+    lien: ['/virtualisation/', 'VM et conteneurs'],
+  },
+  reseau: {
+    titre: 'Réseau Docker',
+    texte: "Un réseau bridge privé. Les conteneurs s'y joignent par leur nom de service, grâce au DNS interne de Docker. Depuis l'extérieur de la VM, rien n'y entre sans port publié.",
+    faits: [['Pilote', '`bridge`'], ['DNS', '`127.0.0.11`']],
+    lien: ['/reseaux/', 'Réseaux Docker'],
+  },
+  nginx: {
+    titre: 'Conteneur NGINX',
+    texte: "Seul point d'entrée. Il déchiffre TLS, sert lui-même les fichiers statiques et transmet les requêtes PHP à WordPress.",
+    faits: [['PID 1', '`nginx -g "daemon off;"`'], ['Port publié', '443'], ['Volume', 'fichiers WordPress, en lecture seule (choix)']],
+    lien: ['/nginx/', 'Configurer NGINX'],
+  },
+  wordpress: {
+    titre: 'Conteneur WordPress + PHP-FPM',
+    texte: "PHP-FPM exécute le code de WordPress. Il parle FastCGI, pas HTTP : un navigateur ne peut pas s'y connecter directement.",
+    faits: [['PID 1', '`php-fpm8.2 -F`'], ['Port interne', '9000'], ['Volume', 'fichiers WordPress']],
+    lien: ['/wordpress/', 'Installer WordPress'],
+  },
+  mariadb: {
+    titre: 'Conteneur MariaDB',
+    texte: 'La base de données : articles, comptes, réglages. Seul WordPress lui parle, sur le réseau interne.',
+    faits: [['PID 1', '`mariadbd`'], ['Port interne', '3306'], ['Volume', 'base de données']],
+    lien: ['/mariadb/', 'Configurer MariaDB'],
+  },
+  volwp: {
+    titre: 'Volume des fichiers WordPress',
+    texte: "Volume nommé, monté dans deux conteneurs : WordPress y écrit le code et les médias, NGINX y lit les images, le CSS et le JavaScript.",
+    faits: [['Dans les conteneurs', '`/var/www/html`'], ["Sur l'hôte", '`/home/wil/data/wordpress`']],
+    lien: ['/volumes/', 'Volumes Docker'],
+  },
+  voldb: {
+    titre: 'Volume de la base de données',
+    texte: "Volume nommé, monté uniquement dans MariaDB. C'est lui qui fait survivre les articles et les comptes à la suppression du conteneur.",
+    faits: [['Dans le conteneur', '`/var/lib/mysql`'], ["Sur l'hôte", '`/home/wil/data/mariadb`']],
+    lien: ['/volumes/', 'Volumes Docker'],
+  },
+  l443: { titre: 'Lien 443 : HTTPS', texte: "Le seul trafic qui traverse la frontière de l'infrastructure. Il est chiffré en TLS 1.2 ou 1.3 et s'arrête à NGINX." },
+  l9000: { titre: 'Lien 9000 : FastCGI', texte: "NGINX envoie à PHP-FPM le chemin du script à exécuter et les paramètres de la requête. PHP-FPM renvoie le HTML produit." },
+  l3306: { titre: 'Lien 3306 : SQL', texte: "WordPress ouvre une connexion au serveur MariaDB avec l'utilisateur et le mot de passe inscrits dans `wp-config.php`." },
+};
+
+const PARCOURS: { vise: string[]; titre: string; texte: string }[] = [
+  { vise: ['client'], titre: 'Trouver la machine', texte: "Le navigateur doit traduire `wil.42.fr` en adresse IP. Ce nom n'existe pas publiquement : c'est `/etc/hosts` qui répond." },
+  { vise: ['client', 'l443', 'nginx'], titre: 'Ouvrir un canal chiffré', texte: "Connexion TCP sur le port 443, puis négociation TLS. NGINX présente son certificat ; les deux côtés dérivent une clé commune." },
+  { vise: ['nginx', 'mwpn', 'volwp'], titre: 'Fichier statique : NGINX répond seul', texte: "Pour `/wp-content/…/style.css`, `try_files` trouve le fichier dans le volume. NGINX le renvoie sans réveiller PHP. Fin du trajet." },
+  { vise: ['nginx', 'l9000', 'wordpress'], titre: 'Page dynamique : relais vers PHP-FPM', texte: "Pour une page, l'URL aboutit à `index.php`. NGINX résout le nom `wordpress`, ouvre le port 9000 et transmet `SCRIPT_FILENAME` en FastCGI." },
+  { vise: ['wordpress', 'mwp', 'volwp'], titre: 'Lire le code', texte: "Un processus PHP-FPM lit `index.php` dans le même volume, au même chemin, et exécute WordPress." },
+  { vise: ['wordpress', 'l3306', 'mariadb'], titre: 'Interroger la base', texte: "WordPress se connecte à `mariadb:3306` et demande les articles, les réglages, l'utilisateur connecté." },
+  { vise: ['mariadb', 'mdb', 'voldb'], titre: 'Lire les données persistantes', texte: "MariaDB lit ses fichiers dans `/var/lib/mysql`, donc dans le volume. C'est pour cela que recréer le conteneur ne perd rien." },
+  { vise: ['mariadb', 'l3306', 'wordpress', 'l9000', 'nginx', 'l443', 'client'], titre: 'Le chemin du retour', texte: "Les lignes SQL deviennent du HTML, PHP-FPM le rend à NGINX, qui le chiffre et le renvoie au navigateur." },
+];
+const explorer = mode !== 'parcours';
+const parcours = mode !== 'explorer';
+---
+<infra-schema class="schema" data-mode={explorer ? 'explorer' : 'parcours'}>
+  {mode === 'deux' && (
+    <div class="boutons modes" role="group" aria-label="Mode du schéma">
+      <button class="bouton" type="button" data-choix="explorer" aria-pressed="true">Explorer</button>
+      <button class="bouton" type="button" data-choix="parcours" aria-pressed="false">Suivre une requête</button>
+    </div>
+  )}
+  <div class="scene">
+    <svg viewBox="0 0 400 520" role="group" aria-label="Architecture : navigateur, NGINX, WordPress avec PHP-FPM, MariaDB, deux volumes, un réseau Docker" data-login>
+      <defs>
+        <marker id="pointe" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 .5 8 4 0 7.5z" fill="context-stroke"/></marker>
+      </defs>
+      <g data-e="hote" class="zone"><rect x="4" y="84" width="392" height="432" rx="8"/><text x="382" y="108" text-anchor="end">Machine virtuelle</text></g>
+      <g data-e="reseau" class="zone interne"><rect x="18" y="124" width="222" height="374" rx="6"/><text x="34" y="485">Réseau Docker</text></g>
+
+      <g data-e="l443" class="trait"><path class="prise" d="M129 50V172"/><path d="M129 52V168"/><text x="139" y="72">443</text></g>
+      <g data-e="l9000" class="trait"><path class="prise" d="M129 228V286"/><path d="M129 230V284"/><text x="139" y="262">9000</text></g>
+      <g data-e="l3306" class="trait"><path class="prise" d="M129 346V404"/><path d="M129 348V402"/><text x="139" y="380">3306</text></g>
+      <g data-e="mwpn" class="trait montage" data-passif><path d="M224 200C300 200 322 214 322 256"/></g>
+      <g data-e="mwp" class="trait montage" data-passif><path d="M224 315C256 315 262 300 278 300"/></g>
+      <g data-e="mdb" class="trait montage" data-passif><path d="M224 433H278"/></g>
+
+      <g data-e="client" class="boite client"><rect x="44" y="6" width="170" height="44" rx="22"/><text x="129" y="33">Navigateur</text></g>
+      <g data-e="nginx" class="boite"><rect x="34" y="170" width="190" height="58" rx="5"/><text x="129" y="204">NGINX</text></g>
+      <g data-e="wordpress" class="boite"><rect x="34" y="286" width="190" height="60" rx="5"/><text x="129" y="311">WordPress</text> <text x="129" y="331" class="petit">PHP-FPM</text></g>
+      <g data-e="mariadb" class="boite"><rect x="34" y="404" width="190" height="58" rx="5"/><text x="129" y="438">MariaDB</text></g>
+      <g data-e="volwp" class="boite volume"><path d="M280 268v62c0 7 19 12 43 12s43-5 43-12v-62"/><ellipse cx="323" cy="268" rx="43" ry="12"/><text x="323" y="303">Fichiers</text> <text x="323" y="321" class="petit">volume</text></g>
+      <g data-e="voldb" class="boite volume"><path d="M280 402v62c0 7 19 12 43 12s43-5 43-12v-62"/><ellipse cx="323" cy="402" rx="43" ry="12"/><text x="323" y="437">Base</text> <text x="323" y="455" class="petit">volume</text></g>
+    </svg>
+
+    <div class="panneau" aria-live="polite">
+      {explorer && Object.entries(ELEMENTS).map(([id, e]) => (
+        <section data-fiche={id} hidden={id !== 'nginx'}>
+          <p class="nom">{e.titre}</p>
+          <p set:html={enLigne(e.texte)} />
+          {e.faits && <dl>{e.faits.map(([k, v]) => <div><dt>{k}</dt><dd set:html={enLigne(v)} /></div>)}</dl>}
+          {e.lien && <p><a href={lien(e.lien[0])}>{e.lien[1]}</a></p>}
+        </section>
+      ))}
+      {parcours && PARCOURS.map((p, i) => (
+        <section data-etape={i} data-vise={p.vise.join(' ')} hidden={explorer || i !== 0}>
+          <p class="rang">Étape {i + 1} sur {PARCOURS.length}</p>
+          <p class="nom">{p.titre}</p>
+          <p set:html={enLigne(p.texte)} />
+        </section>
+      ))}
+      {parcours && (
+        <div class="boutons pas" hidden={explorer}>
+          <button class="bouton" type="button" data-pas="-1">Précédent</button>
+          <button class="bouton" type="button" data-pas="1">Suivant</button>
+        </div>
+      )}
+      {explorer && <p class="aide">Clique sur un élément du schéma.</p>}
+    </div>
+  </div>
+  {legende && <p class="legende" set:html={enLigne(legende)} />}
+</infra-schema>
+
+<style>
+  infra-schema { display: block; margin: 2rem 0; }
+  .modes { margin-bottom: 1.25rem; }
+  .scene { display: grid; grid-template-columns: minmax(0, 25rem) minmax(0, 1fr); gap: 1.75rem; align-items: start; }
+  svg { width: 100%; height: auto; display: block; font-family: var(--sans); overflow: visible; }
+  text { fill: var(--encre); font-size: 15px; font-weight: 620; pointer-events: none; }
+  .petit, .trait text { font-size: 13.5px; font-weight: 400; fill: var(--encre-2); }
+  .trait text { font-family: var(--mono); }
+  .boite text { text-anchor: middle; }
+  .zone text { font-size: 14px; fill: var(--encre-2); font-weight: 500; }
+  .zone rect { fill: var(--fond-lateral); stroke: var(--filet-fort); }
+  .interne rect { fill: var(--fond); stroke-dasharray: 5 4; }
+  .boite rect, .boite path, .boite ellipse { fill: var(--fond); stroke: var(--encre-2); stroke-width: 1.4; }
+  .trait path { fill: none; stroke: var(--encre-3); stroke-width: 1.5; marker-end: url(#pointe); marker-start: url(#pointe); }
+  .trait .prise { stroke: transparent; stroke-width: 28; marker: none; }
+  .montage path { stroke-dasharray: 4 4; }
+  svg :global([role='button']) { cursor: pointer; outline: none; }
+  svg :global([role='button']:hover) :is(rect, ellipse, path:not(.prise)) { stroke: var(--accent); }
+  svg :global([role='button']:focus-visible) :is(rect, ellipse, path:not(.prise)) { stroke: var(--accent); stroke-width: 3; }
+  svg :global(.vise.boite) :is(rect, path, ellipse) { fill: var(--accent-doux); stroke: var(--accent); stroke-width: 2.2; }
+  svg :global(.vise.zone) rect { stroke: var(--accent); stroke-width: 2.2; }
+  svg :global(.vise.trait) path:not(.prise) { stroke: var(--accent); stroke-width: 2.6; }
+  svg :global(.vise.trait) text { fill: var(--accent); font-weight: 700; }
+  infra-schema[data-mode='parcours'] svg :global([data-e]:not(.vise):not(.zone)) { opacity: 0.42; }
+  svg g { transition: opacity 0.2s; }
+
+  .panneau { font-size: 1rem; line-height: 1.6; min-height: 19rem; display: flex; flex-direction: column; }
+  .panneau p { margin: 0.6rem 0 0; }
+  .panneau .nom { margin: 0; font-size: 1.15rem; line-height: 1.35; font-weight: 680; }
+  .panneau .rang { margin: 0 0 0.15rem; font-size: 0.9375rem; color: var(--encre-3); }
+  dl { margin: 1rem 0 0; font-size: 0.9375rem; line-height: 1.45; }
+  dl div { padding: 0.5rem 0; border-top: 1px solid var(--filet); }
+  dt { color: var(--encre-3); }
+  dd { margin: 0; }
+  .pas { margin-top: 1.25rem; }
+  .panneau .aide { margin-top: auto; padding-top: 1rem; font-size: 0.9rem; color: var(--encre-3); }
+  infra-schema[data-mode='parcours'] .aide { display: none; }
+  .legende { margin: 1.25rem 0 0; font-size: 0.9375rem; line-height: 1.55; color: var(--encre-2); }
+  @media (max-width: 44rem) {
+    .scene { grid-template-columns: 1fr; gap: 1.25rem; }
+    svg { max-width: 25rem; margin-inline: auto; }
+    .panneau { min-height: 16rem; }
+  }
+</style>
+
+<script>
+  class InfraSchema extends HTMLElement {
+    etape = 0;
+    choisi = 'nginx';
+    connectedCallback() {
+      const mode = () => this.dataset.mode;
+      for (const g of this.querySelectorAll<SVGGElement>('[data-e]:not([data-passif])')) {
+        const choisir = () => {
+          if (mode() !== 'explorer') return;
+          this.choisi = g.dataset.e!;
+          this.rendre();
+        };
+        g.addEventListener('click', (e) => { e.stopPropagation(); choisir(); });
+        g.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choisir(); }
+        });
+      }
+      for (const b of this.querySelectorAll<HTMLButtonElement>('[data-choix]'))
+        b.addEventListener('click', () => { this.dataset.mode = b.dataset.choix; this.rendre(); });
+      for (const b of this.querySelectorAll<HTMLButtonElement>('[data-pas]'))
+        b.addEventListener('click', () => { this.etape += Number(b.dataset.pas); this.rendre(); });
+      this.rendre();
+    }
+    rendre() {
+      const explorer = this.dataset.mode === 'explorer';
+      const etapes = [...this.querySelectorAll<HTMLElement>('[data-etape]')];
+      let vises = [this.choisi];
+      for (const f of this.querySelectorAll<HTMLElement>('[data-fiche]')) f.hidden = !explorer || f.dataset.fiche !== this.choisi;
+      etapes.forEach((s, i) => {
+        s.hidden = explorer || i !== this.etape;
+        if (!explorer && i === this.etape) vises = s.dataset.vise!.split(' ');
+      });
+      const pas = this.querySelector<HTMLElement>('.pas');
+      if (pas) {
+        pas.hidden = explorer;
+        const [avant, apres] = pas.querySelectorAll('button');
+        avant.disabled = this.etape === 0;
+        apres.disabled = this.etape === etapes.length - 1;
+      }
+      for (const b of this.querySelectorAll<HTMLButtonElement>('[data-choix]')) b.ariaPressed = String(b.dataset.choix === this.dataset.mode);
+      for (const g of this.querySelectorAll<SVGGElement>('[data-e]')) {
+        g.classList.toggle('vise', vises.includes(g.dataset.e!));
+        if (g.hasAttribute('data-passif')) continue;
+        if (explorer) {
+          g.setAttribute('role', 'button');
+          g.setAttribute('tabindex', '0');
+          g.setAttribute('aria-pressed', String(g.dataset.e === this.choisi));
+          const visible = [...g.querySelectorAll('text')].map((t) => t.textContent).join(' ');
+          const nom = this.querySelector(`[data-fiche="${g.dataset.e}"] .nom`)?.textContent ?? '';
+          g.setAttribute('aria-label', `${visible} : ${nom}`);
+        } else for (const a of ['role', 'tabindex', 'aria-pressed', 'aria-label']) g.removeAttribute(a);
+      }
+    }
+  }
+  customElements.define('infra-schema', InfraSchema);
+</script>

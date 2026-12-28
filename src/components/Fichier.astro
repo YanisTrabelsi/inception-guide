@@ -1,0 +1,118 @@
+---
+import { Code } from 'astro:components';
+import type { ShikiTransformer } from 'shiki';
+import { enLigne } from '../lib/texte';
+
+/** Affiche un fichier de src/examples (testé dans une VM), avec des notes liées à ses lignes. */
+interface Props {
+  chemin: string;
+  /** [lignes, explication] ; lignes : « 3 » ou « 3-6 » */
+  notes?: [string, string][];
+}
+const { chemin, notes = [] } = Astro.props;
+
+const sources = import.meta.glob<string>(
+  ['../examples/**/*', '../examples/**/.*'],
+  { query: '?raw', import: 'default', eager: true },
+);
+const source = sources[`../examples/${chemin}`];
+if (source === undefined) throw new Error(`Fichier d'exemple introuvable : ${chemin}`);
+const nbLignes = source.trimEnd().split('\n').length;
+for (const [lignes] of notes) {
+  if (Number(lignes.split('-').at(-1)) > nbLignes) throw new Error(`${chemin} : pas de ligne ${lignes}`);
+}
+
+const LANGAGES: [RegExp, string][] = [
+  [/Dockerfile$/, 'dockerfile'],
+  [/Makefile$/, 'makefile'],
+  [/\.ya?ml$/, 'yaml'],
+  [/\.sh$/, 'sh'],
+  [/nginx\.conf/, 'nginx'],
+  [/\.(cnf|conf)$|\.env/, 'ini'],
+];
+const lang = (LANGAGES.find(([motif]) => motif.test(chemin))?.[1] ?? 'plaintext') as 'sh';
+const numeroter: ShikiTransformer = {
+  line(noeud, ligne) {
+    noeud.properties['data-l'] = ligne;
+  },
+};
+---
+<fichier-annote>
+  <figure class="code">
+    <figcaption class="code__tete">
+      <span>{chemin}</span>
+      <button class="copier" type="button">Copier</button>
+    </figcaption>
+    <Code code={source.replace(/\n$/, '')} lang={lang} theme="css-variables" transformers={[numeroter]} tabindex="0" aria-label={chemin} />
+  </figure>
+  {
+    notes.length > 0 && (
+      <ol class="annotations" aria-label={`Explications de ${chemin}`}>
+        {notes.map(([lignes, texte]) => (
+          <li>
+            <button type="button" data-lignes={lignes} aria-pressed="false">
+              {lignes.includes('-') ? `Lignes ${lignes.replace('-', ' à ')}` : `Ligne ${lignes}`}
+            </button>
+            <p set:html={enLigne(texte)} />
+          </li>
+        ))}
+      </ol>
+    )
+  }
+</fichier-annote>
+
+<style is:global>
+  fichier-annote { display: block; }
+  .prose > fichier-annote { margin-block: 1.75rem; }
+  fichier-annote figure { margin: 0; }
+  fichier-annote .line { display: inline-block; min-width: 100%; }
+  fichier-annote .line::before {
+    content: attr(data-l); display: inline-block; width: 1.6rem; margin-right: 1.1rem;
+    text-align: right; color: var(--encre-3); user-select: none; -webkit-user-select: none;
+  }
+  fichier-annote .line.vise { background: var(--accent-doux); box-shadow: -1rem 0 var(--accent-doux), 1rem 0 var(--accent-doux); }
+  .annotations { list-style: none; margin: 0.5rem 0 0 !important; padding: 0 !important; font-size: 1rem; line-height: 1.6; }
+  .annotations li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 0 1.5rem; padding: 0.75rem 0; margin: 0 !important; border-bottom: 1px solid var(--filet); }
+  .annotations p { margin: 0; }
+  .annotations button {
+    justify-self: start; align-self: start; border: 0; background: none; padding: 0; text-align: left;
+    color: var(--accent); font-size: 0.9375rem; line-height: 1.7; text-decoration: underline dotted; text-underline-offset: 0.25em;
+  }
+  .annotations button[aria-pressed='true'] { font-weight: 680; text-decoration-style: solid; }
+  @media (max-width: 40rem) { .annotations li { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<script>
+  class FichierAnnote extends HTMLElement {
+    connectedCallback() {
+      const boutons = [...this.querySelectorAll<HTMLButtonElement>('[data-lignes]')];
+      const bloc = this.querySelector('pre')!;
+      const viser = (lignes: string | null) => {
+        const [debut, fin = debut] = (lignes ?? '0').split('-').map(Number);
+        for (const l of this.querySelectorAll<HTMLElement>('.line')) {
+          const n = Number(l.dataset.l);
+          l.classList.toggle('vise', n >= debut && n <= fin);
+        }
+      };
+      const epingle = () => boutons.find((b) => b.ariaPressed === 'true')?.dataset.lignes ?? null;
+      for (const b of boutons) {
+        const li = b.closest('li')!;
+        li.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && viser(b.dataset.lignes!));
+        li.addEventListener('pointerleave', () => viser(epingle()));
+        b.addEventListener('click', () => {
+          const actif = b.ariaPressed !== 'true';
+          boutons.forEach((x) => (x.ariaPressed = String(x === b && actif)));
+          viser(epingle());
+          const cible = this.querySelector<HTMLElement>('.vise');
+          const cadre = cible?.getBoundingClientRect();
+          if (cadre && (cadre.top < 80 || cadre.bottom > innerHeight)) {
+            const doux = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+            cible!.scrollIntoView({ block: 'center', behavior: doux ? 'smooth' : 'auto' });
+          }
+          bloc.scrollLeft = 0;
+        });
+      }
+    }
+  }
+  customElements.define('fichier-annote', FichierAnnote);
+</script>

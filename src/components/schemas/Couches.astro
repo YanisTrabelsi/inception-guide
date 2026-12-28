@@ -1,0 +1,34 @@
+---
+const couches = [
+  ['CMD, ENTRYPOINT, EXPOSE, ENV', 'métadonnées, aucun fichier', 'meta'],
+  ['COPY tools/entrypoint.sh', 'quelques Ko', ''],
+  ['COPY conf/nginx.conf.template', 'quelques Ko', ''],
+  ['RUN apt-get install nginx…', 'la plus grosse', ''],
+  ['FROM debian:12-slim', 'image de base', ''],
+];
+---
+<figure class="schema couches">
+  <div class="conteneurs">
+    <div><b>Conteneur A</b><span>couche d’écriture</span></div>
+    <div><b>Conteneur B</b><span>couche d’écriture</span></div>
+  </div>
+  <p class="lien">s’appuient sur la même image, en lecture seule</p>
+  <ol>
+    {couches.map(([nom, note, genre]) => <li class={genre}><code>{nom}</code><span>{note}</span></li>)}
+  </ol>
+  <figcaption>Lire l’image de bas en haut, dans l’ordre du Dockerfile. Supprimer un conteneur supprime sa couche d’écriture, jamais l’image.</figcaption>
+</figure>
+<style>
+  .couches { margin: 2rem 0; font-size: 0.9375rem; line-height: 1.4; }
+  .conteneurs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .conteneurs div { border: 1.5px dashed var(--accent); border-radius: 5px; padding: 0.6rem 0.9rem; }
+  .conteneurs b { display: block; font-weight: 680; }
+  .conteneurs span { color: var(--accent); }
+  .lien { text-align: center; margin: 0.6rem 0; color: var(--encre-2); }
+  ol { list-style: none; margin: 0; padding: 0; border: 1px solid var(--filet-fort); border-radius: 5px; overflow: hidden; }
+  li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.55rem 0.9rem; background: var(--fond-lateral); margin: 0 !important; }
+  li + li { border-top: 1px solid var(--filet-fort); }
+  li code { background: none; padding: 0; }
+  li span { color: var(--encre-3); text-align: right; }
+  .meta { background: none; }
+</style>

@@ -1,0 +1,35 @@
+---
+import { enLigne } from '../../lib/texte';
+const etats = [
+  ['Image', "Rien ne tourne. L'image attend sur le disque.", '`docker build`'],
+  ['Créé (created)', "La couche d'écriture existe et les volumes sont rattachés. Aucun processus ne tourne encore.", '`docker create`'],
+  ['En marche (running)', "Le PID 1 existe. Tant qu'il vit, le conteneur vit.", '`docker start`'],
+  ['Arrêté (exited)', "Le PID 1 s'est terminé. La couche d'écriture et les logs existent toujours.", '`docker stop`, crash, ou fin normale'],
+  ['Supprimé', "La couche d'écriture disparaît. L'image et les volumes restent.", '`docker rm`'],
+];
+---
+<figure class="schema cycle">
+  <ol>
+    {etats.map(([nom, texte, cmd]) => (
+      <li><p class="cmd" set:html={enLigne(cmd)} /><div><b>{nom}</b><p set:html={enLigne(texte)} /></div></li>
+    ))}
+  </ol>
+  <figcaption set:html={enLigne("`docker run` enchaîne la création et le démarrage. Une restart policy ramène automatiquement un conteneur de « Arrêté » à « En marche ».")} />
+</figure>
+<style>
+  .cycle { margin: 2rem 0; line-height: 1.5; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li { display: grid; grid-template-columns: 11rem 1fr; margin: 0 !important; }
+  .cmd { margin: 0; font-size: 0.9rem; color: var(--encre-2); text-align: right; padding: 0 1.4rem 0 0; }
+  li div { border-left: 2px solid var(--accent); padding: 0 0 1.4rem 1.4rem; position: relative; }
+  li div::before { content: ''; position: absolute; left: -7px; top: 0.35rem; width: 12px; height: 12px; border-radius: 50%; background: var(--fond); border: 2px solid var(--accent); }
+  li:nth-child(3) div::before { background: var(--accent); }
+  li:last-child div { padding-bottom: 0; border-color: transparent; }
+  b { font-weight: 680; }
+  li div p { margin: 0.1rem 0 0; font-size: 0.96875rem; color: var(--encre-2); }
+  @media (max-width: 40rem) {
+    li { grid-template-columns: 1fr; }
+    .cmd { text-align: left; border-left: 2px solid var(--accent); padding: 0 0 0.4rem 1.4rem; }
+    li:first-child .cmd { border-color: transparent; }
+  }
+</style>

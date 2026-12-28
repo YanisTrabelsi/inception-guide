@@ -1,0 +1,210 @@
+---
+ordre: 14
+titre: Diagnostiquer une panne
+court: Debug
+partie: Valider
+resume: Une méthode pour remonter à la cause, les quatre commandes qui suffisent presque toujours, et les pannes classiques avec leur vrai message d'erreur.
+---
+
+## La méthode
+
+Relancer au hasard peut faire disparaître une panne sans l'expliquer. Suis plutôt le trajet d'une requête et cherche **le premier maillon qui casse**.
+
+1. **Observer.** Quel message exact, où, depuis quand ?
+2. **Localiser.** Quel conteneur est en cause ? `docker ps -a`, puis ses logs.
+3. **Isoler.** Teste chaque lien séparément : le DNS, le port, puis l'authentification.
+4. **Supposer une seule cause**, et choisir le test qui peut la contredire.
+5. **Corriger une seule chose**, puis refaire le même test.
+6. **Comprendre.** Si tu ne sais pas pourquoi ça remarche, ce n'est pas réparé.
+
+## Les quatre commandes
+
+### docker ps
+
+```console
+$ docker ps -a --format 'table {{.Names}}\t{{.Status}}'
+NAMES       STATUS
+nginx       Up 2 minutes
+wordpress   Restarting (1) 4 seconds ago
+mariadb     Up 2 minutes (healthy)
+```
+
+`-a` montre aussi les conteneurs arrêtés. Le nombre entre parenthèses est le **code de sortie** :
+
+| Code | Sens habituel |
+| --- | --- |
+| 0 | Fin normale. Le programme n'avait plus rien à faire, ou il est passé en arrière-plan. |
+| 1 | Erreur signalée par le programme ou par `set -e`. |
+| 126 | Le fichier existe, mais n'est pas exécutable. |
+| 127 | Commande introuvable. |
+| 137 | Tué par SIGKILL : arrêt trop lent, ou mémoire épuisée. |
+| 143 | Terminé par SIGTERM. |
+
+### docker logs
+
+```sh
+docker logs --tail 50 -f wordpress
+```
+
+Affiche ce que le PID 1 et ses enfants écrivent sur leurs sorties. Si c'est vide, le service écrit sans doute dans un fichier : c'est un défaut de configuration à corriger.
+
+### docker exec
+
+Exécute une commande **dans** un conteneur qui tourne. C'est l'outil pour tester un lien depuis le bon endroit :
+
+```sh
+docker exec -it wordpress bash
+docker exec nginx getent hosts wordpress
+```
+
+Si le conteneur ne tient pas debout, `exec` est impossible. Lance alors son image avec un shell à la place du script d'entrée :
+
+```sh
+docker run --rm -it --entrypoint bash wordpress:inception
+```
+
+<Comprendre>
+Lancer `bash` ainsi pour explorer est un usage normal du débogage. Ce que le sujet interdit, c'est d'en faire la commande de démarrage de ton service.
+</Comprendre>
+
+### docker inspect
+
+Donne l'état complet au format JSON. L'option `-f` extrait un champ :
+
+```sh
+docker inspect -f '{{.State.ExitCode}} {{.State.Error}}' wordpress
+docker inspect -f '{{json .State.Health}}' mariadb
+docker inspect -f '{{json .Mounts}}' nginx
+```
+
+## Un conteneur ne démarre pas
+
+| Ce que tu vois | Cause probable | Que faire |
+| --- | --- | --- |
+| `Exited (0)` tout de suite | Le service est passé en arrière-plan | Le lancer au premier plan ([PID 1](/docker/#pid-1-et-gestion-des-processus)) |
+| `Restarting (1)` | Le script d'entrée échoue en boucle | Lire la dernière erreur dans `docker logs` |
+| `exec …: no such file or directory` | Script absent, ou fins de ligne Windows (`\r\n`) | Vérifier le `COPY`, puis `file entrypoint.sh` |
+| `exec …: permission denied` | Script non exécutable | `COPY --chmod=755` |
+| `bind source path does not exist: …/credentials.txt` | Fichier de secret manquant | Recréer `secrets/` |
+| `failed to mount local volume … no such file or directory` | Dossier de `/home/login/data` manquant | `mkdir -p`, ou passer par `make` |
+| `port is already allocated`, `address already in use` | Un autre programme occupe le port 443 | `sudo ss -tlnp \| grep :443` |
+
+Pour suivre pas à pas un script d'entrée, ajoute temporairement `set -x`. Il affiche chaque commande avec ses valeurs, **mots de passe compris** : retire-le ensuite.
+
+## WordPress ne joint pas MariaDB
+
+Le site affiche « Erreur lors de la connexion à la base de données » avec un code 500. Trois tests, du plus bas au plus haut, disent où ça casse :
+
+```sh
+# 1. Le nom est-il résolu ?
+docker exec wordpress getent hosts mariadb
+
+# 2. Le port répond-il ?
+docker exec wordpress php -r 'var_dump((bool) @fsockopen("mariadb", 3306));'
+
+# 3. Le compte est-il accepté ?
+docker exec mariadb sh -c 'mariadb -u"$MYSQL_USER" -p"$(cat /run/secrets/db_password)" -e "SELECT 1"'
+```
+
+| Test qui échoue | Cause probable |
+| --- | --- |
+| 1. Rien ne s'affiche | Conteneur arrêté, ou pas sur le même réseau |
+| 2. `bool(false)` | `bind-address` resté à `127.0.0.1`, ou serveur pas encore prêt |
+| 3. `ERROR 1045 Access denied` | Mot de passe différent de celui enregistré, ou compte jamais créé |
+
+<Piege>
+Le cas le plus courant du test 3 : tu as changé `secrets/db_password.txt` alors que la base existait déjà. L'initialisation n'est pas rejouée, donc l'ancien mot de passe reste valable. En développement, `make re` règle le problème en effaçant toutes les données.
+</Piege>
+
+## NGINX répond 502, 504, 403 ou 404
+
+Le code indique à quel endroit la chaîne se rompt. Lis toujours la ligne correspondante dans `docker logs nginx`.
+
+### 502 Bad Gateway
+
+NGINX a trouvé la machine, mais la connexion est refusée :
+
+```text
+connect() failed (111: Connection refused) while connecting to upstream, … upstream: "fastcgi://172.18.0.3:9000"
+```
+
+PHP-FPM n'écoute pas là où NGINX l'appelle. Les causes :
+
+- WordPress est encore en train de s'installer : attends, et regarde `docker logs wordpress` ;
+- `listen` désigne une socket Unix ou `127.0.0.1:9000` au lieu de `9000` ;
+- les deux ports ne correspondent pas.
+
+### 504 Gateway Time-out
+
+```text
+upstream timed out (110: Connection timed out) while connecting to upstream
+```
+
+Personne ne répond à cette adresse. Le conteneur WordPress est arrêté, ou il a été recréé avec une autre IP : NGINX résout le nom `wordpress` **une seule fois**, à son démarrage. `docker restart nginx` le lui fait relire. Selon les cas, tu peux aussi voir un 502 avec `No route to host` : même cause, même remède.
+
+### 403 Forbidden
+
+```text
+directory index of "/var/www/html/" is forbidden
+```
+
+Il n'y a pas d'`index.php` dans le dossier. Le volume est vide, parce que WordPress n'est pas encore téléchargé ou parce que les deux conteneurs ne partagent pas le même volume.
+
+### File not found
+
+La page n'affiche que `File not found.` et `docker logs nginx` contient `FastCGI sent in stderr: "Primary script unknown"`. Le chemin envoyé dans `SCRIPT_FILENAME` n'existe pas dans le conteneur WordPress. Vérifie que le volume est monté au même endroit des deux côtés.
+
+### NGINX s'arrête au démarrage
+
+```text
+[emerg] host not found in upstream "wordpress" in /etc/nginx/nginx.conf
+```
+
+Le nom n'existe pas sur le réseau : service absent, mal nommé, ou sur un autre réseau.
+
+## Problèmes de certificat TLS
+
+| Symptôme | Explication |
+| --- | --- |
+| Avertissement du navigateur, `self-signed certificate` avec `curl` | Normal. Personne d'autre que toi ne garantit ce certificat. |
+| Le nom ne correspond pas | `subjectAltName` différent du domaine demandé. Le certificat a été créé avec un autre `DOMAIN_NAME`. |
+| `cannot load certificate` dans les logs | Chemin erroné dans `ssl_certificate`, ou certificat jamais généré. |
+| `wrong version number` | Tu parles en TLS à un port qui n'en fait pas : `ssl` manque dans `listen 443 ssl`. |
+
+Pour voir le certificat réellement servi :
+
+```console
+$ openssl s_client -connect wil.42.fr:443 < /dev/null 2>/dev/null | openssl x509 -noout -subject -dates -ext subjectAltName
+subject=C=FR, O=42, CN=wil.42.fr
+notBefore=Dec 28 20:52:11 2026 GMT
+notAfter=Dec 28 20:52:11 2027 GMT
+X509v3 Subject Alternative Name:
+    DNS:wil.42.fr
+```
+
+## Problèmes de permissions
+
+| Symptôme | Cause | Correction |
+| --- | --- | --- |
+| WordPress demande des identifiants FTP pour installer une extension | Les fichiers n'appartiennent pas à `www-data` | `chown -R www-data:www-data /var/www/html` dans le conteneur |
+| MariaDB : `Permission denied` sur `/var/lib/mysql` | Le dossier n'appartient pas à `mysql` | `chown` dans le script d'entrée |
+| `rm: cannot remove` dans `/home/login/data` | Fichiers créés par un autre utilisateur | `sudo`, voir [Volumes](/volumes/#propriétaires-et-permissions) |
+| `permission denied` sur `docker.sock` | Tu n'es pas dans le groupe `docker` | `usermod -aG docker`, puis rouvrir la session |
+
+<Piege>
+`chmod -R 777` fait taire l'erreur en donnant tous les droits à tout le monde. C'est une mauvaise réponse à la question « pourquoi ça ne marchait pas ? ».
+</Piege>
+
+## Les données ne persistent pas
+
+1. **Le volume est-il monté ?** `docker inspect -f '{{json .Mounts}}' mariadb` doit montrer `"Type":"volume"` et la bonne destination.
+2. **Au bon endroit ?** Un volume monté sur `/var/lib/mariadb` ne sert à rien : MariaDB écrit dans `/var/lib/mysql`.
+3. **L'hôte reçoit-il des fichiers ?** `sudo ls /home/wil/data/mariadb`.
+4. **Ton script efface-t-il la base ?** Une initialisation sans condition recrée tout à chaque démarrage.
+
+Le problème inverse existe aussi : des données qui **refusent de disparaître**. Voir [Ce qui survit, et à quoi](/volumes/#ce-qui-survit-et-à-quoi).
+
+## Pour aller plus loin
+
+- [docker logs](https://docs.docker.com/reference/cli/docker/container/logs/), [exec](https://docs.docker.com/reference/cli/docker/container/exec/) et [inspect](https://docs.docker.com/reference/cli/docker/inspect/)
+- [Déboguer NGINX](https://nginx.org/en/docs/debugging_log.html)

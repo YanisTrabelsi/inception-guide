@@ -1,0 +1,61 @@
+---
+import { enLigne } from '../lib/texte';
+import { EXIGENCES } from '../data/exigences';
+const total = EXIGENCES.reduce((n, g) => n + g.points.length, 0);
+---
+<liste-controle data-total={total}>
+  <div class="bilan">
+    <p><output>0</output> sur {total} points vérifiés</p>
+    <button class="bouton" type="button">Tout décocher</button>
+    <progress max={total} value="0" aria-label="Points vérifiés"></progress>
+  </div>
+  {EXIGENCES.map((groupe) => (
+    <fieldset>
+      <legend>{groupe.nom}</legend>
+      {groupe.points.map((p) => (
+        <label>
+          <input type="checkbox" value={p.id} />
+          <span><span set:html={enLigne(p.texte)} /> <small>p.&nbsp;{p.page}</small>{p.commande && <code class="commande">{p.commande}</code>}{p.vide && <small>Ne doit rien afficher.</small>}</span>
+        </label>
+      ))}
+    </fieldset>
+  ))}
+</liste-controle>
+<style>
+  liste-controle { display: block; margin: 2rem 0; }
+  .bilan { position: sticky; top: var(--entete); z-index: 5; background: var(--fond); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.6rem 1rem; padding: 0.8rem 0; border-block: 1px solid var(--filet-fort); }
+  .bilan p { margin: 0; }
+  output { font-weight: 720; }
+  progress { grid-column: 1 / -1; width: 100%; height: 5px; appearance: none; border: 0; background: var(--fond-survol); border-radius: 3px; overflow: hidden; }
+  progress::-webkit-progress-bar { background: var(--fond-survol); }
+  progress::-webkit-progress-value { background: var(--accent); }
+  progress::-moz-progress-bar { background: var(--accent); }
+  fieldset { border: 0; margin: 2rem 0 0; padding: 0; }
+  legend { font-weight: 680; font-size: 1.1rem; padding: 0; margin-bottom: 0.3rem; }
+  label { display: grid; grid-template-columns: auto 1fr; gap: 0.85rem; padding: 0.7rem 0; border-bottom: 1px solid var(--filet); cursor: pointer; line-height: 1.55; font-size: 1rem; }
+  input { width: 1.15rem; height: 1.15rem; margin: 0.2rem 0 0; accent-color: var(--accent); }
+  small { color: var(--encre-3); font-size: 0.875rem; white-space: nowrap; }
+  .commande { display: block; width: fit-content; margin-top: 0.35rem; }
+  label:has(:checked) > span > span { color: var(--encre-3); }
+</style>
+<script>
+  const CLE = 'checklist';
+  class ListeControle extends HTMLElement {
+    connectedCallback() {
+      const cases = [...this.querySelectorAll('input')];
+      let coches: string[] = [];
+      try { coches = JSON.parse(localStorage.getItem(CLE) ?? '[]'); } catch { /* stockage indisponible */ }
+      cases.forEach((c) => (c.checked = coches.includes(c.value)));
+      const maj = () => {
+        const actives = cases.filter((c) => c.checked).map((c) => c.value);
+        this.querySelector('output')!.value = String(actives.length);
+        this.querySelector('progress')!.value = actives.length;
+        try { localStorage.setItem(CLE, JSON.stringify(actives)); } catch { /* stockage indisponible */ }
+      };
+      this.addEventListener('change', maj);
+      this.querySelector('button')!.addEventListener('click', () => { cases.forEach((c) => (c.checked = false)); maj(); });
+      maj();
+    }
+  }
+  customElements.define('liste-controle', ListeControle);
+</script>
