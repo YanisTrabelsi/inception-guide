@@ -17,7 +17,7 @@ if (inconnus.length) throw new Error(`Commande sans explication dans src/data/co
 </div>
 {lectures.length > 0 && (
   <details class="lecture" data-pagefind-ignore>
-    <summary>Lire {lectures.length > 1 ? 'ces commandes mot à mot' : 'cette commande'}</summary>
+    <summary>Détail {lectures.length > 1 ? 'des commandes' : 'de la commande'}</summary>
     <dl>{lectures.map((l) => <div><dt><code>{l.code}</code></dt><dd set:html={enLigne(l.role)} /></div>)}</dl>
   </details>
 )}

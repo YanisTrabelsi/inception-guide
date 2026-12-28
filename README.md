@@ -1,6 +1,6 @@
 # Guide Inception
 
-Le projet **Inception** de 42 expliqué en français à partir de zéro, pour des personnes qui n'ont jamais utilisé Docker et débutent sous Linux : le terminal, le web, Docker, puis la construction du projet, étape par étape.
+Guide en français du projet **Inception** de 42, accessible aux débutants : terminal Linux, fonctionnement du web, Docker, puis réalisation du projet étape par étape.
 
 **Site en ligne : https://yanistrabelsi.github.io/inception-guide/**
 
@@ -84,9 +84,15 @@ Deux contrôles automatiques, exécutés aussi avant chaque publication :
 
 Pour ajouter un terme ou une commande, complète ces fichiers.
 
+### Style de rédaction
+
+- Ton sobre et direct, tutoiement uniquement pour les consignes. Phrases courtes, une idée par phrase.
+- Le terme technique exact, défini à sa première apparition : « construire une image », « monter un volume », « publier un port ».
+- Pas de métaphore filée, de formule orale ni de phrase qui commente le guide ou le niveau du lecteur.
+
 ## Les exemples
 
-`src/examples` est un projet complet, construit et lancé en décembre 2026 dans une VM Debian 13 (Docker 29.10, Compose 5.8). Les versions stables de Debian et d'Alpine évoluent : vérifie l'avant-dernière avant de mettre à jour le chapitre « Fabriquer une image avec un Dockerfile ».
+`src/examples` est un projet complet, construit et lancé en décembre 2026 dans une VM Debian 13 (Docker 29.10, Compose 5.8). Les versions stables de Debian et d'Alpine évoluent : vérifie l'avant-dernière avant de mettre à jour le chapitre « Construire une image avec un Dockerfile ».
 
 ## Sujet
 

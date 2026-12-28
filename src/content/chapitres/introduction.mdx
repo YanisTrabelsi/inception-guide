@@ -3,88 +3,88 @@ ordre: 1
 titre: Introduction au projet
 court: Introduction
 partie: Pour commencer
-resume: Ce que tu vas construire, expliqué sans vocabulaire technique, et le chemin pour y arriver en partant de zéro.
+resume: L'architecture à mettre en place, le rôle de chaque programme et l'organisation du guide.
 ---
 import Infra from '../../components/schemas/Infra.astro';
 
-## Ce que tu vas construire
+## Objectif du projet
 
-À la fin de ce projet, tu auras un site web qui tourne sur ta propre machine. Tu pourras y écrire des articles et le visiter dans un navigateur, en tapant une adresse comme `https://wil.42.fr`.
+Inception consiste à mettre en place un site web complet sur sa propre machine. Une fois le projet terminé, le site est accessible depuis un navigateur à l'adresse `https://wil.42.fr`, où `wil` est remplacé par ton login.
 
-Ce site ne sera pas fait d'un seul bloc. Il sera découpé en trois programmes qui travaillent ensemble. Pour comprendre leur rôle, imagine un restaurant :
+Le site repose sur trois programmes, chacun avec un rôle précis :
 
-| Au restaurant | Dans le projet | Son travail |
-| --- | --- | --- |
-| L'accueil | **NGINX** | Il reçoit tous les visiteurs et leur remet ce qu'ils ont demandé. |
-| La cuisine | **WordPress** | Elle prépare les pages du site, à la demande. |
-| La réserve | **MariaDB** | Elle garde les articles, les comptes et les réglages, bien rangés. |
+| Programme | Rôle |
+| --- | --- |
+| **NGINX** | Reçoit les demandes des visiteurs et leur renvoie les pages. |
+| **WordPress** | Gère le contenu du site et génère les pages. |
+| **MariaDB** | Enregistre les articles, les comptes et les paramètres du site. |
 
-Un client ne va jamais lui-même en cuisine, encore moins dans la réserve : il parle à l'accueil, qui s'occupe du reste. Ton site fonctionnera de la même façon.
+Un visiteur ne communique qu'avec NGINX. NGINX s'adresse à WordPress, et WordPress à MariaDB.
 
-## Des boîtes dans un ordinateur simulé
+## Conteneurs et machine virtuelle
 
-Chacun de ces trois programmes tournera dans sa propre boîte, séparée des deux autres. Cette boîte s'appelle un **conteneur**. L'outil qui fabrique les conteneurs et les fait tourner s'appelle **Docker**. Tu n'as pas besoin de le connaître : on le découvre ensemble à partir du chapitre 5.
+Chacun de ces programmes s'exécute dans un **conteneur** : un environnement isolé, avec ses propres fichiers. **Docker** est l'outil qui crée et gère les conteneurs. Son fonctionnement est présenté à partir du chapitre 5.
 
-Tout cela sera installé dans une **machine virtuelle**, c'est-à-dire un ordinateur simulé à l'intérieur du tien. Tu pourras y faire toutes les erreurs que tu veux sans abîmer ton vrai ordinateur.
+L'ensemble est installé dans une **machine virtuelle**, c'est-à-dire un ordinateur simulé par un logiciel. Le projet reste ainsi séparé du système de ton ordinateur.
 
 <Exigence page="6">
-Tu dois mettre en place plusieurs programmes qui travaillent ensemble, dans une machine virtuelle. Chacun tourne dans son propre conteneur.
+Tu dois mettre en place plusieurs programmes qui travaillent ensemble, dans une machine virtuelle. Chacun s'exécute dans son propre conteneur.
 </Exigence>
 
-## La carte du projet
+## Architecture du projet
 
-Voici ce que tu vas construire. Clique sur chaque élément pour savoir à quoi il sert, puis ouvre « Suivre une demande » pour voir ce qui se passe quand quelqu'un visite le site. Rien n'est à retenir pour l'instant.
+Sélectionne un élément du schéma pour afficher son rôle. « Suivre une demande » présente les étapes entre la visite d'une page et son affichage.
 
 <Infra niveau="simple" />
 
-Trois idées suffisent pour comprendre cette carte :
+Cette architecture repose sur trois principes :
 
-1. **Une seule porte d'entrée.** Les visiteurs passent tous par NGINX. Personne ne peut parler directement aux deux autres.
-2. **Une boîte, un métier.** Si la cuisine a un problème, on la remplace sans toucher à la réserve.
-3. **Les boîtes sont jetables, pas les données.** On peut supprimer un conteneur et le recréer. Les articles, eux, sont rangés à part.
+1. **Un seul point d'entrée.** Tous les visiteurs passent par NGINX. WordPress et MariaDB ne sont pas accessibles de l'extérieur.
+2. **Un programme par conteneur.** Chaque programme peut être arrêté, modifié ou remplacé sans toucher aux deux autres.
+3. **Des données séparées des conteneurs.** Un conteneur peut être supprimé puis recréé. Les articles et les comptes sont enregistrés à part et sont conservés.
 
-## Ce qui est vraiment évalué
+## Ce qui est évalué
 
-Le site n'est qu'un prétexte. Pendant la **soutenance**, le moment où un autre étudiant évalue ton travail, tu devras expliquer ce que tu as fait : comment chaque programme démarre, comment les trois se trouvent et se parlent, et ce qui se passe si l'un d'eux tombe en panne.
+Pendant la **soutenance**, un autre étudiant évalue ton travail. Le site doit fonctionner, et tu dois aussi savoir expliquer comment chaque programme démarre, comment les trois communiquent, et ce qui se passe si l'un d'eux s'arrête.
 
-C'est pour cela que ce guide explique chaque ligne au lieu de te donner des fichiers à recopier.
+Pour cette raison, le guide explique chaque fichier ligne par ligne.
 
 <Piege>
-Recopier sans comprendre te mènera à l'échec le jour de la soutenance. Le sujet demande (p. 3) de n'utiliser ce que produit une IA que si tu le comprends pleinement et peux en assumer la responsabilité. Applique la même règle à ce guide.
+Recopier les fichiers sans les comprendre conduit à l'échec en soutenance. Le sujet demande (p. 3) de n'utiliser ce que produit une IA que si tu le comprends pleinement et peux en assumer la responsabilité. La même règle s'applique à ce guide.
 </Piege>
 
-## Le chemin, étape par étape
+## Organisation du guide
 
-Lis les chapitres dans l'ordre. Chacun n'utilise que des mots expliqués dans les précédents.
+Les chapitres se lisent dans l'ordre : chacun s'appuie sur les notions des précédents.
 
-1. **Pour commencer.** Tu crées ta machine virtuelle, tu apprends à lui donner des ordres par écrit, puis tu découvres ce qui se passe quand on ouvre une page web.
-2. **Découvrir Docker.** Tu lances ton premier conteneur, tu fabriques le tien, puis tu décris plusieurs conteneurs dans un fichier.
-3. **Données, réseau et secrets.** Tu apprends à conserver des données, à faire parler des conteneurs entre eux et à protéger des mots de passe.
-4. **Construire les services.** Tu montes le vrai projet, un programme après l'autre : MariaDB, WordPress, puis NGINX. Après chacun, tu vérifies qu'il marche.
-5. **Terminer le projet.** Tu automatises tout, tu rédiges les documents demandés, tu apprends à réparer une panne et tu prépares la soutenance.
+1. **Pour commencer.** Création de la machine virtuelle, utilisation du terminal, fonctionnement d'un site web.
+2. **Découvrir Docker.** Premiers conteneurs, construction d'un conteneur, description de plusieurs conteneurs dans un fichier.
+3. **Données, réseau et secrets.** Conservation des données, communication entre conteneurs, protection des mots de passe.
+4. **Construire les services.** Mise en place du projet : MariaDB, WordPress, puis NGINX, avec une vérification après chaque étape.
+5. **Terminer le projet.** Automatisation, documents à rendre, diagnostic des pannes et préparation de la soutenance.
 
-Compte plusieurs jours, et c'est normal. Si tu connais déjà le terminal Linux, tu peux passer le chapitre 3.
+Prévois plusieurs jours. Si tu maîtrises déjà le terminal Linux, tu peux passer le chapitre 3.
 
-## Se servir du guide
+## Utiliser le guide
 
-**Les mots soulignés en pointillé** sont des termes déjà expliqués. Si tu as oublié l'un d'eux, clique dessus : sa définition s'affiche. Ils sont tous réunis dans le [glossaire](/glossaire/).
+**Termes techniques.** Un terme souligné en pointillé a déjà été défini. Un clic affiche sa définition. Tous les termes sont réunis dans le [glossaire](/glossaire/).
 
-**« Lire cette commande »** apparaît sous les commandes à taper. Clique pour savoir ce que veut dire chaque morceau.
+**Commandes.** Sous chaque bloc de commandes, « Détail de la commande » explique le rôle de chaque élément.
 
-**Les encadrés** disent toujours de quoi il s'agit :
+**Encadrés.** Chacun a une fonction précise :
 
-- *Exigé par le sujet* : une règle du projet, avec sa page. Elle n'est pas négociable.
-- *À faire* : une étape à réaliser maintenant, sur ta machine.
-- *Choix d'implémentation* : une solution parmi d'autres. Tu peux en prendre une différente si tu sais pourquoi.
-- *Erreur fréquente* : un piège classique et la façon d'en sortir.
-- *Pour approfondir* : un détail replié, facultatif à la première lecture. Reviens-y avant la soutenance.
+- *Exigé par le sujet* : une contrainte du projet, avec la page correspondante ;
+- *À faire* : une étape à réaliser sur ta machine ;
+- *Choix d'implémentation* : une solution parmi d'autres, que tu peux remplacer si tu sais justifier la tienne ;
+- *Erreur fréquente* : un problème courant et sa solution ;
+- *Pour approfondir* : un complément facultatif à la première lecture, utile avant la soutenance.
 
-**Ton login** se saisit en haut du menu. Le guide utilise `wil` comme exemple, et le remplacera partout par le tien.
+**Login.** Saisis ton login en haut du menu : il remplace `wil` dans tous les exemples.
 
 <Choix>
-Les exemples forment un projet complet, construit et testé en décembre 2026. C'est une solution qui fonctionne, pas la seule possible.
+Les exemples forment un projet complet, construit et testé en décembre 2026. D'autres solutions sont possibles.
 </Choix>
 
 <Comprendre>
-Ce guide suit la version 1.5 du sujet. Si la tienne est différente, ou si ta grille d'évaluation dit autre chose, c'est ton document qui a raison.
+Ce guide suit la version 1.5 du sujet. En cas de différence avec ton sujet ou ta grille d'évaluation, ces documents font foi.
 </Comprendre>

@@ -1,36 +1,36 @@
 ---
 ordre: 17
-titre: Tout lancer d'un seul mot avec un Makefile
+titre: Automatiser le projet avec un Makefile
 court: Makefile
 partie: Terminer le projet
-resume: Rassembler les commandes tapées jusqu'ici dans un fichier, pour que make suffise à construire et lancer le projet sur une machine neuve.
+resume: Construire, lancer, arrêter et nettoyer le projet avec la commande make.
 ---
 
-## À quoi il sert
+## Rôle du Makefile
 
-Pour lancer ton projet, il faut créer deux dossiers, fabriquer trois images et démarrer trois conteneurs. Toi, tu le sais. La personne qui t'évalue, non.
+Le lancement du projet comporte plusieurs opérations : créer deux dossiers, construire trois images et démarrer trois conteneurs.
 
-`make` est un outil qui exécute des commandes rangées sous un nom, dans un fichier appelé **Makefile**. Il suffira de taper `make` pour tout faire.
+`make` exécute des commandes regroupées sous un nom, dans un fichier appelé **Makefile**. La commande `make` suffit alors à construire et à lancer le projet.
 
 <Exigence page="5">
 Un Makefile est placé à la racine. Il doit mettre en place toute l'application, c'est-à-dire construire les images Docker à travers `docker-compose.yml`.
 </Exigence>
 
-## Lire une règle
+## Structure d'une règle
 
-Un Makefile est une suite de **règles**. En voici une complète :
+Un Makefile est composé de **règles**, qui ont toutes la même structure :
 
 ```makefile
-gateau: ingredients
-	echo "Je prépare le gâteau"
+up: build
+	docker compose up -d
 ```
 
-- `gateau` est la **cible** : le nom à taper, avec `make gateau` ;
-- `ingredients` est un **prérequis** : une autre règle, à exécuter avant ;
-- la ligne décalée est la commande à lancer.
+- `up` est la **cible** : le nom de la règle, exécutée avec `make up` ;
+- `build` est un **prérequis** : une autre règle, exécutée avant celle-ci ;
+- la ligne indentée contient la commande à exécuter.
 
 <Piege>
-La commande doit commencer par une **vraie tabulation** (la touche Tab), jamais par des espaces. Sinon, tu verras `séparateur manquant`. C'est l'inverse du YAML. Après avoir collé le fichier, vérifie-le.
+La commande doit être précédée d'une **tabulation** (touche Tab), et non d'espaces, contrairement au YAML. Sinon, `make` affiche l'erreur `séparateur manquant`. Vérifie ce point après avoir copié le fichier.
 </Piege>
 
 ## Écrire le Makefile
@@ -41,42 +41,42 @@ Crée `Makefile` à la racine du projet, sans extension :
 <Fichier
   chemin="Makefile"
   notes={[
-    ['1', "Crée la variable `LOGIN`. Elle va chercher ton login dans `srcs/.env`, pour ne l'écrire qu'à un seul endroit."],
-    ['2-4', "Une sécurité. Si `LOGIN` est vide, tout s'arrête avec un message clair. Sinon, la règle qui efface les données travaillerait sur un mauvais dossier."],
-    ['6-7', "Deux raccourcis : le dossier des données, et le début de toutes les commandes Compose."],
-    ['8', "Empêche Docker d'ajouter à chaque image une fiche datée. Sans cette ligne, relancer `make` recréerait les images sans raison."],
-    ['10', "`make` tout seul exécute la première règle. Elle renvoie vers `up`."],
+    ['1', "Définit la variable `LOGIN`, lue dans `srcs/.env` pour n'écrire le login qu'à un seul endroit."],
+    ['2-4', "Une vérification. Si `LOGIN` est vide, `make` s'arrête avec un message d'erreur. Sans elle, la règle qui supprime les données agirait sur un mauvais dossier."],
+    ['6-7', "Deux variables : le dossier des données et le début des commandes Compose."],
+    ['8', "Désactive l'ajout de métadonnées datées aux images. Sans cette ligne, chaque `make` recréerait les images, même sans modification."],
+    ['10', "Sans argument, `make` exécute la première règle, qui appelle `up`."],
     ['12-13', "Crée les deux dossiers des données. `$@` est remplacé par le nom de la cible."],
-    ['15-16', "Fabrique les trois images."],
-    ['18-19', "Fabrique, crée les dossiers s'ils manquent, puis lance tout."],
-    ['21-22', "Supprime les conteneurs et le réseau. Les données restent."],
-    ['24-25', "Supprime aussi les images et les volumes. Les fichiers de `/home/login/data` restent."],
-    ['27-28', "Efface les données pour de bon. `sudo` est nécessaire : ces fichiers ne t'appartiennent pas."],
-    ['30', "Efface tout, puis recommence."],
-    ['32-36', "Deux raccourcis pratiques, que le sujet ne demande pas."],
-    ['38', "Dit que ces noms sont des actions, pas des fichiers. Sans cette ligne, un fichier nommé `build` bloquerait `make build`."],
+    ['15-16', "Construit les trois images."],
+    ['18-19', "Construit les images, crée les dossiers s'ils manquent, puis lance les conteneurs."],
+    ['21-22', "Supprime les conteneurs et le réseau. Les données sont conservées."],
+    ['24-25', "Supprime aussi les images et les volumes. Les fichiers de `/home/login/data` sont conservés."],
+    ['27-28', "Supprime définitivement les données. `sudo` est nécessaire, car ces fichiers appartiennent à d'autres utilisateurs."],
+    ['30', "Supprime tout, puis relance le projet."],
+    ['32-36', "Deux règles complémentaires, non demandées par le sujet."],
+    ['38', "Indique que ces cibles ne sont pas des fichiers. Sans cette ligne, la présence d'un fichier nommé `build` empêcherait l'exécution de `make build`."],
   ]}
 />
 </Faire>
 
 <Choix>
-Le sujet n'impose aucun nom de règle. `clean`, `fclean` et `re` sont des habitudes de 42.
+Le sujet n'impose aucun nom de règle. `clean`, `fclean` et `re` correspondent aux usages de 42.
 </Choix>
 
-## Ce que chaque règle efface
+## Effet de chaque règle
 
 | Règle | Conteneurs | Images | Volumes | `/home/login/data` |
 | --- | --- | --- | --- | --- |
-| `make` | Créés | Fabriquées | Créés | Conservé |
+| `make` | Créés | Construites | Créés | Conservé |
 | `make down` | Supprimés | Conservées | Conservés | Conservé |
 | `make clean` | Supprimés | Supprimées | Supprimés | Conservé |
-| `make fclean` | Supprimés | Supprimées | Supprimés | **Effacé** |
-| `make re` | Recréés | Refaites | Recréés | **Effacé**, puis réinstallé |
+| `make fclean` | Supprimés | Supprimées | Supprimés | **Supprimé** |
+| `make re` | Recréés | Reconstruites | Recréés | **Supprimé**, puis recréé |
 
 ## Vérifier
 
 <Verifier>
-**Repartir de rien doit marcher.** Attention, `fclean` efface ton site : c'est voulu.
+**Le projet se reconstruit entièrement.** `make fclean` supprime toutes les données du site :
 
 ```console
 $ make fclean
@@ -88,45 +88,45 @@ nginx       nginx:inception       Up 2 minutes
 wordpress   wordpress:inception   Up 2 minutes
 ```
 
-Après quelques secondes d'installation, `https://wil.42.fr` affiche un site tout neuf.
+Une fois l'installation terminée, `https://wil.42.fr` affiche un nouveau site.
 
-**Relancer ne casse rien.** Un second `make` se termine vite et laisse les conteneurs en marche.
+**Une seconde exécution ne modifie rien.** Un second `make` se termine rapidement, et les conteneurs restent en cours d'exécution.
 </Verifier>
 
 <Comprendre>
-Juste après `make`, le site peut répondre 403 puis 502 pendant quelques secondes. NGINX est prêt avant que WordPress ait fini de s'installer. Suis l'avancement avec `make logs`.
+Juste après `make`, le site peut renvoyer une erreur 403, puis 502, pendant quelques secondes : NGINX est prêt avant la fin de l'installation de WordPress. `make logs` permet de suivre son avancement.
 </Comprendre>
 
-## Mettre le projet à l'épreuve
+## Tester la persistance et le redémarrage
 
-Le projet est complet. Vérifie qu'il résiste, comme le fera la personne qui t'évalue.
+Le projet est complet. Ces trois tests vérifient la conservation des données et le redémarrage des services.
 
 <Faire>
-1. **Les données restent.** Publie un article sur le site. Lance `make down`, puis `make`. L'article doit être là.
-2. **Une panne se répare seule.** Tue le programme principal de NGINX, puis regarde-le revenir :
+1. **Conservation des données.** Publie un article, puis exécute `make down` et `make`. L'article doit toujours être présent.
+2. **Redémarrage après une panne.** Arrête le programme principal de NGINX, puis vérifie que le conteneur a redémarré :
 
    ```sh
    sudo kill -9 $(docker inspect -f '{{.State.Pid}}' nginx)
    docker ps
    ```
 
-3. **La machine redémarre.** Redémarre la machine virtuelle, attends une minute et ouvre le site sans rien lancer.
+3. **Redémarrage de la machine.** Redémarre la machine virtuelle, attends une minute, puis ouvre le site sans exécuter de commande.
 </Faire>
 
 <Approfondir titre="Deux commandes de nettoyage à éviter">
-`docker compose down --rmi local` ne supprime **pas** les images de ce projet. `local` ne concerne que les images sans nom choisi, or le sujet impose de les nommer. Il faut `--rmi all`.
+`docker compose down --rmi local` ne supprime **pas** les images de ce projet : `local` ne concerne que les images sans nom défini, or le sujet impose de les nommer. L'option à utiliser est `--rmi all`.
 
-`docker system prune -a` supprime tout ce qui est inutilisé sur la machine, y compris pour d'autres projets. Un Makefile ne doit nettoyer que ce qu'il a créé.
+`docker system prune -a` supprime tous les éléments inutilisés de la machine, y compris ceux d'autres projets. Un Makefile ne doit supprimer que ce qu'il a créé.
 </Approfondir>
 
 <Approfondir titre="Le trait vertical de la ligne 18">
-Dans `up: build | …`, ce qui suit le `|` doit seulement **exister** avant de continuer. Make ne regarde pas sa date de modification. Sans ce trait, il comparerait des dates de dossiers, ce qui n'a pas de sens ici.
+Dans `up: build | …`, les prérequis placés après `|` doivent seulement **exister** : `make` ne tient pas compte de leur date de modification. Cette notation convient aux dossiers, dont la date change à chaque écriture.
 </Approfondir>
 
 ## À retenir
 
-- Une règle, c'est une cible, des prérequis et des commandes décalées par une tabulation.
-- `make` construit et lance. `make down` arrête. `make fclean` efface tout, données comprises.
+- Une règle est composée d'une cible, de prérequis et de commandes précédées d'une tabulation.
+- `make` construit et lance le projet, `make down` l'arrête, `make fclean` supprime tout, données comprises.
 
 ## Pour aller plus loin
 

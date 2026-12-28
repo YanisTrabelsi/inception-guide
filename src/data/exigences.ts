@@ -18,7 +18,7 @@ export const EXIGENCES: { nom: string; points: Point[] }[] = [
       { id: 'dockerfiles', texte: 'Un Dockerfile écrit par toi pour chaque service.', page: 6 },
       { id: 'nom-image', texte: 'Chaque image porte le même nom que son service.', page: 6, commande: 'docker images' },
       { id: 'base', texte: "Chaque image part de l'avant-dernière version stable d'Alpine ou de Debian.", page: 6, commande: 'grep -r ^FROM srcs/requirements' },
-      { id: 'pull', texte: "Aucune image toute faite n'est téléchargée, à part Alpine ou Debian.", page: 6 },
+      { id: 'pull', texte: "Aucune image prête à l'emploi n'est téléchargée, à part Alpine ou Debian.", page: 6 },
       { id: 'latest', texte: "Le tag `latest` n'apparaît nulle part.", page: 7, commande: 'docker images' },
       { id: 'mdp-dockerfile', texte: 'Aucun mot de passe dans les Dockerfiles.', page: 7, commande: 'grep -rni passw srcs/requirements/*/Dockerfile', vide: true },
     ],

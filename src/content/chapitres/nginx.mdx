@@ -3,68 +3,68 @@ ordre: 16
 titre: "Troisième service : NGINX"
 court: NGINX et HTTPS
 partie: Construire les services
-resume: Ouvrir la seule porte du projet, chiffrer les échanges, et voir enfin le site dans un navigateur.
+resume: Configurer le point d'entrée du projet. Certificat, TLS 1.2 et 1.3, fichiers statiques et liaison avec PHP-FPM.
 ---
 import Infra from '../../components/schemas/Infra.astro';
 
-## Ce qu'on va obtenir
+## Objectif
 
-NGINX est l'accueil du restaurant. À la fin de ce chapitre, tu ouvriras `https://wil.42.fr` dans un navigateur et tu verras ton site.
+NGINX est le point d'entrée du projet. À la fin de ce chapitre, le site est accessible dans un navigateur à l'adresse `https://wil.42.fr`.
 
-Il a trois tâches :
+NGINX assure trois fonctions :
 
 1. **chiffrer** les échanges avec les visiteurs ;
-2. **donner lui-même les fichiers statiques** : photos, CSS, JavaScript ;
-3. **transmettre à PHP-FPM** les demandes de pages dynamiques.
+2. **envoyer les fichiers statiques** : photos, CSS, JavaScript ;
+3. **transmettre à PHP-FPM** les requêtes de pages dynamiques.
 
 <Exigence page="7">
 Le conteneur NGINX est le seul point d'entrée, par le port 443 uniquement, avec le protocole TLS 1.2 ou TLS 1.3.
 </Exigence>
 
-Un serveur placé ainsi devant d'autres programmes s'appelle un **reverse proxy**. Le visiteur croit parler au site. En réalité, il parle à un intermédiaire, qui va chercher la réponse derrière.
+Un serveur qui reçoit les requêtes à la place d'autres programmes et les leur transmet s'appelle un **reverse proxy**. Le visiteur ne communique qu'avec lui.
 
 ## Protéger les échanges avec TLS
 
-Tu sais déjà que HTTPS est du HTTP chiffré par TLS. TLS apporte trois garanties :
+HTTPS correspond à HTTP chiffré par TLS. TLS apporte trois garanties :
 
-- personne sur le trajet ne peut **lire** les échanges ;
-- personne ne peut les **modifier** sans que cela se voie ;
-- le visiteur peut vérifier **à qui** il parle.
+- la **confidentialité** : les échanges ne peuvent pas être lus par un tiers ;
+- l'**intégrité** : toute modification des échanges est détectée ;
+- l'**authentification** : le visiteur peut vérifier l'identité du serveur.
 
 ### Le certificat
 
-Pour la troisième garantie, le serveur présente une sorte de carte d'identité : un **certificat**. Il indique le nom du site, et il est signé par quelqu'un qui s'en porte garant.
+L'authentification repose sur un **certificat** : un fichier qui contient le nom du site, signé par une autorité qui en garantit l'exactitude.
 
-Le certificat va de pair avec une **clé privée**, un fichier que seul le serveur possède. Elle lui permet de prouver que ce certificat est bien le sien. C'est donc un secret.
+Le certificat est associé à une **clé privée**, un fichier que seul le serveur possède. Elle lui permet de prouver que le certificat lui appartient. Elle doit donc rester secrète.
 
-Sur Internet, les certificats sont signés par des organismes reconnus par les navigateurs. Aucun ne signera `wil.42.fr`, puisque ce domaine n'est pas à toi. Tu vas donc signer ton certificat toi-même. On dit qu'il est **auto-signé**.
+Sur Internet, les certificats sont signés par des autorités reconnues par les navigateurs. Elles ne signent un certificat que pour le propriétaire du domaine, ce qui exclut `wil.42.fr`. Le projet utilise donc un certificat **auto-signé**, c'est-à-dire signé par son propre créateur.
 
-Le chiffrement est tout aussi solide. Mais le navigateur ne connaît pas le signataire, alors il affiche un avertissement. C'est normal, et tu dois savoir l'expliquer.
+Le chiffrement est identique. En revanche, le navigateur ne reconnaît pas le signataire et affiche un avertissement. Ce comportement est attendu, et tu dois savoir l'expliquer.
 
 ### Les versions de TLS
 
-TLS a évolué avec le temps. Les versions 1.0 et 1.1 ont des faiblesses connues et ont été [officiellement abandonnées en 2021](https://www.rfc-editor.org/rfc/rfc8996). Il reste TLS 1.2, de 2008, et TLS 1.3, de 2018, plus rapide et plus simple.
+Les versions 1.0 et 1.1 de TLS présentent des faiblesses connues et ont été [officiellement abandonnées en 2021](https://www.rfc-editor.org/rfc/rfc8996). Les versions en usage sont TLS 1.2, publiée en 2008, et TLS 1.3, publiée en 2018, plus rapide et plus simple.
 
 <Choix>
-Le sujet dit « TLS 1.2 ou TLS 1.3 uniquement ». Tu peux donc accepter l'une, l'autre, ou les deux. Le guide accepte les deux.
+Le sujet autorise « TLS 1.2 ou TLS 1.3 uniquement » : l'une, l'autre ou les deux. Ce guide accepte les deux.
 </Choix>
 
-<Approfondir titre="Comment deux inconnus se mettent d'accord sur une clé">
-Avant le premier mot de HTTP, le navigateur et NGINX choisissent ensemble une clé que personne d'autre ne connaît. Cette étape s'appelle la **négociation TLS**. En version 1.3 :
+<Approfondir titre="La négociation TLS">
+Avant la première requête HTTP, le navigateur et NGINX établissent une clé de chiffrement commune. Cette étape s'appelle la **négociation TLS**. En version 1.3 :
 
 <Sequence
   acteurs={['Navigateur', 'NGINX']}
   etapes={[
-    { de: 0, vers: 1, texte: 'Bonjour (ClientHello)', detail: 'Les versions acceptées, et une moitié de clé, publique et temporaire.' },
+    { de: 0, vers: 1, texte: 'ClientHello', detail: 'Les versions acceptées, et une moitié de clé, publique et temporaire.' },
     { de: 1, texte: 'Choisit la version, calcule la clé commune' },
-    { de: 1, vers: 0, texte: 'Bonjour (ServerHello) et certificat', detail: "Son autre moitié de clé, puis, déjà chiffrés, le certificat et une signature faite avec la clé privée." },
+    { de: 1, vers: 0, texte: 'ServerHello et certificat', detail: "Son autre moitié de clé, puis, déjà chiffrés, le certificat et une signature faite avec la clé privée." },
     { de: 0, texte: 'Vérifie le certificat et la signature, calcule la même clé' },
     { de: 0, vers: 1, texte: 'Première requête HTTP, chiffrée' },
   ]}
   legende="La clé commune ne circule jamais : chacun la calcule de son côté. Cette méthode s'appelle l'échange Diffie-Hellman."
 />
 
-La clé privée du serveur ne chiffre donc pas les pages. Elle sert à **signer** l'échange, pour prouver l'identité.
+La clé privée du serveur ne chiffre donc pas les pages. Elle sert à **signer** l'échange, pour prouver l'identité du serveur.
 
 | Critère | TLS 1.2 | TLS 1.3 |
 | --- | --- | --- |
@@ -73,15 +73,15 @@ La clé privée du serveur ne chiffre donc pas les pages. Elle sert à **signer*
 | Certificat | Envoyé en clair | Envoyé chiffré |
 </Approfondir>
 
-## Parler à PHP-FPM
+## Transmettre les requêtes à PHP-FPM
 
-Quand une page dynamique est demandée, NGINX se tourne vers le port 9000 du conteneur WordPress, en FastCGI :
+Pour une page dynamique, NGINX contacte le port 9000 du conteneur WordPress avec le protocole FastCGI :
 
 <Sequence
   acteurs={['Navigateur', 'NGINX', 'PHP-FPM']}
   etapes={[
-    { de: 0, vers: 1, texte: 'Je veux `/mon-article/`' },
-    { de: 1, texte: "Aucun fichier ne porte ce nom : c'est pour WordPress" },
+    { de: 0, vers: 1, texte: 'Requête : `/mon-article/`' },
+    { de: 1, texte: "Aucun fichier ne correspond : requête pour WordPress" },
     { de: 1, vers: 2, texte: 'Exécute `/var/www/html/index.php`' },
     { de: 2, texte: 'Exécute le fichier, interroge MariaDB' },
     { de: 2, vers: 1, texte: 'La page en HTML' },
@@ -89,9 +89,9 @@ Quand une page dynamique est demandée, NGINX se tourne vers le port 9000 du con
   ]}
 />
 
-NGINX n'envoie pas le fichier PHP lui-même. Il envoie son **chemin**, et PHP-FPM l'ouvre de son côté. Les deux conteneurs doivent donc voir le site au même endroit. C'est pour cela que le volume est branché sur `/var/www/html` des deux côtés.
+NGINX ne transmet pas le contenu du fichier PHP, mais son **chemin**. PHP-FPM ouvre ensuite le fichier dans son propre conteneur. Le site doit donc se trouver au même emplacement dans les deux : le volume est monté sur `/var/www/html` dans chacun d'eux.
 
-## Étape 1 : la recette
+## Étape 1 : le Dockerfile
 
 <Faire>
 Copie le `.dockerignore`, comme pour WordPress :
@@ -105,20 +105,20 @@ Puis crée `srcs/requirements/nginx/Dockerfile` :
 <Fichier
   chemin="srcs/requirements/nginx/Dockerfile"
   notes={[
-    ['1', "La même base que les deux autres."],
-    ['3-4', "Installe NGINX, `openssl` pour créer le certificat, et `gettext-base`, qui contient un outil utilisé par le script d'entrée."],
-    ['5', "Efface aussi la page d'accueil fournie par Debian. Sans cela, Docker la recopierait dans le volume du site s'il est vide."],
-    ['7-8', "Copie le modèle de réglages et le script d'entrée."],
-    ['10', "Note le port utilisé. C'est la ligne `ports` de Compose qui l'ouvre vraiment."],
-    ['11', "Change le signal envoyé par `docker stop`. Avec SIGQUIT, NGINX finit de répondre aux visiteurs avant de s'arrêter."],
-    ['13-14', "Au démarrage : le script, puis NGINX au premier plan."],
+    ['1', "La même image de départ que les deux autres services."],
+    ['3-4', "Installe NGINX, `openssl` pour créer le certificat, et `gettext-base`, qui fournit la commande `envsubst` utilisée par le script d'entrée."],
+    ['5', "Supprime la page d'accueil fournie par Debian. Sinon, Docker la copierait dans le volume du site s'il est vide."],
+    ['7-8', "Copie le modèle de configuration et le script d'entrée."],
+    ['10', "Indique le port utilisé. La publication est effectuée par la ligne `ports` de Compose."],
+    ['11', "Change le signal envoyé par `docker stop`. Avec SIGQUIT, NGINX termine les requêtes en cours avant de s'arrêter."],
+    ['13-14', "Au démarrage, lance le script, puis NGINX au premier plan."],
   ]}
 />
 </Faire>
 
-## Étape 2 : les réglages
+## Étape 2 : la configuration
 
-Le fichier de NGINX est fait de blocs imbriqués, entre accolades. Chaque ligne à l'intérieur est une **directive** : un réglage, qui se termine par un point-virgule.
+La configuration de NGINX est organisée en blocs imbriqués, délimités par des accolades. Chaque ligne d'un bloc est une **directive** : un paramètre de configuration, terminé par un point-virgule.
 
 <Faire>
 Crée `srcs/requirements/nginx/conf/nginx.conf.template` :
@@ -126,41 +126,41 @@ Crée `srcs/requirements/nginx/conf/nginx.conf.template` :
 <Fichier
   chemin="srcs/requirements/nginx/conf/nginx.conf.template"
   notes={[
-    ['1-3', "Les processus qui répondent travaillent sous le nom de `www-data`, comme PHP-FPM. NGINX choisit leur nombre."],
-    ['4', "Envoie les erreurs dans `docker logs`."],
+    ['1-3', "Les processus qui traitent les requêtes s'exécutent avec l'utilisateur `www-data`, comme PHP-FPM. NGINX détermine leur nombre."],
+    ['4', "Envoie les erreurs vers `docker logs`."],
     ['6-8', "Un bloc obligatoire. Chaque processus accepte jusqu'à 1024 connexions."],
-    ['10-12', "Tout ce qui concerne le web. `mime.types` dit au navigateur de quelle sorte est chaque fichier. Sans lui, le CSS ne serait pas appliqué."],
-    ['13-14', "Note chaque visite dans `docker logs`, et cache le numéro de version de NGINX."],
-    ['16-18', "Un site. Il écoute sur le port 443, avec TLS, et répond à ton nom de domaine. Il n'y a pas de `listen 80`, donc pas de HTTP simple."],
-    ['20-22', "Le certificat, sa clé privée, et les seules versions de TLS acceptées."],
-    ['24-25', "Le dossier du site, et le fichier à utiliser quand on demande un dossier."],
-    ['26', "Accepte des envois jusqu'à 32 Mo, comme PHP. La plus petite des deux limites l'emporte."],
-    ['28-30', "**Pour toutes les adresses** : cherche un fichier de ce nom, puis un dossier, et sinon confie la demande à WordPress."],
-    ['32-33', "**Pour les adresses qui finissent par `.php`** : vérifie que le fichier existe, sinon réponds 404."],
-    ['34-36', "Transmet la demande au service `wordpress`, port 9000, avec le chemin du fichier à exécuter."],
-    ['39-41', "**Pour les fichiers cachés** : refuse toujours."],
+    ['10-12', "La configuration HTTP. `mime.types` associe chaque extension à un type de fichier, transmis au navigateur. Sans lui, le CSS n'est pas appliqué."],
+    ['13-14', "Enregistre chaque requête dans `docker logs` et masque le numéro de version de NGINX."],
+    ['16-18', "La configuration du site. Il écoute sur le port 443, avec TLS, et répond à ton nom de domaine. En l'absence de `listen 80`, HTTP n'est pas disponible."],
+    ['20-22', "Le certificat, sa clé privée et les versions de TLS acceptées."],
+    ['24-25', "Le dossier du site et le fichier utilisé lorsque la requête désigne un dossier."],
+    ['26', "Autorise l'envoi de fichiers jusqu'à 32 Mo, comme PHP. La plus petite des deux limites s'applique."],
+    ['28-30', "**Pour toutes les adresses** : recherche un fichier correspondant, puis un dossier, et transmet sinon la requête à WordPress."],
+    ['32-33', "**Pour les fichiers PHP**, dont l'adresse se termine par `.php` : vérifie que le fichier existe, et renvoie sinon une erreur 404."],
+    ['34-36', "Transmet la requête au service `wordpress`, port 9000, avec le chemin du fichier à exécuter."],
+    ['39-41', "**Pour les fichiers cachés** : refuse l'accès."],
   ]}
 />
 </Faire>
 
-Les mots en `$`, comme `$uri` (l'adresse demandée), sont remplis par NGINX à chaque requête. `${DOMAIN_NAME}` est différent : c'est **notre** script qui le remplacera, une fois, au démarrage. Voilà pourquoi le fichier s'appelle `.template`, « modèle ».
+Les variables comme `$uri`, qui contient l'adresse demandée, sont remplacées par NGINX à chaque requête. `${DOMAIN_NAME}` est remplacée une seule fois, au démarrage, par le **script d'entrée**. Le fichier est donc un modèle, d'où l'extension `.template`.
 
-### Lire une demande comme NGINX
+### Traitement d'une requête
 
-| Demande | Ce que fait NGINX |
+| Requête | Traitement par NGINX |
 | --- | --- |
-| `/wp-includes/css/style.css` | Le fichier existe : il l'envoie lui-même. |
-| `/mon-article/` | Rien de ce nom : il passe par `/index.php`, donc par PHP-FPM. |
-| `/wp-login.php` | C'est du PHP : PHP-FPM l'exécute. |
-| `/absent.php` | Ce fichier n'existe pas : erreur 404, sans déranger PHP. |
+| `/wp-includes/css/style.css` | Le fichier existe : NGINX l'envoie directement. |
+| `/mon-article/` | Aucun fichier ne correspond : la requête est transmise à `/index.php`, donc à PHP-FPM. |
+| `/wp-login.php` | Le fichier PHP existe : PHP-FPM l'exécute. |
+| `/absent.php` | Le fichier n'existe pas : NGINX renvoie une erreur 404. |
 
 <Piege>
-Ne supprime pas la ligne `ssl_protocols` en pensant que les valeurs d'origine suffisent. Sur Debian 12, le fichier livré avec NGINX autorise encore TLS 1.0 et 1.1. C'est aussi cette ligne que cherchera la personne qui t'évalue.
+La ligne `ssl_protocols` est indispensable. Sur Debian 12, le fichier de configuration fourni avec NGINX autorise encore TLS 1.0 et 1.1. Cette ligne permet aussi de montrer pendant l'évaluation que l'exigence est respectée.
 </Piege>
 
 ## Étape 3 : le script d'entrée
 
-Il crée le certificat s'il n'existe pas, puis remplit le modèle avec ton nom de domaine.
+Le script crée le certificat s'il n'existe pas, puis génère la configuration à partir du modèle et du nom de domaine.
 
 <Faire>
 Crée `srcs/requirements/nginx/tools/entrypoint.sh` :
@@ -168,29 +168,29 @@ Crée `srcs/requirements/nginx/tools/entrypoint.sh` :
 <Fichier
   chemin="srcs/requirements/nginx/tools/entrypoint.sh"
   notes={[
-    ['1-2', "Comme les deux autres scripts : s'arrête à la première erreur."],
-    ['4', "Si `DOMAIN_NAME` est vide ou absente, s'arrête tout de suite avec ce message."],
+    ['1-2', "Comme les deux autres scripts, s'arrête à la première erreur."],
+    ['4', "Si `DOMAIN_NAME` est vide ou absente, s'arrête avec ce message."],
     ['6', "Le dossier du certificat."],
-    ['8-9', "S'il n'y a pas encore de certificat, crée le dossier."],
-    ['10', "Demande à `openssl` un certificat auto-signé, valable 365 jours. `-noenc` laisse la clé sans mot de passe, sinon NGINX le demanderait à chaque démarrage."],
-    ['11', "Crée une nouvelle clé privée, d'un type moderne et rapide."],
-    ['12-13', "Où ranger la clé (`-keyout`) et le certificat (`-out`)."],
-    ['14-15', "Le nom du site. Les navigateurs vérifient celui de la ligne 15."],
-    ['18-20', "`envsubst` lit le modèle, remplace `${DOMAIN_NAME}` et écrit le vrai fichier de réglages."],
-    ['22', "Laisse la place à NGINX."],
+    ['8-9', "Si le certificat n'existe pas, crée le dossier."],
+    ['10', "Crée avec `openssl` un certificat auto-signé, valable 365 jours. `-noenc` crée une clé sans mot de passe, pour que NGINX puisse démarrer sans intervention."],
+    ['11', "Crée une nouvelle clé privée, de type EC (courbe elliptique)."],
+    ['12-13', "L'emplacement de la clé (`-keyout`) et du certificat (`-out`)."],
+    ['14-15', "Le nom du site. Les navigateurs utilisent celui de la ligne 15."],
+    ['18-20', "`envsubst` lit le modèle, remplace `${DOMAIN_NAME}` et écrit le fichier de configuration final."],
+    ['22', "Remplace le script par NGINX, qui devient le PID 1."],
   ]}
 />
 </Faire>
 
 <Comprendre>
-Pourquoi écrire `'${DOMAIN_NAME}'` après `envsubst` ? C'est la liste des noms à remplacer. Sans elle, l'outil effacerait aussi `$uri` et les autres mots réservés à NGINX.
+L'argument `'${DOMAIN_NAME}'` indique à `envsubst` la seule variable à remplacer. Sans lui, `$uri` et les autres variables de NGINX seraient également remplacées, par une valeur vide.
 </Comprendre>
 
 <Choix>
-Le certificat est créé au démarrage, et non pendant la fabrication de l'image. L'image ne contient donc aucune clé privée, et elle marche pour n'importe quel nom de domaine.
+Le certificat est créé au démarrage, et non pendant la construction de l'image. L'image ne contient donc aucune clé privée et peut être utilisée avec n'importe quel nom de domaine.
 </Choix>
 
-## Étape 4 : ouvrir le site
+## Étape 4 : lancer et vérifier
 
 <Faire>
 ```sh
@@ -201,12 +201,12 @@ docker compose -f srcs/docker-compose.yml up -d nginx
 Ouvre ensuite `https://wil.42.fr` dans le navigateur **de la machine virtuelle**.
 </Faire>
 
-Le navigateur affiche un avertissement, à cause du certificat auto-signé. Dans Firefox, choisis « Avancé », puis « Accepter le risque et poursuivre ». Ton site apparaît.
+Le navigateur affiche un avertissement, car le certificat est auto-signé. Dans Firefox, choisis « Avancé », puis « Accepter le risque et poursuivre » pour afficher le site.
 
-Va ensuite sur `https://wil.42.fr/wp-admin`. C'est la page de connexion. Les deux noms de compte sont dans `srcs/.env`, et leurs mots de passe dans `secrets/credentials.txt`. Connecte-toi avec l'un, puis avec l'autre, et compare les menus.
+La page de connexion se trouve à l'adresse `https://wil.42.fr/wp-admin`. Les noms des deux comptes sont définis dans `srcs/.env`, et leurs mots de passe dans `secrets/credentials.txt`. Connecte-toi avec chacun d'eux pour vérifier que leurs droits diffèrent.
 
 <Verifier>
-**Les réglages sont corrects**
+**La configuration est valide.**
 
 ```console
 $ docker exec nginx nginx -t
@@ -214,7 +214,7 @@ nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
 nginx: configuration file /etc/nginx/nginx.conf test is successful
 ```
 
-**Le site répond en HTTPS, et seulement en HTTPS.** L'option `-k` accepte un certificat auto-signé :
+**Le site répond uniquement en HTTPS.** L'option `-k` accepte un certificat auto-signé :
 
 ```console
 $ curl -kI https://wil.42.fr
@@ -223,7 +223,7 @@ $ curl -I http://wil.42.fr
 curl: (7) Failed to connect to wil.42.fr port 80 after 0 ms: Could not connect to server
 ```
 
-**TLS 1.3 est accepté.** `openssl s_client` ouvre une connexion TLS et affiche ce qui a été négocié :
+**TLS 1.3 est accepté.** `openssl s_client` ouvre une connexion TLS et affiche ses caractéristiques :
 
 ```console
 $ openssl s_client -connect wil.42.fr:443 -tls1_3 < /dev/null 2>&1 | grep ^New
@@ -239,28 +239,28 @@ $ openssl s_client -connect wil.42.fr:443 -tls1_1 -cipher 'DEFAULT@SECLEVEL=0' <
 </Verifier>
 
 <Piege>
-N'enlève pas `-cipher 'DEFAULT@SECLEVEL=0'` de la dernière commande. Sans lui, c'est ton outil `openssl` qui refuse TLS 1.1, avant même de contacter le serveur. Tu lirais `no protocols available`, et le test ne prouverait rien.
+L'option `-cipher 'DEFAULT@SECLEVEL=0'` est nécessaire. Sans elle, `openssl` refuse lui-même TLS 1.1, avant de contacter le serveur. Le message `no protocols available` s'affiche alors, et le test ne vérifie pas NGINX.
 </Piege>
 
 <Piege>
-Une erreur **502** ou **403** ? NGINX marche, mais il n'arrive pas à joindre WordPress, ou WordPress n'a pas fini de s'installer. Attends une minute, puis regarde [ce que veut dire chaque code](/debug/#nginx-répond-par-une-erreur).
+Une erreur **502** ou **403** indique que NGINX fonctionne, mais que WordPress est injoignable ou en cours d'installation. Attends une minute, puis consulte la [signification de chaque code](/debug/#nginx-répond-par-une-erreur).
 </Piege>
 
-## Le trajet complet, une dernière fois
+## L'architecture complète
 
-Tu connais maintenant chaque pièce. Voici le même schéma qu'au premier chapitre, avec les vrais mots. Ouvre « Suivre une requête » et essaie d'expliquer chaque étape à voix haute **avant** de lire le texte.
+Ce schéma détaille l'architecture présentée dans l'introduction. « Suivre une requête » décrit chaque étape, de la saisie de l'adresse à l'affichage de la page. Savoir l'expliquer est utile en soutenance.
 
 <Infra legende="D'après le schéma du sujet (p. 8)." />
 
 <Approfondir titre="Changer de nom de domaine après l'installation">
-Le même nom se trouve à quatre endroits, qui doivent être d'accord :
+Le nom de domaine apparaît à quatre endroits, qui doivent correspondre :
 
-1. `/etc/hosts`, pour trouver la machine ;
-2. les réglages de NGINX ;
+1. `/etc/hosts`, qui l'associe à la machine ;
+2. la configuration de NGINX ;
 3. le certificat ;
 4. l'adresse du site enregistrée par WordPress dans sa base.
 
-Les trois derniers viennent de `DOMAIN_NAME`, dans `srcs/.env`. Si tu changes ce fichier et relances avec `up -d`, NGINX suit. WordPress, lui, garde l'ancienne adresse dans sa base. Il faut la mettre à jour :
+Les trois derniers proviennent de `DOMAIN_NAME`, dans `srcs/.env`. Après une modification suivie de `up -d`, NGINX utilise le nouveau nom, mais WordPress conserve l'ancienne adresse dans sa base. Ces commandes la mettent à jour :
 
 ```sh
 docker exec -u www-data wordpress wp option update home "https://wil.42.fr"
@@ -268,15 +268,15 @@ docker exec -u www-data wordpress wp option update siteurl "https://wil.42.fr"
 ```
 </Approfondir>
 
-<Approfondir titre="Reverse proxy, au sens strict">
-Un reverse proxy transmet d'habitude du HTTP à un autre serveur HTTP, avec la directive `proxy_pass`. Ici, NGINX utilise `fastcgi_pass` : il traduit la demande en FastCGI. On emploie souvent le même mot dans les deux cas, mais la nuance fait bonne impression en soutenance.
+<Approfondir titre="Reverse proxy et FastCGI">
+Au sens strict, un reverse proxy transmet des requêtes HTTP à un autre serveur HTTP, avec la directive `proxy_pass`. Ici, NGINX utilise `fastcgi_pass` : il convertit la requête en FastCGI. Le terme est souvent employé dans les deux cas.
 </Approfondir>
 
 ## À retenir
 
-- NGINX est la seule porte du projet : port 443, en TLS 1.2 ou 1.3.
-- Il donne lui-même les fichiers statiques, et confie le PHP à PHP-FPM.
-- Le certificat est auto-signé : les échanges sont chiffrés, mais l'identité n'est garantie par personne. D'où l'avertissement.
+- NGINX est le seul point d'entrée du projet : port 443, en TLS 1.2 ou 1.3.
+- Il envoie les fichiers statiques et transmet les requêtes PHP à PHP-FPM.
+- Le certificat est auto-signé : les échanges sont chiffrés, mais aucune autorité ne garantit l'identité du site, d'où l'avertissement du navigateur.
 
 ## Pour aller plus loin
 

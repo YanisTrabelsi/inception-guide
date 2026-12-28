@@ -4,31 +4,31 @@ import Infra from '../components/schemas/Infra.astro';
 import Note from '../components/Note.astro';
 import { lien, parParties } from '../lib/chapitres';
 const parties = await parParties();
-const description = "Le projet Inception de 42 expliqué à partir de zéro : le terminal, Docker, puis la construction du site, étape par étape.";
+const description = "Guide du projet Inception de 42 : machine virtuelle, Linux, Docker, puis mise en place de NGINX, WordPress et MariaDB, étape par étape.";
 ---
-<Coque titre="Guide Inception : le projet expliqué en partant de zéro" description={description} ordre={0}>
+<Coque titre="Guide Inception : réaliser le projet étape par étape" description={description} ordre={0}>
   <main id="contenu" tabindex="-1">
     <div class="colonne">
-      <h1>Inception, en partant de zéro</h1>
+      <h1>Réaliser le projet Inception</h1>
       <p class="chapeau">
-        Tu n’as jamais utilisé Docker, et tu connais à peine Linux ? Ce guide est fait pour toi.
-        Chaque mot est expliqué avant d’être utilisé, chaque commande est décodée, et tu construis
-        le projet pas à pas jusqu’à pouvoir le défendre sans notes.
+        Ce guide couvre l’ensemble du projet, de l’installation de la machine virtuelle à la soutenance.
+        Chaque notion est définie, appliquée au projet, puis vérifiée par une commande.
+        Aucune expérience de Docker n’est requise.
       </p>
       <p class="depart"><a class="principal" href={lien('/introduction/')}>Commencer par l’introduction</a> <a href={lien('/soutenance/')}>Vérifier un projet terminé</a></p>
-      <Infra niveau="simple" legende="Ce que tu vas construire. Clique sur chaque élément, ou suis le trajet d'une demande étape par étape." />
+      <Infra niveau="simple" legende="Architecture du projet. Sélectionne un élément pour afficher son rôle, ou suis une demande étape par étape." />
 
       <section>
-        <h2>Lire ce guide</h2>
-        <p>Lis les chapitres dans l’ordre : chacun n’utilise que des mots déjà vus. Les encadrés disent toujours de quoi il s’agit.</p>
+        <h2>Utiliser le guide</h2>
+        <p>Les chapitres se lisent dans l’ordre : chacun s’appuie sur les notions des précédents. Les encadrés ont chacun une fonction précise.</p>
         <div class="cles">
-          <Note genre="faire">Une étape à réaliser maintenant, sur ta machine.</Note>
-          <Note genre="exigence" page="7">Une règle du sujet v1.5, avec sa page. Non négociable.</Note>
-          <Note genre="choix">Une solution parmi d’autres. À toi de la garder ou de la remplacer, et de savoir pourquoi.</Note>
-          <Note genre="pratique">Une bonne habitude, que le sujet n’exige pas.</Note>
-          <Note genre="comprendre">Un détour pour comprendre, utile le jour de l’évaluation.</Note>
-          <Note genre="piege">Un piège classique, et la façon d’en sortir.</Note>
-          <Note genre="verifier">La commande qui prouve que ça marche, et ce qu’elle doit afficher.</Note>
+          <Note genre="faire">Une étape à réaliser sur ta machine.</Note>
+          <Note genre="exigence" page="7">Une contrainte du sujet v1.5, avec la page correspondante.</Note>
+          <Note genre="choix">Une solution parmi d’autres, que tu peux remplacer si tu sais justifier la tienne.</Note>
+          <Note genre="pratique">Une recommandation, non exigée par le sujet.</Note>
+          <Note genre="comprendre">Une explication complémentaire, utile en soutenance.</Note>
+          <Note genre="piege">Un problème courant et sa solution.</Note>
+          <Note genre="verifier">Une commande de vérification et son résultat attendu.</Note>
         </div>
       </section>
 
@@ -45,7 +45,7 @@ const description = "Le projet Inception de 42 expliqué à partir de zéro : le
           </div>
         ))}
       </section>
-      <p class="mention">Guide indépendant, non affilié à 42. En cas de doute, c’est ton sujet et ta grille d’évaluation qui font foi. Exemples testés en décembre 2026.</p>
+      <p class="mention">Guide indépendant, non affilié à 42. En cas de doute, le sujet et la grille d’évaluation font foi. Exemples testés en décembre 2026.</p>
     </div>
   </main>
 </Coque>

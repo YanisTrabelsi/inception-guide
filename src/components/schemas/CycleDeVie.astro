@@ -1,11 +1,11 @@
 ---
 import { enLigne } from '../../lib/texte';
 const etats = [
-  ['Image', "Rien ne tourne. L'image attend sur le disque.", '`docker build`'],
-  ['Créé (created)', "Le conteneur existe, avec ses fichiers à lui. Aucun programme ne tourne encore.", '`docker create`'],
-  ['En marche (running)', "Le programme principal tourne. Tant qu'il vit, le conteneur vit.", '`docker start`'],
-  ['Arrêté (exited)', "Le programme principal s'est terminé. Les fichiers du conteneur et ses logs existent toujours.", '`docker stop`, panne, ou fin normale'],
-  ['Supprimé', "Les fichiers du conteneur disparaissent. L'image reste.", '`docker rm`'],
+  ['Image', "L'image est présente sur le disque. Aucun conteneur n'existe.", '`docker build`'],
+  ['Créé (created)', "Le conteneur existe, avec ses propres fichiers. Son programme n'est pas lancé.", '`docker create`'],
+  ['En cours d’exécution (running)', "Le programme principal s'exécute.", '`docker start`'],
+  ['Arrêté (exited)', "Le programme principal s'est terminé. Les fichiers du conteneur et ses logs sont conservés.", '`docker stop`, erreur ou fin du programme'],
+  ['Supprimé', "Les fichiers du conteneur sont supprimés. L'image est conservée.", '`docker rm`'],
 ];
 const ACTIONS: [id: string, nom: string][] = [
   ['create', 'docker create'], ['start', 'docker start'], ['run', 'docker run'], ['stop', 'docker stop'], ['crash', 'crash'], ['rm', 'docker rm'],
@@ -15,9 +15,9 @@ const ACTIONS: [id: string, nom: string][] = [
 <figure class="schema cycle">
   <div class="commandes" hidden>
     <div class="boutons" role="group" aria-label="Agir sur le conteneur">
-      {ACTIONS.map(([id, nom]) => <button class="bouton" type="button" data-action={id}>{id === 'crash' ? 'Faire planter' : <code>{nom}</code>}</button>)}
+      {ACTIONS.map(([id, nom]) => <button class="bouton" type="button" data-action={id}>{id === 'crash' ? 'Simuler une panne' : <code>{nom}</code>}</button>)}
     </div>
-    <p class="etat" role="status">À toi : crée un conteneur, puis démarre-le.</p>
+    <p class="etat" role="status">Aucun conteneur. Commence par docker create ou docker run.</p>
   </div>
   <ol>
     <li class="jeton" aria-hidden="true" hidden></li>
@@ -25,7 +25,7 @@ const ACTIONS: [id: string, nom: string][] = [
       <li><p class="cmd" set:html={enLigne(cmd)} /><div><b>{nom}</b><p set:html={enLigne(texte)} /></div></li>
     ))}
   </ol>
-  <figcaption set:html={enLigne("`docker run` enchaîne la création (`docker create`) et le démarrage (`docker start`).")} />
+  <figcaption set:html={enLigne("`docker run` combine la création (`docker create`) et le démarrage (`docker start`).")} />
 </figure>
 </cycle-conteneur>
 <style>
@@ -59,12 +59,12 @@ const ACTIONS: [id: string, nom: string][] = [
   const IMAGE = 0, CREE = 1, MARCHE = 2, ARRETE = 3, SUPPRIME = 4;
   /** Pour chaque action : états de départ permis, puis suite des états avec leur message */
   const ACTIONS: Record<string, { depuis: number[]; suite: [etat: number, message: string][] }> = {
-    create: { depuis: [IMAGE, SUPPRIME], suite: [[CREE, 'Conteneur créé. Aucun programme ne tourne encore.']] },
-    start: { depuis: [CREE, ARRETE], suite: [[MARCHE, 'Le programme principal est lancé : le conteneur vit.']] },
-    run: { depuis: [IMAGE, SUPPRIME], suite: [[CREE, 'Création…'], [MARCHE, 'Créé, puis démarré : docker run a fait les deux.']] },
-    stop: { depuis: [MARCHE], suite: [[ARRETE, 'Arrêté à ta demande. docker start peut le relancer.']] },
-    crash: { depuis: [MARCHE], suite: [[ARRETE, 'Le programme a planté, donc le conteneur s’arrête. Le faire redémarrer tout seul : c’est au chapitre 8.']] },
-    rm: { depuis: [CREE, ARRETE], suite: [[SUPPRIME, "Ses fichiers sont perdus. Un prochain docker run repartira de l’image."]] },
+    create: { depuis: [IMAGE, SUPPRIME], suite: [[CREE, 'Conteneur créé. Son programme n’est pas lancé.']] },
+    start: { depuis: [CREE, ARRETE], suite: [[MARCHE, 'Programme principal lancé : le conteneur est en cours d’exécution.']] },
+    run: { depuis: [IMAGE, SUPPRIME], suite: [[CREE, 'Création…'], [MARCHE, 'Conteneur créé, puis démarré par docker run.']] },
+    stop: { depuis: [MARCHE], suite: [[ARRETE, 'Conteneur arrêté. docker start permet de le relancer.']] },
+    crash: { depuis: [MARCHE], suite: [[ARRETE, 'Le programme s’est arrêté en erreur, donc le conteneur aussi. Le redémarrage automatique est présenté au chapitre 8.']] },
+    rm: { depuis: [CREE, ARRETE], suite: [[SUPPRIME, "Conteneur et fichiers supprimés. L’image permet d’en créer un nouveau."]] },
   };
 
   class CycleConteneur extends HTMLElement {

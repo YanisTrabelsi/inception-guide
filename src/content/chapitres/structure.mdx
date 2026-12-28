@@ -3,35 +3,35 @@ ordre: 12
 titre: Préparer le dossier du projet
 court: Préparer le projet
 partie: Construire les services
-resume: Créer les dossiers, les réglages, les mots de passe et la description complète des trois services. Après ce chapitre, il ne restera qu'à les construire un par un.
+resume: Créer l'arborescence, le fichier .env, les mots de passe et le fichier docker-compose.yml des trois services.
 ---
 import Arborescence from '../../components/schemas/Arborescence.astro';
 
-À partir d'ici, on construit le vrai projet. Tu connais déjà toutes les notions : ce chapitre les rassemble.
+La réalisation du projet commence ici. Ce chapitre applique les notions des chapitres précédents pour préparer les dossiers et la configuration.
 
-## La feuille de route
+## Ordre de réalisation
 
-Les trois services dépendent les uns des autres. On les construit donc dans cet ordre, en vérifiant chacun avant de passer au suivant :
+Les services dépendent les uns des autres. Ils sont donc mis en place dans cet ordre :
 
-1. **Ce chapitre** : les dossiers, les réglages et le fichier Compose ;
-2. [MariaDB](/mariadb/), qui n'a besoin de personne ;
-3. [WordPress](/wordpress/), qui a besoin de MariaDB ;
-4. [le nom de domaine](/domaine/), pour que ton navigateur trouve la machine ;
-5. [NGINX](/nginx/), qui a besoin de WordPress. Le site sera alors visible ;
-6. [le Makefile](/makefile/), pour tout lancer d'un seul mot.
+1. **Ce chapitre** : les dossiers, la configuration et le fichier Compose ;
+2. [MariaDB](/mariadb/), qui ne dépend d'aucun autre service ;
+3. [WordPress](/wordpress/), qui dépend de MariaDB ;
+4. [le nom de domaine](/domaine/), qui associe l'adresse du site à la machine ;
+5. [NGINX](/nginx/), qui dépend de WordPress et rend le site accessible ;
+6. [le Makefile](/makefile/), qui automatise l'ensemble.
 
-Toutes les commandes se tapent dans le terminal de la machine virtuelle. Chaque étape se termine par une vérification. **Ne passe pas à la suite tant qu'elle échoue** : le problème serait plus difficile à trouver ensuite.
+Toutes les commandes s'exécutent dans le terminal de la machine virtuelle. Chaque étape se termine par une vérification. **Elle doit réussir avant de passer à la suivante**.
 
 ## Les fichiers à créer
 
-Voici le dossier complet, tel qu'il sera à la fin. Le sujet le montre comme un exemple (p. 9 et 10), mais certains éléments sont exigés ailleurs dans le texte. La dernière colonne fait la différence.
+Cette arborescence est celle du projet terminé. Le sujet la présente comme un exemple (p. 9 et 10), mais certains éléments sont exigés dans d'autres sections. La dernière colonne précise l'origine de chaque élément.
 
 <Arborescence />
 
-Chaque service suit le même plan : un `Dockerfile` pour la recette, un dossier `conf/` pour ses réglages, un dossier `tools/` pour son script d'entrée.
+Chaque service suit la même organisation : un `Dockerfile`, un dossier `conf/` pour la configuration et un dossier `tools/` pour le script d'entrée.
 
 <Pratique>
-Garde les noms du sujet, même quand ils ne sont qu'un exemple. La personne qui t'évalue s'y retrouvera tout de suite.
+Conserve les noms du sujet, même lorsqu'ils sont donnés à titre d'exemple : ils facilitent la lecture du projet pendant l'évaluation.
 </Pratique>
 
 ## Étape 1 : les dossiers
@@ -44,32 +44,32 @@ git init
 mkdir -p secrets srcs/requirements/{nginx,wordpress,mariadb}/{conf,tools}
 ```
 
-Si 42 t'a déjà fourni un dépôt Git, clone-le à la place des trois premières lignes, puis lance la dernière à l'intérieur.
+Si tu disposes déjà du dépôt Git fourni par 42, clone-le à la place des trois premières lignes, puis exécute la dernière à l'intérieur.
 </Faire>
 
-`git init` affiche plusieurs lignes d'« astuce » à propos d'un nom de branche. Tu peux les ignorer.
+`git init` peut afficher des lignes commençant par « astuce », à propos du nom de la branche. Elles sont sans conséquence.
 
-Les accolades évitent de se répéter : `{conf,tools}` crée un dossier `conf` et un dossier `tools`. La dernière ligne crée ainsi neuf dossiers d'un coup.
+Les accolades regroupent plusieurs noms : `{conf,tools}` crée un dossier `conf` et un dossier `tools`.
 
-Reste dans `~/inception` pour toute la suite. C'est la **racine du projet**. Les chemins des fichiers à créer partent toujours d'ici.
+Le dossier `~/inception` est la **racine du projet**. Dans la suite du guide, les commandes s'exécutent depuis ce dossier et les chemins sont indiqués à partir de celui-ci.
 
-## Étape 2 : ce que Git doit ignorer
+## Étape 2 : le fichier .gitignore
 
-Fais-le tout de suite, avant de créer le moindre mot de passe.
+Ce fichier doit être créé avant les mots de passe, pour éviter de les enregistrer dans Git.
 
 <Faire>
-Crée `.gitignore` à la racine du projet, avec `nano .gitignore` :
+Crée `.gitignore` à la racine du projet :
 
 <Fichier
   chemin=".gitignore"
   notes={[
-    ['1', "Les réglages propres à ta machine."],
-    ['2', "Tout le dossier des mots de passe, y compris les fichiers que tu y ajouteras plus tard."],
+    ['1', "La configuration propre à ta machine."],
+    ['2', "Le dossier des mots de passe et tous les fichiers qu'il contient."],
   ]}
 />
 </Faire>
 
-## Étape 3 : les réglages
+## Étape 3 : le fichier .env
 
 <Faire>
 Crée `srcs/.env.example` :
@@ -77,14 +77,14 @@ Crée `srcs/.env.example` :
 <Fichier
   chemin="srcs/.env.example"
   notes={[
-    ['1', "Ton login. Il sert à former le chemin `/home/login/data`."],
+    ['1', "Ton login, utilisé dans le chemin `/home/login/data`."],
     ['2', "L'adresse du site."],
-    ['5-6', "Le nom de la base de données et celui du compte qui l'utilisera. Ce ne sont pas des mots de passe."],
+    ['5-6', "Le nom de la base de données et celui du compte qui l'utilisera. Ces valeurs ne sont pas confidentielles."],
     ['11', "Le nom de l'administrateur du site. Il ne contient pas « admin », comme l'exige le sujet."],
   ]}
 />
 
-C'est un modèle, sans rien de secret, que tu pourras publier. Fais-en une copie de travail, puis ouvre-la pour y mettre ton login, ton domaine et les noms que tu veux :
+Ce fichier est un modèle sans information confidentielle, qui peut être publié. Copie-le sous le nom `.env`, puis renseigne ton login, ton domaine et les noms de compte :
 
 ```sh
 cp srcs/.env.example srcs/.env
@@ -110,10 +110,10 @@ chmod 600 secrets/*
 | `db_root_password.txt` | Le mot de passe de l'administrateur de MariaDB |
 | `credentials.txt` | Les mots de passe des deux comptes du site, un par ligne |
 
-`printf` écrit un texte en remplaçant chaque `%s` par une valeur, et `\n` par un retour à la ligne. Avec `chmod 600`, toi seul peux lire ces fichiers.
+`printf` écrit un texte en remplaçant chaque `%s` par une valeur, et `\n` par un retour à la ligne. `chmod 600` réserve l'accès à ces fichiers à ton compte.
 
 <Choix>
-Ces trois noms viennent de l'exemple du sujet (p. 9), qui ne dit pas ce que contient `credentials.txt`. Y placer les mots de passe de WordPress est notre choix.
+Ces trois noms viennent de l'exemple du sujet (p. 9), qui ne précise pas le contenu de `credentials.txt`. Y placer les mots de passe de WordPress est un choix de ce guide.
 </Choix>
 
 <Verifier>
@@ -125,12 +125,12 @@ $ git status --short -uall
 ?? srcs/.env.example
 ```
 
-Les `??` désignent des fichiers que Git voit, mais ne suit pas encore.
+`??` désigne les fichiers détectés par Git, mais pas encore suivis.
 </Verifier>
 
 ## Étape 5 : les dossiers des données
 
-Les volumes rangeront leurs données dans `/home/login/data`. Ces dossiers doivent exister avant le premier démarrage :
+Les données des volumes sont stockées dans `/home/login/data`. Ces dossiers doivent exister avant le premier démarrage :
 
 <Faire>
 ```sh
@@ -140,52 +140,52 @@ mkdir -p /home/wil/data/mariadb /home/wil/data/wordpress
 
 ## Étape 6 : la description des services
 
-Voici le fichier le plus important du projet. Il est long, mais il ne contient **que des choses déjà vues** : services, réglages, secrets, volumes, réseau, test de santé et règle de redémarrage.
+Le fichier `docker-compose.yml` réunit les éléments présentés dans les chapitres 8 à 11 : services, variables, secrets, volumes, réseau, test de santé et règle de redémarrage.
 
 <Faire>
-Crée `srcs/docker-compose.yml`. Clique sur une explication pour voir les lignes concernées.
+Crée `srcs/docker-compose.yml`. Un clic sur une explication met en évidence les lignes concernées.
 
 <Fichier
   chemin="srcs/docker-compose.yml"
   notes={[
-    ['1', "Le nom du projet. Compose le met devant le nom du réseau et des volumes, par exemple `inception_mariadb_data`."],
-    ['3-4', "Le premier service. Son nom, `mariadb`, sera aussi le nom que les autres conteneurs utiliseront pour le trouver."],
-    ['5-7', "Le dossier de sa recette, le nom de l'image avec un tag bien à nous, et le nom du conteneur."],
+    ['1', "Le nom du projet. Compose l'ajoute au début du nom du réseau et des volumes, par exemple `inception_mariadb_data`."],
+    ['3-4', "Le premier service. Les autres conteneurs utilisent son nom, `mariadb`, pour le joindre."],
+    ['5-7', "Le dossier qui contient le Dockerfile, le nom et le tag de l'image, et le nom du conteneur."],
     ['8-10', "Les variables transmises au conteneur. Leurs valeurs viennent de `srcs/.env`."],
-    ['11-13', "Les deux mots de passe auxquels ce service a droit."],
-    ['14-15', "Le volume, branché sur le dossier où MariaDB range ses données."],
+    ['11-13', "Les deux secrets accessibles à ce service."],
+    ['14-15', "Le volume, monté sur le dossier où MariaDB stocke ses données."],
     ['16-17', "Le réseau commun aux trois services."],
-    ['18-23', "Le test de santé : « es-tu prête ? », toutes les 5 secondes. Le double `$$` dit à Compose de ne pas toucher à ce dollar : c'est le shell du conteneur qui doit le lire."],
-    ['24', "Redémarre après une panne."],
-    ['26-29', "Le deuxième service, sur le même modèle."],
-    ['30-32', "Attend que MariaDB soit en bonne santé avant de démarrer."],
-    ['33-42', "Tous les réglages du site : son adresse, son titre, ses deux comptes."],
-    ['43-45', "Le mot de passe de la base, et ceux des comptes du site. Pas celui de l'administrateur de MariaDB : WordPress n'en a pas besoin."],
+    ['18-23', "Le test de santé, exécuté toutes les 5 secondes. Le double `$$` empêche Compose de remplacer la variable : elle est lue par le shell du conteneur."],
+    ['24', "La règle de redémarrage."],
+    ['26-29', "Le deuxième service, avec la même structure."],
+    ['30-32', "Attend la réussite du test de santé de MariaDB avant de démarrer."],
+    ['33-42', "La configuration du site : adresse, titre et comptes."],
+    ['43-45', "Le mot de passe de la base, et ceux des comptes du site. Le mot de passe de l'administrateur de MariaDB n'est pas transmis, car WordPress ne l'utilise pas."],
     ['46-50', "Le volume des fichiers du site, le réseau et la règle de redémarrage."],
-    ['52-59', "Le troisième service. Il ne reçoit qu'un seul réglage : le nom de domaine."],
-    ['60-61', "Le seul port publié de tout le projet."],
+    ['52-59', "Le troisième service. Il ne reçoit qu'une variable : le nom de domaine."],
+    ['60-61', "Le seul port publié du projet."],
     ['62-63', "Le même volume que WordPress, en lecture seule."],
     ['68-70', "La déclaration du réseau, exigée par le sujet."],
     ['72-84', "La déclaration des deux volumes nommés, avec leur emplacement dans `/home/login/data`."],
-    ['86-92', "Où trouver chaque mot de passe sur la machine. `..` remonte d'un dossier, car ce fichier se trouve dans `srcs`."],
+    ['86-92', "L'emplacement de chaque secret sur la machine. `..` désigne le dossier parent, car ce fichier se trouve dans `srcs`."],
   ]}
 />
 </Faire>
 
 <Verifier>
-Demande à Compose de relire le fichier. S'il n'affiche **rien**, tout est correct :
+Vérifie la syntaxe du fichier. Si la commande n'affiche **rien**, il est correct :
 
 ```sh
 docker compose -f srcs/docker-compose.yml config --quiet
 ```
 
-`-f` indique où se trouve le fichier, puisque tu es à la racine du projet.
+L'option `-f` indique l'emplacement du fichier, car la commande s'exécute depuis la racine du projet.
 </Verifier>
 
 <Piege>
-`variable is not set` signifie qu'un nom entre `${…}` manque dans `srcs/.env`. Un message qui parle de `mapping` ou d'`indentation` vient presque toujours d'un mauvais décalage en début de ligne.
+`variable is not set` indique qu'une variable utilisée dans `${…}` est absente de `srcs/.env`. Un message contenant `mapping` ou `indentation` signale le plus souvent une erreur d'indentation.
 </Piege>
 
-## Où en es-tu
+## Étape suivante
 
-Le projet est décrit, mais rien ne peut encore tourner : il manque les trois recettes. On commence par la base de données.
+Les services sont décrits, mais leurs images n'existent pas encore. Le chapitre suivant construit celle de MariaDB.

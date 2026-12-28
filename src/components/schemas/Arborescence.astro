@@ -3,15 +3,15 @@ import { enLigne } from '../../lib/texte';
 type Origine = 'exige' | 'exemple' | 'choix';
 const LIBELLES: Record<Origine, string> = { exige: 'Exigé', exemple: 'Exemple du sujet', choix: 'Choix' };
 const ENTREES: [number, string, string, Origine, string?][] = [
-  [0, 'Makefile', "Construit et lance tout. Point d'entrée de l'évaluateur.", 'exige', 'p. 5'],
+  [0, 'Makefile', "Construit et lance le projet.", 'exige', 'p. 5'],
   [0, 'README.md', 'Présente le projet, en anglais.', 'exige', 'p. 11'],
-  [0, 'USER_DOC.md', "Mode d'emploi pour un utilisateur ou un administrateur.", 'exige', 'p. 12'],
-  [0, 'DEV_DOC.md', 'Mode d\'emploi pour un développeur.', 'exige', 'p. 12'],
-  [0, '.gitignore', 'Tient `.env` et `secrets/` hors du dépôt.', 'choix'],
-  [0, 'secrets/', "Mots de passe locaux, ignorés par Git.", 'exemple', 'p. 9'],
+  [0, 'USER_DOC.md', "Documentation pour un utilisateur ou un administrateur.", 'exige', 'p. 12'],
+  [0, 'DEV_DOC.md', 'Documentation pour un développeur.', 'exige', 'p. 12'],
+  [0, '.gitignore', 'Exclut `.env` et `secrets/` du dépôt.', 'choix'],
+  [0, 'secrets/', "Mots de passe, ignorés par Git.", 'exemple', 'p. 9'],
   [1, 'db_password.txt', "Mot de passe du compte MariaDB utilisé par WordPress.", 'exemple', 'p. 9'],
   [1, 'db_root_password.txt', "Mot de passe root de MariaDB.", 'exemple', 'p. 9'],
-  [1, 'credentials.txt', "Le sujet ne précise pas son contenu. Ici : les mots de passe des deux comptes WordPress.", 'exemple', 'p. 9'],
+  [1, 'credentials.txt', "Mots de passe des deux comptes WordPress. Le sujet ne précise pas son contenu.", 'exemple', 'p. 9'],
   [0, 'srcs/', 'Tous les fichiers de configuration du projet.', 'exige', 'p. 5'],
   [1, 'docker-compose.yml', 'Décrit services, réseau, volumes et secrets.', 'exige', 'p. 6'],
   [1, '.env', "Valeurs non secrètes : domaine, noms, versions.", 'exige', 'p. 7'],
@@ -20,7 +20,7 @@ const ENTREES: [number, string, string, Origine, string?][] = [
   [2, 'nginx/', "Dockerfile, `conf/nginx.conf.template`, `tools/entrypoint.sh`.", 'exemple', 'p. 10'],
   [2, 'wordpress/', "Dockerfile, `conf/www.conf`, `tools/entrypoint.sh`.", 'exemple', 'p. 9'],
   [2, 'mariadb/', "Dockerfile, `conf/50-server.cnf`, `tools/entrypoint.sh`.", 'exemple', 'p. 10'],
-  [2, 'tools/', "Présent dans l'exemple, sans explication. Utile pour des scripts communs ; inutile ici.", 'exemple', 'p. 9'],
+  [2, 'tools/', "Présent dans l'exemple du sujet, sans précision. Non utilisé dans ce guide.", 'exemple', 'p. 9'],
 ];
 ---
 <ul class="arbre">

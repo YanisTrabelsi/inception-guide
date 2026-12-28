@@ -1,16 +1,16 @@
 ---
 ordre: 15
-titre: Donner un nom au site
+titre: Configurer le nom de domaine
 court: Nom de domaine
 partie: Construire les services
-resume: Faire en sorte que login.42.fr mène à ta machine, alors que ce nom n'existe pas sur Internet.
+resume: Associer login.42.fr à la machine virtuelle avec le fichier /etc/hosts.
 ---
 
-## Un nom qui n'existe que chez toi
+## Déclaration locale du domaine
 
-Ton site doit répondre à l'adresse `wil.42.fr`. Pour qu'un navigateur le trouve, il faut que ce nom soit traduit en adresse IP. D'habitude, c'est le travail du DNS.
+Le site doit être accessible à l'adresse `wil.42.fr`. Le navigateur doit donc pouvoir traduire ce nom en adresse IP, un rôle habituellement assuré par le DNS.
 
-Mais ce nom n'est déclaré nulle part sur Internet, et tu ne peux pas l'y ajouter : le domaine `42.fr` ne t'appartient pas. Il faut donc le déclarer **sur ta machine**.
+Ce nom n'est pas déclaré sur Internet, et seul le propriétaire du domaine `42.fr` peut l'y ajouter. Il doit donc être déclaré **localement, sur la machine virtuelle**.
 
 <Exigence page="7">
 Le domaine `login.42.fr`, avec ton propre login, doit pointer vers ton adresse IP locale. Le sujet donne cet exemple : si ton login est `wil`, `wil.42.fr` mène au site de `wil`.
@@ -18,31 +18,31 @@ Le domaine `login.42.fr`, avec ton propre login, doit pointer vers ton adresse I
 
 ## Le fichier /etc/hosts
 
-Linux possède un petit carnet d'adresses personnel : le fichier `/etc/hosts`. Il le consulte **avant** de demander au DNS.
+Le fichier `/etc/hosts` associe des noms à des adresses IP. Linux le consulte **avant** d'interroger le DNS.
 
 <Sequence
   acteurs={['Navigateur', 'Linux', 'Serveur DNS']}
   etapes={[
     { de: 0, vers: 1, texte: 'Quelle est l\'adresse de `wil.42.fr` ?' },
-    { de: 1, texte: 'Lit `/etc/hosts` : ce nom y est' },
+    { de: 1, texte: 'Trouve ce nom dans `/etc/hosts`' },
     { de: 1, vers: 0, texte: '`127.0.0.1`', detail: "Le serveur DNS n'est jamais consulté." },
   ]}
 />
 
-Chaque ligne du fichier contient une adresse, puis un nom. L'adresse à utiliser est `127.0.0.1`, « moi-même » : NGINX publiera son port sur la machine virtuelle, et le navigateur sera dans cette même machine.
+Chaque ligne du fichier contient une adresse, puis un nom. L'adresse à utiliser est `127.0.0.1`, car NGINX publie son port sur la machine virtuelle et le navigateur s'exécute sur cette même machine.
 
 <Faire>
-Dans le terminal de la machine virtuelle :
+Ajoute le domaine au fichier `/etc/hosts` de la machine virtuelle :
 
 ```sh
 echo "127.0.0.1 wil.42.fr" | sudo tee -a /etc/hosts
 ```
 </Faire>
 
-`tee -a` ajoute ce qu'il reçoit à la fin d'un fichier. Lancé avec `sudo`, il a le droit de modifier celui-ci, qui appartient à root.
+`tee -a` ajoute le texte reçu à la fin d'un fichier. `sudo` est nécessaire, car `/etc/hosts` appartient à root.
 
 <Piege>
-`sudo echo "…" >> /etc/hosts` échoue avec `Permission non accordée`. `sudo` ne s'applique qu'à `echo`. L'écriture dans le fichier, elle, est faite par ton shell, qui n'a pas les droits.
+`sudo echo "…" >> /etc/hosts` échoue avec `Permission non accordée`. `sudo` ne s'applique qu'à `echo`. L'écriture dans le fichier est effectuée par le shell, qui n'a pas les droits nécessaires.
 </Piege>
 
 <Verifier>
@@ -51,26 +51,26 @@ $ getent hosts wil.42.fr
 127.0.0.1       wil.42.fr
 ```
 
-Le nom est trouvé. Le site, lui, ne répond pas encore : personne n'écoute sur le port 443. C'est le sujet du prochain chapitre.
+Le nom est correctement traduit. Le site ne répond pas encore, car aucun programme n'écoute sur le port 443. NGINX est mis en place au chapitre suivant.
 </Verifier>
 
 <Piege>
-Pour ce test, évite `dig` et `nslookup`, souvent cités dans les tutoriels. Ils interrogent directement un serveur DNS, sans regarder `/etc/hosts`.
+Pour ce test, n'utilise pas `dig` ou `nslookup` : ils interrogent directement un serveur DNS, sans consulter `/etc/hosts`.
 </Piege>
 
-<Approfondir titre="Ouvrir le site depuis ton ordinateur, hors de la machine virtuelle">
-C'est facultatif : un navigateur dans la machine virtuelle suffit, même pour la soutenance.
+<Approfondir titre="Accéder au site depuis l'extérieur de la machine virtuelle">
+Cette configuration est facultative : le navigateur de la machine virtuelle suffit, y compris pour la soutenance.
 
-Il faut modifier le `/etc/hosts` **de ton ordinateur**, avec une adresse qui mène à la machine virtuelle. Elle dépend du réglage réseau de l'hyperviseur :
+Le fichier `/etc/hosts` à modifier est celui **de ton ordinateur**. L'adresse à y inscrire dépend du mode réseau de l'hyperviseur :
 
-| Réglage réseau | Adresse à écrire | Remarque |
+| Mode réseau | Adresse à inscrire | Remarque |
 | --- | --- | --- |
 | Pont (*bridged*) ou réseau privé hôte | L'adresse de la VM | Affichée par `hostname -I` dans la VM |
-| NAT, avec une redirection de port | `127.0.0.1` | Il faut rediriger un port de ton ordinateur vers le 443 de la VM |
+| NAT, avec une redirection de port | `127.0.0.1` | Un port de ton ordinateur doit être redirigé vers le port 443 de la VM |
 
-`hostname -I` affiche plusieurs adresses. Celles qui commencent par `172.` sont en général celles des réseaux Docker. `10.0.2.15` est l'adresse typique du réglage NAT : ton ordinateur ne peut **pas** la joindre directement.
+`hostname -I` affiche plusieurs adresses. Celles qui commencent par `172.` sont en général celles des réseaux Docker. `10.0.2.15` est l'adresse habituelle en mode NAT : elle n'est **pas** accessible directement depuis ton ordinateur.
 
-Si tu rediriges un autre port que le 443, par exemple 8443, le site s'affichera mal : WordPress écrit dans ses pages l'adresse **sans** numéro de port.
+Avec un port redirigé autre que 443, par exemple 8443, le site s'affiche incorrectement : WordPress écrit son adresse **sans** numéro de port dans les pages.
 
 Sous Windows, le fichier équivalent est `C:\Windows\System32\drivers\etc\hosts`.
 </Approfondir>
@@ -79,7 +79,7 @@ Sous Windows, le fichier équivalent est `C:\Windows\System32\drivers\etc\hosts`
 
 - `/etc/hosts` associe un nom à une adresse IP, sur une seule machine.
 - Il est consulté avant le DNS.
-- Dans la machine virtuelle, `wil.42.fr` mène à `127.0.0.1`.
+- Dans la machine virtuelle, `wil.42.fr` correspond à `127.0.0.1`.
 
 ## Pour aller plus loin
 

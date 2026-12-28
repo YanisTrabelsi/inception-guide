@@ -1,35 +1,35 @@
 ---
 ordre: 2
-titre: Créer sa machine virtuelle
+titre: Créer la machine virtuelle
 court: Machine virtuelle
 partie: Pour commencer
-resume: Installer un ordinateur Linux à l'intérieur du tien, écran par écran, pour avoir un endroit où travailler sans rien risquer.
+resume: Installer Linux dans une machine virtuelle, configurer le compte utilisateur et ouvrir un terminal.
 ---
 
-## Un ordinateur dans ton ordinateur
+## Définition
 
-Un ordinateur a besoin d'un **système d'exploitation** : le logiciel qui fait marcher tout le reste. Windows et macOS en sont. **Linux** en est un autre, gratuit, utilisé par la plupart des machines qui font tourner des sites web. C'est lui qu'il te faut pour ce projet.
+Un **système d'exploitation** est le logiciel qui gère le matériel d'un ordinateur et permet d'y exécuter des programmes. Windows et macOS sont des systèmes d'exploitation. **Linux** en est un autre, libre et gratuit, utilisé par la majorité des machines qui hébergent des sites web. Le projet se réalise sous Linux.
 
-Tu ne vas pas remplacer le système de ton ordinateur. Tu vas installer Linux dans une machine virtuelle, qu'on abrège souvent en **VM**. C'est un ordinateur complet, avec son écran, son disque et sa mémoire, mais simulé par un logiciel. Il s'ouvre dans une simple fenêtre.
+Linux s'installe ici dans une machine virtuelle, abrégée en **VM**. C'est un ordinateur complet, avec son écran, son disque et sa mémoire, mais simulé par un logiciel. Il s'affiche dans une fenêtre, et le système de ton ordinateur n'est pas modifié.
 
-Le logiciel qui fait cette simulation s'appelle un **hyperviseur**.
+Le logiciel qui réalise cette simulation s'appelle un **hyperviseur**.
 
 <Exigence page="5-6">
 Tout le projet doit être réalisé dans une machine virtuelle.
 </Exigence>
 
-## Ce qu'il te faut
+## Prérequis
 
-**Un hyperviseur.** Deux sont gratuits et faciles à prendre en main :
+**Un hyperviseur.** Deux hyperviseurs gratuits conviennent au projet :
 
 | Ton ordinateur | Hyperviseur conseillé |
 | --- | --- |
 | Windows, Linux, ou Mac avec processeur Intel | [VirtualBox](https://www.virtualbox.org/) |
 | Mac avec puce Apple (M1 ou plus récent) | [UTM](https://mac.getutm.app/), ou une version récente de VirtualBox |
 
-Sur un ordinateur de ton école, prends celui qui est déjà installé.
+Sur un poste de 42, utilise celui qui est déjà installé.
 
-**L'image d'installation de Debian.** Linux existe en plusieurs variantes, appelées **distributions**. Ce guide utilise **Debian**, réputée pour sa stabilité. On l'installe à partir d'un fichier dont le nom finit par `.iso` : c'est l'équivalent d'un DVD d'installation.
+**L'image d'installation de Debian.** Linux existe en plusieurs variantes, appelées **distributions**. Ce guide utilise **Debian**, réputée pour sa stabilité. Elle s'installe à partir d'un fichier `.iso`, qui contient le programme d'installation.
 
 Télécharge l'image « netinst » sur [debian.org](https://www.debian.org/distrib/netinst). Deux versions existent, selon le processeur de ton ordinateur :
 
@@ -37,92 +37,90 @@ Télécharge l'image « netinst » sur [debian.org](https://www.debian.org/distr
 - `arm64` pour un Mac avec puce Apple.
 
 <Choix>
-Le sujet n'impose ni l'hyperviseur, ni la distribution de la machine virtuelle. Debian est un choix simple, et tous les exemples de ce guide ont été testés dessus.
+Le sujet n'impose ni l'hyperviseur, ni la distribution de la machine virtuelle. Tous les exemples de ce guide ont été testés sur Debian.
 </Choix>
 
 ## Créer la machine
 
-Ouvre l'hyperviseur et choisis de créer une nouvelle machine. Les écrans changent un peu d'une version à l'autre, mais on te demandera toujours les mêmes choses :
+Ouvre l'hyperviseur et crée une nouvelle machine. Les écrans varient selon la version, mais les paramètres demandés sont les mêmes :
 
 | Réglage | Valeur conseillée | Pourquoi |
 | --- | --- | --- |
-| Nom | `inception` | Pour la reconnaître. |
-| Image ISO | Le fichier Debian téléchargé | Le « DVD » sur lequel la machine va démarrer. |
-| Type | Linux, Debian 64 bits | Aide l'hyperviseur à choisir les bons réglages. |
-| Mémoire | 4 Go (2 Go au minimum) | La place dont les programmes ouverts ont besoin pour travailler. |
+| Nom | `inception` | Identifie la machine dans l'hyperviseur. |
+| Image ISO | Le fichier Debian téléchargé | La machine démarre dessus pour lancer l'installation. |
+| Type | Linux, Debian 64 bits | Permet à l'hyperviseur d'appliquer les paramètres adaptés. |
+| Mémoire | 4 Go (2 Go au minimum) | La mémoire disponible pour les programmes en cours d'exécution. |
 | Processeurs | 2 | Suffisant pour ce projet. |
-| Disque | 30 Go, alloués au fur et à mesure | L'espace pour les fichiers. Il ne prend sur ton disque que la place vraiment utilisée. |
+| Disque | 30 Go, alloués dynamiquement | L'espace de stockage. Seule la place réellement utilisée est occupée sur ton ordinateur. |
 
 <Piege>
-Si l'assistant propose une installation automatique (« unattended »), désactive-la. Elle choisirait un nom d'utilisateur à ta place et sauterait des écrans utiles.
+Si l'assistant propose une installation automatique (« unattended »), désactive-la. Elle choisit elle-même le nom d'utilisateur et ne présente pas certains écrans nécessaires au projet.
 </Piege>
 
 ## Installer Debian
 
-Démarre la machine. Elle s'allume sur l'image Debian et affiche un menu : choisis **Graphical install**. L'installateur pose ensuite ses questions une par une. Voici celles qui comptent. Pour les autres, garde la réponse proposée.
+Démarre la machine. Un menu s'affiche : choisis **Graphical install**. Le tableau présente les écrans à renseigner. Pour les autres, conserve la valeur proposée.
 
 | Écran | Réponse | Pourquoi |
 | --- | --- | --- |
-| Langue, pays, clavier | Les tiens | Un mauvais clavier rend les symboles introuvables. |
-| Nom de machine | `inception` | Le nom de cet ordinateur. |
-| Domaine | Laisse vide | Inutile ici. |
-| Mot de passe du superutilisateur (« root ») | **Laisse vide**, deux fois | C'est le compte administrateur. S'il n'a pas de mot de passe, Debian donnera alors les droits d'administration à ton compte. C'est ce qu'on veut. |
-| Identifiant du compte | **Ton login 42** | Le projet range ses données dans un dossier qui porte ce nom. |
-| Mot de passe du compte | Un mot de passe que tu retiendras | Il te sera souvent demandé. |
-| Partitionnement des disques | Assisté, utiliser un disque entier, tout dans une seule partition | Il s'agit du disque simulé, pas du tien. Confirme l'écriture des changements. |
-| Miroir de l'archive Debian | Un miroir de ton pays | Le site d'où les logiciels seront téléchargés. |
-| Mandataire HTTP | Laisse vide | Ne sert que dans certains réseaux d'entreprise. |
-| Sélection des logiciels | Environnement de bureau, **Xfce**, utilitaires usuels du système. Décoche GNOME. | Xfce est un bureau léger, livré avec un navigateur. |
-| Programme de démarrage GRUB | Oui, sur le disque proposé | Sans lui, la machine ne démarrerait pas. Cette question n'apparaît pas toujours : c'est alors fait tout seul. |
+| Langue, pays, clavier | Selon ta configuration | La disposition du clavier détermine l'emplacement des symboles. |
+| Nom de machine | `inception` | Le nom de la machine sur le réseau. |
+| Domaine | Laisser vide | Inutile pour ce projet. |
+| Mot de passe du superutilisateur (« root ») | **Laisser vide**, deux fois | Il s'agit du compte administrateur. Sans mot de passe, Debian attribue les droits d'administration à ton propre compte, ce que le guide suppose. |
+| Identifiant du compte | **Ton login 42** | Le sujet impose un dossier de données qui porte ce nom. |
+| Mot de passe du compte | Au choix | Il est demandé à la connexion et pour les commandes d'administration. |
+| Partitionnement des disques | Assisté, utiliser un disque entier, tout dans une seule partition | Il s'agit du disque simulé, et non de celui de ton ordinateur. Confirme l'écriture des changements. |
+| Miroir de l'archive Debian | Un miroir de ton pays | Le site depuis lequel les logiciels sont téléchargés. |
+| Mandataire HTTP | Laisser vide | Nécessaire uniquement sur certains réseaux d'entreprise. |
+| Sélection des logiciels | Environnement de bureau, **Xfce**, utilitaires usuels du système. GNOME décoché. | Xfce est un environnement léger, fourni avec un navigateur. |
+| Programme de démarrage GRUB | Oui, sur le disque proposé | Il est nécessaire au démarrage. Si l'écran n'apparaît pas, il est installé automatiquement. |
 
 L'installation prend quelques minutes, puis la machine redémarre.
 
 <Piege>
-Si la machine relance l'installation au lieu de démarrer Debian, elle lit encore le « DVD ». Éteins-la, retire l'image ISO dans les réglages de stockage, puis rallume-la.
+Si la machine relance l'installation au lieu de démarrer Debian, elle démarre encore sur le fichier ISO. Éteins-la, retire ce fichier dans les paramètres de stockage, puis redémarre-la.
 </Piege>
 
 <Piege>
-Tu as déjà installé Debian **avec** un mot de passe root ? Ton compte n'a alors pas les droits d'administration, et tu verras `wil n'est pas dans le fichier sudoers`. Le plus simple, si la machine est vide, est de recommencer l'installation. La page [sudo du wiki Debian](https://wiki.debian.org/sudo) explique l'autre solution.
+Si un mot de passe root a été défini pendant l'installation, ton compte n'a pas les droits d'administration. Le message `wil n'est pas dans le fichier sudoers` s'affiche alors. Si la machine est vide, recommence l'installation. Sinon, la page [sudo du wiki Debian](https://wiki.debian.org/sudo) décrit la procédure pour ajouter ces droits.
 </Piege>
 
 ## Ouvrir le terminal
 
-Connecte-toi avec ton login et ton mot de passe. Tu arrives sur un bureau classique, avec un menu et des fenêtres.
-
-Cherche dans le menu une application nommée **Terminal** et ouvre-la. Une fenêtre presque vide apparaît, avec une ligne de ce genre :
+Connecte-toi avec ton login et ton mot de passe, puis ouvre l'application **Terminal** depuis le menu. Une fenêtre s'affiche, avec une ligne de cette forme :
 
 ```text
 wil@inception:~$
 ```
 
-Le **terminal** sert à donner des ordres à l'ordinateur en les écrivant. Tape ce mot, puis appuie sur Entrée :
+Le **terminal** permet de contrôler l'ordinateur à l'aide de commandes écrites. Saisis la commande suivante, puis appuie sur Entrée :
 
 ```console
 $ whoami
 wil
 ```
 
-`whoami` signifie « qui suis-je ? ». La machine répond avec ton nom d'utilisateur. Tu viens de lancer ta première commande.
+`whoami` (*who am I*) affiche le nom de l'utilisateur connecté.
 
-Dans ce guide, le signe `$` au début d'une ligne représente l'invite du terminal, l'endroit où tu écris. **Ne le tape pas.** Les lignes sans `$` sont la réponse de la machine.
+Dans ce guide, le signe `$` au début d'une ligne représente l'invite du terminal. **Il ne fait pas partie de la commande** et ne doit pas être saisi. Les lignes sans `$` correspondent au résultat affiché.
 
-## S'éviter du travail
+## Préparer l'environnement de travail
 
 <Faire>
-**Ouvre ce guide dans la machine virtuelle.** Lance Firefox **dans la VM** et va sur l'adresse du site. Tu pourras alors copier une commande avec le bouton « Copier » et la coller dans le terminal, sans rien retaper.
+**Ouvre ce guide dans la machine virtuelle**, avec Firefox. Les commandes peuvent alors être copiées avec le bouton « Copier » et collées dans le terminal.
 
-Dans un terminal, on colle avec Ctrl + Maj + V, et on copie avec Ctrl + Maj + C.
+Dans un terminal, les raccourcis sont Ctrl + Maj + C pour copier et Ctrl + Maj + V pour coller.
 </Faire>
 
 <Pratique>
-**Prends un instantané.** Un instantané (« snapshot ») est une photo de la machine à un moment donné. Ton hyperviseur en propose un bouton ou un menu. Fais-en un maintenant : si tu casses quelque chose, tu reviendras à cet état en quelques secondes.
+**Crée un instantané.** Un instantané (*snapshot*) enregistre l'état complet de la machine à un moment donné. En cas de mauvaise manipulation, il permet de revenir à cet état. L'hyperviseur propose cette fonction dans son menu.
 </Pratique>
 
 ## À retenir
 
-- Une machine virtuelle est un ordinateur simulé dans une fenêtre. Tout le projet se passe à l'intérieur.
-- Ton compte porte ton login 42, et il a les droits d'administration.
-- Le terminal sert à écrire des commandes. Le `$` affiché dans les exemples ne se tape pas.
+- Une machine virtuelle est un ordinateur simulé par un hyperviseur. Tout le projet y est réalisé.
+- Le compte utilisateur porte ton login 42 et dispose des droits d'administration.
+- Le terminal permet de saisir des commandes. Le `$` des exemples n'en fait pas partie.
 
 ## Pour aller plus loin
 

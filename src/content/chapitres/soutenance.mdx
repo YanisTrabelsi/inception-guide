@@ -3,37 +3,37 @@ ordre: 20
 titre: Préparer la soutenance
 court: Soutenance
 partie: Terminer le projet
-resume: Vérifier chaque exigence du sujet, répéter l'évaluation dans de vraies conditions, et s'entraîner à répondre sans notes.
+resume: Liste des exigences, test sur une copie neuve, modifications à savoir réaliser et questions probables.
 ---
 import Checklist from '../../components/Checklist.astro';
 import Question from '../../components/Question.astro';
 
-Pendant la soutenance, quelqu'un regarde ton projet fonctionner, lit tes fichiers et te pose des questions. Ce chapitre t'aide à arriver sans surprise.
+La soutenance comprend une démonstration du projet, une lecture des fichiers et des questions. Ce chapitre permet de vérifier chacun de ces points.
 
-## La liste des exigences
+## Liste des exigences
 
-Elle reprend les contraintes du sujet v1.5, avec leur page. Tes coches sont enregistrées dans ce navigateur. Les commandes se lancent depuis la racine du projet.
+Cette liste reprend les contraintes du sujet v1.5, avec la page correspondante. Les cases cochées sont enregistrées dans le navigateur. Les commandes s'exécutent depuis la racine du projet.
 
 <Checklist />
 
-## L'essai général
+## Tester une copie neuve
 
-Le jour de l'évaluation, ton dépôt est récupéré sur une machine propre. Fais la même chose avant de rendre.
+Lors de l'évaluation, le projet est cloné depuis le dépôt Git. Ce test reproduit la même situation.
 
 <Faire>
-1. Arrête ton projet et efface ses données avec `make fclean`. Les deux copies utilisent les mêmes noms et le même port : elles ne peuvent pas tourner ensemble.
-2. Récupère une copie neuve de ton dépôt, en remplaçant `<ton-depot>` par son adresse :
+1. Arrête le projet et supprime ses données avec `make fclean`. Les deux copies utilisent les mêmes noms et le même port : elles ne peuvent pas fonctionner en même temps.
+2. Clone le dépôt dans un nouveau dossier, en remplaçant `<ton-depot>` par son adresse :
 
    ```sh
    git clone <ton-depot> ~/essai-final
    cd ~/essai-final
    ```
 
-3. Recrée `srcs/.env` et `secrets/` en suivant ton propre `DEV_DOC.md`.
-4. Lance `make`, puis ouvre le site.
+3. Recrée `srcs/.env` et `secrets/` à partir de `DEV_DOC.md`.
+4. Exécute `make`, puis ouvre le site.
 </Faire>
 
-Montre ensuite chaque partie du projet avec une ou deux commandes. Ce sont aussi celles qu'on te demandera.
+Les commandes suivantes permettent de présenter chaque partie du projet.
 
 ### Les conteneurs
 
@@ -45,7 +45,7 @@ wordpress   wordpress:inception   Up 2 minutes             9000/tcp
 mariadb     mariadb:inception     Up 2 minutes (healthy)   3306/tcp
 ```
 
-Trois conteneurs, trois images au nom de leur service, aucun `latest`, un seul port publié. En une commande, tu montres quatre exigences.
+Cette commande vérifie quatre exigences : trois conteneurs, des images qui portent le nom de leur service, aucun tag `latest` et un seul port publié.
 
 ### Les volumes
 
@@ -55,7 +55,7 @@ docker volume inspect -f '{{.Name}} -> {{.Options.device}}' inception_mariadb_da
 sudo ls /home/wil/data/mariadb /home/wil/data/wordpress
 ```
 
-Puis la preuve par l'usage : publie un commentaire, redémarre la machine virtuelle, et montre que le commentaire est toujours là.
+Pour démontrer la persistance, publie un commentaire, redémarre la machine virtuelle, puis vérifie que le commentaire est toujours présent.
 
 ### Le réseau
 
@@ -66,7 +66,7 @@ docker exec nginx getent hosts wordpress
 
 ### TLS
 
-La deuxième commande doit échouer : rien n'écoute sur le port 80.
+La deuxième commande doit échouer, car aucun programme n'écoute sur le port 80.
 
 ```sh
 curl -kI https://wil.42.fr
@@ -82,127 +82,127 @@ docker exec -u www-data wordpress wp user list --fields=ID,user_login,roles
 docker exec mariadb sh -c 'mariadb -u"$MYSQL_USER" -p"$(cat /run/secrets/db_password)" "$MYSQL_DATABASE" -e "SELECT ID, user_login FROM wp_users"'
 ```
 
-La première demande à WordPress, la seconde va lire la réponse directement dans la base. Connecte-toi aussi sur le site avec les deux comptes, et modifie une page pour montrer que l'administration fonctionne.
+La première commande interroge WordPress, la seconde lit directement la base. Connecte-toi aussi au site avec les deux comptes, et modifie une page pour démontrer que l'administration fonctionne.
 
-## La modification demandée en direct
+## La modification demandée pendant l'évaluation
 
 <Exigence page="13">
 Pendant l'évaluation, une petite modification du projet peut être demandée : un changement de comportement mineur, quelques lignes à écrire ou une fonctionnalité simple à ajouter. Elle doit être faisable en quelques minutes et sert à vérifier que tu comprends ton travail.
 </Exigence>
 
-Le sujet ne dit pas laquelle. Voici de bons entraînements, à faire sans aide :
+Le sujet ne précise pas la modification. Ces exercices couvrent les cas les plus probables :
 
 - n'accepter que TLS 1.3 ;
 - ajouter un en-tête HTTP dans NGINX, avec la directive `add_header`, et le montrer avec `curl -kI` ;
 - changer le port interne de PHP-FPM, dans les **deux** fichiers concernés ;
 - augmenter la taille maximale des envois, côté NGINX **et** côté PHP ;
-- ajouter une variable dans `.env` et la faire arriver jusqu'à un script ;
+- ajouter une variable dans `.env` et la transmettre à un script ;
 - créer un troisième utilisateur WordPress ;
-- changer la règle de redémarrage et montrer l'effet.
+- changer la règle de redémarrage et en montrer l'effet.
 
-Après chaque changement, pose-toi la question : faut-il refaire l'image, ou seulement recréer le conteneur ?
+Selon le fichier modifié, il faut reconstruire l'image ou seulement recréer le conteneur :
 
-| Tu as modifié | Il faut |
+| Élément modifié | Action nécessaire |
 | --- | --- |
-| Un Dockerfile, `conf/` ou `tools/` | Refaire l'image et recréer le conteneur : `make` |
-| `docker-compose.yml` ou `.env` | Recréer le conteneur : `make` suffit aussi |
-| Un fichier du site, dans le volume | Rien |
+| Un Dockerfile, `conf/` ou `tools/` | Reconstruire l'image et recréer le conteneur, avec `make` |
+| `docker-compose.yml` ou `.env` | Recréer le conteneur, également avec `make` |
+| Un fichier du site, dans le volume | Aucune |
 
 ## Questions probables
 
-Ces questions sont les nôtres, pas une grille officielle. Réponds à voix haute **avant** d'ouvrir la réponse. Si tu bloques, relis le chapitre concerné plutôt que d'apprendre la réponse par cœur.
+Ces questions ne proviennent pas d'une grille officielle. Formule ta réponse **avant** d'afficher celle du guide. En cas de difficulté, relis le chapitre concerné.
 
 ### Docker
 
 <Question q="Quelle est la différence entre un conteneur et une machine virtuelle ?">
-Une machine virtuelle est un ordinateur complet, simulé par un hyperviseur, avec son propre noyau. Un conteneur est un processus de l'hôte, isolé, avec ses propres fichiers. Il partage le noyau de l'hôte : il démarre plus vite et pèse moins lourd, mais il est moins isolé. Pour aller plus loin : ce sont les namespaces du noyau qui limitent ce qu'il voit, et les cgroups ce qu'il consomme.
+Une machine virtuelle est un ordinateur complet, simulé par un hyperviseur, avec son propre noyau. Un conteneur est un processus de l'hôte, isolé, avec ses propres fichiers. Il partage le noyau de l'hôte : il démarre plus vite et occupe moins d'espace, mais son isolation est plus faible. Les namespaces du noyau limitent ce qu'il voit, et les cgroups ce qu'il consomme.
 </Question>
 
 <Question q="Quelle est la différence entre une image et un conteneur ?">
-L'image est un modèle en lecture seule, fait de couches. Le conteneur est une exécution de cette image, avec une couche d'écriture qui disparaît avec lui. On peut lancer plusieurs conteneurs depuis la même image.
+L'image est un modèle en lecture seule, fait de couches. Le conteneur est une instance de cette image, avec une couche d'écriture supprimée en même temps que lui. Plusieurs conteneurs peuvent être créés à partir de la même image.
 </Question>
 
 <Question q="Pourquoi `tail -f` est-il interdit ?">
-Parce qu'il devient le PID 1 à la place du vrai programme. Docker surveille alors `tail` : si NGINX plante, le conteneur reste en marche et ne redémarre pas. L'ordre d'arrêt n'atteint pas NGINX non plus. La bonne solution est de lancer le programme au premier plan.
+`tail` devient le PID 1 à la place du programme. Docker surveille alors `tail` : si NGINX s'arrête, le conteneur reste actif et ne redémarre pas. Le signal d'arrêt n'est pas non plus transmis à NGINX. Le programme doit être lancé au premier plan.
 </Question>
 
-<Question q="Que se passe-t-il quand tu tapes `docker stop` ?">
-Docker envoie SIGTERM au PID 1, ou le signal défini par `STOPSIGNAL`. Il attend 10 secondes, puis envoie SIGKILL si le processus est toujours là. C'est pour cela que le programme doit être le PID 1 : un shell ne lui transmettrait pas le signal.
+<Question q="Que se passe-t-il lors d'un `docker stop` ?">
+Docker envoie SIGTERM au PID 1, ou le signal défini par `STOPSIGNAL`. Il attend 10 secondes, puis envoie SIGKILL si le processus est toujours actif. Le programme doit donc être le PID 1 : un shell ne lui transmettrait pas le signal.
 </Question>
 
 <Question q="À quoi sert `exec &quot;$@&quot;` à la fin de ton script ?">
-`"$@"` est la commande reçue de `CMD`. `exec` remplace le script par cette commande au lieu de la lancer à côté. Le programme hérite du PID 1 et reçoit directement les signaux.
+`"$@"` est la commande reçue de `CMD`. `exec` remplace le processus du script par cette commande. Le programme conserve le PID 1 et reçoit directement les signaux.
 </Question>
 
 <Question q="Quelle différence entre `CMD` et `ENTRYPOINT` ?">
-`ENTRYPOINT` est le programme toujours exécuté. `CMD` fournit ses arguments par défaut, qu'on remplace facilement en ajoutant une commande après `docker run image`. Sans `ENTRYPOINT`, `CMD` est la commande elle-même.
+`ENTRYPOINT` est le programme toujours exécuté. `CMD` fournit ses arguments par défaut, qui peuvent être remplacés en ajoutant une commande après `docker run image`. Sans `ENTRYPOINT`, `CMD` est la commande elle-même.
 </Question>
 
 <Question q="Pourquoi le tag `latest` est-il interdit ?">
-Il ne désigne pas une version, seulement « ce qui a été publié sans autre précision ». Fabriquer l'image deux fois, à un mois d'écart, peut donner deux résultats différents. Avec un tag précis, on sait ce qu'on utilise.
+`latest` ne désigne pas une version fixe. Deux constructions réalisées à un mois d'écart peuvent donner des résultats différents. Un tag précis identifie la version utilisée.
 </Question>
 
 ### NGINX et TLS
 
 <Question q="Pourquoi NGINX ne communique-t-il pas en HTTP avec WordPress ?">
-WordPress n'est pas un serveur, c'est du code PHP. Le programme qui l'exécute, PHP-FPM, parle FastCGI. NGINX traduit donc la requête HTTP en FastCGI et transmet le chemin du script dans `SCRIPT_FILENAME`.
+WordPress n'est pas un serveur : il est composé de fichiers PHP. Le programme qui les exécute, PHP-FPM, utilise FastCGI. NGINX convertit donc la requête HTTP en FastCGI et transmet le chemin du script dans `SCRIPT_FILENAME`.
 </Question>
 
 <Question q="Pourquoi NGINX a-t-il besoin du volume de WordPress ?">
-Pour servir lui-même les images, le CSS et le JavaScript, et pour vérifier avec `try_files` qu'un fichier existe. Seuls les fichiers PHP passent par PHP-FPM.
+NGINX y lit les photos, le CSS et le JavaScript, et vérifie avec `try_files` qu'un fichier existe. Seules les requêtes PHP sont transmises à PHP-FPM.
 </Question>
 
 <Question q="Pourquoi ton navigateur affiche-t-il un avertissement ?">
-Le certificat est auto-signé : aucune autorité connue du navigateur ne garantit que ce serveur est bien `login.42.fr`. Les échanges sont chiffrés normalement ; c'est l'identité qui n'est pas prouvée.
+Le certificat est auto-signé : aucune autorité reconnue par le navigateur ne garantit que ce serveur est bien `login.42.fr`. Les échanges sont chiffrés, mais l'identité du serveur n'est pas prouvée.
 </Question>
 
 <Question q="Que se passe-t-il pendant la négociation TLS ?">
-Le client annonce les versions et chiffrements qu'il accepte. Le serveur choisit, envoie son certificat et signe l'échange avec sa clé privée. Les deux côtés calculent la même clé temporaire sans jamais la transmettre, puis chiffrent tout avec elle.
+Le client annonce les versions et chiffrements qu'il accepte. Le serveur choisit, envoie son certificat et signe l'échange avec sa clé privée. Le client et le serveur calculent la même clé temporaire sans la transmettre, puis l'utilisent pour chiffrer les échanges.
 </Question>
 
 ### Données et réseau
 
 <Question q="Comment les données survivent-elles à la suppression d'un conteneur ?">
-Elles ne sont pas dans le conteneur. MariaDB écrit dans `/var/lib/mysql`, sur lequel est branché un volume nommé. Ses fichiers sont dans `/home/login/data`. Un nouveau conteneur branche le même volume et retrouve tout.
+Les données ne sont pas stockées dans le conteneur. MariaDB écrit dans `/var/lib/mysql`, sur lequel est monté un volume nommé, dont les fichiers se trouvent dans `/home/login/data`. Un nouveau conteneur utilise le même volume et retrouve les données.
 </Question>
 
 <Question q="Ton volume utilise `o: bind`. N'est-ce pas un bind mount ?">
-Pour Docker, c'est un volume nommé : il a un nom, il apparaît dans `docker volume ls` et `docker inspect` indique `"Type":"volume"`. Le mot `bind` désigne la technique utilisée pour placer ses données dans `/home/login/data`. Le sujet demande précisément ce résultat, avec des volumes qui « restent des volumes nommés ».
+Pour Docker, c'est un volume nommé : il a un nom, il apparaît dans `docker volume ls` et `docker inspect` indique `"Type":"volume"`. L'option `bind` désigne la technique utilisée pour stocker ses données dans `/home/login/data`. Le sujet demande ce résultat, avec des volumes qui « restent des volumes nommés ».
 </Question>
 
 <Question q="Comment WordPress trouve-t-il MariaDB ?">
-Par le nom du service, `mariadb`. Le conteneur interroge le petit DNS que Docker fait tourner dans chaque réseau. Il répond avec l'adresse IP actuelle de MariaDB.
+Par le nom du service, `mariadb`. Le conteneur interroge le serveur DNS interne du réseau Docker, qui renvoie l'adresse IP actuelle de MariaDB.
 </Question>
 
 <Question q="Pourquoi MariaDB n'a-t-il pas de section `ports` ?">
-Parce que personne ne doit l'atteindre depuis l'extérieur. Les conteneurs d'un même réseau communiquent sans publier de port. En publier un ouvrirait une seconde entrée, ce que le sujet interdit.
+MariaDB ne doit pas être accessible de l'extérieur. Les conteneurs d'un même réseau communiquent sans publication de port. En publier un créerait un second point d'entrée, ce que le sujet interdit.
 </Question>
 
 <Question q="Pourquoi `network: host` est-il interdit ?">
-Le conteneur utiliserait directement le réseau de l'hôte. Tous ses ports seraient ouverts, les services ne se trouveraient plus par leur nom, et NGINX ne serait plus le seul point d'entrée.
+Le conteneur utiliserait directement le réseau de l'hôte. Tous ses ports seraient accessibles, les services ne pourraient plus se joindre par leur nom, et NGINX ne serait plus le seul point d'entrée.
 </Question>
 
 ### Sécurité et démarrage
 
 <Question q="Pourquoi un secret plutôt qu'une variable d'environnement ?">
-Une variable est visible avec `docker inspect`, transmise à tous les programmes lancés, et finit facilement dans un log. Un secret est un fichier, visible seulement dans les conteneurs qui en ont besoin.
+Une variable est visible avec `docker inspect`, transmise à tous les programmes lancés, et peut apparaître dans les logs. Un secret est un fichier, visible seulement dans les conteneurs qui en ont besoin.
 </Question>
 
 <Question q="Que se passe-t-il si MariaDB est plus lent que WordPress ?">
-Au lancement avec Compose, `depends_on` et le test de santé font attendre WordPress. Si la base est absente à un autre moment, le script s'arrête en erreur et la règle de redémarrage relance le conteneur jusqu'à ce que la base réponde.
+Au lancement avec Compose, `depends_on` et le test de santé retardent le démarrage de WordPress. Si la base est indisponible à un autre moment, le script s'arrête en erreur et la règle de redémarrage relance le conteneur jusqu'à ce que la base réponde.
 </Question>
 
 <Question q="Ton script d'initialisation est relancé à chaque démarrage. Pourquoi n'efface-t-il rien ?">
-Chaque étape vérifie si elle a déjà été faite : un fichier témoin pour MariaDB, la présence des fichiers et `wp core is-installed` pour WordPress. Le script est idempotent.
+Chaque étape vérifie si elle a déjà été réalisée : un fichier témoin pour MariaDB, la présence des fichiers et `wp core is-installed` pour WordPress. Le script est idempotent.
 </Question>
 
 <Question q="Pourquoi un conteneur par service, plutôt qu'un seul pour tout ?">
-Docker surveille un seul processus principal par conteneur. Séparer permet de redémarrer, mettre à jour et isoler chaque service indépendamment, et de ne donner à chacun que ses propres fichiers et secrets.
+Docker surveille un seul processus principal par conteneur. Cette séparation permet de redémarrer, de mettre à jour et d'isoler chaque service indépendamment, et de limiter chacun à ses propres fichiers et secrets.
 </Question>
 
-## Le jour J
+## Dernières vérifications
 
-- Relis chaque fichier de ton dépôt. Si une ligne t'échappe, comprends-la ou supprime-la.
-- Aie `srcs/.env` et `secrets/` prêts à être recréés, sans passer par Git.
-- Vérifie `docker logs` : aucune erreur récurrente, aucun mot de passe.
-- « Je ne sais pas, mais voici comment je le vérifierais » est une bonne réponse. Une réponse inventée ne l'est pas.
+- Relis chaque fichier du dépôt. Tu dois pouvoir justifier chaque ligne.
+- Prépare le contenu de `srcs/.env` et de `secrets/`, qui doivent être recréés sans passer par Git.
+- Vérifie que `docker logs` ne contient ni erreur récurrente, ni mot de passe.
+- Si tu ignores une réponse, indique comment tu vérifierais l'information.

@@ -3,20 +3,20 @@ ordre: 8
 titre: Décrire plusieurs conteneurs avec Docker Compose
 court: Docker Compose
 partie: Découvrir Docker
-resume: Remplacer de longues commandes par un fichier qui décrit le résultat voulu, puis régler l'ordre de démarrage et le redémarrage automatique.
+resume: Écrire un fichier docker-compose.yml, gérer l'ordre de démarrage et le redémarrage automatique.
 ---
 
-## Pourquoi un outil de plus
+## Rôle de Docker Compose
 
-Souviens-toi de ce qu'il fallait taper pour lancer un seul conteneur :
+Au chapitre précédent, le lancement d'un seul conteneur nécessitait cette commande :
 
 ```text
 docker run -d --name site -p 8080:80 mon-site:1
 ```
 
-Le projet en compte trois, avec chacun ses réglages, dans un ordre précis. Les lancer à la main serait long, et une faute de frappe suffirait à tout casser.
+Le projet compte trois conteneurs, avec chacun sa configuration et un ordre de démarrage à respecter. Les lancer séparément serait long et source d'erreurs.
 
-**Docker Compose** remplace ces commandes par un fichier. Tu y **décris** ce que tu veux obtenir. Compose compare avec ce qui tourne déjà et fait seulement ce qui manque.
+**Docker Compose** remplace ces commandes par un fichier qui **décrit** le résultat attendu. Compose le compare à l'état actuel des conteneurs et n'effectue que les opérations nécessaires.
 
 <Exigence page="6">
 `docker compose` est obligatoire dans le projet.
@@ -24,23 +24,23 @@ Le projet en compte trois, avec chacun ses réglages, dans un ordre précis. Les
 
 ## Lire et écrire du YAML
 
-Le fichier s'appelle `docker-compose.yml`. Il est écrit en **YAML**, un format fait pour ranger des réglages. Trois règles suffisent :
+Le fichier s'appelle `docker-compose.yml`. Il est écrit en **YAML**, un format de fichier de configuration. Trois notations suffisent pour le projet :
 
 ```yaml
-nom: valeur            # un réglage : un nom, deux-points, une espace, une valeur
-groupe:                # un groupe de réglages, décalés vers la droite
+nom: valeur            # un paramètre : un nom, deux-points, une espace, une valeur
+groupe:                # un groupe de paramètres, décalés vers la droite
   premier: 1
   second: 2
 liste:                 # une liste : un tiret par élément
-  - pomme
-  - poire
+  - nginx
+  - mariadb
 ```
 
 <Piege>
-En YAML, ce sont les **espaces en début de ligne** qui disent ce qui est rangé dans quoi. Décale toujours de deux espaces, et n'utilise jamais la touche Tab. La plupart des erreurs viennent de là.
+En YAML, les **espaces en début de ligne** (l'indentation) définissent la structure du fichier. Utilise deux espaces par niveau, et jamais de tabulation. La plupart des erreurs de syntaxe viennent d'une mauvaise indentation.
 </Piege>
 
-## Ton premier fichier Compose
+## Écrire un fichier Compose
 
 <Faire>
 Dans le dossier `~/essai/site` du chapitre précédent, crée `docker-compose.yml` avec `nano` :
@@ -68,27 +68,27 @@ $ curl http://localhost:8080
 ```
 </Faire>
 
-Chaque ligne remplace un morceau de commande que tu connais :
+Chaque ligne correspond à un élément des commandes `docker build` et `docker run` :
 
 | Dans le fichier | Équivalent |
 | --- | --- |
-| `services:` puis `site:` | Un **service** : la description d'un conteneur, à laquelle on donne un nom |
-| `build: .` | `docker build`, avec la recette de ce dossier |
+| `services:` puis `site:` | Un **service** : la description d'un conteneur, identifiée par un nom |
+| `build: .` | `docker build`, avec le Dockerfile du dossier courant |
 | `image: mon-site:1` | L'option `-t` |
 | `container_name: site` | L'option `--name` |
 | `ports:` | L'option `-p` |
 
-Relance maintenant `docker compose up -d`. Il ne se passe rien : le résultat voulu est déjà là. C'est toute la différence entre décrire et ordonner.
+Si `docker compose up -d` est exécuté une seconde fois, rien ne change : le résultat décrit est déjà obtenu.
 
-Pour tout arrêter et supprimer :
+Pour arrêter et supprimer les conteneurs :
 
 ```sh
 docker compose down
 ```
 
-## Des réglages dans un fichier .env
+## Configurer avec un fichier .env
 
-Certaines valeurs changent d'une machine à l'autre, comme ton login. Plutôt que de les écrire dans `docker-compose.yml`, on les met dans un fichier nommé `.env`, juste à côté :
+Certaines valeurs dépendent de la machine ou de l'utilisateur, comme le login. Elles sont placées dans un fichier `.env`, dans le même dossier que `docker-compose.yml` :
 
 ```ini
 PORT=8080
@@ -102,18 +102,18 @@ Dans `docker-compose.yml`, `${PORT}` sera remplacé par cette valeur :
 ```
 
 <Faire>
-Fais ces deux modifications, puis demande à Compose de montrer le fichier après remplacement :
+Effectue ces deux modifications, puis affiche le fichier après remplacement des variables :
 
 ```sh
 echo "PORT=8080" > .env
 docker compose config
 ```
 
-Tu dois retrouver `8080` dans la réponse, à la ligne `published`.
+La ligne `published` doit contenir `8080`.
 </Faire>
 
 <Piege>
-Le fichier `.env` sert seulement à remplir les `${…}`. Il ne transmet rien aux conteneurs. Pour qu'un programme reçoive une valeur, il faut l'écrire dans la partie `environment` de son service. C'est une confusion très fréquente :
+Le fichier `.env` sert uniquement à remplacer les `${…}` dans `docker-compose.yml`. Ses valeurs ne sont pas transmises aux conteneurs. Pour transmettre une valeur à un programme, déclare-la dans la section `environment` de son service :
 
 ```yaml
 services:
@@ -122,34 +122,34 @@ services:
       DOMAIN_NAME: ${DOMAIN_NAME}
 ```
 
-À gauche, le nom que verra le programme dans le conteneur. À droite, la valeur prise dans `.env`.
+À gauche, le nom de la variable dans le conteneur. À droite, la valeur lue dans `.env`.
 </Piege>
 
-## Redémarrer tout seul après une panne
+## Redémarrage automatique
 
 <Exigence page="6">
 Tes conteneurs doivent redémarrer en cas de panne.
 </Exigence>
 
-Il suffit d'une ligne par service. On l'appelle la **règle de redémarrage**, *restart policy* en anglais :
+Une ligne par service suffit. Elle définit la **règle de redémarrage** (*restart policy*) :
 
 ```yaml
     restart: unless-stopped
 ```
 
-| Valeur | Après une panne | Après une fin normale (code 0) | Après un redémarrage de la machine |
+| Valeur | Après une erreur | Après un arrêt sans erreur (code 0) | Après un redémarrage de la machine |
 | --- | --- | --- | --- |
 | `no` (par défaut) | Non | Non | Non |
-| `on-failure` | Oui | Non | Seulement s'il s'était arrêté en erreur |
-| `always` | Oui | Oui | Oui, même si tu l'avais arrêté toi-même |
-| `unless-stopped` | Oui | Oui | Oui, sauf si tu l'avais arrêté toi-même |
+| `on-failure` | Oui | Non | Uniquement s'il s'était arrêté en erreur |
+| `always` | Oui | Oui | Oui, même après un arrêt manuel |
+| `unless-stopped` | Oui | Oui | Oui, sauf après un arrêt manuel |
 
 <Choix>
-Le sujet n'impose aucune valeur. `on-failure`, `always` et `unless-stopped` conviennent toutes. Le guide prend `unless-stopped`, qui respecte un arrêt volontaire.
+Le sujet n'impose aucune valeur. `on-failure`, `always` et `unless-stopped` conviennent. Le guide utilise `unless-stopped`, qui respecte un arrêt manuel.
 </Choix>
 
 <Faire>
-Ajoute `restart: unless-stopped` au service `site`, relance avec `docker compose up -d`, puis provoque une panne en tuant le programme principal depuis la machine virtuelle :
+Ajoute `restart: unless-stopped` au service `site`, relance avec `docker compose up -d`, puis simule une panne en arrêtant le programme principal depuis la machine virtuelle :
 
 ```console
 $ sudo kill -9 $(docker inspect -f '{{.State.Pid}}' site)
@@ -157,70 +157,70 @@ $ docker inspect -f '{{.State.Status}}, redémarrages : {{.RestartCount}}' site
 running, redémarrages : 1
 ```
 
-`docker inspect` donne toutes les informations sur un conteneur, et `-f` en choisit une. Ici, la première commande récupère le PID du programme vu de l'hôte, et `kill -9` lui envoie SIGKILL. Docker l'a relancé aussitôt.
+`docker inspect` affiche les informations d'un conteneur, et `-f` en sélectionne une partie. La première commande récupère le PID du programme sur l'hôte, et `kill -9` lui envoie SIGKILL. Docker a ensuite relancé le conteneur.
 </Faire>
 
 <Piege>
-Pour ce test, n'utilise pas `docker kill site`. Docker le considère comme un arrêt volontaire : le conteneur ne redémarre pas.
+Pour ce test, n'utilise pas `docker kill site`. Docker considère cette commande comme un arrêt manuel : le conteneur ne redémarre pas.
 </Piege>
 
-## Attendre qu'un autre service soit prêt
+## Ordre de démarrage
 
-WordPress a besoin de MariaDB. Il faut donc démarrer la base en premier. C'est le rôle de `depends_on`.
+WordPress a besoin de MariaDB, qui doit donc démarrer en premier. `depends_on` définit cet ordre.
 
-Mais démarrer ne veut pas dire être prêt. Un serveur de base de données met quelques secondes avant d'accepter des demandes. Il faut donc aussi un moyen de savoir quand il l'est. C'est le **test de santé**, *healthcheck* en anglais : une commande que Docker lance régulièrement dans le conteneur. Si son code de sortie est 0, le conteneur est « en bonne santé ».
+Un conteneur démarré n'est pas immédiatement opérationnel : MariaDB met quelques secondes avant d'accepter des connexions. Un **test de santé** (*healthcheck*) permet de savoir quand elle est prête. C'est une commande que Docker exécute régulièrement dans le conteneur. Si son code de sortie est 0, le conteneur est déclaré `healthy`.
 
 ```yaml
 services:
   mariadb:
     healthcheck:
-      test: mariadb-admin ping --silent    # la question posée
-      interval: 5s                         # toutes les 5 secondes
-      timeout: 3s                          # sans réponse en 3 secondes, c'est un échec
-      retries: 10                          # 10 échecs de suite : en mauvaise santé
-      start_period: 30s                    # au début, les échecs ne comptent pas
+      test: mariadb-admin ping --silent    # commande exécutée
+      interval: 5s                         # une exécution toutes les 5 secondes
+      timeout: 3s                          # échec sans réponse après 3 secondes
+      retries: 10                          # unhealthy après 10 échecs consécutifs
+      start_period: 30s                    # échecs ignorés pendant le démarrage
 
   wordpress:
     depends_on:
       mariadb:
-        condition: service_healthy         # attendre la bonne santé, pas juste le démarrage
+        condition: service_healthy         # attend la réussite du test de santé
 ```
 
-Tu n'as rien à taper ici : ces lignes seront dans le fichier du projet.
+Cet extrait sera intégré au fichier du projet au chapitre 12.
 
 <Piege>
-Cette attente ne s'applique que lorsque tu lances Compose. Si la machine redémarre, Docker relance les conteneurs sans attendre personne. Le script de WordPress doit donc supporter une base absente : il s'arrête en erreur, et la règle de redémarrage réessaie.
+Cette attente ne s'applique qu'au lancement par Compose. Après un redémarrage de la machine, Docker relance les conteneurs sans respecter cet ordre. Le script de WordPress doit donc gérer l'absence de la base : il s'arrête en erreur, et la règle de redémarrage relance le conteneur.
 </Piege>
 
-## Fabriquer avant de lancer
+## Nommer et construire les images
 
 <Exigence page="6">
 Chaque image porte le même nom que son service.
 </Exigence>
 
-Un piège se cache dans cette règle. Si l'image n'existe pas encore sur ta machine, `docker compose up` essaie d'abord de la **télécharger**. Avec un nom comme `nginx:1.27`, il trouverait l'image officielle sur Docker Hub, ce que le sujet interdit.
+Si l'image n'existe pas sur la machine, `docker compose up` tente d'abord de la **télécharger**. Avec un nom comme `nginx:1.27`, Compose récupère l'image officielle sur Docker Hub, ce que le sujet interdit.
 
 <Pratique>
-Choisis un tag qui n'existe pas en ligne, comme `nginx:inception`, et fabrique toujours les images avant de lancer, avec `docker compose build` ou `up --build`.
+Utilise un tag qui n'existe pas sur Docker Hub, comme `nginx:inception`, et construis les images avant le lancement, avec `docker compose build` ou `up --build`.
 </Pratique>
 
 ## Les commandes à connaître
 
-Elles se lancent dans le dossier qui contient `docker-compose.yml`. Depuis un autre dossier, indique le fichier avec `-f chemin/docker-compose.yml`.
+Ces commandes s'exécutent dans le dossier qui contient `docker-compose.yml`. Depuis un autre dossier, l'option `-f chemin/docker-compose.yml` indique le fichier à utiliser.
 
 | Commande | Effet |
 | --- | --- |
-| `docker compose build` | Fabrique les images |
-| `docker compose up -d` | Crée et lance ce qui manque, en arrière-plan |
-| `docker compose ps` | Montre l'état des conteneurs du projet |
-| `docker compose logs -f` | Suit les logs en direct (Ctrl + C pour sortir) |
-| `docker compose restart` | Redémarre, sans relire le fichier |
-| `docker compose down` | Supprime les conteneurs |
+| `docker compose build` | Construit les images |
+| `docker compose up -d` | Crée et lance les conteneurs nécessaires, en arrière-plan |
+| `docker compose ps` | Affiche l'état des conteneurs du projet |
+| `docker compose logs -f` | Affiche les logs en continu (Ctrl + C pour quitter) |
+| `docker compose restart` | Redémarre les conteneurs, sans relire le fichier |
+| `docker compose down` | Arrête et supprime les conteneurs |
 
-Après avoir modifié `docker-compose.yml` ou `.env`, utilise `up -d`, pas `restart` : seul `up` tient compte des changements.
+Après une modification de `docker-compose.yml` ou de `.env`, utilise `up -d` : `restart` ne prend pas en compte les changements.
 
 <Piege>
-D'anciens tutoriels commencent par une ligne `version: "3.8"`. Elle ne sert plus à rien, et Compose affiche un avertissement. Supprime-la.
+La ligne `version: "3.8"`, présente dans d'anciens exemples, est obsolète : Compose l'ignore et affiche un avertissement. Elle peut être supprimée.
 </Piege>
 
 ## Nettoyer
@@ -233,10 +233,10 @@ docker compose down
 
 ## À retenir
 
-- Compose décrit un résultat. `up` fait ce qui manque, `down` supprime.
+- `docker-compose.yml` décrit les services attendus. `up` les crée, `down` les supprime.
 - Un service est la description d'un conteneur.
-- `.env` remplit les `${…}` ; `environment` transmet aux conteneurs.
-- `restart` relance après une panne, `healthcheck` et `depends_on` règlent l'attente.
+- `.env` fournit les valeurs des `${…}`. `environment` transmet des variables aux conteneurs.
+- `restart` définit le redémarrage après une erreur. `healthcheck` et `depends_on` définissent l'ordre de démarrage.
 
 ## Pour aller plus loin
 

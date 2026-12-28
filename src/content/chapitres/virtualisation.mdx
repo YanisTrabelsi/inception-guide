@@ -3,37 +3,35 @@ ordre: 5
 titre: Comprendre les conteneurs et installer Docker
 court: Conteneurs
 partie: Découvrir Docker
-resume: Ce qu'est un conteneur, en quoi il diffère d'une machine virtuelle, et l'installation de Docker dans ta VM.
+resume: Définition d'un conteneur, différences avec une machine virtuelle et installation de Docker.
 ---
 import VmConteneur from '../../components/schemas/VmConteneur.astro';
 
-## Le problème que Docker résout
+## Pourquoi utiliser des conteneurs
 
-Imagine que tu installes MariaDB, WordPress et NGINX directement dans ta machine virtuelle. Ça marcherait. Mais :
+MariaDB, WordPress et NGINX pourraient être installés directement dans la machine virtuelle. Cette solution présente trois inconvénients :
 
-- les trois mélangeraient leurs fichiers dans les mêmes dossiers ;
-- mettre à jour l'un pourrait casser l'autre ;
-- pour refaire la même installation ailleurs, il faudrait te souvenir de tout ce que tu as tapé.
+- les fichiers des trois programmes sont mélangés dans les mêmes dossiers ;
+- la mise à jour de l'un peut empêcher un autre de fonctionner ;
+- reproduire l'installation sur une autre machine impose de refaire chaque étape à la main.
 
-Un conteneur règle ces trois problèmes. C'est un programme qui tourne **avec ses propres fichiers**, à l'écart des autres. On peut le supprimer et le recréer à l'identique, ici ou sur une autre machine.
+Un conteneur exécute un programme **avec ses propres fichiers**, isolé des autres. Il peut être supprimé et recréé à l'identique, sur la même machine ou sur une autre.
 
 ## Conteneur et machine virtuelle
 
-Les deux isolent des programmes, mais pas de la même façon. La différence tient à un seul mot : le noyau.
+Les deux isolent des programmes, mais de manière différente. La différence principale concerne le noyau.
 
-Le **noyau** est le cœur du système d'exploitation. C'est lui qui parle au matériel, partage la mémoire et lance les processus. Tous les programmes passent par lui.
+Le **noyau** est la partie centrale du système d'exploitation. Il contrôle le matériel, répartit la mémoire et lance les processus. Tous les programmes passent par lui.
 
-- Une **machine virtuelle** a son propre noyau. C'est un ordinateur complet, simulé. Il faut attendre qu'il démarre.
-- Un **conteneur** n'a pas de noyau. C'est un processus ordinaire de ta machine, auquel le noyau **cache le reste** : il ne voit ni les autres processus, ni les fichiers de la machine.
+- Une **machine virtuelle** possède son propre noyau. Elle simule un ordinateur complet, qui doit démarrer avant d'être utilisable.
+- Un **conteneur** n'a pas de noyau. C'est un processus de la machine, que le noyau **isole** : il ne voit ni les autres processus, ni les fichiers de la machine.
 
 <VmConteneur />
-
-C'est comme la différence entre une maison et un appartement. La maison a ses propres fondations. Les appartements d'un immeuble partagent les mêmes, mais chacun a sa porte et ses murs.
 
 | Critère | Machine virtuelle | Conteneur |
 | --- | --- | --- |
 | Noyau | Le sien | Celui de la machine qui l'héberge |
-| Démarrage | Un système complet s'allume | Un programme se lance |
+| Démarrage | Un système complet | Un programme |
 | Taille | Souvent plusieurs Go | Ici, de 160 à 470 Mo |
 | Isolation | Forte | Plus légère |
 | Rôle dans Inception | Héberger Docker | Héberger un seul programme |
@@ -43,54 +41,54 @@ Un conteneur n'est pas une machine virtuelle. Le sujet le rappelle, et attend qu
 </Exigence>
 
 <Comprendre>
-Pourquoi utiliser les deux ? La machine virtuelle te donne un ordinateur Linux à toi, avec tous les droits, que tu peux casser. Les conteneurs séparent ensuite les programmes à l'intérieur.
+Les deux ont un rôle complémentaire dans le projet. La machine virtuelle fournit un système Linux dédié, sur lequel tu disposes des droits d'administration. Les conteneurs isolent ensuite les programmes à l'intérieur de ce système.
 </Comprendre>
 
-<Approfondir titre="Comment le noyau cache le reste">
+<Approfondir titre="Les mécanismes d'isolation du noyau">
 Un conteneur combine trois mécanismes du noyau Linux :
 
-- les **namespaces** (« espaces de noms ») limitent ce que le processus **voit**. Il a sa propre liste de processus, sa propre adresse IP ;
+- les **namespaces** (« espaces de noms ») limitent ce que le processus **voit** : il dispose de sa propre liste de processus et de sa propre adresse IP ;
 - les **cgroups** permettent de limiter ce qu'il **consomme** : mémoire, processeur ;
-- un dossier racine à lui, avec ses propres fichiers, remplace celui de la machine.
+- un dossier racine distinct, avec ses propres fichiers, remplace celui de la machine.
 
-Un processus de conteneur reste visible depuis la machine, avec un autre numéro. À l'intérieur, NGINX porte le numéro 1. Vu de la VM, le même processus porte par exemple le numéro 19306.
+Un processus de conteneur reste visible depuis la machine. Il y porte un PID différent de celui qu'il a dans le conteneur.
 </Approfondir>
 
-## Qui héberge qui
+## L'hôte
 
-Chaque niveau en contient un autre :
+Le projet s'exécute sur trois niveaux :
 
-1. ton ordinateur fait tourner l'hyperviseur ;
-2. l'hyperviseur fait tourner ta machine virtuelle ;
-3. dans la machine virtuelle, Docker fait tourner trois conteneurs.
+1. ton ordinateur exécute l'hyperviseur ;
+2. l'hyperviseur exécute la machine virtuelle ;
+3. dans la machine virtuelle, Docker exécute trois conteneurs.
 
-La machine qui fait tourner Docker s'appelle **l'hôte**. Dans tout ce guide, « l'hôte » désigne donc **ta machine virtuelle**, pas ton ordinateur. Garde-le en tête, c'est une source de confusion fréquente.
+La machine sur laquelle s'exécute Docker s'appelle **l'hôte**. Dans ce guide, « l'hôte » désigne donc toujours **la machine virtuelle**, et non ton ordinateur.
 
 ## Image et conteneur
 
-Deux mots à ne pas confondre :
+Ces deux notions sont distinctes :
 
-- une **image** est un modèle : un ensemble de fichiers prêts à l'emploi, qu'on ne modifie plus ;
-- un **conteneur** est ce qu'on obtient en lançant cette image.
+- une **image** est un modèle en lecture seule. Elle contient le programme et tous les fichiers dont il a besoin ;
+- un **conteneur** est une instance de cette image, créée au lancement.
 
-L'image est un moule, le conteneur un gâteau. Un même moule peut servir à faire dix gâteaux, et manger un gâteau n'abîme pas le moule.
+Plusieurs conteneurs peuvent être créés à partir de la même image. Supprimer un conteneur ne modifie pas l'image.
 
-## Ce qu'on installe
+## Les composants de Docker
 
-**Docker Engine** est le nom de l'ensemble. Il contient deux programmes qui travaillent en duo :
+**Docker Engine** comprend deux programmes :
 
-- le **démon Docker**, qui tourne en arrière-plan et fait tout le travail ;
-- la commande **`docker`**, que tu tapes. Elle transmet tes ordres au démon.
+- le **démon Docker**, qui s'exécute en arrière-plan et gère les images et les conteneurs ;
+- la commande **`docker`**, qui transmet les instructions au démon.
 
-C'est le modèle client et serveur vu au chapitre précédent, à l'intérieur d'une même machine.
+C'est le modèle client-serveur présenté au chapitre précédent, au sein d'une même machine.
 
-On installe aussi **Docker Compose**, qui sert à gérer plusieurs conteneurs d'un coup. On s'en servira au chapitre 8.
+**Docker Compose** s'installe en complément. Il gère plusieurs conteneurs à partir d'un seul fichier, et fait l'objet du chapitre 8.
 
 ## Installer Docker
 
-Debian propose bien un paquet Docker, mais la documentation de Docker conseille d'utiliser son propre dépôt de paquets, plus à jour. Il faut donc d'abord dire à Debian que ce dépôt existe et qu'on lui fait confiance.
+Debian fournit un paquet Docker, mais la documentation de Docker recommande d'utiliser son propre dépôt de paquets, plus à jour. Ce dépôt doit d'abord être déclaré dans Debian.
 
-Ces lignes viennent de la [procédure officielle](https://docs.docker.com/engine/install/debian/). Tu n'as pas besoin de les retenir : copie le bloc entier dans le terminal de la VM.
+Les commandes suivantes proviennent de la [procédure officielle](https://docs.docker.com/engine/install/debian/). Exécute le bloc complet dans le terminal de la VM.
 
 ```sh
 # 1. La clé de Docker
@@ -115,21 +113,21 @@ sudo apt-get update
 sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 ```
 
-Elles font trois choses :
+Elles réalisent trois étapes :
 
-1. **Télécharger la clé de Docker.** Debian s'en sert pour vérifier que les paquets viennent bien de Docker et n'ont pas été modifiés.
-2. **Déclarer le dépôt.** Le bloc entre les deux `EOF_SOURCES` est écrit dans un fichier de réglages d'`apt`.
-3. **Installer** Docker Engine et Docker Compose.
+1. **Téléchargement de la clé de Docker.** Elle permet à Debian de vérifier l'origine et l'intégrité des paquets.
+2. **Déclaration du dépôt.** Le bloc entre les deux `EOF_SOURCES` est écrit dans un fichier de configuration d'`apt`.
+3. **Installation** de Docker Engine et de Docker Compose.
 
 ### Utiliser Docker sans sudo
 
-Seuls root et les membres du groupe `docker` ont le droit de parler au démon. Ajoute-toi à ce groupe :
+Seuls root et les membres du groupe `docker` sont autorisés à communiquer avec le démon. Ajoute ton compte à ce groupe :
 
 ```sh
 sudo usermod -aG docker "$USER"
 ```
 
-Puis **ferme ta session et rouvre-la**. Les groupes ne sont relus qu'à la connexion. Dans une machine virtuelle, le plus sûr est de la redémarrer.
+Les groupes sont lus à l'ouverture de la session. **Redémarre la machine virtuelle** pour que ce changement soit pris en compte.
 
 <Verifier>
 ```console
@@ -139,33 +137,33 @@ $ docker compose version
 Docker Compose version v5.8.1
 ```
 
-La première fois, Docker affiche aussi quelques lignes de téléchargement. Tes numéros de version peuvent être plus récents.
+Au premier lancement, Docker affiche aussi la progression du téléchargement. Le numéro de version peut être plus récent.
 </Verifier>
 
 <Piege>
-Si tu lis `permission denied` suivi de `docker.sock`, ta session ne connaît pas encore le nouveau groupe. Redémarre la machine virtuelle.
+Le message `permission denied` suivi de `docker.sock` indique que la session n'a pas encore pris en compte le nouveau groupe. Redémarre la machine virtuelle.
 </Piege>
 
 <Piege>
-Tu verras parfois `docker-compose`, avec un tiret, dans d'anciens tutoriels. C'est la première version de l'outil, abandonnée. Utilise `docker compose`, avec une espace, comme le sujet.
+La commande `docker-compose`, avec un tiret, correspond à la première version de l'outil, qui n'est plus maintenue. Le sujet utilise `docker compose`, avec une espace.
 </Piege>
 
-<Approfondir titre="Ce qui se passe derrière la commande `docker`">
-Plusieurs programmes se relaient quand tu tapes `docker run` :
+<Approfondir titre="Les programmes appelés par `docker run`">
+L'exécution de `docker run` fait intervenir plusieurs programmes :
 
-1. la commande `docker` transforme ton ordre en requête ;
+1. la commande `docker` transforme l'instruction en requête ;
 2. le démon, nommé `dockerd`, la reçoit ;
-3. `containerd` surveille les conteneurs ;
-4. `runc` crée l'isolation, lance ton programme, puis se retire.
+3. `containerd` gère le cycle de vie des conteneurs ;
+4. `runc` met en place l'isolation, lance le programme, puis se termine.
 
-La commande et le démon se parlent par `/var/run/docker.sock`. C'est une **socket Unix** : un fichier spécial qui permet à deux programmes de la même machine de communiquer sans passer par le réseau. Pouvoir y écrire revient à être root sur la machine, d'où le groupe réservé.
+La commande et le démon communiquent par `/var/run/docker.sock`. C'est une **socket Unix** : un fichier spécial qui permet à deux programmes de la même machine de communiquer sans passer par le réseau. Un accès en écriture à cette socket équivaut aux droits de root sur la machine, ce qui explique qu'elle soit réservée à un groupe.
 </Approfondir>
 
 ## À retenir
 
 - Un conteneur est un processus isolé, avec ses propres fichiers. Il partage le noyau de l'hôte.
-- L'hôte, c'est ta machine virtuelle.
-- Une image est le modèle, un conteneur en est une exécution.
+- Dans ce projet, l'hôte est la machine virtuelle.
+- Une image est un modèle en lecture seule, un conteneur en est une instance.
 
 ## Pour aller plus loin
 

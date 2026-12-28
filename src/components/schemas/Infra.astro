@@ -14,90 +14,90 @@ interface Element { titre: string; texte: string; faits?: [string, string][]; li
 type Trajet = [lien: string, sens: 1 | -1, mot: string][];
 interface Etape { vise: string[]; trajet: Trajet; titre: string; texte: string }
 
-/** Version pour l'accueil et l'introduction : aucun terme technique. */
+/** Version pour l'accueil et l'introduction : seuls les termes déjà définis y figurent. */
 const ELEMENTS_SIMPLES: Record<string, Element> = {
-  client: { titre: 'Ton navigateur', texte: "Firefox, Chrome ou Safari. Il ne connaît qu'une adresse, `https://wil.42.fr`, et ne parle qu'à NGINX." },
-  hote: { titre: 'Machine virtuelle', texte: "Un ordinateur simulé à l'intérieur du tien. Tout le projet s'y trouve." },
-  reseau: { titre: 'Réseau privé', texte: "Il relie les trois programmes entre eux. Personne ne peut y entrer de l'extérieur, sauf en passant par NGINX." },
-  nginx: { titre: "NGINX, l'accueil", texte: "La seule porte d'entrée. Il reçoit chaque visiteur. S'il a déjà ce qu'on lui demande, comme une photo, il le donne. Sinon, il s'adresse à WordPress." },
-  wordpress: { titre: 'WordPress, la cuisine', texte: "Il fabrique les pages au moment où on les demande, en allant chercher les textes dans MariaDB." },
-  mariadb: { titre: 'MariaDB, la réserve', texte: "Elle garde les articles, les comptes et les réglages, bien rangés. Seul WordPress lui parle." },
-  volwp: { titre: 'Les fichiers du site', texte: "Un espace de rangement à part, pour le programme WordPress et les photos envoyées. WordPress y écrit, NGINX y lit." },
-  voldb: { titre: 'Les données de MariaDB', texte: "Un autre espace de rangement à part. Même si on supprime MariaDB pour la recréer, les articles restent là." },
-  l443: { titre: 'La porte des visiteurs', texte: "C'est le seul passage ouvert vers l'extérieur. Les nombres sur le schéma sont des numéros de porte : le chapitre 4 les explique." },
-  l9000: { titre: "De l'accueil à la cuisine", texte: "NGINX demande une page à WordPress, qui la lui rend une fois prête." },
-  l3306: { titre: 'De la cuisine à la réserve', texte: "WordPress demande à MariaDB les textes dont il a besoin." },
+  client: { titre: 'Navigateur', texte: "Il affiche le site à l'adresse `https://wil.42.fr` et ne communique qu'avec NGINX." },
+  hote: { titre: 'Machine virtuelle', texte: "Un ordinateur simulé par un logiciel. Il contient l'ensemble du projet." },
+  reseau: { titre: 'Réseau privé', texte: "Il relie les trois programmes. De l'extérieur, seul NGINX est accessible." },
+  nginx: { titre: 'NGINX', texte: "Le seul point d'entrée. Il reçoit toutes les demandes. Il envoie directement les fichiers existants, comme une photo, et transmet les autres demandes à WordPress." },
+  wordpress: { titre: 'WordPress', texte: "Il gère le contenu du site et génère les pages à partir des informations enregistrées dans MariaDB." },
+  mariadb: { titre: 'MariaDB', texte: "Elle enregistre les articles, les comptes et les paramètres du site. Seul WordPress communique avec elle." },
+  volwp: { titre: 'Les fichiers du site', texte: "Un espace de stockage séparé des conteneurs. Il contient les fichiers de WordPress et les photos envoyées. WordPress y écrit, NGINX y lit." },
+  voldb: { titre: 'Les données de MariaDB', texte: "Un second espace de stockage. Les articles sont conservés même si le conteneur de MariaDB est supprimé." },
+  l443: { titre: 'Du navigateur à NGINX', texte: "Le seul accès ouvert vers l'extérieur. Les nombres du schéma sont expliqués au chapitre 4." },
+  l9000: { titre: 'De NGINX à WordPress', texte: "NGINX transmet la demande à WordPress, qui renvoie la page générée." },
+  l3306: { titre: 'De WordPress à MariaDB', texte: "WordPress demande à MariaDB le contenu nécessaire à la page." },
 };
 const PARCOURS_SIMPLE: Etape[] = [
-  { vise: ['client', 'l443', 'nginx'], trajet: [['l443', 1, 'une page ?']], titre: 'Un visiteur arrive', texte: "Quelqu'un tape l'adresse du site. Sa demande arrive à l'accueil, NGINX, par la seule porte ouverte." },
-  { vise: ['nginx', 'l9000', 'wordpress'], trajet: [['l9000', 1, 'une page ?']], titre: 'NGINX passe la commande', texte: "Cette page n'existe pas encore : il faut la préparer. NGINX transmet la demande à WordPress." },
-  { vise: ['wordpress', 'l3306', 'mariadb'], trajet: [['l3306', 1, 'le texte ?']], titre: 'WordPress cherche les ingrédients', texte: "Il lui faut le texte de l'article. Il le demande à MariaDB." },
-  { vise: ['mariadb', 'mdb', 'voldb'], trajet: [['mdb', 1, ''], ['mdb', -1, 'le texte']], titre: 'MariaDB fouille la réserve', texte: "Elle retrouve l'article dans son espace de rangement." },
-  { vise: ['mariadb', 'l3306', 'wordpress', 'l9000', 'nginx', 'l443', 'client'], trajet: [['l3306', -1, 'le texte'], ['l9000', -1, 'la page'], ['l443', -1, 'la page']], titre: 'La page repart', texte: "WordPress assemble la page, NGINX la remet au visiteur. Le tout prend moins d'une seconde." },
+  { vise: ['client', 'l443', 'nginx'], trajet: [['l443', 1, 'une page ?']], titre: 'Envoi de la demande', texte: "Le visiteur saisit l'adresse du site. Le navigateur envoie la demande à NGINX, seul point d'entrée." },
+  { vise: ['nginx', 'l9000', 'wordpress'], trajet: [['l9000', 1, 'une page ?']], titre: 'Transmission à WordPress', texte: "La page demandée doit être générée. NGINX transmet la demande à WordPress." },
+  { vise: ['wordpress', 'l3306', 'mariadb'], trajet: [['l3306', 1, 'le texte ?']], titre: 'Recherche du contenu', texte: "WordPress demande le texte de l'article à MariaDB." },
+  { vise: ['mariadb', 'mdb', 'voldb'], trajet: [['mdb', 1, ''], ['mdb', -1, 'le texte']], titre: 'Lecture des données', texte: "MariaDB lit l'article dans son espace de stockage." },
+  { vise: ['mariadb', 'l3306', 'wordpress', 'l9000', 'nginx', 'l443', 'client'], trajet: [['l3306', -1, 'le texte'], ['l9000', -1, 'la page'], ['l443', -1, 'la page']], titre: 'Envoi de la page', texte: "WordPress génère la page, puis NGINX l'envoie au navigateur, qui l'affiche." },
 ];
 
 const ELEMENTS_COMPLETS: Record<string, Element> = {
   client: {
     titre: 'Navigateur',
-    texte: "Le client. Il est à l'extérieur du projet et ne connaît qu'une adresse, `https://wil.42.fr`, et une seule porte : le port 443.",
+    texte: "Le client. Il contacte le site à l'adresse `https://wil.42.fr`, sur le port 443.",
     faits: [['Protocole', 'HTTPS']],
-    lien: ['/domaine/', 'Donner un nom au site'],
+    lien: ['/domaine/', 'Configurer le nom de domaine'],
   },
   hote: {
     titre: 'Machine virtuelle',
-    texte: "C'est l'hôte : son noyau Linux fait tourner tous les conteneurs.",
+    texte: "L'hôte. Son noyau Linux est partagé par tous les conteneurs.",
     faits: [['Données', '`/home/wil/data`']],
     lien: ['/virtualisation/', 'Comprendre les conteneurs'],
   },
   reseau: {
     titre: 'Réseau Docker',
-    texte: "Un réseau privé. Les conteneurs s'y trouvent par leur nom, grâce au DNS de Docker. De l'extérieur, rien n'y entre sans port publié.",
+    texte: "Un réseau privé. Les conteneurs y communiquent par leur nom, grâce au DNS de Docker. De l'extérieur, seuls les ports publiés sont accessibles.",
     faits: [['Type', '`bridge`']],
     lien: ['/reseaux/', 'Relier les conteneurs'],
   },
   nginx: {
     titre: 'Conteneur NGINX',
-    texte: "Le seul point d'entrée. Il déchiffre les demandes, donne lui-même les fichiers statiques et confie le PHP au conteneur WordPress.",
+    texte: "Le seul point d'entrée. Il déchiffre les requêtes, envoie les fichiers statiques et transmet les requêtes PHP au conteneur WordPress.",
     faits: [['PID 1', '`nginx -g "daemon off;"`'], ['Port publié', '443'], ['Volume', 'fichiers du site, en lecture seule']],
     lien: ['/nginx/', 'Troisième service : NGINX'],
   },
   wordpress: {
     titre: 'Conteneur WordPress',
-    texte: "PHP-FPM y exécute le code de WordPress. Il parle FastCGI, pas HTTP : un navigateur ne peut pas s'adresser à lui.",
+    texte: "PHP-FPM y exécute le code de WordPress. Il utilise FastCGI et non HTTP : un navigateur ne peut pas le contacter directement.",
     faits: [['PID 1', '`php-fpm8.2 -F`'], ['Port interne', '9000'], ['Volume', 'fichiers du site']],
     lien: ['/wordpress/', 'Deuxième service : WordPress'],
   },
   mariadb: {
     titre: 'Conteneur MariaDB',
-    texte: 'La base de données : articles, comptes, réglages. Seul WordPress lui parle, par le réseau Docker.',
+    texte: 'La base de données : articles, comptes, paramètres. Seul WordPress s\'y connecte, par le réseau Docker.',
     faits: [['PID 1', '`mariadbd`'], ['Port interne', '3306'], ['Volume', 'base de données']],
     lien: ['/mariadb/', 'Premier service : MariaDB'],
   },
   volwp: {
     titre: 'Volume des fichiers du site',
-    texte: "Un volume nommé, branché sur deux conteneurs. WordPress y écrit son code et les photos, NGINX y lit les fichiers statiques.",
+    texte: "Un volume nommé, monté dans deux conteneurs. WordPress y écrit son code et les photos, NGINX y lit les fichiers statiques.",
     faits: [['Dans les conteneurs', '`/var/www/html`'], ["Sur l'hôte", '`/home/wil/data/wordpress`']],
     lien: ['/volumes/', 'Conserver les données'],
   },
   voldb: {
     titre: 'Volume de la base de données',
-    texte: "Un volume nommé, branché seulement sur MariaDB. C'est grâce à lui que les articles survivent à la suppression du conteneur.",
+    texte: "Un volume nommé, monté uniquement dans le conteneur de MariaDB. Il conserve les articles après la suppression du conteneur.",
     faits: [['Dans le conteneur', '`/var/lib/mysql`'], ["Sur l'hôte", '`/home/wil/data/mariadb`']],
     lien: ['/volumes/', 'Conserver les données'],
   },
-  l443: { titre: 'Port 443 : HTTPS', texte: "Le seul passage vers l'extérieur. Les échanges y sont chiffrés avec TLS 1.2 ou 1.3, jusqu'à NGINX." },
-  l9000: { titre: 'Port 9000 : FastCGI', texte: "NGINX envoie à PHP-FPM le chemin du fichier à exécuter. PHP-FPM lui rend du HTML." },
+  l443: { titre: 'Port 443 : HTTPS', texte: "Le seul port publié. Les échanges y sont chiffrés avec TLS 1.2 ou 1.3, jusqu'à NGINX." },
+  l9000: { titre: 'Port 9000 : FastCGI', texte: "NGINX envoie à PHP-FPM le chemin du fichier à exécuter. PHP-FPM renvoie du HTML." },
   l3306: { titre: 'Port 3306 : SQL', texte: "WordPress se connecte à MariaDB avec le compte et le mot de passe écrits dans `wp-config.php`." },
 };
 const PARCOURS_COMPLET: Etape[] = [
-  { vise: ['client'], trajet: [], titre: 'Trouver la machine', texte: "Le navigateur doit traduire `wil.42.fr` en adresse IP. Ce nom n'existe pas sur Internet : c'est `/etc/hosts` qui répond." },
-  { vise: ['client', 'l443', 'nginx'], trajet: [['l443', 1, 'bonjour'], ['l443', -1, 'certificat'], ['l443', 1, 'clé commune']], titre: 'Se mettre à l\'abri', texte: "Le navigateur se connecte au port 443. NGINX présente son certificat, et les deux côtés se mettent d'accord sur une clé." },
-  { vise: ['nginx', 'mwpn', 'volwp', 'l443', 'client'], trajet: [['mwpn', 1, ''], ['mwpn', -1, 'style.css'], ['l443', -1, 'style.css']], titre: 'Fichier statique : NGINX répond seul', texte: "Pour `/wp-content/…/style.css`, NGINX trouve le fichier dans le volume et l'envoie sans déranger PHP. Fin du trajet." },
-  { vise: ['nginx', 'l9000', 'wordpress'], trajet: [['l9000', 1, 'FastCGI']], titre: 'Page dynamique : au tour de PHP-FPM', texte: "Pour un article, aucun fichier ne correspond. NGINX appelle `wordpress` sur le port 9000 et lui demande d'exécuter `index.php`." },
-  { vise: ['wordpress', 'mwp', 'volwp'], trajet: [['mwp', 1, ''], ['mwp', -1, 'index.php']], titre: 'Lire le code', texte: "PHP-FPM ouvre `index.php` dans le même volume, au même endroit, et l'exécute." },
-  { vise: ['wordpress', 'l3306', 'mariadb'], trajet: [['l3306', 1, 'SQL']], titre: 'Interroger la base', texte: "WordPress se connecte à `mariadb`, port 3306, et demande l'article, les réglages et les comptes." },
-  { vise: ['mariadb', 'mdb', 'voldb'], trajet: [['mdb', 1, ''], ['mdb', -1, 'données']], titre: 'Lire les données', texte: "MariaDB lit ses fichiers dans `/var/lib/mysql`, donc dans le volume. C'est pour cela que recréer le conteneur ne perd rien." },
-  { vise: ['mariadb', 'l3306', 'wordpress', 'l9000', 'nginx', 'l443', 'client'], trajet: [['l3306', -1, 'données'], ['l9000', -1, 'HTML'], ['l443', -1, 'HTTPS']], titre: 'Le chemin du retour', texte: "WordPress transforme les données en HTML, PHP-FPM le rend à NGINX, qui le chiffre et l'envoie au navigateur." },
+  { vise: ['client'], trajet: [], titre: 'Traduction du nom', texte: "Le navigateur doit traduire `wil.42.fr` en adresse IP. L'adresse est lue dans `/etc/hosts`, car ce nom n'est pas déclaré sur Internet." },
+  { vise: ['client', 'l443', 'nginx'], trajet: [['l443', 1, 'connexion'], ['l443', -1, 'certificat'], ['l443', 1, 'clé commune']], titre: 'Négociation TLS', texte: "Le navigateur se connecte au port 443. NGINX présente son certificat, puis une clé commune est établie." },
+  { vise: ['nginx', 'mwpn', 'volwp', 'l443', 'client'], trajet: [['mwpn', 1, ''], ['mwpn', -1, 'style.css'], ['l443', -1, 'style.css']], titre: 'Cas d\'un fichier statique', texte: "Pour `/wp-content/…/style.css`, NGINX lit le fichier dans le volume et l'envoie directement. Les étapes suivantes ne concernent que les pages dynamiques." },
+  { vise: ['nginx', 'l9000', 'wordpress'], trajet: [['l9000', 1, 'FastCGI']], titre: 'Cas d\'une page dynamique', texte: "Pour un article, aucun fichier ne correspond. NGINX contacte `wordpress` sur le port 9000 et demande l'exécution d'`index.php`." },
+  { vise: ['wordpress', 'mwp', 'volwp'], trajet: [['mwp', 1, ''], ['mwp', -1, 'index.php']], titre: 'Lecture du code', texte: "PHP-FPM ouvre `index.php` dans le même volume, au même endroit, et l'exécute." },
+  { vise: ['wordpress', 'l3306', 'mariadb'], trajet: [['l3306', 1, 'SQL']], titre: 'Requête à la base', texte: "WordPress se connecte à `mariadb`, sur le port 3306, et demande l'article et les paramètres du site." },
+  { vise: ['mariadb', 'mdb', 'voldb'], trajet: [['mdb', 1, ''], ['mdb', -1, 'données']], titre: 'Lecture des données', texte: "MariaDB lit ses fichiers dans `/var/lib/mysql`, donc dans le volume. Les données sont ainsi conservées lorsque le conteneur est recréé." },
+  { vise: ['mariadb', 'l3306', 'wordpress', 'l9000', 'nginx', 'l443', 'client'], trajet: [['l3306', -1, 'données'], ['l9000', -1, 'HTML'], ['l443', -1, 'HTTPS']], titre: 'Envoi de la réponse', texte: "WordPress produit le HTML, PHP-FPM le renvoie à NGINX, qui le chiffre et l'envoie au navigateur." },
 ];
 const simple = niveau === 'simple';
 const ELEMENTS = simple ? ELEMENTS_SIMPLES : ELEMENTS_COMPLETS;
@@ -113,7 +113,7 @@ const parcours = mode !== 'explorer';
     </div>
   )}
   <div class="scene">
-    <svg viewBox="0 0 400 520" role="group" aria-label={simple ? "Le projet : le navigateur, puis NGINX, WordPress et MariaDB dans une machine virtuelle, avec deux espaces de rangement" : "Architecture : navigateur, NGINX, WordPress avec PHP-FPM, MariaDB, deux volumes, un réseau Docker"} data-login>
+    <svg viewBox="0 0 400 520" role="group" aria-label={simple ? "Le projet : le navigateur, puis NGINX, WordPress et MariaDB dans une machine virtuelle, avec deux espaces de stockage" : "Architecture : navigateur, NGINX, WordPress avec PHP-FPM, MariaDB, deux volumes, un réseau Docker"} data-login>
       <defs>
         {/* Deux marqueurs plutôt que « context-stroke », que Safari dessine en noir */}
         {['pointe', 'pointe-vise'].map((id) => <marker id={id} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 .5 8 4 0 7.5z" class={id}/></marker>)}
@@ -130,7 +130,7 @@ const parcours = mode !== 'explorer';
 
       <g data-e="client" class="boite client"><rect x="44" y="6" width="170" height="44" rx="22"/><text x="129" y="33">Navigateur</text></g>
       <g data-e="nginx" class="boite"><rect x="34" y="170" width="190" height="58" rx="5"/><text x="129" y="204">NGINX</text></g>
-      <g data-e="wordpress" class="boite"><rect x="34" y="286" width="190" height="60" rx="5"/><text x="129" y="311">WordPress</text> <text x="129" y="331" class="petit">{simple ? 'la cuisine' : 'PHP-FPM'}</text></g>
+      <g data-e="wordpress" class="boite"><rect x="34" y="286" width="190" height="60" rx="5"/><text x="129" y={simple ? 321 : 311}>WordPress</text> {!simple && <text x="129" y="331" class="petit">PHP-FPM</text>}</g>
       <g data-e="mariadb" class="boite"><rect x="34" y="404" width="190" height="58" rx="5"/><text x="129" y="438">MariaDB</text></g>
       <g data-e="volwp" class="boite volume"><path d="M280 268v62c0 7 19 12 43 12s43-5 43-12v-62"/><ellipse cx="323" cy="268" rx="43" ry="12"/><text x="323" y="303">Fichiers</text> <text x="323" y="321" class="petit">{simple ? 'du site' : 'volume'}</text></g>
       <g data-e="voldb" class="boite volume"><path d="M280 402v62c0 7 19 12 43 12s43-5 43-12v-62"/><ellipse cx="323" cy="402" rx="43" ry="12"/><text x="323" y="437">{simple ? 'Articles' : 'Base'}</text> <text x="323" y="455" class="petit">{simple ? 'comptes' : 'volume'}</text></g>
