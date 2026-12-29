@@ -49,7 +49,7 @@ Puis `srcs/requirements/wordpress/Dockerfile` :
   notes={[
     ['1', "La même image de départ que MariaDB."],
     ['3-4', "La version de WP-CLI à télécharger et son **hash** : une suite de caractères calculée à partir du fichier. Toute modification du fichier change son hash."],
-    ['6-8', "`curl` permet de télécharger des fichiers, et `ca-certificates` de vérifier l'identité du site contacté."],
+    ['6-8', "`curl` télécharge des fichiers. `ca-certificates` contient la liste des autorités de certification, avec laquelle `curl` vérifie l'identité du site contacté."],
     ['9-10', "PHP-FPM et les modules PHP utilisés par WordPress : `mysql` pour la connexion à MariaDB, `curl` pour contacter d'autres sites, `gd` pour les images, `intl` et `mbstring` pour les langues et les caractères accentués, `xml` et `zip` pour lire ces formats."],
     ['11-12', "Supprime la liste des paquets, puis crée un dossier nécessaire au démarrage de PHP-FPM."],
     ['14-17', "Télécharge **WP-CLI**, vérifie son hash avec `sha512sum`, puis le rend exécutable. L'extension `.phar` désigne un programme PHP réuni en un seul fichier. Si le hash ne correspond pas, la construction s'arrête."],

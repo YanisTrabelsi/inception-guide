@@ -86,38 +86,140 @@ C'est le modèle client-serveur présenté au chapitre précédent, au sein d'un
 
 ## Installer Docker
 
-Debian fournit un paquet Docker, mais la documentation de Docker recommande d'utiliser son propre dépôt de paquets, plus à jour. Ce dépôt doit d'abord être déclaré dans Debian.
+`apt-get` ne connaît au départ que les dépôts de Debian. Docker publie ses propres paquets, plus récents, dans un autre dépôt. Pour l'utiliser, `apt-get` a besoin de deux informations :
 
-Les commandes suivantes proviennent de la [procédure officielle](https://docs.docker.com/engine/install/debian/). Exécute le bloc complet dans le terminal de la VM.
+- **l'adresse du dépôt**, pour savoir où télécharger les paquets ;
+- **la clé de Docker**, pour vérifier que ces paquets ont bien été publiés par Docker.
+
+<Comprendre>
+Un paquet s'installe avec les droits de root. Un paquet falsifié pourrait donc modifier toute la machine. Pour cette raison, `apt-get` refuse un dépôt dont il ne peut pas vérifier l'origine. Debian contient déjà les clés de ses propres dépôts, mais pas celle de Docker.
+</Comprendre>
+
+L'installation compte quatre étapes, à effectuer dans le terminal de la VM.
+
+### Étape 1 : préparer le téléchargement
+
+La clé de Docker se télécharge en HTTPS. Deux paquets sont nécessaires :
+
+- `curl` effectue le téléchargement ;
+- `ca-certificates` permet à `curl` de vérifier l'identité du site contacté.
+
+Au début d'une connexion HTTPS, le site présente un **certificat** : un fichier qui contient son nom, signé par une **autorité de certification** (*certificate authority*, ou CA). Cet organisme ne délivre un certificat qu'après avoir contrôlé que le demandeur gère bien ce site.
+
+`curl` n'accepte que les certificats signés par une autorité qu'il connaît. Le paquet `ca-certificates` contient la liste de ces autorités. Sans elle, `curl` ne peut pas vérifier qu'il communique avec le site de Docker, et refuse le téléchargement.
+
+<Faire>
+Installe ces deux paquets :
 
 ```sh
-# 1. La clé de Docker
 sudo apt-get update
-sudo apt-get install -y ca-certificates curl git make openssl
-sudo install -m 0755 -d /etc/apt/keyrings
-sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
-sudo chmod a+r /etc/apt/keyrings/docker.asc
+sudo apt-get install -y ca-certificates curl
+```
+</Faire>
 
-# 2. Le dépôt
-sudo tee /etc/apt/sources.list.d/docker.sources > /dev/null <<EOF_SOURCES
+Ils sont souvent déjà présents. Dans ce cas, `apt-get` le signale et ne les réinstalle pas.
+
+### Étape 2 : enregistrer la clé de Docker
+
+Docker **signe** la liste de ses paquets. Une signature numérique repose sur deux clés, créées ensemble :
+
+- une clé secrète, que seul Docker possède, sert à créer la **signature** ;
+- une **clé publique**, que tout le monde peut télécharger, sert à la vérifier. Elle ne permet pas de créer une signature.
+
+<Faire>
+Télécharge la clé publique de Docker :
+
+```sh
+sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+```
+</Faire>
+
+Cette commande se lit ainsi :
+
+- `curl` télécharge le fichier situé à l'adresse indiquée. Son nom, `gpg`, est celui d'un outil qui crée et vérifie des signatures ;
+- `-fsSL` interrompt la commande en cas d'erreur, masque la progression et suit les redirections du site ;
+- `-o` enregistre le résultat dans le fichier `/etc/apt/keyrings/docker.asc`, au lieu de l'afficher ;
+- `sudo` est nécessaire, car ce dossier appartient à root.
+
+Le dossier `/etc/apt` contient la configuration d'`apt-get`. Debian y réserve le sous-dossier `keyrings`, « trousseaux de clés », aux clés ajoutées par l'administrateur. L'extension `.asc` désigne une clé au format texte.
+
+À ce stade, la clé est seulement enregistrée. L'étape suivante indique à `apt-get` pour quel dépôt l'utiliser.
+
+<Verifier>
+```console
+$ grep PUBLIC /etc/apt/keyrings/docker.asc
+-----BEGIN PGP PUBLIC KEY BLOCK-----
+-----END PGP PUBLIC KEY BLOCK-----
+```
+
+Ce sont la première et la dernière ligne du fichier. `PUBLIC KEY` indique une clé publique, et PGP le nom de son format.
+</Verifier>
+
+### Étape 3 : déclarer le dépôt
+
+`apt-get` a maintenant besoin de l'adresse du dépôt. Debian réserve le dossier `/etc/apt/sources.list.d` aux dépôts ajoutés, avec un fichier par dépôt.
+
+<Faire>
+Crée le fichier du dépôt de Docker :
+
+```sh
+sudo nano /etc/apt/sources.list.d/docker.sources
+```
+
+Copie ces cinq lignes, enregistre avec **Ctrl + O** puis Entrée, et quitte avec **Ctrl + X** :
+
+```text
 Types: deb
 URIs: https://download.docker.com/linux/debian
-Suites: $(. /etc/os-release && echo "$VERSION_CODENAME")
+Suites: trixie
 Components: stable
-Architectures: $(dpkg --print-architecture)
 Signed-By: /etc/apt/keyrings/docker.asc
-EOF_SOURCES
+```
+</Faire>
 
-# 3. L'installation
+Chaque ligne donne une information à `apt-get` :
+
+- `Types` : le contenu du dépôt. `deb` désigne des paquets prêts à installer, au format de Debian ;
+- `URIs` : l'adresse du dépôt ;
+- `Suites` : le nom de la version de Debian. `trixie` est celui de Debian 13 ;
+- `Components` : la catégorie de paquets à utiliser. `stable` désigne les versions stables de Docker ;
+- `Signed-By` : l'emplacement de la clé enregistrée à l'étape 2. `apt-get` vérifie ce dépôt avec cette clé.
+
+<Verifier>
+```console
+$ grep CODENAME /etc/os-release
+VERSION_CODENAME=trixie
+```
+
+`/etc/os-release` décrit le système installé. Si un autre nom s'affiche, écris-le à la place de `trixie` dans le fichier.
+</Verifier>
+
+### Étape 4 : installer les paquets
+
+<Faire>
+Mets à jour la liste des paquets, puis installe Docker :
+
+```sh
 sudo apt-get update
 sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 ```
+</Faire>
 
-Elles réalisent trois étapes :
+La première commande est identique à celle de l'étape 1. Elle est nécessaire une seconde fois, car `apt-get` doit maintenant lire aussi le dépôt de Docker. La clé intervient à ce moment :
 
-1. **Téléchargement de la clé de Docker.** Elle permet à Debian de vérifier que les paquets proviennent bien de Docker et n'ont pas été modifiés. `ca-certificates`, installé avant, permet de vérifier l'identité des sites contactés. La clé est placée dans `/etc/apt/keyrings`, le dossier des clés d'`apt`, et `chmod a+r` la rend lisible par tous les utilisateurs.
-2. **Déclaration du dépôt.** Le bloc entre les deux `EOF_SOURCES` est écrit dans un fichier de configuration d'`apt`.
-3. **Installation** de Docker Engine et de Docker Compose, répartis en cinq paquets :
+<Sequence
+  acteurs={['apt-get', 'Dépôt de Docker']}
+  etapes={[
+    { de: 0, vers: 1, texte: 'Demande la liste des paquets', detail: "C'est l'effet de `apt-get update`. L'adresse provient de `docker.sources`." },
+    { de: 1, vers: 0, texte: 'La liste, signée par Docker' },
+    { de: 0, texte: 'Vérifie la signature avec `docker.asc`' },
+    { de: 0, vers: 1, texte: 'Demande les cinq paquets', detail: "C'est l'effet de `apt-get install`." },
+    { de: 1, vers: 0, texte: 'Les paquets' },
+    { de: 0, texte: 'Compare chaque paquet à la liste, puis les installe' },
+  ]}
+/>
+
+Docker Engine et Docker Compose sont répartis en cinq paquets :
 
 | Paquet | Contenu |
 | --- | --- |
@@ -127,15 +229,23 @@ Elles réalisent trois étapes :
 | `docker-buildx-plugin` | L'outil de construction des images. |
 | `docker-compose-plugin` | La commande `docker compose`. |
 
-<Approfondir titre="Les lignes du fichier docker.sources">
-| Ligne | Signification |
-| --- | --- |
-| `Types: deb` | Le dépôt contient des paquets prêts à installer, au format `.deb` de Debian. |
-| `URIs` | L'adresse du dépôt. |
-| `Suites` | Le nom de la version de Debian, ici `trixie` pour Debian 13. La commande entre parenthèses le lit dans le fichier `/etc/os-release`. |
-| `Components: stable` | La catégorie de paquets : les versions stables de Docker. |
-| `Architectures` | La famille du processeur, `amd64` ou `arm64`. |
-| `Signed-By` | L'emplacement de la clé qui sert à vérifier les paquets. |
+Le daemon démarre à la fin de l'installation, puis à chaque démarrage de la machine.
+
+<Piege>
+Trois messages d'erreur sont possibles à cette étape :
+
+- `Le dépôt … n'est pas signé` : `apt-get` ne trouve pas la clé. Reprends l'étape 2, puis vérifie la ligne `Signed-By` ;
+- `Le dépôt … n'a pas de fichier Release` : l'adresse ou le nom de la version est incorrect. Vérifie les lignes `URIs` et `Suites` ;
+- `Le paquet « docker-ce » n'a pas de version susceptible d'être installée` : `apt-get` ne connaît pas le dépôt de Docker. Reprends l'étape 3, puis exécute de nouveau `sudo apt-get update`.
+</Piege>
+
+<Approfondir titre="Les différences avec la procédure officielle">
+La [documentation de Docker](https://docs.docker.com/engine/install/debian/) obtient le même résultat avec d'autres commandes :
+
+- `install -m 0755 -d /etc/apt/keyrings` crée le dossier des clés. Debian le fournit déjà ;
+- `chmod a+r` autorise tous les utilisateurs à lire la clé : `a` signifie *all* et `r` *read*. `apt-get` la lit en effet avec un compte aux droits limités, nommé `_apt`. Avec les réglages par défaut de Debian, un fichier créé avec `sudo` est déjà lisible par tous ;
+- `tee` écrit le fichier `docker.sources` sans ouvrir d'éditeur. Le nom de la version de Debian y est inséré par une commande ;
+- une sixième ligne, `Architectures`, précise la famille du processeur : `amd64` ou `arm64`. En son absence, `apt-get` utilise celle de la machine.
 </Approfondir>
 
 ### Utiliser Docker sans sudo
@@ -183,6 +293,7 @@ La commande et le daemon communiquent par `/var/run/docker.sock`. C'est une **so
 - Un conteneur est un processus isolé, avec ses propres fichiers. Il partage le noyau de l'hôte.
 - Dans ce projet, l'hôte est la machine virtuelle.
 - Une image est un modèle en lecture seule, un conteneur en est une instance.
+- Pour utiliser un dépôt de paquets externe, `apt-get` a besoin de son adresse et d'une clé publique, qui vérifie l'origine des paquets.
 
 ## Pour aller plus loin
 

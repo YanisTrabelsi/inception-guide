@@ -33,11 +33,11 @@ HTTPS correspond à HTTP chiffré par TLS. TLS apporte trois garanties :
 
 ### Le certificat
 
-L'authentification repose sur un **certificat** : un fichier qui contient le nom du site, signé par une autorité qui en garantit l'exactitude.
+L'authentification repose sur le **certificat**, présenté lors de l'[installation de Docker](/virtualisation/#étape-1-préparer-le-téléchargement) : un fichier qui contient le nom du site, signé par une autorité de certification.
 
 Le certificat est associé à une **clé privée**, un fichier que seul le serveur possède. Elle lui permet de prouver que le certificat lui appartient. Elle doit donc rester secrète.
 
-Sur Internet, les certificats sont signés par des autorités reconnues par les navigateurs. Elles ne signent un certificat que pour le propriétaire du domaine, ce qui exclut `wil.42.fr`. Le projet utilise donc un certificat **auto-signé**, c'est-à-dire signé par son propre créateur.
+Sur Internet, les certificats sont signés par des autorités que les navigateurs reconnaissent. Elles ne signent un certificat que pour le propriétaire du domaine, ce qui exclut `wil.42.fr`. Le projet utilise donc un certificat **auto-signé**, c'est-à-dire signé par son propre créateur.
 
 Le chiffrement est identique. En revanche, le navigateur ne reconnaît pas le signataire et affiche un avertissement. Ce comportement est attendu, et tu dois savoir l'expliquer.
 

@@ -94,6 +94,10 @@ export const GLOSSAIRE: Terme[] = [
   { terme: 'Docker Engine', definition: "Ensemble formé par le daemon Docker et la commande `docker`.", lien: '/virtualisation/#les-composants-de-docker' },
   { terme: 'Daemon Docker', definition: "Programme en arrière-plan qui gère les images et les conteneurs.", lien: '/virtualisation/#les-composants-de-docker' },
   { terme: 'Docker Compose', definition: "Outil qui gère plusieurs conteneurs, décrits dans un seul fichier.", lien: '/virtualisation/#les-composants-de-docker', formes: ['Docker Compose', 'Compose'] },
+  { terme: 'Certificat', definition: "Fichier qui contient le nom d'un site, signé par une autorité de certification. Il permet de vérifier l'identité du site.", lien: '/virtualisation/#étape-1-préparer-le-téléchargement', formes: ['certificats?'] },
+  { terme: 'Autorité de certification', definition: "Organisme qui signe les certificats, après avoir contrôlé que le demandeur gère bien le site. En anglais, certificate authority, ou CA.", lien: '/virtualisation/#étape-1-préparer-le-téléchargement', formes: ['autorités? de certification'] },
+  { terme: 'Signature', definition: "Donnée ajoutée à un fichier, qui permet de vérifier son auteur et de détecter toute modification.", lien: '/virtualisation/#étape-2-enregistrer-la-clé-de-docker', formes: ['signatures?'] },
+  { terme: 'Clé publique', definition: "Clé que tout le monde peut télécharger. Elle vérifie une signature, mais ne permet pas d'en créer une.", lien: '/virtualisation/#étape-2-enregistrer-la-clé-de-docker', formes: ['clés? publiques?'] },
   { terme: 'Socket Unix', definition: "Fichier spécial qui permet à deux programmes d'une même machine de communiquer sans réseau.", lien: '/virtualisation/#installer-docker', formes: ['sockets? Unix'] },
 
   // Premiers pas
@@ -139,7 +143,6 @@ export const GLOSSAIRE: Terme[] = [
   { terme: 'Idempotent', definition: "Se dit d'un script qui peut être exécuté plusieurs fois sans modifier le résultat obtenu.", lien: '/wordpress/#étape-3-le-script-entrypoint' },
   { terme: 'Tunnel SSH', definition: "Connexion SSH qui transporte les échanges d'un autre programme. Firefox l'utilise pour accéder au site de la machine virtuelle.", lien: '/domaine/#ouvrir-le-site-depuis-ton-ordinateur', formes: ['tunnels? SSH'] },
   { terme: 'Reverse proxy', definition: "Serveur qui reçoit les requêtes à la place d'autres programmes et les leur transmet.", lien: '/nginx/#objectif', formes: ['reverse proxy'] },
-  { terme: 'Certificat', definition: "Fichier qui contient le nom d'un site, signé par une autorité qui en garantit l'exactitude.", lien: '/nginx/#le-certificat', formes: ['certificats?'] },
   { terme: 'Clé privée', definition: "Fichier confidentiel qui permet à un serveur de prouver que son certificat lui appartient.", lien: '/nginx/#le-certificat', formes: ['clés? privées?'] },
   { terme: 'Auto-signé', definition: "Se dit d'un certificat signé par son propre créateur. Les échanges sont chiffrés, mais aucune autorité ne garantit l'identité du site.", lien: '/nginx/#le-certificat', formes: ['auto-signés?'] },
   { terme: 'Handshake TLS', definition: "Premiers échanges d'une connexion chiffrée, qui permettent d'établir une clé commune.", lien: '/nginx/#les-versions-de-tls' },

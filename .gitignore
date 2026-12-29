@@ -6,3 +6,7 @@ dist/
 
 # Sujet de 42 : usage personnel uniquement, ne pas le republier
 *.pdf
+
+# Outils locaux : VM de test, agents, skills et tests
+.vm/
+.claude/

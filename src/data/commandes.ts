@@ -57,9 +57,6 @@ export const COMMANDES: Record<string, Fiche> = {
   'apt-get': { role: 'Installe des paquets Debian.', sous: true },
   'apt-get update': { role: 'Met à jour la liste des paquets disponibles.' },
   'apt-get install': { role: 'Installe des paquets.', options: { '-y': 'Répond oui à toutes les questions.' } },
-  install: { role: 'Crée ici un dossier avec des droits définis.', options: { '-m': 'Définit les droits.', '-d': 'Crée un dossier.' }, valeur: ['-m'] },
-  '.': { role: "Charge les variables définies dans un fichier." },
-  dpkg: { role: 'Outil de gestion des paquets Debian.', options: { '--print-architecture': 'Affiche le type de processeur : `amd64` ou `arm64`.' } },
 
   // Web
   curl: {
