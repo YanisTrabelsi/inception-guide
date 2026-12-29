@@ -28,7 +28,7 @@ Cette arborescence est celle du projet terminé. Le sujet la présente comme un 
 
 <Arborescence />
 
-Chaque service suit la même organisation : un `Dockerfile`, un dossier `conf/` pour la configuration et un dossier `tools/` pour le script d'entrée.
+Chaque service suit la même organisation : un `Dockerfile`, un dossier `conf/` pour la configuration et un dossier `tools/` pour le script entrypoint.
 
 <Pratique>
 Conserve les noms du sujet, même lorsqu'ils sont donnés à titre d'exemple : ils facilitent la lecture du projet pendant l'évaluation.
@@ -142,7 +142,7 @@ mkdir -p /home/wil/data/mariadb /home/wil/data/wordpress
 
 ## Étape 6 : la description des services
 
-Le fichier `docker-compose.yml` réunit les éléments présentés dans les chapitres 8 à 11 : services, variables, secrets, volumes, réseau, test de santé et règle de redémarrage.
+Le fichier `docker-compose.yml` réunit les éléments présentés dans les chapitres 8 à 11 : services, variables, secrets, volumes, réseau, healthcheck et restart policy.
 
 <Faire>
 Crée `srcs/docker-compose.yml`. Un clic sur une explication met en évidence les lignes concernées.
@@ -157,13 +157,13 @@ Crée `srcs/docker-compose.yml`. Un clic sur une explication met en évidence le
     ['11-13', "Les deux secrets accessibles à ce service."],
     ['14-15', "Le volume, monté sur le dossier où MariaDB stocke ses données."],
     ['16-17', "Le réseau commun aux trois services."],
-    ['18-23', "Le test de santé, exécuté toutes les 5 secondes. Ses paramètres sont présentés au chapitre 8. `--password` transmet le mot de passe de l'administrateur de MariaDB. Le double `$$` empêche Compose de remplacer la variable : elle est lue par le shell du conteneur."],
-    ['24', "La règle de redémarrage."],
+    ['18-23', "Le healthcheck, exécuté toutes les 5 secondes. Ses paramètres sont présentés au chapitre 8. `--password` transmet le mot de passe de l'administrateur de MariaDB. Le double `$$` empêche Compose de remplacer la variable : elle est lue par le shell du conteneur."],
+    ['24', "La restart policy."],
     ['26-29', "Le deuxième service, avec la même structure."],
-    ['30-32', "Attend la réussite du test de santé de MariaDB avant de démarrer."],
+    ['30-32', "Attend la réussite du healthcheck de MariaDB avant de démarrer."],
     ['33-42', "La configuration du site : adresse, titre et comptes."],
     ['43-45', "Le mot de passe de la base, et ceux des comptes du site. Le mot de passe de l'administrateur de MariaDB n'est pas transmis, car WordPress ne l'utilise pas."],
-    ['46-50', "Le volume des fichiers du site, le réseau et la règle de redémarrage."],
+    ['46-50', "Le volume des fichiers du site, le réseau et la restart policy."],
     ['52-59', "Le troisième service. Il ne reçoit qu'une variable : le nom de domaine."],
     ['60-61', "Le seul port publié du projet."],
     ['62-63', "Le même volume que WordPress, en lecture seule."],

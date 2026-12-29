@@ -66,7 +66,7 @@ L'assistant demande les paramètres de la machine. Ses intitulés peuvent s'affi
 | OS Edition | Laisser vide | Ne concerne que certains systèmes, comme Windows. |
 | OS, OS Distribution, OS Version | Linux, Debian, version 64 bits | Le système à installer. VirtualBox applique les paramètres adaptés. Ces champs sont en général remplis automatiquement. |
 | Proceed with Unattended Installation | **Décoché** | L'installation automatique, qui répond aux questions à ta place. La case est cochée par défaut. Cette option n'est pas disponible sur un Mac avec puce Apple. |
-| Base Memory | 4096 MB, soit 4 Go (2048 au minimum) | La mémoire vive : l'espace où les programmes en cours d'exécution placent leurs données. |
+| Base Memory | 4096 MB, soit 4 Go (2048 au minimum) | La mémoire vive (RAM) : l'espace où les programmes en cours d'exécution placent leurs données. |
 | Number of CPUs | 2 | Le nombre de processeurs de la machine. Ne dépasse pas la moitié de ceux de ton ordinateur. |
 | Disk Size | 30 GB, soit 30 Go | L'espace de stockage des fichiers. Seule la place réellement utilisée est occupée sur ton ordinateur. |
 | Use EFI | Valeur proposée | La méthode de démarrage de la machine. Elle n'a pas d'effet sur le projet. |
@@ -94,7 +94,7 @@ L'installation automatique définit un mot de passe pour l'administrateur de Deb
 
 Debian est installé dans ce guide sans fenêtres ni icônes : l'écran de la machine virtuelle n'affiche que du texte. Le travail se fait depuis ton ordinateur, relié à la machine par **SSH**, un outil qui permet de contrôler une machine à distance, par une connexion protégée.
 
-Par défaut, ton ordinateur ne peut pas joindre la machine virtuelle. VirtualBox doit transmettre la connexion, à l'aide d'une **redirection de port**. Un **port** est un nombre qui identifie un programme sur une machine. Le programme qui reçoit les connexions SSH utilise le port 22 :
+Par défaut, ton ordinateur ne peut pas joindre la machine virtuelle. VirtualBox doit transmettre la connexion, à l'aide d'une **redirection de port** (*port forwarding*). Un **port** est un nombre qui identifie un programme sur une machine. Le programme qui reçoit les connexions SSH utilise le port 22 :
 
 <Sequence
   acteurs={['Ton ordinateur', 'VirtualBox', 'Machine virtuelle']}
@@ -165,7 +165,7 @@ L'installateur affiche ensuite une série d'écrans. Le bouton **Continuer** pas
 | « Terminer le partitionnement », puis application des changements | **Oui** | L'installateur écrit les partitions sur le disque. La réponse proposée est « Non ». |
 | Autres supports d'installation | Non | Des disques supplémentaires qui contiennent des logiciels. Ici, ils sont téléchargés par Internet. |
 | Miroir de l'archive Debian | Ton pays, puis `deb.debian.org` | Un **miroir** est une copie du site qui distribue les logiciels de Debian. |
-| Mandataire HTTP | Laisser vide | Un mandataire (*proxy*) est un intermédiaire entre un réseau et Internet. Certaines entreprises en imposent un. |
+| Mandataire HTTP | Laisser vide | « Mandataire » est la traduction de *proxy* : un intermédiaire entre un réseau et Internet. Certaines entreprises en imposent un. |
 | Étude statistique sur l'utilisation des paquets | Au choix | L'envoi anonyme à Debian de la liste des logiciels utilisés, appelés « paquets ». |
 | Sélection des logiciels | Voir le détail ci-dessous | Les logiciels à ajouter au système de base. |
 | Programme de démarrage GRUB | Oui, puis le disque de la liste, `/dev/sda` | **GRUB** est le programme qui lance Linux à l'allumage de la machine. `/dev/sda` est le nom que Linux donne au premier disque. Si l'écran n'apparaît pas, GRUB est installé automatiquement. |
@@ -263,7 +263,7 @@ Debian affiche un texte d'accueil, puis une ligne de cette forme :
 wil@inception:~$
 ```
 
-Cette ligne, appelée **invite**, indique que le terminal attend une commande. Elle contient le nom du compte (`wil`), celui de la machine (`inception`) et le dossier dans lequel tu te trouves (`~`, ton dossier personnel). Tant qu'elle affiche `inception`, les commandes s'exécutent dans la machine virtuelle, et non sur ton ordinateur.
+Cette ligne, appelée **prompt**, indique que le terminal attend une commande. Elle contient le nom du compte (`wil`), celui de la machine (`inception`) et le dossier dans lequel tu te trouves (`~`, ton dossier personnel). Tant qu'elle affiche `inception`, les commandes s'exécutent dans la machine virtuelle, et non sur ton ordinateur.
 
 Saisis la commande suivante :
 
@@ -274,7 +274,7 @@ wil
 
 `whoami` (*who am I*) affiche le nom de l'utilisateur connecté.
 
-Dans ce guide, le signe `$` au début d'une ligne représente l'invite du terminal. **Il ne fait pas partie de la commande** et ne doit pas être saisi. Les lignes sans `$` correspondent au résultat affiché.
+Dans ce guide, le signe `$` au début d'une ligne représente le prompt du terminal. **Il ne fait pas partie de la commande** et ne doit pas être saisi. Les lignes sans `$` correspondent au résultat affiché.
 
 La commande `exit` ferme la connexion. La machine virtuelle reste allumée : pour y revenir, saisis de nouveau la commande `ssh`.
 
@@ -334,10 +334,10 @@ Pour retirer le fichier ISO, utilise la section **Storage**. Un *controller* y r
 Certaines étapes nécessitent un second terminal. Ouvre alors une nouvelle fenêtre du terminal et saisis la même commande `ssh` : plusieurs connexions peuvent être ouvertes en même temps.
 
 <Pratique>
-**Crée un instantané.** Un instantané (*snapshot*) enregistre l'état complet de la machine à un moment donné. En cas de mauvaise manipulation, il permet de revenir à cet état. Les boutons se trouvent dans la fenêtre principale de VirtualBox.
+**Crée un snapshot.** Un snapshot enregistre l'état complet de la machine à un moment donné. En cas de mauvaise manipulation, il permet de revenir à cet état. Les boutons se trouvent dans la fenêtre principale de VirtualBox.
 </Pratique>
 
-<Capture nom="virtualbox-instantane" alt="Onglet des instantanés dans la fenêtre principale de VirtualBox" reperes={[
+<Capture nom="virtualbox-instantane" alt="Onglet des snapshots dans la fenêtre principale de VirtualBox" reperes={[
   { zone: [311, 104, 111, 35], cote: 'droite', texte: "Sélectionne la machine, puis ouvre l'onglet **Snapshots** (« Instantanés »), à droite de **Details**." },
   { zone: [48, 44, 40, 56], texte: "**Take** enregistre l'état de la machine. **Restore** permet ensuite d'y revenir." },
 ]} />
@@ -347,7 +347,7 @@ Certaines étapes nécessitent un second terminal. Ouvre alors une nouvelle fen�
 - Une machine virtuelle est un ordinateur simulé par un hyperviseur, ici VirtualBox. Tout le projet y est réalisé.
 - Le compte utilisateur porte ton login 42 et dispose des droits d'administration.
 - La commande `ssh -p 2222 wil@127.0.0.1`, saisie dans le terminal de ton ordinateur, ouvre une connexion à la machine virtuelle.
-- Le `$` des exemples représente l'invite et ne doit pas être saisi.
+- Le `$` des exemples représente le prompt et ne doit pas être saisi.
 
 ## Pour aller plus loin
 

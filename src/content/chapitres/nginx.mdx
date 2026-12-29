@@ -49,8 +49,8 @@ Les versions 1.0 et 1.1 de TLS présentent des faiblesses connues et ont été [
 Le sujet autorise « TLS 1.2 ou TLS 1.3 uniquement » : l'une, l'autre ou les deux. Ce guide accepte les deux.
 </Choix>
 
-<Approfondir titre="La négociation TLS">
-Avant la première requête HTTP, le navigateur et NGINX établissent une clé de chiffrement commune. Cette étape s'appelle la **négociation TLS**. En version 1.3 :
+<Approfondir titre="Le handshake TLS">
+Avant la première requête HTTP, le navigateur et NGINX établissent une clé de chiffrement commune. Cette étape s'appelle le **handshake TLS**. En version 1.3 :
 
 <Sequence
   acteurs={['Navigateur', 'NGINX']}
@@ -106,9 +106,9 @@ Puis crée `srcs/requirements/nginx/Dockerfile` :
   chemin="srcs/requirements/nginx/Dockerfile"
   notes={[
     ['1', "La même image de départ que les deux autres services."],
-    ['3-4', "Installe NGINX, `openssl` pour créer le certificat, et `gettext-base`, qui fournit la commande `envsubst` utilisée par le script d'entrée."],
+    ['3-4', "Installe NGINX, `openssl` pour créer le certificat, et `gettext-base`, qui fournit la commande `envsubst` utilisée par le script entrypoint."],
     ['5', "Supprime la page d'accueil fournie par Debian. Sinon, Docker la copierait dans le volume du site s'il est vide."],
-    ['7-8', "Copie le modèle de configuration et le script d'entrée."],
+    ['7-8', "Copie le modèle de configuration et le script entrypoint."],
     ['10', "Indique le port utilisé. La publication est effectuée par la ligne `ports` de Compose."],
     ['11', "Change le signal envoyé par `docker stop`. Avec SIGQUIT, NGINX termine les requêtes en cours avant de s'arrêter."],
     ['13-14', "Au démarrage, lance le script, puis NGINX au premier plan."],
@@ -136,14 +136,14 @@ Crée `srcs/requirements/nginx/conf/nginx.conf.template` :
     ['24-25', "Le dossier du site et le fichier utilisé lorsque la requête désigne un dossier."],
     ['26', "Autorise l'envoi de fichiers jusqu'à 32 Mo, comme PHP. La plus petite des deux limites s'applique."],
     ['28-30', "**Pour toutes les adresses** : recherche un fichier correspondant, puis un dossier, et transmet sinon la requête à WordPress. `$args` contient les paramètres placés après `?` dans l'adresse."],
-    ['32-33', "**Pour les fichiers PHP**, dont l'adresse se termine par `.php`. Le symbole `~` annonce un motif, dans lequel `$` désigne la fin de l'adresse. Vérifie que le fichier existe, et renvoie sinon une erreur 404."],
+    ['32-33', "**Pour les fichiers PHP**, dont l'adresse se termine par `.php`. Le symbole `~` annonce une expression régulière (regex), un modèle de texte dans lequel `$` désigne la fin de l'adresse. Vérifie que le fichier existe, et renvoie sinon une erreur 404."],
     ['34-36', "Transmet la requête au service `wordpress`, port 9000. `fastcgi_params` est une liste de paramètres fournie avec NGINX, et `SCRIPT_FILENAME` le chemin du fichier à exécuter."],
     ['39-41', "**Pour les fichiers cachés**, dont le nom commence par un point : refuse l'accès."],
   ]}
 />
 </Faire>
 
-Les variables comme `$uri`, qui contient l'adresse demandée, sont remplacées par NGINX à chaque requête. `${DOMAIN_NAME}` est remplacée une seule fois, au démarrage, par le **script d'entrée**. Le fichier est donc un modèle, d'où l'extension `.template`.
+Les variables comme `$uri`, qui contient l'adresse demandée, sont remplacées par NGINX à chaque requête. `${DOMAIN_NAME}` est remplacée une seule fois, au démarrage, par le **script entrypoint**. Le fichier est donc un modèle, d'où l'extension `.template`.
 
 ### Traitement d'une requête
 
@@ -158,7 +158,7 @@ Les variables comme `$uri`, qui contient l'adresse demandée, sont remplacées p
 La ligne `ssl_protocols` est indispensable. Sur Debian 12, le fichier de configuration fourni avec NGINX autorise encore TLS 1.0 et 1.1. Cette ligne permet aussi de montrer pendant l'évaluation que l'exigence est respectée.
 </Piege>
 
-## Étape 3 : le script d'entrée
+## Étape 3 : le script entrypoint
 
 Le script crée le certificat s'il n'existe pas, puis génère la configuration à partir du modèle et du nom de domaine.
 

@@ -200,15 +200,15 @@ La ligne `[1] 850` indique le numéro de la commande dans ce terminal, puis son 
 
 ### Premier plan et arrière-plan
 
-Un programme lancé **au premier plan** occupe le terminal jusqu'à ce qu'il se termine.
+Un programme lancé **au premier plan** (*foreground*) occupe le terminal jusqu'à ce qu'il se termine.
 
-Un programme lancé **en arrière-plan** s'exécute sans occuper le terminal. Un programme conçu pour fonctionner en permanence de cette façon, souvent dès le démarrage de la machine, s'appelle un **démon**. C'est le cas des programmes qui font fonctionner un site web.
+Un programme lancé **en arrière-plan** (*background*) s'exécute sans occuper le terminal. Un programme conçu pour fonctionner en permanence de cette façon, souvent dès le démarrage de la machine, s'appelle un **daemon**. C'est le cas des programmes qui font fonctionner un site web.
 
-Un démon n'a pas de terminal pour afficher ses messages. Il les enregistre dans un journal : ce sont les **logs**. On les consulte pour identifier la cause d'une panne.
+Un daemon n'a pas de terminal pour afficher ses messages. Il les enregistre dans un journal : ce sont les **logs**. On les consulte pour identifier la cause d'une panne.
 
 ### Le code de sortie
 
-Chaque commande renvoie un nombre lorsqu'elle se termine : son **code de sortie**. Zéro indique une réussite. Toute autre valeur signale une erreur. `$?` contient le code de la dernière commande :
+Chaque commande renvoie un nombre lorsqu'elle se termine : son **code de sortie** (*exit code*). Zéro indique une réussite. Toute autre valeur signale une erreur. `$?` contient le code de la dernière commande :
 
 ```console
 $ ls /home
@@ -235,13 +235,13 @@ $ echo 'Bonjour $PRENOM'
 Bonjour $PRENOM
 ```
 
-Entre guillemets doubles, le shell remplace la variable par sa valeur. Entre apostrophes, il conserve le texte tel quel. Le signe `=` s'écrit **sans espace** autour.
+Entre guillemets doubles, le shell remplace la variable par sa valeur. Entre guillemets simples, il conserve le texte tel quel. Le signe `=` s'écrit **sans espace** autour.
 
 Une variable transmise à un programme lors de son lancement s'appelle une **variable d'environnement**. Elle permet de configurer un programme sans modifier ses fichiers.
 
-### Tubes et redirections
+### Pipes et redirections
 
-Le symbole `|`, appelé **tube**, transmet le résultat d'une commande à la suivante :
+Le symbole `|`, appelé **pipe**, transmet le résultat d'une commande à la suivante :
 
 ```console
 $ cat /etc/passwd | grep wil
@@ -250,7 +250,7 @@ wil:x:1000:1000::/home/wil:/bin/bash
 
 `/etc/passwd` est le fichier qui liste les comptes de la machine, un par ligne. `grep` ne garde que les lignes qui contiennent le texte demandé.
 
-Un programme dispose de deux sorties : la **sortie standard** pour ses résultats, et la **sortie d'erreur** pour ses messages d'erreur. Les deux s'affichent par défaut dans le terminal. Plusieurs notations permettent de les rediriger ou d'enchaîner des commandes :
+Un programme dispose de deux sorties : la **sortie standard** (*stdout*) pour ses résultats, et la **sortie d'erreur** (*stderr*) pour ses messages d'erreur. Les deux s'affichent par défaut dans le terminal. Plusieurs notations permettent de les rediriger ou d'enchaîner des commandes :
 
 | Écriture | Effet |
 | --- | --- |
@@ -333,7 +333,7 @@ L'option `--help`, comme dans `ls --help`, résume les options d'une commande. `
 - Une commande est composée d'un programme, d'options et d'arguments.
 - `sudo` exécute une commande avec les droits d'administrateur.
 - Un processus est un programme en cours d'exécution, identifié par son PID.
-- Un démon s'exécute en arrière-plan et enregistre ses messages dans des logs.
+- Un daemon s'exécute en arrière-plan et enregistre ses messages dans des logs.
 - Le code de sortie 0 indique une réussite.
 
 ## Pour aller plus loin

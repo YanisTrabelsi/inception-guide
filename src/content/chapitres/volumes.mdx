@@ -58,9 +58,9 @@ Le projet utilise deux volumes : un pour la base de données, un pour les fichie
 Il existe deux types de montage. Ils se distinguent par la partie gauche, avant les deux-points :
 
 - un **nom**, comme `mariadb_data`, désigne un **volume nommé**, créé et géré par Docker ;
-- un **chemin**, comme `/home/wil/data`, désigne un *bind mount*, ou **montage direct** : un dossier de la machine est monté dans le conteneur, sans être géré par Docker.
+- un **chemin**, comme `/home/wil/data`, désigne un **bind mount** : un dossier de la machine est monté directement dans le conteneur, sans être géré par Docker.
 
-| Critère | Volume nommé | Montage direct (*bind mount*) |
+| Critère | Volume nommé | Bind mount |
 | --- | --- | --- |
 | Désigné par | Un nom | Un chemin |
 | Géré par | Docker | L'utilisateur |
@@ -68,7 +68,7 @@ Il existe deux types de montage. Ils se distinguent par la partie gauche, avant 
 | Usage habituel | Données d'une application | Fichiers modifiés pendant le développement |
 
 <Exigence page="6">
-Tes deux espaces de stockage doivent être des volumes nommés. Les *bind mounts* ne sont pas autorisés pour eux.
+Tes deux espaces de stockage doivent être des volumes nommés. Les bind mounts ne sont pas autorisés pour eux.
 </Exigence>
 
 ## Emplacement des données
@@ -97,7 +97,7 @@ volumes:
 - `type: none` précise qu'il s'agit d'un dossier existant, et non d'un disque.
 
 <Comprendre>
-L'option `o: bind` ne transforme pas le volume en *bind mount*. Elle désigne la technique utilisée pour définir l'emplacement. Pour Docker, il s'agit d'un volume nommé : il possède un nom, il apparaît dans `docker volume ls`, et `docker inspect` indique le type `volume`. Cette question est fréquente en soutenance.
+L'option `o: bind` ne transforme pas le volume en bind mount. Elle désigne la technique utilisée pour définir l'emplacement. Pour Docker, il s'agit d'un volume nommé : il possède un nom, il apparaît dans `docker volume ls`, et `docker inspect` indique le type `volume`. Cette question est fréquente en soutenance.
 </Comprendre>
 
 ### Les dossiers doivent exister
@@ -150,7 +150,7 @@ Ce résultat s'observe une fois le projet lancé. `id` affiche l'UID, puis le **
 Ces dossiers n'appartiennent donc plus à ton compte : leur suppression nécessite `sudo`.
 
 <Approfondir titre="Volume vide au premier démarrage">
-Si un volume nommé est vide et que l'image contient des fichiers dans le dossier de montage, Docker **copie ces fichiers** dans le volume. Un montage direct les masque.
+Si un volume nommé est vide et que l'image contient des fichiers dans le dossier de montage, Docker **copie ces fichiers** dans le volume. Un bind mount les masque.
 
 Pour cette raison, certains dossiers doivent être vidés pendant la construction des images de MariaDB et de NGINX. Les chapitres concernés le précisent.
 </Approfondir>
@@ -162,10 +162,10 @@ Un volume déjà créé garde son ancien emplacement, même si tu modifies `devi
 ## À retenir
 
 - Un volume est un espace de stockage indépendant des conteneurs.
-- À gauche des deux-points, un nom désigne un volume nommé, un chemin désigne un *bind mount*.
+- À gauche des deux-points, un nom désigne un volume nommé, un chemin désigne un bind mount.
 - Les options `device` et `o: bind` stockent les données d'un volume nommé dans `/home/login/data`.
 
 ## Pour aller plus loin
 
 - [Volumes](https://docs.docker.com/engine/storage/volumes/) et [bind mounts](https://docs.docker.com/engine/storage/bind-mounts/)
-- [Options du pilote local](https://docs.docker.com/reference/cli/docker/volume/create/)
+- [Options du driver `local`](https://docs.docker.com/reference/cli/docker/volume/create/)

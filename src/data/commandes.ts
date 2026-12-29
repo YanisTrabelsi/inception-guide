@@ -51,7 +51,7 @@ export const COMMANDES: Record<string, Fiche> = {
   exit: { role: 'Quitte le shell.' },
   ssh: { role: "Ouvre une connexion à une autre machine. Le nom du compte se place avant `@`, l'adresse de la machine après.", options: { '-p': 'Le port à utiliser.', '-D': "Ouvre un tunnel, dont l'entrée est ce port de ton ordinateur." }, valeur: ['-p', '-D'] },
   bash: { role: 'Ouvre un shell.' },
-  sh: { role: 'Lance un shell.', options: { '-c': 'Exécute les commandes indiquées entre apostrophes.' }, script: ['-c'] },
+  sh: { role: 'Lance un shell.', options: { '-c': 'Exécute les commandes indiquées entre guillemets simples.' }, script: ['-c'] },
 
   // Paquets
   'apt-get': { role: 'Installe des paquets Debian.', sous: true },
@@ -93,7 +93,7 @@ export const COMMANDES: Record<string, Fiche> = {
       '--rm': "Supprime le conteneur dès qu'il s'arrête.", '-it': 'Permet d\'interagir avec le programme au clavier.', '-d': 'Lance le conteneur en arrière-plan.',
       '--name': 'Donne un nom au conteneur.', '-p': 'Publie un port : à gauche celui de la machine, à droite celui du conteneur.',
       '-v': 'Monte un volume : à gauche son nom, à droite le dossier du conteneur.', '--network': 'Connecte le conteneur à ce réseau.',
-      '-e': "Définit une variable d'environnement dans le conteneur.", '--entrypoint': "Remplace le script d'entrée par ce programme.",
+      '-e': "Définit une variable d'environnement dans le conteneur.", '--entrypoint': "Remplace le script entrypoint par ce programme.",
     }, valeur: ['--name', '-p', '-v', '--network', '-e', '--entrypoint'], puis: 1,
   },
   'docker ps': { role: "Liste les conteneurs en cours d'exécution.", options: { '-a': 'Affiche aussi les conteneurs arrêtés.', '--format': FORMAT }, valeur: ['--format'] },
@@ -117,7 +117,7 @@ export const COMMANDES: Record<string, Fiche> = {
   'docker compose version': { role: 'Affiche la version de Docker Compose.' },
   'docker compose up': {
     role: "Crée et lance les conteneurs nécessaires. Un nom de service limite l'action à ce service.",
-    options: { '-d': 'Lance les conteneurs en arrière-plan.', '--build': "Construit d'abord les images.", '--wait': 'Attend la réussite des tests de santé.' },
+    options: { '-d': 'Lance les conteneurs en arrière-plan.', '--build': "Construit d'abord les images.", '--wait': 'Attend la réussite des healthchecks.' },
   },
   'docker compose build': { role: "Construit les images. Un nom de service limite l'action à ce service." },
   'docker compose down': { role: 'Arrête et supprime les conteneurs et le réseau.', options: { '-v': 'Supprime aussi les volumes.' } },
@@ -150,7 +150,7 @@ export const COMMANDES: Record<string, Fiche> = {
 /** Symboles du shell : [reconnaissance, affichage, explication]. */
 export const SYMBOLES: [RegExp, string, string][] = [
   [/\s&&\s/, '&&', 'Exécute la commande suivante uniquement si la précédente a réussi.'],
-  [/\s\|\s/, '|', "Transmet le résultat de la commande de gauche à celle de droite."],
+  [/\s\|\s/, '|', "Le pipe : transmet le résultat de la commande de gauche à celle de droite."],
   [/\s>>\s/, '>>', 'Ajoute le résultat à la fin du fichier.'],
   [/\s>\s(?!\/dev\/null)/, '>', 'Écrit le résultat dans le fichier, en remplaçant son contenu.'],
   [/<<\w/, '<<', "Transmet à la commande toutes les lignes suivantes, jusqu'au mot indiqué."],

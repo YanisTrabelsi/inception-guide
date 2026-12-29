@@ -100,6 +100,7 @@ Ces contrôles ne voient pas le reste. À vérifier à la relecture : **tout ce 
 
 - Ton sobre et direct, tutoiement uniquement pour les consignes. Phrases courtes, une idée par phrase.
 - Le terme technique exact, défini à sa première apparition : « construire une image », « monter un volume », « publier un port ».
+- Le mot réellement employé par les développeurs, même en anglais : pipe, daemon, prompt, snapshot, healthcheck, restart policy, entrypoint, bind mount, handshake, hash, backslash. Pas de traduction littérale (« tube », « instantané »). Quand le mot français est courant (noyau, couche, dépôt, code de sortie), il est gardé, avec le mot anglais entre parenthèses à sa première apparition.
 - VirtualBox est le seul hyperviseur présenté. Le sujet ne l'impose pas : ne pas l'écrire dans un encadré « Exigé par le sujet ».
 - Pas de métaphore filée, de formule orale ni de phrase qui commente le guide ou le niveau du lecteur.
 

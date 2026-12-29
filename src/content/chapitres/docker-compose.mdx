@@ -131,7 +131,7 @@ services:
 Tes conteneurs doivent redémarrer en cas de panne.
 </Exigence>
 
-Une ligne par service suffit. Elle définit la **règle de redémarrage** (*restart policy*) :
+Une ligne par service suffit. Elle définit la **restart policy**, la règle qui indique à Docker quand relancer un conteneur :
 
 ```yaml
     restart: unless-stopped
@@ -168,7 +168,7 @@ Pour ce test, n'utilise pas `docker kill site`. Docker considère cette commande
 
 WordPress a besoin de MariaDB, qui doit donc démarrer en premier. `depends_on` définit cet ordre.
 
-Un conteneur démarré n'est pas immédiatement opérationnel : MariaDB met quelques secondes avant d'accepter des connexions. Un **test de santé** (*healthcheck*) permet de savoir quand elle est prête. C'est une commande que Docker exécute régulièrement dans le conteneur. Si son code de sortie est 0, le conteneur est déclaré `healthy` (« en bonne santé »). Après plusieurs échecs, il est déclaré `unhealthy`.
+Un conteneur démarré n'est pas immédiatement opérationnel : MariaDB met quelques secondes avant d'accepter des connexions. Un **healthcheck** permet de savoir quand elle est prête. C'est une commande que Docker exécute régulièrement dans le conteneur. Si son code de sortie est 0, le conteneur est déclaré `healthy` (« en bonne santé »). Après plusieurs échecs, il est déclaré `unhealthy`.
 
 ```yaml
 services:
@@ -183,7 +183,7 @@ services:
   wordpress:
     depends_on:
       mariadb:
-        condition: service_healthy         # attend la réussite du test de santé
+        condition: service_healthy         # attend la réussite du healthcheck
 ```
 
 `mariadb-admin` est un outil d'administration fourni avec MariaDB. Sa commande `ping` vérifie que le serveur répond, et `--silent` masque ses messages.
@@ -191,7 +191,7 @@ services:
 Cet extrait sera intégré au fichier du projet au chapitre 12.
 
 <Piege>
-Cette attente ne s'applique qu'au lancement par Compose. Après un redémarrage de la machine, Docker relance les conteneurs sans respecter cet ordre. Le script de WordPress doit donc gérer l'absence de la base : il s'arrête en erreur, et la règle de redémarrage relance le conteneur.
+Cette attente ne s'applique qu'au lancement par Compose. Après un redémarrage de la machine, Docker relance les conteneurs sans respecter cet ordre. Le script de WordPress doit donc gérer l'absence de la base : il s'arrête en erreur, et la restart policy relance le conteneur.
 </Piege>
 
 ## Nommer et construire les images
@@ -244,4 +244,4 @@ docker compose down
 
 - [Référence du fichier Compose](https://docs.docker.com/reference/compose-file/)
 - [Ordre de démarrage](https://docs.docker.com/compose/how-tos/startup-order/)
-- [Règles de redémarrage](https://docs.docker.com/engine/containers/start-containers-automatically/)
+- [Restart policies](https://docs.docker.com/engine/containers/start-containers-automatically/)

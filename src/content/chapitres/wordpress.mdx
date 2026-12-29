@@ -48,12 +48,12 @@ Puis `srcs/requirements/wordpress/Dockerfile` :
   chemin="srcs/requirements/wordpress/Dockerfile"
   notes={[
     ['1', "La même image de départ que MariaDB."],
-    ['3-4', "La version de WP-CLI à télécharger et son **empreinte** : une suite de caractères calculée à partir du fichier. Toute modification du fichier change son empreinte."],
+    ['3-4', "La version de WP-CLI à télécharger et son **hash** : une suite de caractères calculée à partir du fichier. Toute modification du fichier change son hash."],
     ['6-8', "`curl` permet de télécharger des fichiers, et `ca-certificates` de vérifier l'identité du site contacté."],
     ['9-10', "PHP-FPM et les modules PHP utilisés par WordPress : `mysql` pour la connexion à MariaDB, `curl` pour contacter d'autres sites, `gd` pour les images, `intl` et `mbstring` pour les langues et les caractères accentués, `xml` et `zip` pour lire ces formats."],
     ['11-12', "Supprime la liste des paquets, puis crée un dossier nécessaire au démarrage de PHP-FPM."],
-    ['14-17', "Télécharge **WP-CLI**, vérifie son empreinte avec `sha512sum`, puis le rend exécutable. L'extension `.phar` désigne un programme PHP réuni en un seul fichier. Si l'empreinte ne correspond pas, la construction s'arrête."],
-    ['19-20', "Copie la configuration et le script d'entrée."],
+    ['14-17', "Télécharge **WP-CLI**, vérifie son hash avec `sha512sum`, puis le rend exécutable. L'extension `.phar` désigne un programme PHP réuni en un seul fichier. Si le hash ne correspond pas, la construction s'arrête."],
+    ['19-20', "Copie la configuration et le script entrypoint."],
     ['22', "Le dossier des fichiers temporaires de WP-CLI."],
     ['23-24', "Le dossier de travail, sur lequel est monté le volume, puis le port utilisé, à titre d'information."],
     ['26-27', "Au démarrage, lance le script, puis PHP-FPM. `-F` le maintient au premier plan."],
@@ -76,7 +76,7 @@ Crée `srcs/requirements/wordpress/conf/www.conf` :
   chemin="srcs/requirements/wordpress/conf/www.conf"
   notes={[
     ['1-2', "Envoie les erreurs vers la sortie d'erreur du conteneur, consultable avec `docker logs`."],
-    ['4', "La configuration d'un groupe de processus, nommé `www`."],
+    ['4', "La configuration d'un **pool**, c'est-à-dire d'un groupe de processus, nommé `www`."],
     ['5-6', "Les processus s'exécutent avec l'utilisateur `www-data`, prévu dans Debian pour les serveurs web."],
     ['8', "Écoute sur le port 9000, sur toutes les adresses du conteneur, pour que NGINX puisse s'y connecter."],
     ['10-14', "Démarre 2 processus, et en crée jusqu'à 5 selon le nombre de requêtes. `spare` désigne les processus en attente : entre 1 et 3."],
@@ -90,7 +90,7 @@ Crée `srcs/requirements/wordpress/conf/www.conf` :
 Avec `listen = 127.0.0.1:9000`, PHP-FPM démarre sans erreur, mais n'accepte que les connexions de son propre conteneur. NGINX ne peut pas le joindre et renvoie une erreur **502**.
 </Piege>
 
-## Étape 3 : le script d'entrée
+## Étape 3 : le script entrypoint
 
 Le script reproduit les étapes de l'installation de WordPress avec des commandes `wp`. Comme pour MariaDB, chaque étape vérifie d'abord si elle a déjà été réalisée.
 
@@ -113,7 +113,7 @@ Crée `srcs/requirements/wordpress/tools/entrypoint.sh` :
 />
 </Faire>
 
-Un script est **idempotent** lorsqu'il peut être exécuté plusieurs fois sans modifier le résultat obtenu. Cette propriété est nécessaire avec la règle de redémarrage : si la base ne répond pas, le script s'arrête en erreur, Docker relance le conteneur, et l'installation reprend à l'étape interrompue.
+Un script est **idempotent** lorsqu'il peut être exécuté plusieurs fois sans modifier le résultat obtenu. Cette propriété est nécessaire avec la restart policy : si la base ne répond pas, le script s'arrête en erreur, Docker relance le conteneur, et l'installation reprend à l'étape interrompue.
 
 ### Le fichier wp-config.php
 
@@ -209,7 +209,7 @@ Dans ce guide, WordPress est téléchargé au premier démarrage, qui nécessite
 
 - WordPress est écrit en PHP. PHP-FPM exécute ses fichiers et écoute sur le port 9000.
 - PHP-FPM utilise FastCGI et non HTTP : un serveur web doit lui transmettre les requêtes.
-- Le script d'entrée installe WordPress avec WP-CLI. Chaque étape vérifie si elle a déjà été réalisée.
+- Le script entrypoint installe WordPress avec WP-CLI. Chaque étape vérifie si elle a déjà été réalisée.
 
 ## Pour aller plus loin
 

@@ -58,7 +58,7 @@ docker logs --tail 50 wordpress
 docker exec -it wordpress bash
 ```
 
-Si le conteneur s'arrête immédiatement, `docker exec` n'est pas utilisable. Lance alors l'image avec un shell à la place du script d'entrée :
+Si le conteneur s'arrête immédiatement, `docker exec` n'est pas utilisable. Lance alors l'image avec un shell à la place du script entrypoint :
 
 ```sh
 docker run --rm -it --entrypoint bash wordpress:inception
@@ -84,7 +84,7 @@ La première commande affiche le code de sortie et l'erreur éventuelle. La seco
 | Message ou état | Cause probable | Solution |
 | --- | --- | --- |
 | `Exited (0)` immédiat | Le programme est passé en arrière-plan | Le lancer [au premier plan](/docker/#rester-au-premier-plan) |
-| `Restarting (1)` | Le script d'entrée échoue à chaque démarrage | Consulter la dernière erreur dans les logs |
+| `Restarting (1)` | Le script entrypoint échoue à chaque démarrage | Consulter la dernière erreur dans les logs |
 | `exec …: no such file or directory` | Script absent, ou créé sous Windows | Vérifier la ligne `COPY`, puis lancer `file` sur le script |
 | `exec …: permission denied` | Script non exécutable | Ajouter `--chmod=755` à la ligne `COPY` |
 | `bind source path does not exist: …/credentials.txt` | Un fichier de `secrets/` manque | Le recréer |
@@ -205,8 +205,8 @@ X509v3 Subject Alternative Name:
 
 | Message | Cause | Solution |
 | --- | --- | --- |
-| WordPress demande des identifiants FTP pour installer une extension, un module complémentaire | Les fichiers n'appartiennent pas à `www-data`. WordPress propose alors FTP, un protocole de transfert de fichiers | Vérifier la ligne `chown` et la fonction `wp` du script d'entrée |
-| MariaDB : `Permission denied` sur `/var/lib/mysql` | Le dossier n'appartient pas à `mysql` | Vérifier la ligne `chown` du script d'entrée |
+| WordPress demande des identifiants FTP pour installer une extension (*plugin*), qui ajoute des fonctions au site | Les fichiers n'appartiennent pas à `www-data`. WordPress propose alors FTP, un protocole de transfert de fichiers | Vérifier la ligne `chown` et la fonction `wp` du script entrypoint |
+| MariaDB : `Permission denied` sur `/var/lib/mysql` | Le dossier n'appartient pas à `mysql` | Vérifier la ligne `chown` du script entrypoint |
 | `rm: impossible de supprimer` dans `/home/login/data` | Ces fichiers appartiennent à un autre utilisateur | Utiliser `sudo` ([explication](/volumes/#propriétaire-des-fichiers)) |
 | `permission denied` sur `docker.sock` | Ton compte n'appartient pas au groupe `docker` | Reprendre [cette étape](/virtualisation/#utiliser-docker-sans-sudo), puis fermer la connexion SSH et se reconnecter |
 
@@ -230,7 +230,7 @@ X509v3 Subject Alternative Name:
 1. **Présence du volume.** `docker inspect -f '{{json .Mounts}}' mariadb` doit contenir `"Type":"volume"`.
 2. **Point de montage.** MariaDB écrit dans `/var/lib/mysql` : le volume doit être monté sur ce dossier.
 3. **Fichiers sur l'hôte.** `sudo ls /home/wil/data/mariadb` doit afficher les fichiers de la base.
-4. **Script d'entrée.** Une initialisation sans condition recrée la base à chaque démarrage.
+4. **Script entrypoint.** Une initialisation sans condition recrée la base à chaque démarrage.
 
 À l'inverse, des données peuvent être conservées après une suppression des volumes. Voir [Ce que chaque commande supprime](/volumes/#ce-que-chaque-commande-supprime).
 

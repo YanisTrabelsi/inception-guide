@@ -3,7 +3,7 @@ ordre: 7
 titre: Construire une image avec un Dockerfile
 court: Dockerfile
 partie: Découvrir Docker
-resume: Instructions d'un Dockerfile, couches et cache, programme principal (PID 1) et script d'entrée.
+resume: Instructions d'un Dockerfile, couches et cache, programme principal (PID 1) et script entrypoint.
 ---
 import Couches from '../../components/schemas/Couches.astro';
 import Pid1 from '../../components/schemas/Pid1.astro';
@@ -113,7 +113,7 @@ docker build -t mon-site:1 .
 
 Cette seconde construction est presque immédiate. Docker affiche `CACHED` devant l'installation de NGINX : elle n'a pas été exécutée à nouveau.
 
-Chaque instruction qui modifie des fichiers ajoute une **couche** à l'image, superposée aux précédentes. Docker conserve ces couches : c'est le **cache**. Si une instruction n'a pas changé, sa couche est réutilisée. Dès qu'une instruction change, sa couche et **toutes les suivantes** sont reconstruites.
+Chaque instruction qui modifie des fichiers ajoute une **couche** (*layer*) à l'image, superposée aux précédentes. Docker conserve ces couches : c'est le **cache**. Si une instruction n'a pas changé, sa couche est réutilisée. Dès qu'une instruction change, sa couche et **toutes les suivantes** sont reconstruites.
 
 <Couches />
 
@@ -130,11 +130,11 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 ```
 
-La barre oblique inverse `\` en fin de ligne indique que la commande se poursuit à la ligne suivante. `--no-install-recommends` exclut les paquets facultatifs, et la dernière ligne supprime la liste des paquets, devenue inutile.
+Le backslash `\` en fin de ligne indique que la commande se poursuit à la ligne suivante. `--no-install-recommends` exclut les paquets facultatifs, et la dernière ligne supprime la liste des paquets, devenue inutile.
 
 ### Le contexte et .dockerignore
 
-Le point de `docker build … .` désigne le **contexte** : le dossier transmis à Docker pour la construction. `COPY` ne peut pas accéder aux fichiers situés en dehors.
+Le point de `docker build … .` désigne le **contexte** (*build context*) : le dossier transmis à Docker pour la construction. `COPY` ne peut pas accéder aux fichiers situés en dehors.
 
 Le fichier `.dockerignore` liste les fichiers à exclure du contexte. Dans le projet, le même fichier convient aux trois images :
 
@@ -160,7 +160,7 @@ rate      Exited (0) 2 seconds ago
 site      Up 5 minutes
 ```
 
-Le conteneur `rate` s'est arrêté immédiatement, sans erreur. Par défaut, NGINX se comporte comme un démon : le processus lancé en crée un autre en arrière-plan, puis se termine. Pour Docker, le programme principal est terminé, donc le conteneur s'arrête.
+Le conteneur `rate` s'est arrêté immédiatement, sans erreur. Par défaut, NGINX se comporte comme un daemon : le processus lancé en crée un autre en arrière-plan, puis se termine. Pour Docker, le programme principal est terminé, donc le conteneur s'arrête.
 
 `daemon off;` maintient NGINX au premier plan. Chaque programme du projet dispose d'une option équivalente :
 
@@ -207,9 +207,9 @@ Un processus qui reçoit SIGTERM sans le gérer est arrêté par le noyau. Le PI
 Le PID 1 a une seconde responsabilité. Lorsqu'un processus se termine, celui qui l'a créé doit lire son code de sortie. Tant que ce n'est pas fait, le processus terminé reste dans la liste : c'est un processus **zombie**. Les processus dont le créateur a disparu sont rattachés au PID 1. NGINX, PHP-FPM et MariaDB gèrent correctement leurs processus.
 </Approfondir>
 
-## Le script d'entrée
+## Le script entrypoint
 
-Les trois programmes du projet nécessitent une préparation avant leur lancement : création de la base de données, téléchargement de WordPress, écriture d'un fichier de configuration. Ces opérations sont réalisées par un **script d'entrée**, exécuté à chaque démarrage du conteneur.
+Les trois programmes du projet nécessitent une préparation avant leur lancement : création de la base de données, téléchargement de WordPress, écriture d'un fichier de configuration. Ces opérations sont réalisées par un **script entrypoint**, exécuté à chaque démarrage du conteneur.
 
 Il se déclare avec `ENTRYPOINT`, en complément de `CMD` :
 
@@ -254,7 +254,7 @@ docker rm -f site rate
 - Le Dockerfile décrit l'image, `docker build` la construit, `docker run` lance un conteneur à partir d'elle.
 - `RUN` s'exécute pendant la construction. `CMD` s'exécute à chaque démarrage.
 - Le programme principal doit rester au premier plan et avoir le PID 1.
-- Le script d'entrée prépare le conteneur, puis lance le programme avec `exec "$@"`.
+- Le script entrypoint prépare le conteneur, puis lance le programme avec `exec "$@"`.
 
 ## Pour aller plus loin
 

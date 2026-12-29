@@ -32,8 +32,8 @@ export const GLOSSAIRE: Terme[] = [
   { terme: 'GRUB', definition: "Programme qui lance Linux à l'allumage de la machine.", lien: '/machine-virtuelle/#installer-debian' },
   { terme: 'SSH', definition: "Protocole qui permet de contrôler une machine à distance, depuis un autre ordinateur. Il relie ton ordinateur à la machine virtuelle.", lien: '/machine-virtuelle/#préparer-laccès-depuis-ton-ordinateur' },
   { terme: 'Redirection de port', definition: "Règle qui transmet les connexions reçues sur un port d'une machine à un port d'une autre.", lien: '/machine-virtuelle/#préparer-laccès-depuis-ton-ordinateur', formes: ['redirections? de ports?'] },
-  { terme: 'Invite', definition: "Texte affiché par le terminal lorsqu'il attend une commande, comme `wil@inception:~$`.", lien: '/machine-virtuelle/#se-connecter-à-la-machine-virtuelle' },
-  { terme: 'Instantané', definition: "Enregistrement de l'état complet d'une machine virtuelle à un moment donné, auquel il est possible de revenir. En anglais : snapshot.", lien: '/machine-virtuelle/#préparer-lenvironnement-de-travail', formes: ['snapshots?'] },
+  { terme: 'Prompt', definition: "Texte affiché par le terminal lorsqu'il attend une commande, comme `wil@inception:~$`.", lien: '/machine-virtuelle/#se-connecter-à-la-machine-virtuelle' },
+  { terme: 'Snapshot', definition: "Enregistrement de l'état complet d'une machine virtuelle à un moment donné, auquel il est possible de revenir. VirtualBox en français le nomme « instantané ».", lien: '/machine-virtuelle/#préparer-lenvironnement-de-travail', formes: ['snapshots?'] },
 
   // Linux
   { terme: 'Argument', definition: "Élément sur lequel porte une commande. Dans `ls /home`, l'argument est `/home`.", lien: '/linux/#écrire-une-commande', formes: ['arguments?'] },
@@ -48,15 +48,15 @@ export const GLOSSAIRE: Terme[] = [
   { terme: 'Signal', definition: "Message prédéfini envoyé à un processus. SIGTERM lui demande de s'arrêter, SIGKILL l'arrête immédiatement.", lien: '/linux/#les-processus', formes: ['signal', 'signaux', 'SIGTERM', 'SIGKILL'] },
   { terme: 'Premier plan', definition: "Mode d'exécution dans lequel un programme occupe le terminal jusqu'à ce qu'il se termine.", lien: '/linux/#premier-plan-et-arrière-plan', formes: ['au premier plan'] },
   { terme: 'Arrière-plan', definition: "Mode d'exécution dans lequel un programme n'occupe pas le terminal.", lien: '/linux/#premier-plan-et-arrière-plan', formes: ['en arrière-plan'] },
-  { terme: 'Démon', definition: "Programme qui s'exécute en permanence en arrière-plan, souvent dès le démarrage de la machine.", lien: '/linux/#premier-plan-et-arrière-plan', formes: ['démons?(?! Docker)'] },
+  { terme: 'Daemon', definition: "Programme qui s'exécute en permanence en arrière-plan, souvent dès le démarrage de la machine. Aussi écrit « démon ».", lien: '/linux/#premier-plan-et-arrière-plan', formes: ['daemons?(?! Docker)'] },
   { terme: 'Logs', definition: "Messages enregistrés par un programme pendant son exécution. Ils permettent d'identifier la cause d'une panne.", lien: '/linux/#premier-plan-et-arrière-plan', formes: ['logs?'] },
   { terme: 'Code de sortie', definition: "Nombre renvoyé par une commande lorsqu'elle se termine. 0 indique une réussite.", lien: '/linux/#le-code-de-sortie', formes: ['codes? de sortie'] },
   { terme: 'Variable', definition: "Nom associé à une valeur. `$NOM` donne la valeur.", lien: '/linux/#variables-et-redirections', formes: ["variables?(?! d'environnement)"] },
   { terme: "Variable d'environnement", definition: "Variable transmise à un programme lors de son lancement, pour le configurer.", lien: '/linux/#variables-et-redirections', formes: ["variables? d'environnement"] },
-  { terme: 'Tube', definition: "Symbole `|`, qui transmet le résultat d'une commande à la suivante.", lien: '/linux/#tubes-et-redirections', formes: ['tubes?'] },
-  { terme: 'Sortie standard', definition: "Sortie sur laquelle un programme écrit ses résultats. Par défaut, le terminal.", lien: '/linux/#tubes-et-redirections' },
-  { terme: "Sortie d'erreur", definition: "Sortie sur laquelle un programme écrit ses messages d'erreur, séparément de ses résultats.", lien: '/linux/#tubes-et-redirections' },
-  { terme: 'Script', definition: "Fichier qui contient des commandes, exécutées dans l'ordre.", lien: '/linux/#lire-un-script', formes: ["scripts?(?! d'entrée)"] },
+  { terme: 'Pipe', definition: "Symbole `|`, qui transmet le résultat d'une commande à la suivante. Les manuels en français le nomment « tube ».", lien: '/linux/#pipes-et-redirections', formes: ['pipes?'] },
+  { terme: 'Sortie standard', definition: "Sortie sur laquelle un programme écrit ses résultats. Par défaut, le terminal. En anglais : stdout.", lien: '/linux/#pipes-et-redirections' },
+  { terme: "Sortie d'erreur", definition: "Sortie sur laquelle un programme écrit ses messages d'erreur, séparément de ses résultats. En anglais : stderr.", lien: '/linux/#pipes-et-redirections' },
+  { terme: 'Script', definition: "Fichier qui contient des commandes, exécutées dans l'ordre.", lien: '/linux/#lire-un-script', formes: ['scripts?(?! entrypoint)'] },
 
   { terme: 'Commentaire', definition: "Note destinée au lecteur d'un fichier, ignorée lors de l'exécution. Elle commence souvent par `#`.", lien: '/linux/#lire-un-script', formes: [] },
 
@@ -91,8 +91,8 @@ export const GLOSSAIRE: Terme[] = [
   { terme: 'cgroups', definition: "Mécanisme du noyau qui limite la mémoire et le processeur utilisés par un groupe de processus.", lien: '/virtualisation/#conteneur-et-machine-virtuelle' },
   { terme: 'Hôte', definition: "Machine sur laquelle s'exécute Docker. Dans ce projet, la machine virtuelle.", lien: '/virtualisation/#lhôte', formes: ["hôte(?! d')"] },
   { terme: 'Image', definition: "Modèle en lecture seule à partir duquel sont créés les conteneurs. Elle contient un programme et les fichiers dont il a besoin.", lien: '/virtualisation/#image-et-conteneur', formes: ["images?(?! (?:ISO|d'installation|Debian|«))"] },
-  { terme: 'Docker Engine', definition: "Ensemble formé par le démon Docker et la commande `docker`.", lien: '/virtualisation/#les-composants-de-docker' },
-  { terme: 'Démon Docker', definition: "Programme en arrière-plan qui gère les images et les conteneurs.", lien: '/virtualisation/#les-composants-de-docker' },
+  { terme: 'Docker Engine', definition: "Ensemble formé par le daemon Docker et la commande `docker`.", lien: '/virtualisation/#les-composants-de-docker' },
+  { terme: 'Daemon Docker', definition: "Programme en arrière-plan qui gère les images et les conteneurs.", lien: '/virtualisation/#les-composants-de-docker' },
   { terme: 'Docker Compose', definition: "Outil qui gère plusieurs conteneurs, décrits dans un seul fichier.", lien: '/virtualisation/#les-composants-de-docker', formes: ['Docker Compose', 'Compose'] },
   { terme: 'Socket Unix', definition: "Fichier spécial qui permet à deux programmes d'une même machine de communiquer sans réseau.", lien: '/virtualisation/#installer-docker', formes: ['sockets? Unix'] },
 
@@ -108,19 +108,19 @@ export const GLOSSAIRE: Terme[] = [
   { terme: 'Contexte', definition: "Dossier transmis à Docker pour la construction d'une image. `COPY` ne peut pas accéder aux fichiers situés en dehors.", lien: '/docker/#les-couches-et-le-cache', formes: ['contexte'] },
   { terme: 'PID 1', definition: "Programme principal d'un conteneur. Il reçoit les signaux, et le conteneur s'arrête lorsqu'il se termine.", lien: '/docker/#le-programme-principal-ou-pid-1' },
   { terme: 'Zombie', definition: "Processus terminé dont le code de sortie n'a pas encore été lu.", lien: '/docker/#le-programme-principal-ou-pid-1', formes: ['zombies?'] },
-  { terme: "Script d'entrée", definition: "Script exécuté à chaque démarrage d'un conteneur, qui prépare son environnement avant de lancer le programme principal.", lien: '/docker/#le-script-dentrée', formes: ["scripts? d'entrée"] },
-  { terme: 'exec', definition: "Commande du shell qui remplace le processus en cours par un autre programme, sans changer son PID.", lien: '/docker/#le-script-dentrée', formes: [] },
+  { terme: 'Script entrypoint', definition: "Script exécuté à chaque démarrage d'un conteneur, qui prépare son environnement avant de lancer le programme principal.", lien: '/docker/#le-script-entrypoint', formes: ['scripts? entrypoint'] },
+  { terme: 'exec', definition: "Commande du shell qui remplace le processus en cours par un autre programme, sans changer son PID.", lien: '/docker/#le-script-entrypoint', formes: [] },
 
   // Compose
   { terme: 'YAML', definition: "Format de fichier de configuration, dans lequel l'indentation définit la structure.", lien: '/docker-compose/#lire-et-écrire-du-yaml' },
   { terme: 'Service', definition: "Description d'un conteneur dans un fichier Compose. Son nom permet aux autres conteneurs de le joindre.", lien: '/docker-compose/#écrire-un-fichier-compose', formes: ['services?'] },
-  { terme: 'Règle de redémarrage', definition: "Paramètre qui définit dans quels cas Docker relance un conteneur arrêté. En anglais : restart policy.", lien: '/docker-compose/#redémarrage-automatique', formes: ['règles? de redémarrage', 'restart polic(?:y|ies)'] },
-  { terme: 'Test de santé', definition: "Commande exécutée régulièrement par Docker pour vérifier qu'un programme fonctionne. En anglais : healthcheck.", lien: '/docker-compose/#ordre-de-démarrage', formes: ['tests? de santé', 'healthchecks?'] },
+  { terme: 'Restart policy', definition: "Paramètre qui définit dans quels cas Docker relance un conteneur arrêté.", lien: '/docker-compose/#redémarrage-automatique', formes: ['restart polic(?:y|ies)'] },
+  { terme: 'Healthcheck', definition: "Commande exécutée régulièrement par Docker pour vérifier qu'un programme fonctionne.", lien: '/docker-compose/#ordre-de-démarrage', formes: ['healthchecks?'] },
 
   // Données, réseau, secrets
   { terme: 'Volume', definition: "Espace de stockage indépendant des conteneurs, conservé lorsqu'ils sont supprimés.", lien: '/volumes/#rôle-dun-volume', formes: ['volumes?(?! nommés?)'] },
   { terme: 'Volume nommé', definition: "Volume créé et géré par Docker, désigné par un nom.", lien: '/volumes/#volume-nommé-et-bind-mount', formes: ['volumes? nommés?'] },
-  { terme: 'Bind mount', definition: "Dossier de la machine monté directement dans un conteneur, désigné par son chemin. Interdit par le sujet pour les deux stockages.", lien: '/volumes/#volume-nommé-et-bind-mount', formes: ['bind mounts?', 'montages? directs?'] },
+  { terme: 'Bind mount', definition: "Dossier de la machine monté directement dans un conteneur, désigné par son chemin. Interdit par le sujet pour les deux stockages.", lien: '/volumes/#volume-nommé-et-bind-mount', formes: ['bind mounts?'] },
   { terme: 'UID', definition: "Numéro qui identifie un utilisateur. Linux l'enregistre comme propriétaire de chaque fichier.", lien: '/volumes/#propriétaire-des-fichiers' },
   { terme: 'Réseau Docker', definition: "Réseau privé, interne à la machine, qui relie des conteneurs.", lien: '/reseaux/#rôle-dun-réseau-docker', formes: ['réseaux? Docker'] },
   { terme: 'Publier un port', definition: "Rediriger un port de la machine vers un port d'un conteneur, pour le rendre accessible de l'extérieur.", lien: '/reseaux/#publier-un-port', formes: ['ports? publiés?', 'publier (?:un|de) port'] },
@@ -133,16 +133,16 @@ export const GLOSSAIRE: Terme[] = [
   // Services
   { terme: 'PHP-FPM', definition: "Programme qui exécute les fichiers PHP de WordPress. Il reçoit les requêtes de NGINX sur le port 9000.", lien: '/wordpress/#rôle-de-php-fpm' },
   { terme: 'FastCGI', definition: "Protocole par lequel un serveur web transmet une requête à un programme chargé de générer la page.", lien: '/wordpress/#rôle-de-php-fpm' },
-  { terme: 'Empreinte', definition: "Suite de caractères calculée à partir d'un fichier. Si le fichier change, l'empreinte change.", lien: '/wordpress/#étape-1-le-dockerfile', formes: ['empreintes?'] },
+  { terme: 'Hash', definition: "Suite de caractères calculée à partir d'un fichier. Si le fichier change, le hash change.", lien: '/wordpress/#étape-1-le-dockerfile', formes: ['hash'] },
   { terme: 'WP-CLI', definition: "Outil officiel d'administration de WordPress en ligne de commande.", lien: '/wordpress/#étape-1-le-dockerfile' },
-  { terme: 'Fonction', definition: "Suite de commandes associée à un nom, réutilisable dans un script.", lien: '/wordpress/#étape-3-le-script-dentrée', formes: [] },
-  { terme: 'Idempotent', definition: "Se dit d'un script qui peut être exécuté plusieurs fois sans modifier le résultat obtenu.", lien: '/wordpress/#étape-3-le-script-dentrée' },
+  { terme: 'Fonction', definition: "Suite de commandes associée à un nom, réutilisable dans un script.", lien: '/wordpress/#étape-3-le-script-entrypoint', formes: [] },
+  { terme: 'Idempotent', definition: "Se dit d'un script qui peut être exécuté plusieurs fois sans modifier le résultat obtenu.", lien: '/wordpress/#étape-3-le-script-entrypoint' },
   { terme: 'Tunnel SSH', definition: "Connexion SSH qui transporte les échanges d'un autre programme. Firefox l'utilise pour accéder au site de la machine virtuelle.", lien: '/domaine/#ouvrir-le-site-depuis-ton-ordinateur', formes: ['tunnels? SSH'] },
   { terme: 'Reverse proxy', definition: "Serveur qui reçoit les requêtes à la place d'autres programmes et les leur transmet.", lien: '/nginx/#objectif', formes: ['reverse proxy'] },
   { terme: 'Certificat', definition: "Fichier qui contient le nom d'un site, signé par une autorité qui en garantit l'exactitude.", lien: '/nginx/#le-certificat', formes: ['certificats?'] },
   { terme: 'Clé privée', definition: "Fichier confidentiel qui permet à un serveur de prouver que son certificat lui appartient.", lien: '/nginx/#le-certificat', formes: ['clés? privées?'] },
   { terme: 'Auto-signé', definition: "Se dit d'un certificat signé par son propre créateur. Les échanges sont chiffrés, mais aucune autorité ne garantit l'identité du site.", lien: '/nginx/#le-certificat', formes: ['auto-signés?'] },
-  { terme: 'Négociation TLS', definition: "Premiers échanges d'une connexion chiffrée, qui permettent d'établir une clé commune.", lien: '/nginx/#les-versions-de-tls' },
+  { terme: 'Handshake TLS', definition: "Premiers échanges d'une connexion chiffrée, qui permettent d'établir une clé commune.", lien: '/nginx/#les-versions-de-tls' },
   { terme: 'Directive', definition: "Paramètre de configuration de NGINX, terminé par un point-virgule.", lien: '/nginx/#étape-2-la-configuration', formes: ['directives?'] },
 
   // Terminer

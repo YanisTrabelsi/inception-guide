@@ -30,8 +30,8 @@ export const EXIGENCES: { nom: string; points: Point[] }[] = [
       { id: 'nginx', texte: 'Un conteneur NGINX, en TLS 1.2 ou 1.3 uniquement.', page: 6 },
       { id: 'wp', texte: 'Un conteneur WordPress avec php-fpm, installé et configuré, sans nginx.', page: 6 },
       { id: 'db', texte: 'Un conteneur MariaDB seul, sans nginx.', page: 6 },
-      { id: 'restart', texte: 'Les conteneurs redémarrent en cas de crash.', page: 6, commande: "docker inspect -f '{{.HostConfig.RestartPolicy.Name}}' nginx wordpress mariadb", resultat: 'Affiche la règle de redémarrage de chaque conteneur. `no` ne convient pas.' },
-      { id: 'boucle', texte: "Aucune commande de démarrage ni script d'entrée ne repose sur une boucle infinie (`tail -f`, `bash`, `sleep infinity`, `while true`).", page: 7, commande: "grep -rnE 'tail -f|sleep infinity|while true' srcs", resultat: 'Recherche ces commandes dans les fichiers du projet. Ne doit rien afficher.' },
+      { id: 'restart', texte: 'Les conteneurs redémarrent en cas de crash.', page: 6, commande: "docker inspect -f '{{.HostConfig.RestartPolicy.Name}}' nginx wordpress mariadb", resultat: 'Affiche la restart policy de chaque conteneur. `no` ne convient pas.' },
+      { id: 'boucle', texte: "Aucune commande de démarrage ni script entrypoint ne repose sur une boucle infinie (`tail -f`, `bash`, `sleep infinity`, `while true`).", page: 7, commande: "grep -rnE 'tail -f|sleep infinity|while true' srcs", resultat: 'Recherche ces commandes dans les fichiers du projet. Ne doit rien afficher.' },
     ],
   },
   {

@@ -21,7 +21,7 @@ Un conteneur exécute un programme **avec ses propres fichiers**, isolé des aut
 
 Les deux isolent des programmes, mais de manière différente. La différence principale concerne le noyau.
 
-Le **noyau** est la partie centrale du système d'exploitation. Il contrôle le matériel, répartit la mémoire et lance les processus. Tous les programmes passent par lui.
+Le **noyau** (*kernel*) est la partie centrale du système d'exploitation. Il contrôle le matériel, répartit la mémoire et lance les processus. Tous les programmes passent par lui.
 
 - Une **machine virtuelle** possède son propre noyau. VirtualBox simule un ordinateur complet, qui doit démarrer avant d'être utilisable.
 - Un **conteneur** n'a pas de noyau. C'est un processus de la machine, que le noyau **isole** : il ne voit ni les autres processus, ni les fichiers de la machine.
@@ -77,8 +77,8 @@ Plusieurs conteneurs peuvent être créés à partir de la même image. Supprime
 
 **Docker Engine** comprend deux programmes :
 
-- le **démon Docker**, qui s'exécute en arrière-plan et gère les images et les conteneurs ;
-- la commande **`docker`**, qui transmet les instructions au démon.
+- le **daemon Docker**, qui s'exécute en arrière-plan et gère les images et les conteneurs ;
+- la commande **`docker`**, qui transmet les instructions au daemon.
 
 C'est le modèle client-serveur présenté au chapitre précédent, au sein d'une même machine.
 
@@ -121,9 +121,9 @@ Elles réalisent trois étapes :
 
 | Paquet | Contenu |
 | --- | --- |
-| `docker-ce` | Le démon Docker. `ce` signifie *Community Edition*, la version gratuite. |
+| `docker-ce` | Le daemon Docker. `ce` signifie *Community Edition*, la version gratuite. |
 | `docker-ce-cli` | La commande `docker`. |
-| `containerd.io` | Le programme auquel le démon confie l'exécution des conteneurs. |
+| `containerd.io` | Le programme auquel le daemon confie l'exécution des conteneurs. |
 | `docker-buildx-plugin` | L'outil de construction des images. |
 | `docker-compose-plugin` | La commande `docker compose`. |
 
@@ -140,7 +140,7 @@ Elles réalisent trois étapes :
 
 ### Utiliser Docker sans sudo
 
-Seuls root et les membres du groupe `docker` sont autorisés à communiquer avec le démon. Ajoute ton compte à ce groupe :
+Seuls root et les membres du groupe `docker` sont autorisés à communiquer avec le daemon. Ajoute ton compte à ce groupe :
 
 ```sh
 sudo usermod -aG docker "$USER"
@@ -160,7 +160,7 @@ La première commande lance un conteneur de test, à partir d'une image de Debia
 </Verifier>
 
 <Piege>
-Le message `permission denied` suivi de `docker.sock` indique que la session n'a pas encore pris en compte le nouveau groupe. `docker.sock` est le fichier par lequel la commande `docker` communique avec le démon. Ferme toutes tes connexions SSH, puis reconnecte-toi.
+Le message `permission denied` suivi de `docker.sock` indique que la session n'a pas encore pris en compte le nouveau groupe. `docker.sock` est le fichier par lequel la commande `docker` communique avec le daemon. Ferme toutes tes connexions SSH, puis reconnecte-toi.
 </Piege>
 
 <Piege>
@@ -171,11 +171,11 @@ La commande `docker-compose`, avec un tiret, correspond à la première version 
 L'exécution de `docker run` fait intervenir plusieurs programmes :
 
 1. la commande `docker` transforme l'instruction en requête ;
-2. le démon, nommé `dockerd`, la reçoit ;
+2. le daemon, nommé `dockerd`, la reçoit ;
 3. `containerd` gère le cycle de vie des conteneurs ;
 4. `runc` met en place l'isolation, lance le programme, puis se termine.
 
-La commande et le démon communiquent par `/var/run/docker.sock`. C'est une **socket Unix** : un fichier spécial qui permet à deux programmes de la même machine de communiquer sans passer par le réseau. Un accès en écriture à cette socket équivaut aux droits de root sur la machine, ce qui explique qu'elle soit réservée à un groupe.
+La commande et le daemon communiquent par `/var/run/docker.sock`. C'est une **socket Unix** : un fichier spécial qui permet à deux programmes de la même machine de communiquer sans passer par le réseau. Un accès en écriture à cette socket équivaut aux droits de root sur la machine, ce qui explique qu'elle soit réservée à un groupe.
 </Approfondir>
 
 ## À retenir

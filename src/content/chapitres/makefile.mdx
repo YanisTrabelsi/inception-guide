@@ -26,7 +26,7 @@ up: build
 ```
 
 - `up` est la **cible** : le nom de la règle, exécutée avec `make up` ;
-- `build` est un **prérequis** : une autre règle, exécutée avant celle-ci ;
+- `build` est une **dépendance** : une autre règle, exécutée avant celle-ci ;
 - la ligne indentée contient la commande à exécuter.
 
 <Piege>
@@ -119,13 +119,13 @@ Le projet est complet. Ces trois tests vérifient la conservation des données e
 `docker system prune -a` supprime tous les éléments inutilisés de la machine, y compris ceux d'autres projets. Un Makefile ne doit supprimer que ce qu'il a créé.
 </Approfondir>
 
-<Approfondir titre="Le trait vertical de la ligne 18">
-Dans `up: build | …`, les prérequis placés après `|` doivent seulement **exister** : `make` ne tient pas compte de leur date de modification. Cette notation convient aux dossiers, dont la date change à chaque écriture.
+<Approfondir titre="Le symbole `|` de la ligne 18">
+Dans `up: build | …`, les dépendances placées après `|` doivent seulement **exister** : `make` ne tient pas compte de leur date de modification. Cette notation convient aux dossiers, dont la date change à chaque écriture.
 </Approfondir>
 
 ## À retenir
 
-- Une règle est composée d'une cible, de prérequis et de commandes précédées d'une tabulation.
+- Une règle est composée d'une cible, de dépendances et de commandes précédées d'une tabulation.
 - `make` construit et lance le projet, `make down` l'arrête, `make fclean` supprime tout, données comprises.
 
 ## Pour aller plus loin

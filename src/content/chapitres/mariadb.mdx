@@ -3,7 +3,7 @@ ordre: 13
 titre: "Premier service : MariaDB"
 court: MariaDB
 partie: Construire les services
-resume: Écrire le Dockerfile, la configuration et le script d'entrée de MariaDB, puis vérifier son fonctionnement.
+resume: Écrire le Dockerfile, la configuration et le script entrypoint de MariaDB, puis vérifier son fonctionnement.
 ---
 
 ## Objectif
@@ -23,7 +23,7 @@ Quatre fichiers sont à créer dans `srcs/requirements/mariadb/` :
 | `.dockerignore` | Fichiers exclus de la construction |
 | `Dockerfile` | Instructions de construction de l'image |
 | `conf/50-server.cnf` | Configuration de MariaDB |
-| `tools/entrypoint.sh` | Script d'entrée, qui initialise la base |
+| `tools/entrypoint.sh` | Script entrypoint, qui initialise la base |
 
 ## Étape 1 : le Dockerfile
 
@@ -44,7 +44,7 @@ Puis `srcs/requirements/mariadb/Dockerfile` :
     ['5', "Supprime la liste des paquets, puis la base créée automatiquement par Debian pendant l'installation."],
     ['6', "Crée le dossier `/run/mysqld`, où MariaDB place sa socket, et l'attribue à l'utilisateur `mysql`. `-o` définit le propriétaire et `-g` le groupe."],
     ['8', "Copie le fichier de configuration dans le dossier lu par MariaDB."],
-    ['9', "Copie le script d'entrée. `--chmod=755` le rend exécutable."],
+    ['9', "Copie le script entrypoint. `--chmod=755` le rend exécutable."],
     ['11', "Indique le port utilisé, 3306. Cette instruction ne publie pas le port."],
     ['13-14', "Au démarrage, lance le script avec `mariadbd` comme argument."],
   ]}
@@ -77,7 +77,7 @@ Crée `srcs/requirements/mariadb/conf/50-server.cnf` :
 Écouter sur `0.0.0.0` ne rend pas la base accessible de l'extérieur : le conteneur n'est connecté qu'au réseau Docker, et son port n'est pas publié.
 </Comprendre>
 
-## Étape 3 : le script d'entrée
+## Étape 3 : le script entrypoint
 
 Au premier démarrage, le volume est vide : le script crée la base et le compte de WordPress. Aux démarrages suivants, l'initialisation **ne doit pas être exécutée à nouveau**.
 
@@ -115,7 +115,7 @@ Crée `srcs/requirements/mariadb/tools/entrypoint.sh` :
 
 Les noms de la base et du compte proviennent des variables d'environnement, et les mots de passe des secrets.
 
-Dans le script, le nom de la base est entouré de `` \` ``. En SQL, les accents graves délimitent un nom. La barre oblique inverse évite que le shell les interprète.
+Dans le script, le nom de la base est entouré de `` \` ``. En SQL, les backticks (`` ` ``) délimitent un nom. Le backslash (`\`) évite que le shell les interprète.
 
 ### Nom et provenance d'un compte
 
@@ -142,7 +142,7 @@ docker compose -f srcs/docker-compose.yml build mariadb
 docker compose -f srcs/docker-compose.yml up -d --wait mariadb
 ```
 
-`--wait` attend la réussite du test de santé avant de terminer la commande.
+`--wait` attend la réussite du healthcheck avant de terminer la commande.
 </Faire>
 
 <Verifier>
@@ -192,14 +192,14 @@ Le mode `--bootstrap` exécute les instructions sans ouvrir de port. Une autre m
 Avec l'option `--init-file`, MariaDB exécute un fichier SQL à **chaque** démarrage.
 </Approfondir>
 
-<Approfondir titre="Le mot de passe du test de santé">
+<Approfondir titre="Le mot de passe du healthcheck">
 `mariadb-admin ping` réussit dès que le serveur répond, même si le mot de passe est refusé. Le mot de passe est néanmoins fourni, pour éviter des lignes `Access denied` dans les logs.
 </Approfondir>
 
 ## À retenir
 
 - MariaDB écoute sur le port 3306, accessible uniquement depuis le réseau Docker.
-- Le script d'entrée initialise la base une seule fois, grâce à un fichier témoin enregistré dans le volume.
+- Le script entrypoint initialise la base une seule fois, grâce à un fichier témoin enregistré dans le volume.
 - Un compte MariaDB est défini par un nom et une provenance. Il est distinct des comptes du site.
 
 ## Pour aller plus loin
