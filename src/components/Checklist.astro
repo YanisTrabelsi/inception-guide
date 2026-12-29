@@ -15,7 +15,7 @@ const total = EXIGENCES.reduce((n, g) => n + g.points.length, 0);
       {groupe.points.map((p) => (
         <label>
           <input type="checkbox" value={p.id} />
-          <span><span set:html={enLigne(p.texte)} /> <small>p.&nbsp;{p.page}</small>{p.commande && <code class="commande">{p.commande}</code>}{p.vide && <small>Ne doit rien afficher.</small>}</span>
+          <span><span set:html={enLigne(p.texte)} /> <small>p.&nbsp;{p.page}</small>{p.commande && <code class="commande">{p.commande}</code>}{p.resultat && <small class="resultat" set:html={enLigne(p.resultat)} />}</span>
         </label>
       ))}
     </fieldset>
@@ -36,6 +36,7 @@ const total = EXIGENCES.reduce((n, g) => n + g.points.length, 0);
   input { width: 1.15rem; height: 1.15rem; margin: 0.2rem 0 0; accent-color: var(--accent); }
   small { color: var(--encre-3); font-size: 0.875rem; white-space: nowrap; }
   .commande { display: block; width: fit-content; margin-top: 0.35rem; }
+  .resultat { display: block; margin-top: 0.25rem; white-space: normal; }
   label > span > span { transition: color 0.2s; }
   label:has(:checked) > span > span { color: var(--encre-3); }
 </style>

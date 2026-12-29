@@ -28,7 +28,7 @@ L'ouverture du site doit donc afficher WordPress, et non son écran d'installati
 
 Un site WordPress est composé de deux éléments :
 
-- des **fichiers** : le code, les thèmes et les fichiers envoyés ;
+- des **fichiers** : le code, les thèmes, qui définissent l'apparence du site, et les fichiers envoyés, comme les photos ;
 - une **base de données** : les articles, les comptes et les paramètres.
 
 Les deux sont nécessaires au fonctionnement du site, d'où les deux volumes demandés par le sujet.
@@ -50,9 +50,9 @@ Puis `srcs/requirements/wordpress/Dockerfile` :
     ['1', "La même image de départ que MariaDB."],
     ['3-4', "La version de WP-CLI à télécharger et son **empreinte** : une suite de caractères calculée à partir du fichier. Toute modification du fichier change son empreinte."],
     ['6-8', "`curl` permet de télécharger des fichiers, et `ca-certificates` de vérifier l'identité du site contacté."],
-    ['9-10', "PHP-FPM et les modules PHP nécessaires à WordPress. `php8.2-mysql` permet la connexion à MariaDB."],
+    ['9-10', "PHP-FPM et les modules PHP utilisés par WordPress : `mysql` pour la connexion à MariaDB, `curl` pour contacter d'autres sites, `gd` pour les images, `intl` et `mbstring` pour les langues et les caractères accentués, `xml` et `zip` pour lire ces formats."],
     ['11-12', "Supprime la liste des paquets, puis crée un dossier nécessaire au démarrage de PHP-FPM."],
-    ['14-17', "Télécharge **WP-CLI**, vérifie son empreinte, puis le rend exécutable. Si l'empreinte ne correspond pas, la construction s'arrête."],
+    ['14-17', "Télécharge **WP-CLI**, vérifie son empreinte avec `sha512sum`, puis le rend exécutable. L'extension `.phar` désigne un programme PHP réuni en un seul fichier. Si l'empreinte ne correspond pas, la construction s'arrête."],
     ['19-20', "Copie la configuration et le script d'entrée."],
     ['22', "Le dossier des fichiers temporaires de WP-CLI."],
     ['23-24', "Le dossier de travail, sur lequel est monté le volume, puis le port utilisé, à titre d'information."],
@@ -79,9 +79,9 @@ Crée `srcs/requirements/wordpress/conf/www.conf` :
     ['4', "La configuration d'un groupe de processus, nommé `www`."],
     ['5-6', "Les processus s'exécutent avec l'utilisateur `www-data`, prévu dans Debian pour les serveurs web."],
     ['8', "Écoute sur le port 9000, sur toutes les adresses du conteneur, pour que NGINX puisse s'y connecter."],
-    ['10-14', "Démarre 2 processus, et en crée jusqu'à 5 selon le nombre de requêtes."],
+    ['10-14', "Démarre 2 processus, et en crée jusqu'à 5 selon le nombre de requêtes. `spare` désigne les processus en attente : entre 1 et 3."],
     ['16', "Transmet aussi aux logs les messages des processus PHP."],
-    ['18-19', "Autorise l'envoi de fichiers jusqu'à 32 Mo. La limite par défaut de PHP est de 2 Mo."],
+    ['18-19', "Autorise l'envoi de fichiers jusqu'à 32 Mo. La limite par défaut de PHP est de 2 Mo. La première ligne porte sur un fichier, la seconde sur la requête entière."],
   ]}
 />
 </Faire>
@@ -101,13 +101,13 @@ Crée `srcs/requirements/wordpress/tools/entrypoint.sh` :
   chemin="srcs/requirements/wordpress/tools/entrypoint.sh"
   notes={[
     ['4', "Le dossier du site."],
-    ['6-8', "Une **fonction** : une suite de commandes associée à un nom. `wp` exécute WP-CLI avec l'utilisateur `www-data`, qui devient propriétaire des fichiers créés."],
-    ['10-12', "Une seconde fonction. `credential NOM` recherche la ligne `NOM=…` dans le fichier des mots de passe et renvoie sa valeur."],
+    ['6-8', "Une **fonction** : une suite de commandes associée à un nom. `wp` exécute WP-CLI avec l'utilisateur `www-data`, grâce à `runuser`. Cet utilisateur devient propriétaire des fichiers créés."],
+    ['10-12', "Une seconde fonction. `credential NOM` recherche avec `sed`, un outil de traitement de texte, la ligne `NOM=…` dans le fichier des mots de passe et renvoie sa valeur."],
     ['14', "Attribue le dossier du site à `www-data`."],
-    ['16-18', "**Téléchargement.** Si les fichiers de WordPress sont absents, télécharge la version française."],
+    ['16-18', "**Téléchargement.** Si les fichiers de WordPress sont absents, les télécharge. `fr_FR` désigne la version française."],
     ['20-26', "**Connexion à la base.** Si `wp-config.php` n'existe pas, le crée avec l'adresse, le nom, le compte et le mot de passe de la base."],
-    ['28-36', "**Installation.** Si WordPress n'est pas installé, crée ses tables et le compte administrateur."],
-    ['38-42', "**Second compte.** Le crée s'il n'existe pas. `> /dev/null 2>&1` masque le résultat du test."],
+    ['28-36', "**Installation.** Si WordPress n'est pas installé, crée ses tables et le compte administrateur. `--skip-email` évite l'envoi d'un e-mail de confirmation."],
+    ['38-42', "**Second compte.** Le crée s'il n'existe pas, avec le rôle `author` (« Auteur »). `> /dev/null 2>&1` masque le résultat du test."],
     ['44', "Remplace le script par PHP-FPM, qui devient le PID 1."],
   ]}
 />
@@ -175,6 +175,8 @@ Success: Created user 2.
 NOTICE: fpm is running, pid 1
 NOTICE: ready to handle connections
 ```
+
+`Success` confirme chaque étape de l'installation. Les lignes `NOTICE` viennent de PHP-FPM : il a le PID 1 et attend des requêtes.
 
 **Les deux comptes existent.** L'option `-u` définit l'utilisateur qui exécute la commande :
 

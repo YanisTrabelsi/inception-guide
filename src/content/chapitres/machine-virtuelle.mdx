@@ -8,7 +8,7 @@ resume: Installer Linux dans VirtualBox, configurer le compte utilisateur et ouv
 
 ## Définition
 
-Un **système d'exploitation** est le logiciel qui gère le matériel d'un ordinateur et permet d'y exécuter des programmes. Windows et macOS sont des systèmes d'exploitation. **Linux** en est un autre, libre et gratuit, utilisé par la majorité des machines qui hébergent des sites web. Le projet se réalise sous Linux.
+Un **système d'exploitation** est le logiciel qui gère le matériel d'un ordinateur et permet d'y exécuter des programmes. Windows et macOS sont des systèmes d'exploitation. **Linux** en est un autre, gratuit et libre : son code peut être consulté et modifié par tous. La majorité des machines qui hébergent des sites web l'utilisent. Le projet se réalise sous Linux.
 
 Linux s'installe ici dans une machine virtuelle, abrégée en **VM**. C'est un ordinateur complet, avec son écran, son disque et sa mémoire, mais simulé par un logiciel. Il s'affiche dans une fenêtre, et le système de ton ordinateur n'est pas modifié.
 
@@ -22,11 +22,11 @@ Tout le projet doit être réalisé dans une machine virtuelle.
 
 **VirtualBox.** Télécharge la dernière version depuis la [page officielle](https://www.virtualbox.org/wiki/Downloads), puis installe-la. Si VirtualBox est déjà présent sur ton poste de 42, cette étape est inutile.
 
-**L'image d'installation de Debian.** Linux existe en plusieurs variantes, appelées **distributions**. Ce guide utilise **Debian**, réputée pour sa stabilité. Elle s'installe à partir d'un fichier `.iso`, qui contient le programme d'installation.
+**L'image d'installation de Debian.** Linux existe en plusieurs variantes, appelées **distributions**. Chacune réunit Linux et une sélection de logiciels. Ce guide utilise **Debian**, réputée pour sa stabilité. Elle s'installe à partir d'un fichier `.iso` : la copie d'un disque d'installation, sous forme de fichier.
 
-Télécharge l'image « netinst » sur [debian.org](https://www.debian.org/distrib/netinst).
+Télécharge l'image « netinst » (*network install*) sur [debian.org](https://www.debian.org/distrib/netinst). Elle ne contient que le programme d'installation. Le reste est téléchargé pendant l'installation, qui nécessite donc un accès à Internet.
 
-Les deux fichiers à télécharger dépendent de ton ordinateur :
+Les deux fichiers dépendent du **processeur** de ton ordinateur, le composant qui exécute les programmes. Il en existe deux familles : `amd64`, celle des processeurs Intel et AMD, et `arm64`, celle des puces Apple. Sur un Mac, le menu Pomme > « À propos de ce Mac » indique le processeur ou la puce.
 
 | Ton ordinateur | Version de VirtualBox | Image Debian |
 | --- | --- | --- |
@@ -34,6 +34,8 @@ Les deux fichiers à télécharger dépendent de ton ordinateur :
 | Linux, avec processeur Intel ou AMD | Linux distributions | `amd64` |
 | Mac avec processeur Intel | macOS / Intel hosts | `amd64` |
 | Mac avec puce Apple (M1 ou plus récent) | macOS / Apple Silicon hosts | `arm64` |
+
+Dans ces noms, *host* désigne l'ordinateur sur lequel VirtualBox est installé.
 
 <Piege>
 Sur un Mac avec puce Apple, VirtualBox n'exécute que des systèmes `arm64`. Une machine créée avec le fichier `amd64` ne fonctionne pas.
@@ -56,14 +58,16 @@ L'assistant demande les paramètres de la machine. Ses intitulés peuvent s'affi
 
 | Paramètre | Valeur | Rôle |
 | --- | --- | --- |
-| VM Name | inception | Identifie la machine dans VirtualBox. |
+| VM Name | inception | Le nom de la machine dans VirtualBox. |
 | VM Folder | Valeur proposée | L'emplacement des fichiers de la machine. Vérifie que l'espace disponible est suffisant. |
 | ISO Image | Le fichier Debian téléchargé | La machine démarre dessus pour lancer l'installation. |
-| OS, OS Distribution, OS Version | Linux, Debian, version 64 bits | Permet à VirtualBox d'appliquer les paramètres adaptés. Ces champs sont en général remplis automatiquement. |
-| Proceed with Unattended Installation | **Décoché** | Désactive l'installation automatique. La case est cochée par défaut. Cette option n'est pas disponible sur un Mac avec puce Apple. |
-| Base Memory | 4096 MB (2048 au minimum) | La mémoire disponible pour les programmes en cours d'exécution. |
-| Number of CPUs | 2 | Le nombre de processeurs. Ne dépasse pas la moitié de ceux de ton ordinateur. |
-| Disk Size | 30 GB | L'espace de stockage. Seule la place réellement utilisée est occupée sur ton ordinateur. |
+| OS Edition | Laisser vide | Ne concerne que certains systèmes, comme Windows. |
+| OS, OS Distribution, OS Version | Linux, Debian, version 64 bits | Le système à installer. VirtualBox applique les paramètres adaptés. Ces champs sont en général remplis automatiquement. |
+| Proceed with Unattended Installation | **Décoché** | L'installation automatique, qui répond aux questions à ta place. La case est cochée par défaut. Cette option n'est pas disponible sur un Mac avec puce Apple. |
+| Base Memory | 4096 MB, soit 4 Go (2048 au minimum) | La mémoire vive : l'espace où les programmes en cours d'exécution placent leurs données. |
+| Number of CPUs | 2 | Le nombre de processeurs de la machine. Ne dépasse pas la moitié de ceux de ton ordinateur. |
+| Disk Size | 30 GB, soit 30 Go | L'espace de stockage des fichiers. Seule la place réellement utilisée est occupée sur ton ordinateur. |
+| Use EFI | Valeur proposée | La méthode de démarrage de la machine. Elle n'a pas d'effet sur le projet. |
 
 <Capture nom="virtualbox-nom" alt="Première page de l'assistant de création : nom, fichier ISO et système" reperes={[
   { zone: [243, 91, 550, 25], cote: 'bas', texte: "**VM Name** : le nom de la machine." },
@@ -73,7 +77,7 @@ L'assistant demande les paramètres de la machine. Ses intitulés peuvent s'affi
 ]} />
 
 <Capture nom="virtualbox-materiel" alt="Deuxième page de l'assistant de création : mémoire, processeurs et disque" reperes={[
-  { zone: [709, 109, 84, 24], cote: 'haut', texte: "**Base Memory** : la mémoire. Reste dans la partie verte de la barre." },
+  { zone: [709, 109, 84, 24], cote: 'haut', texte: "**Base Memory** : la mémoire. Reste dans la partie verte de la barre : au-delà, ton ordinateur peut manquer de mémoire." },
   { zone: [752, 158, 41, 24], texte: "**Number of CPUs** : le nombre de processeurs." },
   { zone: [714, 206, 79, 25], cote: 'bas', texte: "**Disk Size** : la taille du disque." },
 ]} />
@@ -81,7 +85,7 @@ L'assistant demande les paramètres de la machine. Ses intitulés peuvent s'affi
 Conserve les valeurs proposées pour les autres paramètres. La dernière page résume les choix : valide avec **Finish**.
 
 <Piege>
-L'installation automatique définit un mot de passe root, alors que ce guide suppose qu'il n'y en a pas. Dans les versions plus anciennes de VirtualBox, l'option s'appelle « Skip Unattended Installation » : elle doit au contraire être **cochée**.
+L'installation automatique définit un mot de passe pour l'administrateur de Debian, alors que ce guide suppose qu'il n'y en a pas. Dans les versions plus anciennes de VirtualBox, l'option s'appelle « Skip Unattended Installation » : elle doit au contraire être **cochée**.
 </Piege>
 
 ## Installer Debian
@@ -96,26 +100,32 @@ La machine figure maintenant dans la fenêtre principale de VirtualBox.
 Un menu s'affiche au démarrage :
 
 <Capture nom="debian-menu" alt="Menu de démarrage de l'installation de Debian" reperes={[
-  { zone: [130, 97, 381, 11], texte: "Sélectionne **Graphical install** avec les flèches du clavier, puis appuie sur Entrée." },
+  { zone: [130, 97, 381, 11], texte: "Sélectionne **Graphical install**, l'installation avec fenêtres et souris. Utilise les flèches du clavier, puis Entrée." },
 ]} />
 
-Appuie sur une touche avant la fin du compte à rebours. Sinon, une installation guidée par la voix démarre : dans ce cas, redémarre la machine. Sur un Mac avec puce Apple, le menu a une autre apparence et la ligne **Install** est sélectionnée au départ.
+**Install** réalise la même installation en mode texte, au clavier. Les autres lignes proposent des options avancées, un affichage contrasté, de l'aide et une installation guidée par la voix.
 
-Le tableau présente les écrans à renseigner. Pour les autres, conserve la valeur proposée.
+Appuie sur une touche avant la fin du compte à rebours. Sinon, l'installation guidée par la voix démarre : dans ce cas, redémarre la machine. Sur un Mac avec puce Apple, le menu a une autre apparence et la ligne **Install** est sélectionnée au départ.
 
-| Écran | Réponse | Pourquoi |
+L'installateur affiche ensuite une série d'écrans. Le bouton **Continuer** passe au suivant. Pour ceux qui ne figurent pas dans ce tableau, conserve la valeur proposée.
+
+| Écran | Réponse | Explication |
 | --- | --- | --- |
-| Langue, pays, clavier | Selon ta configuration | La disposition du clavier détermine l'emplacement des symboles. |
+| Langue, pays, clavier | Selon ta configuration | La langue est celle du système installé, et le pays définit l'heure. La disposition du clavier détermine l'emplacement des lettres et des symboles. |
 | Nom de machine | `inception` | Le nom de la machine sur le réseau. |
-| Domaine | Laisser vide | Inutile pour ce projet. |
-| Mot de passe du superutilisateur (« root ») | **Laisser vide**, deux fois | Il s'agit du compte administrateur. Sans mot de passe, Debian attribue les droits d'administration à ton propre compte, ce que le guide suppose. |
-| Identifiant du compte | **Ton login 42** | Le sujet impose un dossier de données qui porte ce nom. |
+| Domaine | Laisser vide | Le nom commun aux machines d'un même réseau, utilisé en entreprise. Il est sans rapport avec l'adresse du site. |
+| Mot de passe du superutilisateur (« root ») | **Laisser vide**, deux fois | Le superutilisateur, nommé « root », est l'administrateur de Linux. Sans mot de passe, Debian attribue les droits d'administration à ton propre compte, ce que le guide suppose. |
+| Nom complet du nouvel utilisateur | Ton nom ou ton login | Le nom affiché pour ton compte. |
+| Identifiant du compte | **Ton login 42** | Le nom avec lequel tu te connectes. Le sujet impose un dossier de données qui porte ce nom. |
 | Mot de passe du compte | Au choix | Il est demandé à la connexion et pour les commandes d'administration. |
-| Partitionnement des disques | Assisté, utiliser un disque entier, tout dans une seule partition | Il s'agit du disque simulé, et non de celui de ton ordinateur. Au dernier écran, choisis **Oui** : la réponse proposée est « Non ». |
-| Miroir de l'archive Debian | Un miroir de ton pays | Le site depuis lequel les logiciels sont téléchargés. |
-| Mandataire HTTP | Laisser vide | Nécessaire uniquement sur certains réseaux d'entreprise. |
-| Sélection des logiciels | Environnement de bureau, **Xfce**, utilitaires usuels du système. GNOME décoché. | Xfce est un environnement léger, fourni avec un navigateur. |
-| Programme de démarrage GRUB | Oui, sur le disque proposé | Il est nécessaire au démarrage. Si l'écran n'apparaît pas, il est installé automatiquement. |
+| Partitionnement des disques | « Assisté - utiliser un disque entier », puis « Tout dans une seule partition » | Une **partition** est une partie d'un disque. En mode assisté, l'installateur crée lui-même celles dont il a besoin. Il s'agit du disque simulé, et non de celui de ton ordinateur. |
+| « Terminer le partitionnement », puis application des changements | **Oui** | L'installateur écrit les partitions sur le disque. La réponse proposée est « Non ». |
+| Autres supports d'installation | Non | Des disques supplémentaires qui contiennent des logiciels. Ici, ils sont téléchargés par Internet. |
+| Miroir de l'archive Debian | Ton pays, puis `deb.debian.org` | Un **miroir** est une copie du site qui distribue les logiciels de Debian. |
+| Mandataire HTTP | Laisser vide | Un mandataire (*proxy*) est un intermédiaire entre un réseau et Internet. Certaines entreprises en imposent un. |
+| Étude statistique sur l'utilisation des paquets | Au choix | L'envoi anonyme à Debian de la liste des logiciels utilisés, appelés « paquets ». |
+| Sélection des logiciels | Voir le détail ci-dessous | Les logiciels à ajouter au système de base. |
+| Programme de démarrage GRUB | Oui, puis le disque de la liste, `/dev/sda` | **GRUB** est le programme qui lance Linux à l'allumage de la machine. `/dev/sda` est le nom que Linux donne au premier disque. Si l'écran n'apparaît pas, GRUB est installé automatiquement. |
 
 Trois écrans demandent une attention particulière. Le premier concerne le mot de passe root :
 
@@ -124,26 +134,36 @@ Trois écrans demandent une attention particulière. Le premier concerne le mot 
   { zone: [20, 334, 984, 23], cote: 'dedans', texte: "Laisse aussi la confirmation vide, puis clique sur **Continuer**." },
 ]} />
 
-Le deuxième termine le partitionnement :
+Le deuxième termine le partitionnement. Il liste les partitions à créer : `ext4` est le format de celle qui contient le système, et `swap` une réserve sur le disque, utilisée lorsque la mémoire est pleine. Une partition `ESP`, utilisée au démarrage, peut aussi apparaître. Le nom du disque, entre parenthèses, peut différer de la capture.
 
 <Capture nom="debian-disque" alt="Écran de l'installateur Debian qui demande de confirmer l'écriture sur le disque" reperes={[
   { zone: [22, 242, 48, 21], texte: "Choisis **Oui**, puis clique sur **Continuer**. Avec « Non », l'installation revient à l'étape précédente." },
 ]} />
 
-Le troisième porte sur les logiciels à installer :
+Le troisième porte sur les logiciels à installer. Un **environnement de bureau** fournit les fenêtres, les menus et les icônes. Sans lui, la machine n'affiche que du texte. Il en existe plusieurs pour Linux, et un seul suffit. Ce guide utilise **Xfce**, qui consomme peu de mémoire.
+
+| Case | État | Rôle |
+| --- | --- | --- |
+| environnement de bureau Debian | **Cochée** | Installe l'affichage graphique et des logiciels courants, dont le navigateur Firefox. |
+| Xfce | **Cochée** | L'environnement de bureau utilisé dans ce guide. |
+| GNOME, bureau GNOME Flashback, KDE Plasma, Cinnamon, MATE, LXDE, LXQt | Décochées | Les autres environnements de bureau. Chacun s'ajouterait à Xfce, sans utilité pour le projet. |
+| serveur web | Décochée | Un programme qui envoie des pages web. NGINX remplit ce rôle, dans un conteneur. |
+| serveur SSH | Au choix | Permet de contrôler la machine à distance, depuis un autre ordinateur. Le projet ne l'utilise pas. |
+| utilitaires usuels du système | **Cochée** | Des outils courants de Linux, comme les pages de manuel. |
+| choix d'un assemblage (Blend) | Décochée | Des sélections de logiciels pour un usage précis, comme l'enseignement ou la médecine. |
 
 <Capture nom="debian-logiciels" alt="Écran de l'installateur Debian qui liste les logiciels à installer" reperes={[
-  { zone: [25, 116, 254, 14], cote: 'droite', texte: "Coche « environnement de bureau Debian »." },
-  { zone: [25, 162, 72, 14], cote: 'droite', texte: "Coche « Xfce ». Les autres bureaux, dont GNOME, doivent rester décochés." },
-  { zone: [25, 369, 220, 14], cote: 'droite', texte: "Coche « utilitaires usuels du système »." },
+  { zone: [25, 116, 254, 14], cote: 'droite', texte: "Coche « environnement de bureau Debian » : l'affichage graphique et le navigateur." },
+  { zone: [25, 162, 72, 14], cote: 'droite', texte: "Coche « Xfce », l'environnement de bureau utilisé dans ce guide. Les autres doivent être décochés, y compris GNOME." },
+  { zone: [25, 369, 220, 14], cote: 'droite', texte: "Coche « utilitaires usuels du système » : des outils courants de Linux." },
 ]} />
 
-L'installation prend quelques minutes, puis la machine redémarre.
+L'installation prend quelques minutes, puis la machine redémarre. Le menu de GRUB s'affiche quelques secondes, puis Debian démarre.
 
-Si le clavier ou la souris reste bloqué dans la fenêtre de la machine, appuie sur la touche Ctrl de droite, ou sur la touche Commande de gauche sur un Mac.
+Si le clavier ou la souris reste bloqué dans la fenêtre de la machine, appuie sur la touche Ctrl de droite, ou sur la touche Commande de gauche sur un Mac. VirtualBox réserve cette touche pour rendre le contrôle à ton ordinateur.
 
 <Piege>
-Si la machine ne démarre pas et que le message mentionne `VT-x` ou `AMD-V`, la virtualisation est désactivée sur ton ordinateur. Active-la dans le BIOS (ou UEFI), le menu de configuration accessible à l'allumage de l'ordinateur. Ce cas ne concerne que les processeurs Intel et AMD.
+Si la machine ne démarre pas et que le message mentionne `VT-x` ou `AMD-V`, une fonction du processeur est désactivée sur ton ordinateur. Elle est nécessaire aux machines virtuelles, et se nomme VT-x chez Intel et AMD-V chez AMD. Active-la dans le BIOS (ou UEFI), le menu de configuration accessible à l'allumage de l'ordinateur. Ce cas ne concerne que les processeurs Intel et AMD.
 </Piege>
 
 <Piege>
@@ -151,7 +171,7 @@ Si la machine relance l'installation au lieu de démarrer Debian, elle démarre 
 </Piege>
 
 <Piege>
-Si un mot de passe root a été défini pendant l'installation, ton compte n'a pas les droits d'administration. Le message `wil n'est pas dans le fichier sudoers` s'affiche alors. Si la machine est vide, recommence l'installation. Sinon, la page [sudo du wiki Debian](https://wiki.debian.org/sudo) décrit la procédure pour ajouter ces droits.
+Si un mot de passe root a été défini pendant l'installation, ton compte n'a pas les droits d'administration. Le message `wil n'est pas dans le fichier sudoers` s'affiche alors. Ce fichier liste les comptes autorisés à utiliser ces droits. Si la machine est vide, recommence l'installation. Sinon, la page [sudo du wiki Debian](https://wiki.debian.org/sudo) décrit la procédure pour ajouter ces droits.
 </Piege>
 
 ## Modifier les paramètres de la machine
@@ -162,17 +182,19 @@ Les paramètres choisis à la création peuvent être modifiés. Éteins la mach
 | --- | --- | --- |
 | System (« Système ») | Mémoire et processeurs | Augmenter **Base Memory** ou **Number of CPUs** si la machine est lente. |
 | Storage (« Stockage ») | Disque et fichier ISO | Retirer le fichier ISO une fois Debian installé. |
-| Network (« Réseau ») | Connexion de la machine au réseau | Conserver **NAT**, la valeur par défaut, qui donne accès à Internet. |
+| Network (« Réseau ») | Connexion de la machine au réseau | Conserver **NAT**, la valeur par défaut : la machine accède à Internet en passant par ton ordinateur. |
+
+Les autres sections, comme l'écran (Display), le son (Audio) ou les dossiers partagés (Shared Folders), conservent leurs valeurs.
 
 Si un paramètre n'apparaît pas, passe du niveau **Basic** au niveau **Expert** en haut de cette fenêtre.
 
-Pour retirer le fichier ISO :
+Pour retirer le fichier ISO, utilise la section **Storage**. Un *controller* y représente un connecteur, auquel un disque est relié. Le fichier `inception.vdi` est le disque de la machine, où Debian est installé : ne le retire pas.
 
 <Capture nom="virtualbox-iso" alt="Section Storage des paramètres de la machine, avec le menu du lecteur ouvert" reperes={[
   { zone: [11, 192, 150, 36], cote: 'droite', texte: "Ouvre la section **Storage**." },
   { zone: [226, 150, 255, 26], cote: 'droite', texte: "Sélectionne le fichier Debian." },
-  { zone: [799, 127, 22, 20], cote: 'haut', texte: "Clique sur l'icône en forme de disque." },
-  { zone: [800, 202, 268, 23], cote: 'bas', texte: "Choisis **Remove Disk From Virtual Drive**, puis valide avec **OK**." },
+  { zone: [799, 127, 22, 20], cote: 'haut', texte: "Clique sur l'icône en forme de disque. Elle ouvre le menu du lecteur." },
+  { zone: [800, 202, 268, 23], cote: 'bas', texte: "Choisis **Remove Disk From Virtual Drive** (« retirer le disque du lecteur virtuel »), puis valide avec **OK**." },
 ]} />
 
 ## Ouvrir le terminal
@@ -180,16 +202,20 @@ Pour retirer le fichier ISO :
 Connecte-toi avec ton login et ton mot de passe. Le bureau s'affiche.
 
 <Capture nom="debian-bureau" alt="Bas du bureau Xfce, avec la barre d'icônes" reperes={[
-  { zone: [259, 155, 42, 41], cote: 'haut', texte: "Cette icône, en bas de l'écran, ouvre le terminal." },
+  { zone: [259, 155, 42, 41], cote: 'haut', texte: "Le terminal, présenté ci-dessous." },
+  { zone: [307, 155, 41, 41], cote: 'haut', texte: "Le gestionnaire de fichiers, pour parcourir les dossiers." },
+  { zone: [354, 155, 43, 41], cote: 'haut', texte: "Le navigateur web, Firefox." },
 ]} />
 
-Une fenêtre s'ouvre, avec une ligne de cette forme :
+Clique sur l'icône du terminal. Une fenêtre s'ouvre, avec une ligne de cette forme :
 
 ```text
 wil@inception:~$
 ```
 
-Le **terminal** permet de contrôler l'ordinateur à l'aide de commandes écrites. Saisis la commande suivante, puis appuie sur Entrée :
+Le **terminal** permet de contrôler l'ordinateur à l'aide de commandes écrites. Cette ligne, appelée **invite**, indique qu'il attend une commande. Elle contient le nom du compte (`wil`), celui de la machine (`inception`) et le dossier dans lequel tu te trouves (`~`, ton dossier personnel).
+
+Saisis la commande suivante, puis appuie sur Entrée :
 
 ```console
 $ whoami
@@ -203,7 +229,7 @@ Dans ce guide, le signe `$` au début d'une ligne représente l'invite du termin
 ## Préparer l'environnement de travail
 
 <Faire>
-**Ouvre ce guide dans la machine virtuelle**, avec Firefox. Les commandes peuvent alors être copiées avec le bouton « Copier » et collées dans le terminal.
+**Ouvre ce guide dans la machine virtuelle**, avec Firefox, le navigateur installé avec Debian. Les commandes peuvent alors être copiées avec le bouton « Copier » et collées dans le terminal.
 
 Dans un terminal, les raccourcis sont Ctrl + Maj + C pour copier et Ctrl + Maj + V pour coller.
 </Faire>

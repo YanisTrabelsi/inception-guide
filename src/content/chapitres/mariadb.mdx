@@ -40,9 +40,9 @@ Puis `srcs/requirements/mariadb/Dockerfile` :
   chemin="srcs/requirements/mariadb/Dockerfile"
   notes={[
     ['1', "L'image de départ : Debian 12 en version allégée."],
-    ['3-4', "Met à jour la liste des paquets, puis installe le serveur MariaDB."],
+    ['3-4', "Met à jour la liste des paquets, puis installe le paquet `mariadb-server`, qui contient le serveur et ses outils."],
     ['5', "Supprime la liste des paquets, puis la base créée automatiquement par Debian pendant l'installation."],
-    ['6', "Crée le dossier `/run/mysqld`, nécessaire au démarrage de MariaDB, et l'attribue à l'utilisateur `mysql`."],
+    ['6', "Crée le dossier `/run/mysqld`, où MariaDB place sa socket, et l'attribue à l'utilisateur `mysql`. `-o` définit le propriétaire et `-g` le groupe."],
     ['8', "Copie le fichier de configuration dans le dossier lu par MariaDB."],
     ['9', "Copie le script d'entrée. `--chmod=755` le rend exécutable."],
     ['11', "Indique le port utilisé, 3306. Cette instruction ne publie pas le port."],
@@ -68,7 +68,7 @@ Crée `srcs/requirements/mariadb/conf/50-server.cnf` :
     ['3', "Le dossier des données."],
     ['4', "La socket Unix, qui permet aux commandes exécutées **dans le conteneur** de communiquer avec le serveur sans passer par le réseau."],
     ['5-6', "Écoute sur le port 3306, sur toutes les adresses du conteneur. La valeur par défaut de Debian, `127.0.0.1`, bloque les connexions de WordPress."],
-    ['7-8', "L'encodage du texte. `utf8mb4` prend en charge toutes les langues et les émojis."],
+    ['7-8', "L'encodage, c'est-à-dire la façon d'enregistrer les caractères, et la règle de tri des textes. `utf8mb4` prend en charge toutes les langues et les émojis."],
   ]}
 />
 </Faire>
@@ -94,7 +94,7 @@ Crée `srcs/requirements/mariadb/tools/entrypoint.sh` :
     ['7', "Si le témoin **n'existe pas**, la base est initialisée. Sinon, le script passe directement à la ligne 27."],
     ['8-9', "Lit les deux mots de passe dans `/run/secrets/`."],
     ['11', "Attribue le dossier à l'utilisateur `mysql`. Créé sur l'hôte, il appartient au départ à ton compte."],
-    ['12', "Crée les fichiers internes de MariaDB. `> /dev/null` masque les messages de cette commande."],
+    ['12', "Crée les fichiers internes de MariaDB. `--skip-test-db` évite la création d'une base d'essai, et `> /dev/null` masque les messages de cette commande."],
     ['14', "Lance MariaDB en mode `--bootstrap` : il exécute les instructions reçues, puis s'arrête. `<<SQL` lui transmet toutes les lignes jusqu'à `SQL`."],
     ['15-21', "Les instructions SQL, détaillées après ce fichier."],
     ['24', "Crée le fichier témoin une fois l'initialisation réussie."],
@@ -155,7 +155,7 @@ information_schema
 wordpress
 ```
 
-`sh -c '…'` lance un shell dans le conteneur. Il remplace `$MYSQL_USER` et lit le secret, car ces deux valeurs n'existent que dans le conteneur.
+`sh -c '…'` lance un shell dans le conteneur. Il remplace `$MYSQL_USER` et lit le secret, car ces deux valeurs n'existent que dans le conteneur. `information_schema` est une base interne, dans laquelle MariaDB décrit les autres.
 
 **Le compte administrateur est protégé.** Sans mot de passe, la connexion est refusée :
 
@@ -164,7 +164,9 @@ $ docker exec mariadb mariadb -uroot
 ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: NO)
 ```
 
-**Le port n'est pas publié.** La connexion depuis la machine échoue :
+`ERROR 1045` est le code d'erreur de MariaDB pour un accès refusé, et `using password: NO` indique qu'aucun mot de passe n'a été fourni.
+
+**Le port n'est pas publié.** Avec `telnet://`, `curl` ouvre une simple connexion au port, sans utiliser HTTP. Depuis la machine, elle échoue :
 
 ```console
 $ curl telnet://127.0.0.1:3306

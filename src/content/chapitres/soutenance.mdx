@@ -45,6 +45,8 @@ wordpress   wordpress:inception   Up 2 minutes             9000/tcp
 mariadb     mariadb:inception     Up 2 minutes (healthy)   3306/tcp
 ```
 
+Dans la colonne `PORTS`, la flèche indique un port publié. `0.0.0.0` et `[::]` désignent toutes les adresses de la machine, dans les deux versions du protocole IP. Un port sans flèche, comme `9000/tcp`, n'est pas publié.
+
 Cette commande vérifie quatre exigences : trois conteneurs, des images qui portent le nom de leur service, aucun tag `latest` et un seul port publié.
 
 ### Les volumes
@@ -55,6 +57,8 @@ docker volume inspect -f '{{.Name}} -> {{.Options.device}}' inception_mariadb_da
 sudo ls /home/wil/data/mariadb /home/wil/data/wordpress
 ```
 
+La première commande liste les volumes, la deuxième affiche leur emplacement et la troisième les fichiers qu'ils contiennent.
+
 Pour démontrer la persistance, publie un commentaire, redémarre la machine virtuelle, puis vérifie que le commentaire est toujours présent.
 
 ### Le réseau
@@ -63,6 +67,8 @@ Pour démontrer la persistance, publie un commentaire, redémarre la machine vir
 docker network ls
 docker exec nginx getent hosts wordpress
 ```
+
+La liste doit contenir `inception_inception` : le nom du projet, puis celui du réseau. Les réseaux `bridge`, `host` et `none` sont créés par Docker. La seconde commande montre que NGINX joint WordPress par son nom.
 
 ### TLS
 
@@ -82,7 +88,7 @@ docker exec -u www-data wordpress wp user list --fields=ID,user_login,roles
 docker exec mariadb sh -c 'mariadb -u"$MYSQL_USER" -p"$(cat /run/secrets/db_password)" "$MYSQL_DATABASE" -e "SELECT ID, user_login FROM wp_users"'
 ```
 
-La première commande interroge WordPress, la seconde lit directement la base. Connecte-toi aussi au site avec les deux comptes, et modifie une page pour démontrer que l'administration fonctionne.
+La première commande interroge WordPress, la seconde lit directement `wp_users`, la table des comptes, dans la base. Connecte-toi aussi au site avec les deux comptes, et modifie une page pour démontrer que l'administration fonctionne.
 
 ## La modification demandée pendant l'évaluation
 
@@ -93,9 +99,9 @@ Pendant l'évaluation, une petite modification du projet peut être demandée : 
 Le sujet ne précise pas la modification. Ces exercices couvrent les cas les plus probables :
 
 - n'accepter que TLS 1.3 ;
-- ajouter un en-tête HTTP dans NGINX, avec la directive `add_header`, et le montrer avec `curl -kI` ;
-- changer le port interne de PHP-FPM, dans les **deux** fichiers concernés ;
-- augmenter la taille maximale des envois, côté NGINX **et** côté PHP ;
+- ajouter un en-tête HTTP dans NGINX, avec la directive `add_header` suivie d'un nom et d'une valeur, et le montrer avec `curl -kI` ;
+- changer le port interne de PHP-FPM, dans les **deux** fichiers concernés, `www.conf` et `nginx.conf.template` ;
+- augmenter la taille maximale des fichiers envoyés sur le site, côté NGINX (`client_max_body_size`) **et** côté PHP (`www.conf`) ;
 - ajouter une variable dans `.env` et la transmettre à un script ;
 - créer un troisième utilisateur WordPress ;
 - changer la règle de redémarrage et en montrer l'effet.

@@ -34,7 +34,7 @@ Le nom d'une image a deux parties, séparées par deux-points :
 - `debian` est son nom ;
 - `12-slim` est son **tag**, qui désigne une version. Ici, Debian 12 en version allégée.
 
-Sans tag, Docker utilise `latest`. Ce tag ne correspond à aucune version fixe : l'image qu'il désigne peut changer à tout moment.
+Sans tag, Docker utilise `latest`. Ce tag, « le plus récent » en anglais, ne correspond à aucune version fixe : l'image qu'il désigne peut changer à tout moment.
 
 <Exigence page="7">
 Le tag `latest` est interdit dans le projet.
@@ -52,7 +52,7 @@ root@7c1f0a2b9d3e:/# ls /home
 root@7c1f0a2b9d3e:/# exit
 ```
 
-L'invite indique l'utilisateur `root` et l'identifiant du conteneur. Deux différences avec la VM sont visibles :
+L'invite indique l'utilisateur `root` et l'**identifiant** du conteneur, une suite de caractères attribuée par Docker. Le symbole `#` remplace `$` lorsque l'utilisateur est root. Le fichier `/etc/debian_version` contient le numéro de version de Debian. Deux différences avec la VM sont visibles :
 
 - la version de Debian n'est pas la même : le conteneur a **ses propres fichiers** ;
 - `/home` est vide : les dossiers de la VM ne sont pas accessibles depuis le conteneur.
@@ -73,7 +73,7 @@ cat: /note.txt: No such file or directory
 ```
 </Faire>
 
-Le second conteneur est créé à partir de l'image, qui ne contient pas ce fichier. Les fichiers écrits dans un conteneur sont supprimés avec lui. Le chapitre 9 présente la méthode pour conserver des données.
+Le message signifie « fichier ou dossier introuvable ». Le second conteneur est créé à partir de l'image, qui ne contient pas ce fichier. Les fichiers écrits dans un conteneur sont supprimés avec lui. Le chapitre 9 présente la méthode pour conserver des données.
 
 ## Cycle de vie d'un conteneur
 
@@ -89,7 +89,19 @@ NAMES     STATUS
 court     Exited (0) 5 seconds ago
 ```
 
-`docker ps` liste les conteneurs en cours d'exécution : il n'y en a aucun. L'option `-a` affiche aussi les conteneurs arrêtés. `Exited (0)` indique un arrêt avec le code de sortie 0, donc sans erreur. L'option `--format` sélectionne les colonnes affichées.
+`docker ps` liste les conteneurs en cours d'exécution : il n'y en a aucun. L'option `-a` affiche aussi les conteneurs arrêtés. `Exited (0)` indique un arrêt avec le code de sortie 0, donc sans erreur.
+
+| Colonne | Contenu |
+| --- | --- |
+| `CONTAINER ID` | L'identifiant du conteneur |
+| `IMAGE` | L'image à partir de laquelle il a été créé |
+| `COMMAND` | Son programme principal |
+| `CREATED` | Le temps écoulé depuis sa création |
+| `STATUS` | Son état |
+| `PORTS` | Les ports qu'il utilise |
+| `NAMES` | Son nom |
+
+L'option `--format` sélectionne les colonnes affichées. Chacune s'écrit entre `{{` et `}}`, et `\t` les sépare par une tabulation.
 
 Le conteneur s'est arrêté parce que `echo` s'est terminé. Cette règle est essentielle dans Docker :
 
@@ -142,6 +154,11 @@ $ docker images
 IMAGE            ID             DISK USAGE   CONTENT SIZE   EXTRA
 debian:12-slim   8fc23199a669        138MB         30.5MB
 ```
+
+- `IMAGE` et `ID` sont le nom et l'identifiant de l'image ;
+- `DISK USAGE` est la place occupée sur le disque ;
+- `CONTENT SIZE` est la taille des données téléchargées, qui sont compressées ;
+- `EXTRA` contient la lettre `U` si l'image est utilisée par un conteneur.
 
 Les tailles peuvent varier légèrement.
 

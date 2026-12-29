@@ -20,7 +20,7 @@ total 4
 drwx------ 4 wil wil 4096 28 déc.  22:08 wil
 ```
 
-- `echo` et `ls` sont des programmes. `echo` affiche un texte, `ls` liste le contenu d'un dossier.
+- `echo` et `ls` sont des programmes. `echo` affiche un texte, `ls` liste le contenu d'un dossier. Les colonnes affichées par `ls -l` sont détaillées [plus loin](#les-utilisateurs-et-les-droits).
 - `Bonjour` et `/home` sont des **arguments** : les éléments sur lesquels porte la commande.
 - `-l` est une **option** : elle modifie le comportement de la commande. Une option commence par un ou deux tirets.
 
@@ -32,7 +32,7 @@ Quelques raccourcis utiles :
 
 Beaucoup de commandes n'affichent rien lorsqu'elles réussissent.
 
-Le programme qui lit et exécute les commandes s'appelle le **shell**. Celui de Debian se nomme `bash`.
+Le programme qui lit et exécute les commandes s'appelle le **shell**. Le terminal n'est que la fenêtre dans laquelle il s'affiche. Le shell de Debian se nomme `bash`.
 
 ## Se repérer dans les dossiers
 
@@ -95,8 +95,10 @@ nano notes/a.txt
 
 Saisis ou colle le texte, puis :
 
-1. **Ctrl + O**, puis Entrée, pour enregistrer ;
+1. **Ctrl + O** pour enregistrer, puis Entrée pour confirmer le nom du fichier ;
 2. **Ctrl + X** pour quitter.
+
+Ces raccourcis sont rappelés en bas de la fenêtre, où le symbole `^` désigne la touche Ctrl.
 
 Les commandes suivantes copient, déplacent et suppriment un fichier :
 
@@ -125,14 +127,16 @@ $ sudo ls /root
 
 `/root` est le dossier personnel de root, inaccessible aux autres utilisateurs. Avec `sudo`, la commande est autorisée. Elle n'affiche rien, car ce dossier est vide. Le mot de passe demandé est celui de **ton** compte. Il ne s'affiche pas pendant la saisie.
 
-Chaque fichier appartient à un utilisateur et à un **groupe** d'utilisateurs. `ls -l` les affiche, avec les droits au début de la ligne :
+Chaque fichier appartient à un utilisateur et à un **groupe**, un ensemble d'utilisateurs auxquels on accorde les mêmes droits. `ls -l` les affiche, avec les droits au début de la ligne :
 
 ```console
 $ ls -l notes/a.txt
 -rw-rw-r-- 1 wil wil 15 28 déc.  22:08 notes/a.txt
 ```
 
-Après le premier caractère, les droits se lisent par groupes de trois lettres :
+De gauche à droite : les droits, le nombre de liens vers le fichier, le propriétaire, le groupe, la taille en octets, la date de modification et le nom.
+
+Le premier caractère indique le type : `-` pour un fichier, `d` pour un dossier. Les droits se lisent ensuite par groupes de trois lettres :
 
 | Groupe | Concerne | Dans cet exemple |
 | --- | --- | --- |
@@ -142,7 +146,7 @@ Après le premier caractère, les droits se lisent par groupes de trois lettres 
 
 La troisième lettre, `x`, donne le droit d'**exécuter** le fichier, c'est-à-dire de le lancer comme un programme.
 
-`chmod` modifie les droits, et `chown` le propriétaire. Avec `chmod`, les droits s'écrivent souvent en chiffres :
+`chmod` modifie les droits, et `chown` le propriétaire. Avec `chmod`, les droits s'écrivent souvent avec trois chiffres : un pour le propriétaire, un pour le groupe, un pour les autres. Chacun est une somme : 4 pour la lecture, 2 pour l'écriture, 1 pour l'exécution. Ainsi, 6 correspond à la lecture et à l'écriture.
 
 | Écriture | Signification |
 | --- | --- |
@@ -159,7 +163,12 @@ sudo apt-get update
 sudo apt-get install -y curl git make openssl
 ```
 
-La première commande met à jour la liste des paquets disponibles. La seconde installe quatre outils nécessaires au projet.
+La première commande met à jour la liste des paquets disponibles. La seconde installe quatre outils nécessaires au projet :
+
+- `curl` envoie une demande à un site et affiche la réponse ;
+- `git` conserve l'historique des versions du projet ;
+- `make` exécute des commandes regroupées dans un fichier ;
+- `openssl` génère notamment des mots de passe.
 
 <Faire>
 Exécute ces deux commandes.
@@ -181,6 +190,8 @@ $ ps -o pid,user,cmd
     852 wil      ps -o pid,user,cmd
 $ kill 850
 ```
+
+La ligne `[1] 850` indique le numéro de la commande dans ce terminal, puis son PID. Dans la liste, `USER` est l'utilisateur qui a lancé le processus et `CMD` la commande exécutée. `-bash` est le shell du terminal.
 
 `kill` envoie un **signal** à un processus, c'est-à-dire un message prédéfini. Deux signaux sont utilisés dans le projet :
 
@@ -237,14 +248,16 @@ $ cat /etc/passwd | grep wil
 wil:x:1000:1000::/home/wil:/bin/bash
 ```
 
-`grep` ne garde que les lignes qui contiennent le texte demandé.
+`/etc/passwd` est le fichier qui liste les comptes de la machine, un par ligne. `grep` ne garde que les lignes qui contiennent le texte demandé.
 
 Un programme dispose de deux sorties : la **sortie standard** pour ses résultats, et la **sortie d'erreur** pour ses messages d'erreur. Les deux s'affichent par défaut dans le terminal. Plusieurs notations permettent de les rediriger ou d'enchaîner des commandes :
 
 | Écriture | Effet |
 | --- | --- |
 | `commande > fichier` | Écrit les résultats dans un fichier. |
-| `commande 2>&1` | Envoie les erreurs au même endroit que les résultats. |
+| `commande < fichier` | Transmet le contenu d'un fichier à la commande. |
+| `commande <<FIN` | Transmet à la commande les lignes suivantes, jusqu'à celle qui contient `FIN`. Le mot est au choix. |
+| `commande 2>&1` | Envoie les erreurs au même endroit que les résultats. `1` désigne la sortie standard, `2` la sortie d'erreur. |
 | `commande > /dev/null` | Ignore les résultats. `/dev/null` est un fichier spécial qui supprime tout ce qu'il reçoit. |
 | `a && b` | Lance `b` seulement si `a` a réussi. |
 
@@ -271,13 +284,15 @@ echo "Nous sommes le $(date +%d/%m)"
 
 | Instruction | Rôle |
 | --- | --- |
-| `#!/bin/sh` | Indique que le fichier est exécuté par le programme `/bin/sh`. |
+| `#!/bin/sh` | Indique que le fichier est exécuté par `/bin/sh`, un shell plus simple que `bash`, présent sur tous les systèmes Linux. |
 | `set -eu` | Arrête le script à la première erreur (`e`), ou si une variable n'est pas définie (`u`). |
 | `nom=$1` | `$1` est le premier argument transmis au script. `$@` désigne l'ensemble des arguments. |
 | `if [ … ]; then` | Exécute la suite si la condition est vraie. `else` introduit le cas contraire, et `fi` termine le bloc. |
 | `! -f "$fichier"` | `-f` teste l'existence du fichier et `!` inverse le test. La condition est vraie si le fichier n'existe pas. |
-| `touch` | Crée un fichier vide. |
-| `$(date +%d/%m)` | Exécute la commande entre parenthèses et la remplace par son résultat. |
+| `touch` | Crée un fichier vide. `/tmp` est le dossier des fichiers temporaires. |
+| `$(date +%d/%m)` | Exécute la commande entre parenthèses et la remplace par son résultat. Ici, le jour (`%d`) et le mois (`%m`). |
+
+À l'exception de la première, une ligne qui commence par `#` est un **commentaire** : une note pour le lecteur, ignorée lors de l'exécution. La plupart des fichiers de configuration suivent la même règle.
 
 <Faire>
 Crée ce script avec `nano ~/essai/bonjour.sh`. Rends-le exécutable, puis lance-le **deux fois** :

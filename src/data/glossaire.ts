@@ -27,6 +27,12 @@ export const GLOSSAIRE: Terme[] = [
   { terme: 'Distribution', definition: "Variante de Linux, avec sa propre sélection de logiciels. Debian et Alpine sont des distributions.", lien: '/machine-virtuelle/#prérequis', formes: ['distributions?'] },
   { terme: 'Debian', definition: "Distribution Linux réputée pour sa stabilité, utilisée dans ce guide pour la machine virtuelle et les conteneurs.", lien: '/machine-virtuelle/#prérequis' },
   { terme: 'Terminal', definition: "Application qui permet de contrôler l'ordinateur à l'aide de commandes écrites.", lien: '/machine-virtuelle/#ouvrir-le-terminal' },
+  { terme: 'Partition', definition: "Partie d'un disque, utilisée comme un disque séparé.", lien: '/machine-virtuelle/#installer-debian', formes: ['partitions?'] },
+  { terme: 'Environnement de bureau', definition: "Ensemble de logiciels qui fournit les fenêtres, les menus et les icônes de Linux. Xfce et GNOME en sont des exemples.", lien: '/machine-virtuelle/#installer-debian', formes: ['environnements? de bureau'] },
+  { terme: 'Xfce', definition: "Environnement de bureau utilisé dans ce guide. Il consomme peu de mémoire.", lien: '/machine-virtuelle/#installer-debian' },
+  { terme: 'GRUB', definition: "Programme qui lance Linux à l'allumage de la machine.", lien: '/machine-virtuelle/#installer-debian' },
+  { terme: 'SSH', definition: "Protocole qui permet de contrôler une machine à distance, depuis un autre ordinateur.", lien: '/machine-virtuelle/#installer-debian' },
+  { terme: 'Invite', definition: "Texte affiché par le terminal lorsqu'il attend une commande, comme `wil@inception:~$`.", lien: '/machine-virtuelle/#ouvrir-le-terminal' },
   { terme: 'Instantané', definition: "Enregistrement de l'état complet d'une machine virtuelle à un moment donné, auquel il est possible de revenir. En anglais : snapshot.", lien: '/machine-virtuelle/#préparer-lenvironnement-de-travail', formes: ['snapshots?'] },
 
   // Linux
@@ -51,6 +57,8 @@ export const GLOSSAIRE: Terme[] = [
   { terme: 'Sortie standard', definition: "Sortie sur laquelle un programme écrit ses résultats. Par défaut, le terminal.", lien: '/linux/#tubes-et-redirections' },
   { terme: "Sortie d'erreur", definition: "Sortie sur laquelle un programme écrit ses messages d'erreur, séparément de ses résultats.", lien: '/linux/#tubes-et-redirections' },
   { terme: 'Script', definition: "Fichier qui contient des commandes, exécutées dans l'ordre.", lien: '/linux/#lire-un-script', formes: ["scripts?(?! d'entrée)"] },
+
+  { terme: 'Commentaire', definition: "Note destinée au lecteur d'un fichier, ignorée lors de l'exécution. Elle commence souvent par `#`.", lien: '/linux/#lire-un-script', formes: [] },
 
   // Web
   { terme: 'Client', definition: "Programme qui envoie des requêtes à un serveur, comme un navigateur.", lien: '/web/#client-et-serveur', formes: [] },

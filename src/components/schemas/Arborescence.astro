@@ -15,7 +15,7 @@ const ENTREES: [number, string, string, Origine, string?][] = [
   [0, 'srcs/', 'Tous les fichiers de configuration du projet.', 'exige', 'p. 5'],
   [1, 'docker-compose.yml', 'Décrit services, réseau, volumes et secrets.', 'exige', 'p. 6'],
   [1, '.env', "Valeurs non secrètes : domaine, noms, versions.", 'exige', 'p. 7'],
-  [1, '.env.example', "Modèle versionné, pour recréer `.env` sur une autre machine.", 'choix'],
+  [1, '.env.example', "Modèle suivi par Git, pour recréer `.env` sur une autre machine.", 'choix'],
   [1, 'requirements/', 'Un dossier par service.', 'exemple', 'p. 9'],
   [2, 'nginx/', "Dockerfile, `conf/nginx.conf.template`, `tools/entrypoint.sh`.", 'exemple', 'p. 10'],
   [2, 'wordpress/', "Dockerfile, `conf/www.conf`, `tools/entrypoint.sh`.", 'exemple', 'p. 9'],

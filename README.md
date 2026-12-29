@@ -93,6 +93,8 @@ Deux contrôles automatiques, exécutés aussi avant chaque publication :
 
 Pour ajouter un terme ou une commande, complète ces fichiers.
 
+Ces contrôles ne voient pas le reste. À vérifier à la relecture : **tout ce que le lecteur doit cocher, choisir, saisir ou lire est accompagné d'une courte phrase qui dit ce que c'est**. Cela concerne les cases et les boutons d'un logiciel, les noms de paquets, les colonnes et les messages d'un résultat, et les paramètres d'un fichier.
+
 ### Style de rédaction
 
 - Ton sobre et direct, tutoiement uniquement pour les consignes. Phrases courtes, une idée par phrase.

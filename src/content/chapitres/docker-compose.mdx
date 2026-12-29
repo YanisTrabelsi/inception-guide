@@ -109,7 +109,7 @@ echo "PORT=8080" > .env
 docker compose config
 ```
 
-La ligne `published` doit contenir `8080`.
+`docker compose config` affiche le fichier complet, avec les valeurs par défaut ajoutées par Compose. La ligne `published`, qui indique le port de la machine, doit contenir `8080`.
 </Faire>
 
 <Piege>
@@ -157,7 +157,7 @@ $ docker inspect -f '{{.State.Status}}, redémarrages : {{.RestartCount}}' site
 running, redémarrages : 1
 ```
 
-`docker inspect` affiche les informations d'un conteneur, et `-f` en sélectionne une partie. La première commande récupère le PID du programme sur l'hôte, et `kill -9` lui envoie SIGKILL. Docker a ensuite relancé le conteneur.
+`docker inspect` affiche les informations d'un conteneur, et `-f` en sélectionne une partie, écrite entre `{{` et `}}` : ici le PID, l'état et le nombre de redémarrages. La première commande récupère le PID du programme sur l'hôte, et `kill -9` lui envoie SIGKILL. Docker a ensuite relancé le conteneur.
 </Faire>
 
 <Piege>
@@ -168,7 +168,7 @@ Pour ce test, n'utilise pas `docker kill site`. Docker considère cette commande
 
 WordPress a besoin de MariaDB, qui doit donc démarrer en premier. `depends_on` définit cet ordre.
 
-Un conteneur démarré n'est pas immédiatement opérationnel : MariaDB met quelques secondes avant d'accepter des connexions. Un **test de santé** (*healthcheck*) permet de savoir quand elle est prête. C'est une commande que Docker exécute régulièrement dans le conteneur. Si son code de sortie est 0, le conteneur est déclaré `healthy`.
+Un conteneur démarré n'est pas immédiatement opérationnel : MariaDB met quelques secondes avant d'accepter des connexions. Un **test de santé** (*healthcheck*) permet de savoir quand elle est prête. C'est une commande que Docker exécute régulièrement dans le conteneur. Si son code de sortie est 0, le conteneur est déclaré `healthy` (« en bonne santé »). Après plusieurs échecs, il est déclaré `unhealthy`.
 
 ```yaml
 services:
@@ -185,6 +185,8 @@ services:
       mariadb:
         condition: service_healthy         # attend la réussite du test de santé
 ```
+
+`mariadb-admin` est un outil d'administration fourni avec MariaDB. Sa commande `ping` vérifie que le serveur répond, et `--silent` masque ses messages.
 
 Cet extrait sera intégré au fichier du projet au chapitre 12.
 

@@ -47,7 +47,7 @@ mkdir -p secrets srcs/requirements/{nginx,wordpress,mariadb}/{conf,tools}
 Si tu disposes déjà du dépôt Git fourni par 42, clone-le à la place des trois premières lignes, puis exécute la dernière à l'intérieur.
 </Faire>
 
-`git init` peut afficher des lignes commençant par « astuce », à propos du nom de la branche. Elles sont sans conséquence.
+`git init` peut afficher des lignes commençant par « astuce », à propos du nom de la branche. Une **branche** est une suite de commits. Le projet n'en utilise qu'une, et son nom est sans conséquence.
 
 Les accolades regroupent plusieurs noms : `{conf,tools}` crée un dossier `conf` et un dossier `tools`.
 
@@ -80,7 +80,9 @@ Crée `srcs/.env.example` :
     ['1', "Ton login, utilisé dans le chemin `/home/login/data`."],
     ['2', "L'adresse du site."],
     ['5-6', "Le nom de la base de données et celui du compte qui l'utilisera. Ces valeurs ne sont pas confidentielles."],
-    ['11', "Le nom de l'administrateur du site. Il ne contient pas « admin », comme l'exige le sujet."],
+    ['9-10', "La version de WordPress à installer et le titre du site."],
+    ['11-12', "Le nom de l'administrateur du site et son adresse e-mail. Le nom ne contient pas « admin », comme l'exige le sujet."],
+    ['13-14', "Le nom et l'adresse e-mail du second compte. Les adresses peuvent être fictives : le projet n'envoie pas d'e-mail."],
   ]}
 />
 
@@ -155,7 +157,7 @@ Crée `srcs/docker-compose.yml`. Un clic sur une explication met en évidence le
     ['11-13', "Les deux secrets accessibles à ce service."],
     ['14-15', "Le volume, monté sur le dossier où MariaDB stocke ses données."],
     ['16-17', "Le réseau commun aux trois services."],
-    ['18-23', "Le test de santé, exécuté toutes les 5 secondes. Le double `$$` empêche Compose de remplacer la variable : elle est lue par le shell du conteneur."],
+    ['18-23', "Le test de santé, exécuté toutes les 5 secondes. Ses paramètres sont présentés au chapitre 8. `--password` transmet le mot de passe de l'administrateur de MariaDB. Le double `$$` empêche Compose de remplacer la variable : elle est lue par le shell du conteneur."],
     ['24', "La règle de redémarrage."],
     ['26-29', "Le deuxième service, avec la même structure."],
     ['30-32', "Attend la réussite du test de santé de MariaDB avant de démarrer."],
@@ -183,7 +185,7 @@ L'option `-f` indique l'emplacement du fichier, car la commande s'exécute depui
 </Verifier>
 
 <Piege>
-`variable is not set` indique qu'une variable utilisée dans `${…}` est absente de `srcs/.env`. Un message contenant `mapping` ou `indentation` signale le plus souvent une erreur d'indentation.
+`variable is not set` indique qu'une variable utilisée dans `${…}` est absente de `srcs/.env`. Un message contenant `mapping` (un groupe de paramètres) ou `indentation` signale le plus souvent une erreur d'indentation.
 </Piege>
 
 ## Étape suivante

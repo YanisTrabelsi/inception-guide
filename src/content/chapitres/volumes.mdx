@@ -91,7 +91,7 @@ volumes:
       device: /home/wil/data/mariadb
 ```
 
-- `driver: local` indique que le volume est stocké sur cette machine ;
+- `driver` désigne le composant de Docker qui gère le volume. `local` indique que le volume est stocké sur cette machine ;
 - `device` est le dossier à utiliser ;
 - `o: bind` rend ce dossier accessible à l'emplacement du volume ;
 - `type: none` précise qu'il s'agit d'un dossier existant, et non d'un disque.
@@ -145,7 +145,7 @@ drwxr-xr-x 6 dhcpcd   uuidd    4096 mariadb
 drwxr-xr-x 5 www-data www-data 4096 wordpress
 ```
 
-Ce résultat s'observe une fois le projet lancé. L'UID 100 correspond à `mysql` dans le conteneur, et à `dhcpcd` dans la machine virtuelle. Ce comportement est normal.
+Ce résultat s'observe une fois le projet lancé. `id` affiche l'UID, puis le **GID**, le numéro du groupe. L'UID 100 correspond à `mysql` dans le conteneur, et à `dhcpcd` dans la machine virtuelle, un compte réservé à un programme de Debian. Ce comportement est normal.
 
 Ces dossiers n'appartiennent donc plus à ton compte : leur suppression nécessite `sudo`.
 

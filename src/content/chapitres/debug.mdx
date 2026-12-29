@@ -77,7 +77,7 @@ docker inspect -f '{{.State.ExitCode}} {{.State.Error}}' wordpress
 docker inspect -f '{{json .Mounts}}' nginx
 ```
 
-La première commande affiche le code de sortie et l'erreur éventuelle, la seconde les volumes montés.
+La première commande affiche le code de sortie et l'erreur éventuelle. La seconde affiche les volumes montés (*mounts*), au format JSON : une liste de noms et de valeurs.
 
 ## Un conteneur ne démarre pas
 
@@ -111,13 +111,13 @@ Le site affiche « Erreur lors de la connexion à la base de données ». Trois 
 docker exec wordpress getent hosts mariadb
 ```
 
-**2. Accès au port.** Cette commande PHP tente une connexion. Le résultat doit être `bool(true)` :
+**2. Accès au port.** `fsockopen` est une fonction PHP qui ouvre une connexion. Le résultat doit être `bool(true)` :
 
 ```sh
 docker exec wordpress php -r 'var_dump((bool) @fsockopen("mariadb", 3306));'
 ```
 
-**3. Authentification.** Le résultat doit contenir le chiffre 1 :
+**3. Authentification.** `SELECT 1` est la requête SQL la plus simple : elle renvoie le nombre 1. Le résultat doit contenir le chiffre 1 :
 
 ```sh
 docker exec mariadb sh -c 'mariadb -u"$MYSQL_USER" -p"$(cat /run/secrets/db_password)" -e "SELECT 1"'
@@ -145,7 +145,7 @@ NGINX a contacté le conteneur WordPress, mais aucun programme n'écoute sur le 
 connect() failed (111: Connection refused) while connecting to upstream, … upstream: "fastcgi://172.18.0.3:9000"
 ```
 
-*Upstream* désigne le serveur auquel NGINX transmet la requête. Causes possibles :
+*Upstream* désigne le serveur auquel NGINX transmet la requête. `Connection refused` signifie que la connexion a été refusée. Causes possibles :
 
 - l'installation de WordPress n'est pas terminée : consulte ses logs ;
 - la directive `listen` de `www.conf` a une valeur autre que `9000` ;
@@ -177,7 +177,7 @@ La page n'affiche que `File not found.` et les logs de NGINX contiennent `Primar
 [emerg] host not found in upstream "wordpress" in /etc/nginx/nginx.conf
 ```
 
-Le nom `wordpress` n'existe pas sur le réseau. Le service est absent, mal nommé, ou sur un autre réseau.
+`[emerg]` signale une erreur qui empêche NGINX de démarrer. Le nom `wordpress` n'existe pas sur le réseau. Le service est absent, mal nommé, ou sur un autre réseau.
 
 ## Problèmes de certificat
 
@@ -199,11 +199,13 @@ X509v3 Subject Alternative Name:
     DNS:wil.42.fr
 ```
 
+`subject` est le titulaire du certificat. `notBefore` et `notAfter` indiquent le début et la fin de sa validité. La dernière ligne contient les noms de domaine pour lesquels il est valable.
+
 ## Problèmes de droits
 
 | Message | Cause | Solution |
 | --- | --- | --- |
-| WordPress demande des identifiants FTP pour installer une extension | Les fichiers n'appartiennent pas à `www-data` | Vérifier la ligne `chown` et la fonction `wp` du script d'entrée |
+| WordPress demande des identifiants FTP pour installer une extension, un module complémentaire | Les fichiers n'appartiennent pas à `www-data`. WordPress propose alors FTP, un protocole de transfert de fichiers | Vérifier la ligne `chown` et la fonction `wp` du script d'entrée |
 | MariaDB : `Permission denied` sur `/var/lib/mysql` | Le dossier n'appartient pas à `mysql` | Vérifier la ligne `chown` du script d'entrée |
 | `rm: impossible de supprimer` dans `/home/login/data` | Ces fichiers appartiennent à un autre utilisateur | Utiliser `sudo` ([explication](/volumes/#propriétaire-des-fichiers)) |
 | `permission denied` sur `docker.sock` | Ton compte n'appartient pas au groupe `docker` | Reprendre [cette étape](/virtualisation/#utiliser-docker-sans-sudo), puis redémarrer la machine |

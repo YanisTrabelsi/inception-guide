@@ -84,12 +84,16 @@ Ici, « la machine » désigne la machine virtuelle. VirtualBox propose un méca
 | `expose: 3306` | Joignable | Injoignable |
 | `ports: "443:443"` | Joignable | **Joignable** |
 
+`expose` indique le port utilisé, à titre d'information, comme `EXPOSE` dans un Dockerfile.
+
 Le conteneur `site` a été lancé sans `-p`. Il n'est donc pas accessible depuis la machine :
 
 ```console
 $ curl http://localhost:80
 curl: (7) Failed to connect to localhost port 80 after 0 ms: Could not connect to server
 ```
+
+Le message indique que la connexion a échoué, car aucun programme n'écoute sur ce port de la machine.
 
 WordPress et MariaDB doivent se trouver dans cette situation : accessibles aux conteneurs du réseau, mais pas de l'extérieur.
 
@@ -146,7 +150,7 @@ En l'absence de déclaration, Compose crée automatiquement un réseau, et les s
 | Isolation | Oui | Aucune |
 
 <Approfondir titre="Accès depuis la machine virtuelle">
-La machine virtuelle est elle-même connectée au réseau Docker, afin d'y transmettre le trafic. Depuis son terminal, `172.18.0.2:3306` est donc accessible directement, même sans port publié. Le port reste inaccessible de l'extérieur.
+La machine virtuelle est elle-même connectée au réseau Docker, afin de transmettre les échanges entre les conteneurs et l'extérieur. Depuis son terminal, `172.18.0.2:3306` est donc accessible directement, même sans port publié. Le port reste inaccessible de l'extérieur.
 
 Pour vérifier qu'un port n'est pas publié, teste `127.0.0.1:3306`, et non l'adresse du conteneur.
 </Approfondir>

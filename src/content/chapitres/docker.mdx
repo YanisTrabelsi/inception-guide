@@ -43,8 +43,8 @@ Chaque ligne contient une instruction :
 
 1. **FROM** indique l'image de départ, ici Debian 12 en version allégée ;
 2. **RUN** exécute une commande, ici l'installation de NGINX et de `curl` ;
-3. **COPY** copie la page dans le dossier où NGINX cherche ses fichiers ;
-4. **CMD** définit le programme à lancer au démarrage d'un conteneur.
+3. **COPY** copie la page dans `/var/www/html`, le dossier où NGINX cherche ses fichiers sous Debian ;
+4. **CMD** définit le programme à lancer au démarrage d'un conteneur, ici NGINX. L'option `daemon off;` est expliquée [plus loin](#rester-au-premier-plan).
 
 Construis l'image, lance un conteneur, puis demande la page :
 
@@ -76,7 +76,7 @@ Un programme lancé par un `RUN` ne s'exécute donc plus une fois l'image constr
 | `COPY` | Construction | Copie des fichiers dans l'image. |
 | `ARG` | Construction | Définit une variable disponible uniquement pendant la construction. |
 | `ENV` | Les deux | Définit une variable d'environnement. |
-| `WORKDIR` | Les deux | Définit le dossier de travail. |
+| `WORKDIR` | Les deux | Définit le dossier de travail, dans lequel les commandes s'exécutent. |
 | `EXPOSE` | Aucun | Indique le port utilisé, à titre d'information. **N'ouvre aucun port.** |
 | `ENTRYPOINT` | Démarrage | Définit le programme lancé en premier. |
 | `CMD` | Démarrage | Définit la commande par défaut. |
@@ -87,7 +87,7 @@ Un programme lancé par un `RUN` ne s'exécute donc plus une fois l'image constr
 Les conteneurs sont construits à partir de l'avant-dernière version stable d'Alpine ou de Debian. Le choix entre les deux est libre.
 </Exigence>
 
-L'avant-dernière version se détermine à la date du rendu. Fin décembre 2026 :
+Une version **stable** est terminée et recommandée pour un usage courant, contrairement à une version en préparation. L'avant-dernière se détermine à la date du rendu. Fin décembre 2026 :
 
 | Distribution | Dernière stable | Avant-dernière stable | Première ligne du Dockerfile |
 | --- | --- | --- | --- |
@@ -142,7 +142,7 @@ Le fichier `.dockerignore` liste les fichiers à exclure du contexte. Dans le pr
   chemin="srcs/requirements/nginx/.dockerignore"
 />
 
-Il évite notamment d'inclure un fichier confidentiel dans une image.
+`.git` contient l'historique du projet et `.env` sa configuration. `*.md` désigne tous les fichiers dont le nom se termine par `.md`, le format des documents à rendre. Aucun n'est utile dans une image, et `.env` peut contenir des informations confidentielles.
 
 ## Le programme principal, ou PID 1
 
@@ -174,7 +174,7 @@ Le conteneur `rate` s'est arrêté immédiatement, sans erreur. Par défaut, NGI
 
 `docker stop` envoie SIGTERM au PID 1 uniquement. Si le processus ne s'arrête pas dans les 10 secondes, Docker envoie SIGKILL, qui l'arrête immédiatement.
 
-Le PID 1 doit donc être **le programme lui-même**. La façon d'écrire `CMD` détermine quel processus reçoit ce numéro. Le schéma compare trois écritures :
+Le PID 1 doit donc être **le programme lui-même**. La façon d'écrire `CMD` détermine quel processus reçoit ce numéro. Le schéma compare trois écritures. Dans la liste des processus, `master process` est le processus principal de NGINX et `worker process` l'un de ceux qu'il crée pour traiter les requêtes.
 
 <Pid1 />
 
@@ -185,6 +185,15 @@ La forme avec des crochets, `["nginx", "-g", "daemon off;"]`, lance NGINX direct
 <Exigence page="7">
 Un conteneur ne doit pas être lancé avec une commande qui tourne en boucle infinie. L'interdiction vaut aussi pour les scripts de démarrage. Exemples cités : `tail -f`, `bash`, `sleep infinity`, `while true`.
 </Exigence>
+
+Aucune de ces commandes ne se termine d'elle-même :
+
+| Commande | Effet |
+| --- | --- |
+| `tail -f` | Affiche la fin d'un fichier, puis attend de nouvelles lignes |
+| `bash` | Attend qu'un utilisateur saisisse une commande |
+| `sleep infinity` | Attend sans limite de temps |
+| `while true` | Répète sans fin les commandes d'un script |
 
 Une erreur courante consiste à maintenir le conteneur actif avec une commande qui ne se termine jamais. Par exemple : démarrer NGINX en arrière-plan, puis exécuter `tail -f /dev/null`, qui attend indéfiniment.
 
@@ -225,9 +234,9 @@ Sans `exec`, le script reste le PID 1 et NGINX s'exécute dans un processus seco
 </Piege>
 
 <Approfondir titre="`COPY` ou `ADD`, et les mots de passe dans une image">
-L'instruction `ADD` est proche de `COPY`, mais elle peut aussi télécharger un fichier et extraire automatiquement une archive. La documentation de Docker recommande `COPY` lorsque ces fonctions ne sont pas nécessaires.
+L'instruction `ADD` est proche de `COPY`, mais elle peut aussi télécharger un fichier et extraire automatiquement une archive, un fichier qui en regroupe plusieurs. La documentation de Docker recommande `COPY` lorsque ces fonctions ne sont pas nécessaires.
 
-Un mot de passe ne doit jamais figurer dans un Dockerfile, même avec `ARG` ou `ENV` : il reste lisible dans l'image avec `docker history --no-trunc`. Le chapitre 11 présente la méthode à utiliser.
+Un mot de passe ne doit jamais figurer dans un Dockerfile, même avec `ARG` ou `ENV` : il reste lisible dans l'image avec `docker history --no-trunc`, qui affiche les instructions de construction en entier. Le chapitre 11 présente la méthode à utiliser.
 </Approfondir>
 
 ## Nettoyer

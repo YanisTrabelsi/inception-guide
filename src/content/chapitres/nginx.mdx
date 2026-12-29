@@ -126,19 +126,19 @@ Crée `srcs/requirements/nginx/conf/nginx.conf.template` :
 <Fichier
   chemin="srcs/requirements/nginx/conf/nginx.conf.template"
   notes={[
-    ['1-3', "Les processus qui traitent les requêtes s'exécutent avec l'utilisateur `www-data`, comme PHP-FPM. NGINX détermine leur nombre."],
-    ['4', "Envoie les erreurs vers `docker logs`."],
+    ['1-3', "Les processus qui traitent les requêtes s'exécutent avec l'utilisateur `www-data`, comme PHP-FPM. Avec `auto`, NGINX détermine leur nombre. La ligne 3 indique le fichier où il enregistre son PID."],
+    ['4', "Envoie les erreurs vers `docker logs`, à partir du niveau `warn` (avertissement)."],
     ['6-8', "Un bloc obligatoire. Chaque processus accepte jusqu'à 1024 connexions."],
-    ['10-12', "La configuration HTTP. `mime.types` associe chaque extension à un type de fichier, transmis au navigateur. Sans lui, le CSS n'est pas appliqué."],
+    ['10-12', "La configuration HTTP. `mime.types` associe chaque extension à un type de fichier, transmis au navigateur. Sans lui, le CSS n'est pas appliqué. La ligne 12 définit le type utilisé pour les extensions inconnues."],
     ['13-14', "Enregistre chaque requête dans `docker logs` et masque le numéro de version de NGINX."],
     ['16-18', "La configuration du site. Il écoute sur le port 443, avec TLS, et répond à ton nom de domaine. En l'absence de `listen 80`, HTTP n'est pas disponible."],
     ['20-22', "Le certificat, sa clé privée et les versions de TLS acceptées."],
     ['24-25', "Le dossier du site et le fichier utilisé lorsque la requête désigne un dossier."],
     ['26', "Autorise l'envoi de fichiers jusqu'à 32 Mo, comme PHP. La plus petite des deux limites s'applique."],
-    ['28-30', "**Pour toutes les adresses** : recherche un fichier correspondant, puis un dossier, et transmet sinon la requête à WordPress."],
-    ['32-33', "**Pour les fichiers PHP**, dont l'adresse se termine par `.php` : vérifie que le fichier existe, et renvoie sinon une erreur 404."],
-    ['34-36', "Transmet la requête au service `wordpress`, port 9000, avec le chemin du fichier à exécuter."],
-    ['39-41', "**Pour les fichiers cachés** : refuse l'accès."],
+    ['28-30', "**Pour toutes les adresses** : recherche un fichier correspondant, puis un dossier, et transmet sinon la requête à WordPress. `$args` contient les paramètres placés après `?` dans l'adresse."],
+    ['32-33', "**Pour les fichiers PHP**, dont l'adresse se termine par `.php`. Le symbole `~` annonce un motif, dans lequel `$` désigne la fin de l'adresse. Vérifie que le fichier existe, et renvoie sinon une erreur 404."],
+    ['34-36', "Transmet la requête au service `wordpress`, port 9000. `fastcgi_params` est une liste de paramètres fournie avec NGINX, et `SCRIPT_FILENAME` le chemin du fichier à exécuter."],
+    ['39-41', "**Pour les fichiers cachés**, dont le nom commence par un point : refuse l'accès."],
   ]}
 />
 </Faire>
@@ -173,9 +173,9 @@ Crée `srcs/requirements/nginx/tools/entrypoint.sh` :
     ['6', "Le dossier du certificat."],
     ['8-9', "Si le certificat n'existe pas, crée le dossier."],
     ['10', "Crée avec `openssl` un certificat auto-signé, valable 365 jours. `-noenc` crée une clé sans mot de passe, pour que NGINX puisse démarrer sans intervention."],
-    ['11', "Crée une nouvelle clé privée, de type EC (courbe elliptique)."],
+    ['11', "Crée une nouvelle clé privée, de type EC (courbe elliptique), courte et rapide à utiliser. `prime256v1` est la courbe utilisée, reconnue par les navigateurs."],
     ['12-13', "L'emplacement de la clé (`-keyout`) et du certificat (`-out`)."],
-    ['14-15', "Le nom du site. Les navigateurs utilisent celui de la ligne 15."],
+    ['14-15', "L'identité du site : pays (`C`), organisation (`O`) et nom (`CN`). La ligne 15 répète le nom, car les navigateurs ne vérifient que celui-ci."],
     ['18-20', "`envsubst` lit le modèle, remplace `${DOMAIN_NAME}` et écrit le fichier de configuration final."],
     ['22', "Remplace le script par NGINX, qui devient le PID 1."],
   ]}
@@ -211,7 +211,7 @@ Le navigateur affiche un avertissement, car le certificat est auto-signé. Dans 
   { zone: [24, 360, 213, 22], cote: 'droite', texte: "Descends en bas de la page, puis clique sur **Continuer vers wil.42.fr (risqué)**. Dans une version plus ancienne, ce bouton s'appelle « Accepter le risque et poursuivre »." },
 ]} />
 
-La page de connexion se trouve à l'adresse `https://wil.42.fr/wp-admin`. Les noms des deux comptes sont définis dans `srcs/.env`, et leurs mots de passe dans `secrets/credentials.txt`. Connecte-toi avec chacun d'eux pour vérifier que leurs droits diffèrent.
+L'administration du site se trouve à l'adresse `https://wil.42.fr/wp-admin`. Elle permet de rédiger les articles et de modifier les réglages, après connexion. Les noms des deux comptes sont définis dans `srcs/.env`, et leurs mots de passe dans `secrets/credentials.txt`. Connecte-toi avec chacun d'eux pour vérifier que leurs droits diffèrent.
 
 <Verifier>
 **La configuration est valide.**
@@ -238,12 +238,16 @@ $ openssl s_client -connect wil.42.fr:443 -tls1_3 < /dev/null 2>&1 | grep ^New
 New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
 ```
 
-**TLS 1.1 est refusé** par NGINX :
+`Cipher` indique la méthode de chiffrement choisie. Elle peut différer.
+
+**TLS 1.1 est refusé** par NGINX, qui répond par une alerte :
 
 ```console
 $ openssl s_client -connect wil.42.fr:443 -tls1_1 -cipher 'DEFAULT@SECLEVEL=0' < /dev/null 2>&1 | grep alert
 … tlsv1 alert protocol version … SSL alert number 70
 ```
+
+L'alerte 70 signifie que la version de TLS demandée n'est pas acceptée.
 </Verifier>
 
 <Piege>
@@ -268,7 +272,7 @@ Le nom de domaine apparaît à quatre endroits, qui doivent correspondre :
 3. le certificat ;
 4. l'adresse du site enregistrée par WordPress dans sa base.
 
-Les trois derniers proviennent de `DOMAIN_NAME`, dans `srcs/.env`. Après une modification suivie de `up -d`, NGINX utilise le nouveau nom, mais WordPress conserve l'ancienne adresse dans sa base. Ces commandes la mettent à jour :
+Les trois derniers proviennent de `DOMAIN_NAME`, dans `srcs/.env`. Après une modification suivie de `up -d`, NGINX utilise le nouveau nom, mais WordPress conserve l'ancienne adresse dans sa base. Ces commandes la mettent à jour. `home` est l'adresse de la page d'accueil, et `siteurl` celle des fichiers de WordPress :
 
 ```sh
 docker exec -u www-data wordpress wp option update home "https://wil.42.fr"

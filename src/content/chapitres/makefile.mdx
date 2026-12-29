@@ -41,10 +41,10 @@ Crée `Makefile` à la racine du projet, sans extension :
 <Fichier
   chemin="Makefile"
   notes={[
-    ['1', "Définit la variable `LOGIN`, lue dans `srcs/.env` pour n'écrire le login qu'à un seul endroit."],
-    ['2-4', "Une vérification. Si `LOGIN` est vide, `make` s'arrête avec un message d'erreur. Sans elle, la règle qui supprime les données agirait sur un mauvais dossier."],
+    ['1', "Définit la variable `LOGIN`. `$(shell …)` exécute une commande, qui lit ici le login dans `srcs/.env`. Il n'est ainsi écrit qu'à un seul endroit."],
+    ['2-4', "Une vérification. `ifeq` compare deux valeurs : si `LOGIN` est vide, `make` s'arrête avec un message d'erreur. Sans elle, la règle qui supprime les données agirait sur un mauvais dossier."],
     ['6-7', "Deux variables : le dossier des données et le début des commandes Compose."],
-    ['8', "Désactive l'ajout de métadonnées datées aux images. Sans cette ligne, chaque `make` recréerait les images, même sans modification."],
+    ['8', "Désactive l'ajout aux images d'informations sur leur construction, dont la date. Sans cette ligne, chaque `make` recréerait les images, même sans modification."],
     ['10', "Sans argument, `make` exécute la première règle, qui appelle `up`."],
     ['12-13', "Crée les deux dossiers des données. `$@` est remplacé par le nom de la cible."],
     ['15-16', "Construit les trois images."],
@@ -53,14 +53,14 @@ Crée `Makefile` à la racine du projet, sans extension :
     ['24-25', "Supprime aussi les images et les volumes. Les fichiers de `/home/login/data` sont conservés."],
     ['27-28', "Supprime définitivement les données. `sudo` est nécessaire, car ces fichiers appartiennent à d'autres utilisateurs."],
     ['30', "Supprime tout, puis relance le projet."],
-    ['32-36', "Deux règles complémentaires, non demandées par le sujet."],
+    ['32-36', "Deux règles complémentaires, non demandées par le sujet : `make logs` affiche les logs en continu, et `make ps` l'état des conteneurs."],
     ['38', "Indique que ces cibles ne sont pas des fichiers. Sans cette ligne, la présence d'un fichier nommé `build` empêcherait l'exécution de `make build`."],
   ]}
 />
 </Faire>
 
 <Choix>
-Le sujet n'impose aucun nom de règle. `clean`, `fclean` et `re` correspondent aux usages de 42.
+Le sujet n'impose aucun nom de règle. `clean` (nettoyer), `fclean` (*full clean*, tout nettoyer) et `re` (recommencer) correspondent aux usages de 42.
 </Choix>
 
 ## Effet de chaque règle

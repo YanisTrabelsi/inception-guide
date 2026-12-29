@@ -69,7 +69,7 @@ La machine sur laquelle s'exécute Docker s'appelle **l'hôte**. Dans ce guide, 
 Ces deux notions sont distinctes :
 
 - une **image** est un modèle en lecture seule. Elle contient le programme et tous les fichiers dont il a besoin ;
-- un **conteneur** est une instance de cette image, créée au lancement.
+- un **conteneur** est une instance de cette image : un exemplaire créé au lancement, dans lequel le programme s'exécute.
 
 Plusieurs conteneurs peuvent être créés à partir de la même image. Supprimer un conteneur ne modifie pas l'image.
 
@@ -115,9 +115,28 @@ sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plug
 
 Elles réalisent trois étapes :
 
-1. **Téléchargement de la clé de Docker.** Elle permet à Debian de vérifier l'origine et l'intégrité des paquets.
+1. **Téléchargement de la clé de Docker.** Elle permet à Debian de vérifier que les paquets proviennent bien de Docker et n'ont pas été modifiés. `ca-certificates`, installé avant, permet de vérifier l'identité des sites contactés. La clé est placée dans `/etc/apt/keyrings`, le dossier des clés d'`apt`, et `chmod a+r` la rend lisible par tous les utilisateurs.
 2. **Déclaration du dépôt.** Le bloc entre les deux `EOF_SOURCES` est écrit dans un fichier de configuration d'`apt`.
-3. **Installation** de Docker Engine et de Docker Compose.
+3. **Installation** de Docker Engine et de Docker Compose, répartis en cinq paquets :
+
+| Paquet | Contenu |
+| --- | --- |
+| `docker-ce` | Le démon Docker. `ce` signifie *Community Edition*, la version gratuite. |
+| `docker-ce-cli` | La commande `docker`. |
+| `containerd.io` | Le programme auquel le démon confie l'exécution des conteneurs. |
+| `docker-buildx-plugin` | L'outil de construction des images. |
+| `docker-compose-plugin` | La commande `docker compose`. |
+
+<Approfondir titre="Les lignes du fichier docker.sources">
+| Ligne | Signification |
+| --- | --- |
+| `Types: deb` | Le dépôt contient des paquets prêts à installer, au format `.deb` de Debian. |
+| `URIs` | L'adresse du dépôt. |
+| `Suites` | Le nom de la version de Debian, ici `trixie` pour Debian 13. La commande entre parenthèses le lit dans le fichier `/etc/os-release`. |
+| `Components: stable` | La catégorie de paquets : les versions stables de Docker. |
+| `Architectures` | La famille du processeur, `amd64` ou `arm64`. |
+| `Signed-By` | L'emplacement de la clé qui sert à vérifier les paquets. |
+</Approfondir>
 
 ### Utiliser Docker sans sudo
 
@@ -137,11 +156,11 @@ $ docker compose version
 Docker Compose version v5.8.1
 ```
 
-Au premier lancement, Docker affiche aussi la progression du téléchargement. Le numéro de version peut être plus récent.
+La première commande lance un conteneur de test, à partir d'une image de Debian nommée `debian:12-slim`. Le chapitre suivant la détaille. Au premier lancement, Docker affiche aussi la progression du téléchargement. Le numéro de version peut être plus récent.
 </Verifier>
 
 <Piege>
-Le message `permission denied` suivi de `docker.sock` indique que la session n'a pas encore pris en compte le nouveau groupe. Redémarre la machine virtuelle.
+Le message `permission denied` suivi de `docker.sock` indique que la session n'a pas encore pris en compte le nouveau groupe. `docker.sock` est le fichier par lequel la commande `docker` communique avec le démon. Redémarre la machine virtuelle.
 </Piege>
 
 <Piege>

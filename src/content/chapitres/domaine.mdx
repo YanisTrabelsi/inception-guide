@@ -55,7 +55,7 @@ Le nom est correctement traduit. Le site ne répond pas encore, car aucun progra
 </Verifier>
 
 <Piege>
-Pour ce test, n'utilise pas `dig` ou `nslookup` : ils interrogent directement un serveur DNS, sans consulter `/etc/hosts`.
+Pour ce test, n'utilise pas `dig` ou `nslookup`, deux commandes de diagnostic du DNS : elles interrogent directement un serveur DNS, sans consulter `/etc/hosts`.
 </Piege>
 
 ## Ouvrir le site depuis ton ordinateur
@@ -89,10 +89,10 @@ Ajoute ensuite cette règle :
 | Champ | Valeur | Rôle |
 | --- | --- | --- |
 | Name | https | Un nom au choix. |
-| Protocol | TCP | Le protocole de transport utilisé par HTTPS. |
-| Host IP | Laisser vide | Inutile pour ce projet. |
+| Protocol | TCP | Le protocole utilisé par HTTPS pour acheminer les données. L'autre choix, UDP, ne convient pas. |
+| Host IP | Laisser vide | L'adresse de ton ordinateur. Vide, la règle s'applique à toutes. |
 | Host Port | 443 | Le port de ton ordinateur. |
-| Guest IP | Laisser vide | Inutile pour ce projet. |
+| Guest IP | Laisser vide | L'adresse de la machine virtuelle. Vide, VirtualBox la détermine. |
 | Guest Port | 443 | Le port de la machine virtuelle. |
 
 Dans VirtualBox, *host* désigne ton ordinateur et *guest* la machine virtuelle.
@@ -104,7 +104,7 @@ Dans VirtualBox, *host* désigne ton ordinateur et *guest* la machine virtuelle.
   { zone: [423, 272, 80, 25], texte: "Valide avec **OK**, puis encore avec **OK** dans la fenêtre des paramètres." },
 ]} />
 
-Ouvre ensuite le Bloc-notes en tant qu'administrateur et ajoute cette ligne au fichier `C:\Windows\System32\drivers\etc\hosts` :
+Le fichier `hosts` de Windows a le même rôle que `/etc/hosts`. Ouvre le Bloc-notes en tant qu'administrateur (clic droit, puis « Exécuter en tant qu'administrateur ») et ajoute cette ligne au fichier `C:\Windows\System32\drivers\etc\hosts` :
 
 ```text
 127.0.0.1 wil.42.fr
@@ -118,7 +118,7 @@ Le mode pont évite cette redirection : la machine virtuelle reçoit sa propre a
 
 1. Éteins la machine et ouvre **Settings > Network** (« Configuration > Réseau »). Choisis **Bridged Adapter** (« Accès par pont ») pour le champ **Attached to**, comme sur la capture ci-dessous.
 2. Démarre la machine et affiche ses adresses avec `hostname -I`. Celles qui commencent par `172.` sont en général celles des réseaux Docker : utilise l'autre.
-3. Sur ton ordinateur, ajoute cette adresse et le nom du site au fichier `/etc/hosts`, par exemple `192.168.1.20 wil.42.fr`.
+3. Sur ton ordinateur, ouvre le fichier `/etc/hosts` avec `sudo nano /etc/hosts`. Ajoutes-y une ligne avec cette adresse et le nom du site, par exemple `192.168.1.20 wil.42.fr`.
 
 <Capture nom="virtualbox-pont" alt="Section Network des paramètres de la machine, en mode pont" reperes={[
   { zone: [374, 169, 210, 25], cote: 'droite', texte: "**Attached to** : **Bridged Adapter**." },

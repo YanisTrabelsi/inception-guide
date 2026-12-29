@@ -23,7 +23,7 @@ Le client et le serveur doivent respecter des règles communes : format des mess
 
 ## Identifier la machine : l'adresse IP
 
-Sur un réseau, chaque machine est identifiée par une **adresse IP**, par exemple `172.18.0.2`.
+Un **réseau** relie des machines qui peuvent échanger des données. Internet en est un, à l'échelle mondiale. Sur un réseau, chaque machine est identifiée par une **adresse IP**, par exemple `172.18.0.2`.
 
 L'adresse `127.0.0.1`, aussi appelée **localhost**, est particulière : elle désigne toujours la machine sur laquelle s'exécute le programme qui l'utilise.
 
@@ -64,7 +64,7 @@ Elle contient ensuite des **en-têtes**, qui donnent des informations sur la ré
 
 ### Mise en pratique : un serveur local
 
-Python, présent dans Debian, fournit un serveur web simple, suffisant pour observer une requête et sa réponse.
+Python est un langage de programmation, installé avec Debian. Il fournit un serveur web simple, suffisant pour observer une requête et sa réponse.
 
 <Faire>
 Crée un dossier contenant une page, puis lance le serveur sur le port 8000 :
@@ -75,6 +75,8 @@ cd ~/essai/web
 echo '<h1>Bonjour</h1>' > index.html
 python3 -m http.server 8000
 ```
+
+`<h1>` et `</h1>` délimitent un titre. `index.html` est le nom du fichier envoyé lorsque l'adresse ne précise aucune page.
 
 Le serveur s'exécute au premier plan et occupe le terminal. Ouvre un **second** terminal pour envoyer des requêtes :
 
@@ -88,7 +90,7 @@ $ curl -I http://localhost:8000/absent.html
 HTTP/1.0 404 File not found
 ```
 
-`curl` est un client web en ligne de commande : il affiche la réponse sans la mettre en forme. Avec `-I`, il n'affiche que le code et les en-têtes. Seules les premières lignes sont reproduites ici.
+`curl` est un client web en ligne de commande : il affiche la réponse sans la mettre en forme. Avec `-I`, il n'affiche que le code et les en-têtes. `HTTP/1.0` est la version du protocole, et `Server` l'en-tête qui indique le nom du serveur. Seules les premières lignes sont reproduites ici.
 
 Ouvre aussi `http://localhost:8000` dans Firefox. Le premier terminal affiche une ligne par requête : ce sont les logs du serveur. Arrête-le avec Ctrl + C.
 </Faire>
@@ -125,13 +127,15 @@ Les demandes s'écrivent en **SQL**. Cette requête, par exemple, demande le tit
 SELECT post_title FROM wp_posts;
 ```
 
+`SELECT` indique l'information à lire, ici le titre, et `FROM` la table qui la contient. `wp_posts` est la table des articles de WordPress.
+
 MariaDB est un serveur de base de données. WordPress en est le client.
 
 ## Chiffrer les échanges : HTTPS
 
-Avec HTTP, les échanges circulent en clair. Une personne capable de les intercepter peut lire les pages et les mots de passe.
+Avec HTTP, les échanges circulent en clair, c'est-à-dire sous une forme lisible. Une personne capable de les intercepter peut lire les pages et les mots de passe.
 
-Avec **HTTPS**, les échanges sont **chiffrés** : ils sont illisibles sans la clé correspondante. Le chiffrement est assuré par le protocole **TLS**, et le port par défaut est le 443.
+Avec **HTTPS**, les échanges sont **chiffrés** : ils sont illisibles sans la clé correspondante, une suite de caractères connue des deux programmes. Le chiffrement est assuré par le protocole **TLS**, et le port par défaut est le 443.
 
 Le chapitre sur [NGINX](/nginx/#protéger-les-échanges-avec-tls) détaille le fonctionnement de TLS.
 
