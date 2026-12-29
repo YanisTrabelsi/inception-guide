@@ -208,7 +208,7 @@ X509v3 Subject Alternative Name:
 | WordPress demande des identifiants FTP pour installer une extension, un module complémentaire | Les fichiers n'appartiennent pas à `www-data`. WordPress propose alors FTP, un protocole de transfert de fichiers | Vérifier la ligne `chown` et la fonction `wp` du script d'entrée |
 | MariaDB : `Permission denied` sur `/var/lib/mysql` | Le dossier n'appartient pas à `mysql` | Vérifier la ligne `chown` du script d'entrée |
 | `rm: impossible de supprimer` dans `/home/login/data` | Ces fichiers appartiennent à un autre utilisateur | Utiliser `sudo` ([explication](/volumes/#propriétaire-des-fichiers)) |
-| `permission denied` sur `docker.sock` | Ton compte n'appartient pas au groupe `docker` | Reprendre [cette étape](/virtualisation/#utiliser-docker-sans-sudo), puis redémarrer la machine |
+| `permission denied` sur `docker.sock` | Ton compte n'appartient pas au groupe `docker` | Reprendre [cette étape](/virtualisation/#utiliser-docker-sans-sudo), puis fermer la connexion SSH et se reconnecter |
 
 <Piege>
 `chmod -R 777` est à éviter : cette commande donne tous les droits à tous les utilisateurs. L'erreur disparaît, mais sa cause n'est pas corrigée et les fichiers ne sont plus protégés.
@@ -219,8 +219,9 @@ X509v3 Subject Alternative Name:
 | Message ou état | Cause | Solution |
 | --- | --- | --- |
 | VirtualBox affiche une erreur `VT-x` ou `AMD-V` | La virtualisation est désactivée sur ton ordinateur | L'activer dans le BIOS ou l'UEFI ([explication](/machine-virtuelle/#installer-debian)) |
-| La machine ne démarre plus après l'ajout d'une redirection de port | Sous Mac ou Linux, le port de l'ordinateur est inférieur à 1024 | Supprimer la règle et [utiliser le mode pont](/domaine/#sous-mac-ou-linux-utiliser-le-mode-pont) |
-| Le site fonctionne dans la machine virtuelle, mais pas depuis ton ordinateur | VirtualBox ne transmet pas le port 443, ou le nom n'est pas déclaré sur ton ordinateur | Reprendre [cette configuration](/domaine/#ouvrir-le-site-depuis-ton-ordinateur) |
+| `ssh` affiche `Connection refused` ou `Connection reset` | La machine est éteinte, la redirection de port est incorrecte ou le serveur SSH est absent | Reprendre [ces vérifications](/machine-virtuelle/#se-connecter-à-la-machine-virtuelle) |
+| Firefox affiche « La connexion a été refusée par le serveur proxy » | Le tunnel SSH est fermé | Se reconnecter avec [l'option `-D 1080`](/domaine/#ouvrir-le-tunnel) |
+| Firefox affiche « Adresse introuvable », alors que `curl` fonctionne dans la machine virtuelle | Firefox traduit le nom sur ton ordinateur, ou n'utilise pas le tunnel | Vérifier [les réglages de Firefox](/domaine/#configurer-firefox) |
 | La machine est lente | Mémoire ou processeurs insuffisants | Les augmenter dans [les paramètres](/machine-virtuelle/#modifier-les-paramètres-de-la-machine) |
 | `no space left on device` | Le disque de la machine virtuelle est plein | Supprimer les images inutiles avec `docker rmi` |
 

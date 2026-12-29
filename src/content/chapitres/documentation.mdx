@@ -81,6 +81,7 @@ Il doit rester compréhensible par un lecteur qui ne connaît pas Docker. Il peu
 
 - les commandes `make` et `make down` ;
 - les deux adresses, `https://wil.42.fr` et `https://wil.42.fr/wp-admin` ;
+- la commande `ssh` avec l'option `-D` et le réglage de Firefox, nécessaires pour ouvrir ces adresses ;
 - le nom des fichiers qui contiennent les mots de passe, sans les mots de passe eux-mêmes ;
 - une explication de l'avertissement du navigateur ;
 - une commande pour vérifier l'état des services, comme `docker ps`.
@@ -98,7 +99,7 @@ Ce fichier décrit comment un développeur peut :
 - savoir où sont stockées les données et comment elles persistent.
 </Exigence>
 
-Les étapes 3 et 4 du chapitre [Préparer le dossier du projet](/structure/) et les commandes de Compose utilisées dans le projet en constituent la base. Les prérequis à indiquer sont VirtualBox, Debian et Docker.
+Les étapes 3 et 4 du chapitre [Préparer le dossier du projet](/structure/) et les commandes de Compose utilisées dans le projet en constituent la base. Les prérequis à indiquer sont VirtualBox avec sa redirection de port, Debian avec un serveur SSH, et Docker.
 
 ## Envoyer le projet
 

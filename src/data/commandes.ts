@@ -49,6 +49,7 @@ export const COMMANDES: Record<string, Fiche> = {
   hostname: { role: 'Affiche le nom de la machine.', options: { '-I': 'Affiche ses adresses IP.' } },
   './bonjour.sh': { role: 'Exécute le script `bonjour.sh` du dossier courant.' },
   exit: { role: 'Quitte le shell.' },
+  ssh: { role: "Ouvre une connexion à une autre machine. Le nom du compte se place avant `@`, l'adresse de la machine après.", options: { '-p': 'Le port à utiliser.', '-D': "Ouvre un tunnel, dont l'entrée est ce port de ton ordinateur." }, valeur: ['-p', '-D'] },
   bash: { role: 'Ouvre un shell.' },
   sh: { role: 'Lance un shell.', options: { '-c': 'Exécute les commandes indiquées entre apostrophes.' }, script: ['-c'] },
 

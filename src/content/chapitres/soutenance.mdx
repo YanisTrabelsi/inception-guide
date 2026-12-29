@@ -168,6 +168,10 @@ Le client annonce les versions et chiffrements qu'il accepte. Le serveur choisit
 
 ### Données et réseau
 
+<Question q="Comment ton navigateur accède-t-il au site, qui s'exécute dans la machine virtuelle ?">
+Par un tunnel SSH. Firefox envoie ses demandes au port 1080 de l'ordinateur, et la connexion SSH les transporte. Le serveur SSH contacte ensuite `wil.42.fr` depuis la machine virtuelle : le nom y est traduit par `/etc/hosts`, et la connexion arrive sur le port 443 de NGINX.
+</Question>
+
 <Question q="Comment les données survivent-elles à la suppression d'un conteneur ?">
 Les données ne sont pas stockées dans le conteneur. MariaDB écrit dans `/var/lib/mysql`, sur lequel est monté un volume nommé, dont les fichiers se trouvent dans `/home/login/data`. Un nouveau conteneur utilise le même volume et retrouve les données.
 </Question>
@@ -210,5 +214,6 @@ Docker surveille un seul processus principal par conteneur. Cette séparation pe
 
 - Relis chaque fichier du dépôt. Tu dois pouvoir justifier chaque ligne.
 - Prépare le contenu de `srcs/.env` et de `secrets/`, qui doivent être recréés sans passer par Git.
+- Vérifie, sur l'ordinateur utilisé pour la soutenance, que la machine virtuelle démarre, que la connexion SSH fonctionne et que Firefox affiche le site.
 - Vérifie que `docker logs` ne contient ni erreur récurrente, ni mot de passe.
 - Si tu ignores une réponse, indique comment tu vérifierais l'information.

@@ -3,12 +3,12 @@ ordre: 15
 titre: Configurer le nom de domaine
 court: Nom de domaine
 partie: Construire les services
-resume: Associer login.42.fr à la machine virtuelle, et rendre le site accessible depuis ton ordinateur avec VirtualBox.
+resume: Associer login.42.fr à la machine virtuelle, et configurer Firefox pour ouvrir le site depuis ton ordinateur.
 ---
 
 ## Déclaration locale du domaine
 
-Le site doit être accessible à l'adresse `wil.42.fr`. Le navigateur doit donc pouvoir traduire ce nom en adresse IP, un rôle habituellement assuré par le DNS.
+Le site doit être accessible à l'adresse `wil.42.fr`. Ce nom doit donc être traduit en adresse IP, un rôle habituellement assuré par le DNS.
 
 Ce nom n'est pas déclaré sur Internet, et seul le propriétaire du domaine `42.fr` peut l'y ajouter. Il doit donc être déclaré **localement, sur la machine virtuelle**.
 
@@ -21,7 +21,7 @@ Le domaine `login.42.fr`, avec ton propre login, doit pointer vers ton adresse I
 Le fichier `/etc/hosts` associe des noms à des adresses IP. Linux le consulte **avant** d'interroger le DNS.
 
 <Sequence
-  acteurs={['Navigateur', 'Linux', 'Serveur DNS']}
+  acteurs={['Programme', 'Linux', 'Serveur DNS']}
   etapes={[
     { de: 0, vers: 1, texte: 'Quelle est l\'adresse de `wil.42.fr` ?' },
     { de: 1, texte: 'Trouve ce nom dans `/etc/hosts`' },
@@ -29,7 +29,7 @@ Le fichier `/etc/hosts` associe des noms à des adresses IP. Linux le consulte *
   ]}
 />
 
-Chaque ligne du fichier contient une adresse, puis un nom. L'adresse à utiliser est `127.0.0.1`, car NGINX publie son port sur la machine virtuelle et le navigateur s'exécute sur cette même machine.
+Chaque ligne du fichier contient une adresse, puis un nom. L'adresse à utiliser est `127.0.0.1`, car NGINX publie son port sur la machine virtuelle, et les programmes qui le contactent s'exécutent sur cette même machine.
 
 <Faire>
 Ajoute le domaine au fichier `/etc/hosts` de la machine virtuelle :
@@ -60,86 +60,88 @@ Pour ce test, n'utilise pas `dig` ou `nslookup`, deux commandes de diagnostic du
 
 ## Ouvrir le site depuis ton ordinateur
 
-Cette configuration est **facultative** : le navigateur de la machine virtuelle suffit, y compris pour la soutenance. Elle nécessite les droits d'administration sur ton ordinateur, et son effet n'est visible qu'une fois NGINX lancé, au chapitre suivant.
+La machine virtuelle n'a pas de navigateur. Le site s'affiche donc dans Firefox, sur ton ordinateur. Or le nom `wil.42.fr` et le port 443 de NGINX n'existent que dans la machine virtuelle.
 
-Ton ordinateur et la machine virtuelle sont deux machines distinctes. Publier le port 443 avec Docker le rend accessible sur la machine virtuelle. VirtualBox doit ensuite le rendre accessible depuis ton ordinateur. La méthode dépend de ton système.
-
-### Sous Windows : rediriger le port
-
-Par défaut, VirtualBox connecte la machine en mode **NAT** : elle accède à Internet, mais ton ordinateur ne peut pas la joindre. Une règle de redirection transmet les connexions d'un port de ton ordinateur à un port de la machine virtuelle :
+La connexion SSH peut aussi transporter les échanges de Firefox : c'est un **tunnel SSH**. Firefox envoie ses demandes à l'entrée du tunnel, sur ton ordinateur. Le serveur SSH les exécute à l'autre extrémité, depuis la machine virtuelle :
 
 <Sequence
-  acteurs={['Ton ordinateur', 'Machine virtuelle', 'Conteneur NGINX']}
+  acteurs={['Firefox', 'Serveur SSH', 'NGINX']}
   etapes={[
-    { de: 0, vers: 1, texte: 'VirtualBox : port 443 vers port 443' },
-    { de: 1, vers: 2, texte: 'Docker : port 443 vers port 443' },
+    { de: 0, vers: 1, texte: 'Demande `wil.42.fr`, port 443', detail: "Elle entre dans le tunnel par le port 1080 de ton ordinateur." },
+    { de: 1, texte: 'Trouve `127.0.0.1` dans `/etc/hosts`' },
+    { de: 1, vers: 2, texte: 'Connexion au port 443' },
+    { de: 2, vers: 1, texte: 'La page' },
+    { de: 1, vers: 0, texte: 'La page, par le tunnel' },
   ]}
 />
 
-Dans la fenêtre principale de VirtualBox, sélectionne la machine, puis ouvre **Settings** (« Configuration ») :
+Cette méthode est identique sous Windows, Mac et Linux. Elle ne nécessite pas les droits d'administration sur ton ordinateur.
 
-<Capture nom="virtualbox-expert" alt="Section Network des paramètres de la machine, au niveau Expert" reperes={[
-  { zone: [64, 31, 118, 32], cote: 'droite', texte: "Passe au niveau **Expert** : le bouton de redirection n'apparaît pas au niveau **Basic**." },
-  { zone: [11, 272, 150, 36], cote: 'droite', texte: "Ouvre la section **Network** (« Réseau »)." },
-  { zone: [374, 353, 100, 25], cote: 'droite', texte: "Clique sur **Port Forwarding** (« Redirection de ports »)." },
-]} />
+### Ouvrir le tunnel
 
-Ajoute ensuite cette règle :
+<Faire>
+Ferme la connexion actuelle avec `exit`. Reconnecte-toi ensuite depuis le terminal de ton ordinateur, avec l'option `-D` :
 
-| Champ | Valeur | Rôle |
-| --- | --- | --- |
-| Name | https | Un nom au choix. |
-| Protocol | TCP | Le protocole utilisé par HTTPS pour acheminer les données. L'autre choix, UDP, ne convient pas. |
-| Host IP | Laisser vide | L'adresse de ton ordinateur. Vide, la règle s'applique à toutes. |
-| Host Port | 443 | Le port de ton ordinateur. |
-| Guest IP | Laisser vide | L'adresse de la machine virtuelle. Vide, VirtualBox la détermine. |
-| Guest Port | 443 | Le port de la machine virtuelle. |
-
-Dans VirtualBox, *host* désigne ton ordinateur et *guest* la machine virtuelle.
-
-<Capture nom="virtualbox-redirection" alt="Fenêtre des règles de redirection de ports, avec la règle https" reperes={[
-  { zone: [567, 33, 21, 20], texte: "Ce bouton ajoute une ligne. Double-clique sur une case pour la remplir." },
-  { zone: [206, 54, 61, 27], cote: 'bas', texte: "**Host Port** : 443." },
-  { zone: [366, 54, 196, 27], cote: 'bas', texte: "**Guest Port** : 443." },
-  { zone: [423, 272, 80, 25], texte: "Valide avec **OK**, puis encore avec **OK** dans la fenêtre des paramètres." },
-]} />
-
-Le fichier `hosts` de Windows a le même rôle que `/etc/hosts`. Ouvre le Bloc-notes en tant qu'administrateur (clic droit, puis « Exécuter en tant qu'administrateur ») et ajoute cette ligne au fichier `C:\Windows\System32\drivers\etc\hosts` :
-
-```text
-127.0.0.1 wil.42.fr
+```sh
+ssh -p 2222 -D 1080 wil@127.0.0.1
 ```
+</Faire>
 
-### Sous Mac ou Linux : utiliser le mode pont
+`-D 1080` ouvre l'entrée du tunnel sur le port 1080 de ton ordinateur. Le terminal s'utilise comme avant. **Le tunnel reste ouvert tant que cette connexion est active.** Utilise désormais cette commande pour te connecter.
 
-Sur ces systèmes, les ports inférieurs à 1024 sont réservés à l'administrateur. VirtualBox ne peut donc pas rediriger le port 443, et la machine refuse de démarrer si une telle règle existe.
+Un second terminal n'a pas besoin de l'option `-D`. S'il l'utilise, SSH affiche `Address already in use` : le port 1080 est déjà occupé par le premier. La connexion fonctionne malgré ce message.
 
-Le mode pont évite cette redirection : la machine virtuelle reçoit sa propre adresse IP sur ton réseau.
+### Configurer Firefox
 
-1. Éteins la machine et ouvre **Settings > Network** (« Configuration > Réseau »). Choisis **Bridged Adapter** (« Accès par pont ») pour le champ **Attached to**, comme sur la capture ci-dessous.
-2. Démarre la machine et affiche ses adresses avec `hostname -I`. Celles qui commencent par `172.` sont en général celles des réseaux Docker : utilise l'autre.
-3. Sur ton ordinateur, ouvre le fichier `/etc/hosts` avec `sudo nano /etc/hosts`. Ajoutes-y une ligne avec cette adresse et le nom du site, par exemple `192.168.1.20 wil.42.fr`.
+Un **proxy** est un intermédiaire auquel un programme confie ses demandes. Le tunnel joue ce rôle pour Firefox. Ouvre le menu ☰ de Firefox, en haut à droite, puis **Paramètres** :
 
-<Capture nom="virtualbox-pont" alt="Section Network des paramètres de la machine, en mode pont" reperes={[
-  { zone: [374, 169, 210, 25], cote: 'droite', texte: "**Attached to** : **Bridged Adapter**." },
-  { zone: [374, 200, 437, 25], cote: 'droite', texte: "**Name** : la connexion utilisée par ton ordinateur, en Wi-Fi ou par câble. Son nom est propre à chaque ordinateur." },
+<Capture nom="firefox-proxy-menu" alt="Recherche du mot proxy dans les paramètres de Firefox" reperes={[
+  { zone: [16, 14, 604, 33], cote: 'dedans', texte: "Saisis `proxy` dans le champ de recherche." },
+  { zone: [41, 266, 553, 50], cote: 'dedans', texte: "Clique sur **Paramètres avancés**, puis sur **Configurer le proxy** dans la page suivante. Dans une version plus ancienne, un seul bouton s'affiche : **Paramètres…**" },
 ]} />
+
+Une fenêtre s'ouvre. Renseigne ces champs et laisse les autres vides :
+
+<Capture nom="firefox-proxy" alt="Fenêtre des paramètres de connexion de Firefox, avec le tunnel SSH" reperes={[
+  { zone: [12, 169, 256, 21], cote: 'droite', texte: "**Configuration manuelle du proxy** : Firefox utilise les adresses saisies dans cette fenêtre." },
+  { zone: [134, 335, 417, 36], cote: 'dedans', texte: "**Hôte SOCKS** : `127.0.0.1`, ton ordinateur, où se trouve l'entrée du tunnel. SOCKS est le protocole utilisé entre Firefox et le tunnel." },
+  { zone: [587, 335, 65, 36], cote: 'haut', texte: "**Port** : `1080`, le nombre indiqué après `-D`." },
+  { zone: [232, 381, 102, 21], cote: 'droite', texte: "**SOCKS v5** : la version de ce protocole à utiliser." },
+  { zone: [14, 709, 374, 21], cote: 'droite', texte: "**Utiliser un DNS distant** : coche la ligne qui mentionne SOCKS v5. Le nom est alors traduit par la machine virtuelle. Ton ordinateur ne connaît pas `wil.42.fr`." },
+  { zone: [577, 746, 79, 32], cote: 'haut', texte: "Valide avec **OK**." },
+]} />
+
+<Verifier>
+Ouvre `https://www.debian.org` dans Firefox. Si la page s'affiche, le tunnel fonctionne : elle a été demandée par la machine virtuelle.
+
+`https://wil.42.fr` affiche encore une erreur, car NGINX est mis en place au chapitre suivant.
+</Verifier>
 
 <Piege>
-En mode pont, l'adresse est attribuée par ton réseau et peut changer. Si le site ne répond plus, vérifie-la avec `hostname -I` et corrige `/etc/hosts`.
+Avec ce réglage, **tous** les sites ouverts dans Firefox passent par le tunnel. S'il est fermé, Firefox affiche « La connexion a été refusée par le serveur proxy ». Reconnecte-toi avec l'option `-D`, ou sélectionne **Utiliser les paramètres proxy du système**, le réglage d'origine de Firefox. Les autres navigateurs ne sont pas concernés.
 </Piege>
 
-<Comprendre>
+<Piege>
+Si Firefox affiche « Adresse introuvable » pour `wil.42.fr`, il traduit le nom sur ton ordinateur. Vérifie que la case du DNS distant est cochée pour SOCKS v5.
+</Piege>
+
+<Approfondir titre="Pourquoi ne pas rediriger le port 443 avec VirtualBox">
+Une règle de redirection pourrait relier le port 443 de ton ordinateur à celui de la machine virtuelle. Cette solution présente deux contraintes :
+
+- le nom `wil.42.fr` doit être ajouté au fichier `hosts` de ton ordinateur, ce qui nécessite les droits d'administration ;
+- sous Linux, les ports inférieurs à 1024 sont réservés à l'administrateur : VirtualBox ne peut pas utiliser le port 443.
+
 Rediriger un autre port, par exemple 8443, ne suffit pas : WordPress écrit son adresse **sans** numéro de port dans les pages, et le site s'affiche incorrectement.
-</Comprendre>
+</Approfondir>
 
 ## À retenir
 
 - `/etc/hosts` associe un nom à une adresse IP, sur une seule machine.
 - Il est consulté avant le DNS.
 - Dans la machine virtuelle, `wil.42.fr` correspond à `127.0.0.1`.
-- Depuis ton ordinateur, l'accès au site passe par VirtualBox : redirection du port 443 sous Windows, mode pont sous Mac ou Linux.
+- Firefox, sur ton ordinateur, accède au site par un tunnel SSH, ouvert avec l'option `-D 1080`. Le nom est traduit par la machine virtuelle.
 
 ## Pour aller plus loin
 
 - [hosts(5)](https://man7.org/linux/man-pages/man5/hosts.5.html), le manuel de ce fichier
+- [ssh(1)](https://man.openbsd.org/ssh.1), le manuel de SSH, avec l'option `-D`

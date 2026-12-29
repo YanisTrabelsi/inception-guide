@@ -90,7 +90,7 @@ const ELEMENTS_COMPLETS: Record<string, Element> = {
   l3306: { titre: 'Port 3306 : SQL', texte: "WordPress se connecte à MariaDB avec le compte et le mot de passe écrits dans `wp-config.php`." },
 };
 const PARCOURS_COMPLET: Etape[] = [
-  { vise: ['client'], trajet: [], titre: 'Traduction du nom', texte: "Le navigateur doit traduire `wil.42.fr` en adresse IP. L'adresse est lue dans `/etc/hosts`, car ce nom n'est pas déclaré sur Internet." },
+  { vise: ['client'], trajet: [], titre: 'Traduction du nom', texte: "Le nom `wil.42.fr` doit être traduit en adresse IP. L'adresse est lue dans le fichier `/etc/hosts` de la machine virtuelle, car ce nom n'est pas déclaré sur Internet." },
   { vise: ['client', 'l443', 'nginx'], trajet: [['l443', 1, 'connexion'], ['l443', -1, 'certificat'], ['l443', 1, 'clé commune']], titre: 'Négociation TLS', texte: "Le navigateur se connecte au port 443. NGINX présente son certificat, puis une clé commune est établie." },
   { vise: ['nginx', 'mwpn', 'volwp', 'l443', 'client'], trajet: [['mwpn', 1, ''], ['mwpn', -1, 'style.css'], ['l443', -1, 'style.css']], titre: 'Cas d\'un fichier statique', texte: "Pour `/wp-content/…/style.css`, NGINX lit le fichier dans le volume et l'envoie directement. Les étapes suivantes ne concernent que les pages dynamiques." },
   { vise: ['nginx', 'l9000', 'wordpress'], trajet: [['l9000', 1, 'FastCGI']], titre: 'Cas d\'une page dynamique', texte: "Pour un article, aucun fichier ne correspond. NGINX contacte `wordpress` sur le port 9000 et demande l'exécution d'`index.php`." },

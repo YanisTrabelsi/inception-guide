@@ -81,7 +81,8 @@ Un lien interne commence par `/` (`/nginx/#le-certificat`) : le chemin de base e
 
 Les écrans se photographient dans des machines temporaires, sans rien installer sur l'ordinateur :
 
-- **Installateur Debian et Firefox** : une VM QEMU, dont l'écran s'enregistre avec la commande QMP `screendump`.
+- **Installateur Debian et avertissement de Firefox** : une VM QEMU, dont l'écran s'enregistre avec la commande QMP `screendump`.
+- **Réglages de Firefox** : une copie temporaire de Firefox, avec un profil neuf, lancée avec `--headless --marionette` et la variable `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1`, nécessaire pour photographier la page des paramètres.
 - **VirtualBox** : son interface s'ouvre dans une VM Debian `amd64`, sur un écran virtuel (Xvfb et openbox). Elle permet de créer et de configurer une machine, mais pas de la démarrer. Si elle plante au deuxième lancement, supprime `~/.config/VirtualBox` dans cette VM.
 
 ### Rester accessible aux débutants
@@ -104,7 +105,7 @@ Ces contrôles ne voient pas le reste. À vérifier à la relecture : **tout ce 
 
 ## Les exemples
 
-`src/examples` est un projet complet, construit et lancé en décembre 2026 dans une VM Debian 13 (Docker 29.10, Compose 5.8). Les captures viennent de VirtualBox 7.2.24, de l'installateur de Debian 13.8 et de Firefox ESR 153, en décembre 2026. Les versions stables de Debian et d'Alpine évoluent : vérifie l'avant-dernière avant de mettre à jour le chapitre « Construire une image avec un Dockerfile ».
+`src/examples` est un projet complet, construit et lancé en décembre 2026 dans une VM Debian 13 (Docker 29.10, Compose 5.8). Les captures viennent de VirtualBox 7.2.24, de l'installateur de Debian 13.8, de Firefox ESR 153 et de Firefox 162, en décembre 2026. Le parcours du lecteur (Debian sans bureau, SSH, tunnel, Firefox) a été suivi en entier dans une VM QEMU, avec la même redirection de port que dans VirtualBox. Les versions stables de Debian et d'Alpine évoluent : vérifie l'avant-dernière avant de mettre à jour le chapitre « Construire une image avec un Dockerfile ».
 
 ## Sujet
 

@@ -3,7 +3,7 @@ ordre: 2
 titre: Créer la machine virtuelle
 court: Machine virtuelle
 partie: Pour commencer
-resume: Installer Linux dans VirtualBox, configurer le compte utilisateur et ouvrir un terminal.
+resume: Installer Linux dans VirtualBox, puis s'y connecter avec SSH depuis le terminal de ton ordinateur.
 ---
 
 ## Définition
@@ -36,6 +36,8 @@ Les deux fichiers dépendent du **processeur** de ton ordinateur, le composant q
 | Mac avec puce Apple (M1 ou plus récent) | macOS / Apple Silicon hosts | `arm64` |
 
 Dans ces noms, *host* désigne l'ordinateur sur lequel VirtualBox est installé.
+
+**Firefox.** Ce navigateur web gratuit affichera le site à partir du chapitre 16. S'il n'est pas installé sur ton ordinateur, télécharge-le sur [firefox.com](https://www.firefox.com/fr/).
 
 <Piege>
 Sur un Mac avec puce Apple, VirtualBox n'exécute que des systèmes `arm64`. Une machine créée avec le fichier `amd64` ne fonctionne pas.
@@ -88,9 +90,50 @@ Conserve les valeurs proposées pour les autres paramètres. La dernière page r
 L'installation automatique définit un mot de passe pour l'administrateur de Debian, alors que ce guide suppose qu'il n'y en a pas. Dans les versions plus anciennes de VirtualBox, l'option s'appelle « Skip Unattended Installation » : elle doit au contraire être **cochée**.
 </Piege>
 
+## Préparer l'accès depuis ton ordinateur
+
+Debian est installé dans ce guide sans fenêtres ni icônes : l'écran de la machine virtuelle n'affiche que du texte. Le travail se fait depuis ton ordinateur, relié à la machine par **SSH**, un outil qui permet de contrôler une machine à distance, par une connexion protégée.
+
+Par défaut, ton ordinateur ne peut pas joindre la machine virtuelle. VirtualBox doit transmettre la connexion, à l'aide d'une **redirection de port**. Un **port** est un nombre qui identifie un programme sur une machine. Le programme qui reçoit les connexions SSH utilise le port 22 :
+
+<Sequence
+  acteurs={['Ton ordinateur', 'VirtualBox', 'Machine virtuelle']}
+  etapes={[
+    { de: 0, vers: 1, texte: 'Connexion SSH au port 2222' },
+    { de: 1, vers: 2, texte: 'Transmission au port 22' },
+  ]}
+/>
+
+Dans la fenêtre principale de VirtualBox, sélectionne la machine, puis ouvre **Settings** (« Configuration ») :
+
+<Capture nom="virtualbox-expert" alt="Section Network des paramètres de la machine, au niveau Expert" reperes={[
+  { zone: [64, 31, 118, 32], cote: 'droite', texte: "Passe au niveau **Expert** : le bouton de redirection n'apparaît pas au niveau **Basic**." },
+  { zone: [11, 272, 150, 36], cote: 'droite', texte: "Ouvre la section **Network** (« Réseau »)." },
+  { zone: [374, 353, 100, 25], cote: 'droite', texte: "Clique sur **Port Forwarding** (« Redirection de ports »)." },
+]} />
+
+Ajoute ensuite cette règle. *Host* désigne ton ordinateur et *guest* la machine virtuelle :
+
+| Champ | Valeur | Rôle |
+| --- | --- | --- |
+| Name | ssh | Un nom au choix. |
+| Protocol | TCP | La méthode d'acheminement des données, celle qu'utilise SSH. L'autre choix, UDP, ne convient pas. |
+| Host IP | 127.0.0.1 | L'adresse de ton ordinateur. `127.0.0.1` désigne toujours la machine sur laquelle on se trouve : les autres appareils du réseau ne peuvent donc pas utiliser cette règle. |
+| Host Port | 2222 | Le port de ton ordinateur. |
+| Guest IP | Laisser vide | L'adresse de la machine virtuelle. VirtualBox la détermine. |
+| Guest Port | 22 | Le port de la machine virtuelle, celui de SSH. |
+
+<Capture nom="virtualbox-redirection" alt="Fenêtre des règles de redirection de ports, avec la règle ssh" reperes={[
+  { zone: [565, 35, 18, 18], cote: 'haut', texte: "Ce bouton ajoute une ligne. Double-clique sur une case pour la remplir." },
+  { zone: [232, 54, 98, 27], cote: 'bas', texte: "**Host IP** : 127.0.0.1." },
+  { zone: [331, 54, 61, 27], cote: 'bas', texte: "**Host Port** : 2222." },
+  { zone: [491, 54, 67, 27], cote: 'bas', texte: "**Guest Port** : 22." },
+  { zone: [420, 274, 79, 25], cote: 'gauche', texte: "Valide avec **OK**, puis encore avec **OK** dans la fenêtre des paramètres." },
+]} />
+
 ## Installer Debian
 
-La machine figure maintenant dans la fenêtre principale de VirtualBox.
+Démarre la machine depuis la fenêtre principale de VirtualBox :
 
 <Capture nom="virtualbox-demarrer" alt="Fenêtre principale de VirtualBox avec la machine inception" reperes={[
   { zone: [50, 104, 212, 58], texte: "Sélectionne la machine dans la liste." },
@@ -117,7 +160,7 @@ L'installateur affiche ensuite une série d'écrans. Le bouton **Continuer** pas
 | Mot de passe du superutilisateur (« root ») | **Laisser vide**, deux fois | Le superutilisateur, nommé « root », est l'administrateur de Linux. Sans mot de passe, Debian attribue les droits d'administration à ton propre compte, ce que le guide suppose. |
 | Nom complet du nouvel utilisateur | Ton nom ou ton login | Le nom affiché pour ton compte. |
 | Identifiant du compte | **Ton login 42** | Le nom avec lequel tu te connectes. Le sujet impose un dossier de données qui porte ce nom. |
-| Mot de passe du compte | Au choix | Il est demandé à la connexion et pour les commandes d'administration. |
+| Mot de passe du compte | Au choix | Il est demandé à chaque connexion et pour les commandes d'administration. |
 | Partitionnement des disques | « Assisté - utiliser un disque entier », puis « Tout dans une seule partition » | Une **partition** est une partie d'un disque. En mode assisté, l'installateur crée lui-même celles dont il a besoin. Il s'agit du disque simulé, et non de celui de ton ordinateur. |
 | « Terminer le partitionnement », puis application des changements | **Oui** | L'installateur écrit les partitions sur le disque. La réponse proposée est « Non ». |
 | Autres supports d'installation | Non | Des disques supplémentaires qui contiennent des logiciels. Ici, ils sont téléchargés par Internet. |
@@ -140,25 +183,32 @@ Le deuxième termine le partitionnement. Il liste les partitions à créer : `ex
   { zone: [22, 242, 48, 21], texte: "Choisis **Oui**, puis clique sur **Continuer**. Avec « Non », l'installation revient à l'étape précédente." },
 ]} />
 
-Le troisième porte sur les logiciels à installer. Un **environnement de bureau** fournit les fenêtres, les menus et les icônes. Sans lui, la machine n'affiche que du texte. Il en existe plusieurs pour Linux, et un seul suffit. Ce guide utilise **Xfce**, qui consomme peu de mémoire.
+Le troisième porte sur les logiciels à installer. Un **environnement de bureau** fournit les fenêtres, les menus et les icônes. Le projet n'en a pas besoin, car toutes les commandes sont saisies depuis ton ordinateur. Sans lui, l'installation est plus rapide, et la machine utilise moins de mémoire et d'espace disque.
+
+Certaines cases peuvent être déjà cochées. Vérifie l'état de chacune :
 
 | Case | État | Rôle |
 | --- | --- | --- |
-| environnement de bureau Debian | **Cochée** | Installe l'affichage graphique et des logiciels courants, dont le navigateur Firefox. |
-| Xfce | **Cochée** | L'environnement de bureau utilisé dans ce guide. |
-| GNOME, bureau GNOME Flashback, KDE Plasma, Cinnamon, MATE, LXDE, LXQt | Décochées | Les autres environnements de bureau. Chacun s'ajouterait à Xfce, sans utilité pour le projet. |
+| environnement de bureau Debian | Décochée | Installe l'affichage graphique et des logiciels courants. |
+| GNOME, Xfce, bureau GNOME Flashback, KDE Plasma, Cinnamon, MATE, LXDE, LXQt | Décochées | Les environnements de bureau proposés. |
 | serveur web | Décochée | Un programme qui envoie des pages web. NGINX remplit ce rôle, dans un conteneur. |
-| serveur SSH | Au choix | Permet de contrôler la machine à distance, depuis un autre ordinateur. Le projet ne l'utilise pas. |
+| serveur SSH | **Cochée** | Le programme qui reçoit les connexions SSH. Il est indispensable pour contrôler la machine depuis ton ordinateur. |
 | utilitaires usuels du système | **Cochée** | Des outils courants de Linux, comme les pages de manuel. |
 | choix d'un assemblage (Blend) | Décochée | Des sélections de logiciels pour un usage précis, comme l'enseignement ou la médecine. |
 
 <Capture nom="debian-logiciels" alt="Écran de l'installateur Debian qui liste les logiciels à installer" reperes={[
-  { zone: [25, 116, 254, 14], cote: 'droite', texte: "Coche « environnement de bureau Debian » : l'affichage graphique et le navigateur." },
-  { zone: [25, 162, 72, 14], cote: 'droite', texte: "Coche « Xfce », l'environnement de bureau utilisé dans ce guide. Les autres doivent être décochés, y compris GNOME." },
+  { zone: [25, 116, 254, 14], cote: 'droite', texte: "Décoche « environnement de bureau Debian » et les huit lignes qui suivent." },
+  { zone: [25, 346, 106, 14], cote: 'droite', texte: "Coche « serveur SSH », nécessaire à la connexion depuis ton ordinateur." },
   { zone: [25, 369, 220, 14], cote: 'droite', texte: "Coche « utilitaires usuels du système » : des outils courants de Linux." },
 ]} />
 
-L'installation prend quelques minutes, puis la machine redémarre. Le menu de GRUB s'affiche quelques secondes, puis Debian démarre.
+L'installation prend quelques minutes, puis la machine redémarre. Le menu de GRUB s'affiche quelques secondes, puis Debian démarre. La machine est prête lorsque cette ligne apparaît :
+
+```text
+inception login:
+```
+
+*Login* désigne ici le nom d'un compte. Il n'est pas nécessaire de se connecter dans cette fenêtre : réduis-la et laisse la machine allumée.
 
 Si le clavier ou la souris reste bloqué dans la fenêtre de la machine, appuie sur la touche Ctrl de droite, ou sur la touche Commande de gauche sur un Mac. VirtualBox réserve cette touche pour rendre le contrôle à ton ordinateur.
 
@@ -174,15 +224,93 @@ Si la machine relance l'installation au lieu de démarrer Debian, elle démarre 
 Si un mot de passe root a été défini pendant l'installation, ton compte n'a pas les droits d'administration. Le message `wil n'est pas dans le fichier sudoers` s'affiche alors. Ce fichier liste les comptes autorisés à utiliser ces droits. Si la machine est vide, recommence l'installation. Sinon, la page [sudo du wiki Debian](https://wiki.debian.org/sudo) décrit la procédure pour ajouter ces droits.
 </Piege>
 
+## Se connecter à la machine virtuelle
+
+Le **terminal** est l'application qui permet de contrôler un ordinateur à l'aide de commandes écrites. Ouvre celui de ton ordinateur :
+
+| Système | Application |
+| --- | --- |
+| Windows | **Terminal**, ou **PowerShell** dans les versions plus anciennes, depuis le menu Démarrer |
+| Mac | **Terminal**, dans le dossier Applications > Utilitaires |
+| Linux | **Terminal**, dans la liste des applications |
+
+<Faire>
+La machine virtuelle étant allumée, saisis cette commande dans le terminal de ton ordinateur, puis appuie sur Entrée :
+
+```sh
+ssh -p 2222 wil@127.0.0.1
+```
+</Faire>
+
+`wil` est le compte créé pendant l'installation. `127.0.0.1` et `2222` sont l'adresse et le port de la règle de redirection.
+
+À la première connexion, SSH affiche ce message :
+
+```text
+The authenticity of host '[127.0.0.1]:2222 …' can't be established.
+ED25519 key fingerprint is: SHA256:…
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])?
+```
+
+Ton ordinateur ne connaît pas encore cette machine. Le *fingerprint* est une suite de caractères qui l'identifie. Réponds `yes` : il est enregistré, et la question n'est plus posée.
+
+Saisis ensuite le mot de passe de ton compte Debian, puis valide avec Entrée. **Rien ne s'affiche pendant la saisie**, ni lettre ni symbole : ce comportement est normal.
+
+Debian affiche un texte d'accueil, puis une ligne de cette forme :
+
+```text
+wil@inception:~$
+```
+
+Cette ligne, appelée **invite**, indique que le terminal attend une commande. Elle contient le nom du compte (`wil`), celui de la machine (`inception`) et le dossier dans lequel tu te trouves (`~`, ton dossier personnel). Tant qu'elle affiche `inception`, les commandes s'exécutent dans la machine virtuelle, et non sur ton ordinateur.
+
+Saisis la commande suivante :
+
+```console
+$ whoami
+wil
+```
+
+`whoami` (*who am I*) affiche le nom de l'utilisateur connecté.
+
+Dans ce guide, le signe `$` au début d'une ligne représente l'invite du terminal. **Il ne fait pas partie de la commande** et ne doit pas être saisi. Les lignes sans `$` correspondent au résultat affiché.
+
+La commande `exit` ferme la connexion. La machine virtuelle reste allumée : pour y revenir, saisis de nouveau la commande `ssh`.
+
+<Piege>
+Si la connexion échoue, le message indique la cause :
+
+- `Connection refused` : la machine virtuelle est éteinte, ou la redirection de port est absente ou incorrecte. Démarre la machine et vérifie [la règle](#préparer-laccès-depuis-ton-ordinateur).
+- `Connection reset` ou `Connection closed` : Debian n'a pas fini de démarrer, ou le serveur SSH n'est pas installé. Attends l'affichage de `inception login:`. Si le message persiste, connecte-toi dans la fenêtre de la machine et exécute `sudo apt-get install openssh-server`, qui installe le serveur SSH.
+- `Permission denied` : le nom du compte ou le mot de passe est incorrect. Vérifie le nom placé avant `@`, puis recommence.
+- `REMOTE HOST IDENTIFICATION HAS CHANGED` : la machine a été réinstallée et son *fingerprint* a changé. Exécute `ssh-keygen -R "[127.0.0.1]:2222"` sur ton ordinateur : cette commande efface l'ancien.
+</Piege>
+
+## Éteindre et redémarrer la machine
+
+Ces deux commandes s'exécutent dans la machine virtuelle et ferment la connexion SSH :
+
+| Commande | Effet |
+| --- | --- |
+| `sudo poweroff` | Éteint la machine. |
+| `sudo reboot` | Redémarre la machine. Attends quelques instants avant de te reconnecter. |
+
+`sudo` exécute une commande avec les droits d'administration, et demande le mot de passe de ton compte.
+
+La machine peut aussi être éteinte en fermant sa fenêtre. Choisis alors **Send the shutdown signal** (« Envoyer le signal d'extinction »), qui demande à Debian de s'arrêter normalement. **Power off the machine** (« Éteindre la machine ») équivaut à couper l'alimentation : des données en cours d'écriture peuvent être perdues.
+
+Dans la fenêtre principale de VirtualBox, la flèche à droite de **Start** propose aussi **Headless Start** (démarrage sans affichage) : la machine démarre sans ouvrir de fenêtre.
+
 ## Modifier les paramètres de la machine
 
-Les paramètres choisis à la création peuvent être modifiés. Éteins la machine, sélectionne-la dans la liste de VirtualBox, puis ouvre **Settings** (« Configuration »). Trois sections concernent le projet :
+Les paramètres choisis à la création peuvent être modifiés. [Éteins la machine](#éteindre-et-redémarrer-la-machine), sélectionne-la dans la liste de VirtualBox, puis ouvre **Settings** (« Configuration »). Trois sections concernent le projet :
 
 | Section | Contenu | Utilisation dans le projet |
 | --- | --- | --- |
 | System (« Système ») | Mémoire et processeurs | Augmenter **Base Memory** ou **Number of CPUs** si la machine est lente. |
 | Storage (« Stockage ») | Disque et fichier ISO | Retirer le fichier ISO une fois Debian installé. |
-| Network (« Réseau ») | Connexion de la machine au réseau | Conserver **NAT**, la valeur par défaut : la machine accède à Internet en passant par ton ordinateur. |
+| Network (« Réseau ») | Connexion de la machine au réseau | Conserver **NAT**, la valeur par défaut : la machine accède à Internet en passant par ton ordinateur. Cette section contient aussi la redirection de port utilisée par SSH. |
 
 Les autres sections, comme l'écran (Display), le son (Audio) ou les dossiers partagés (Shared Folders), conservent leurs valeurs.
 
@@ -197,42 +325,13 @@ Pour retirer le fichier ISO, utilise la section **Storage**. Un *controller* y r
   { zone: [800, 202, 268, 23], cote: 'bas', texte: "Choisis **Remove Disk From Virtual Drive** (« retirer le disque du lecteur virtuel »), puis valide avec **OK**." },
 ]} />
 
-## Ouvrir le terminal
-
-Connecte-toi avec ton login et ton mot de passe. Le bureau s'affiche.
-
-<Capture nom="debian-bureau" alt="Bas du bureau Xfce, avec la barre d'icônes" reperes={[
-  { zone: [259, 155, 42, 41], cote: 'haut', texte: "Le terminal, présenté ci-dessous." },
-  { zone: [307, 155, 41, 41], cote: 'haut', texte: "Le gestionnaire de fichiers, pour parcourir les dossiers." },
-  { zone: [354, 155, 43, 41], cote: 'haut', texte: "Le navigateur web, Firefox." },
-]} />
-
-Clique sur l'icône du terminal. Une fenêtre s'ouvre, avec une ligne de cette forme :
-
-```text
-wil@inception:~$
-```
-
-Le **terminal** permet de contrôler l'ordinateur à l'aide de commandes écrites. Cette ligne, appelée **invite**, indique qu'il attend une commande. Elle contient le nom du compte (`wil`), celui de la machine (`inception`) et le dossier dans lequel tu te trouves (`~`, ton dossier personnel).
-
-Saisis la commande suivante, puis appuie sur Entrée :
-
-```console
-$ whoami
-wil
-```
-
-`whoami` (*who am I*) affiche le nom de l'utilisateur connecté.
-
-Dans ce guide, le signe `$` au début d'une ligne représente l'invite du terminal. **Il ne fait pas partie de la commande** et ne doit pas être saisi. Les lignes sans `$` correspondent au résultat affiché.
-
 ## Préparer l'environnement de travail
 
 <Faire>
-**Ouvre ce guide dans la machine virtuelle**, avec Firefox, le navigateur installé avec Debian. Les commandes peuvent alors être copiées avec le bouton « Copier » et collées dans le terminal.
-
-Dans un terminal, les raccourcis sont Ctrl + Maj + C pour copier et Ctrl + Maj + V pour coller.
+**Garde ce guide ouvert sur ton ordinateur**, à côté du terminal. Le bouton « Copier » copie une commande. Pour la coller dans le terminal, utilise Ctrl + Maj + V sous Windows et Linux, ou Commande + V sur un Mac.
 </Faire>
+
+Certaines étapes nécessitent un second terminal. Ouvre alors une nouvelle fenêtre du terminal et saisis la même commande `ssh` : plusieurs connexions peuvent être ouvertes en même temps.
 
 <Pratique>
 **Crée un instantané.** Un instantané (*snapshot*) enregistre l'état complet de la machine à un moment donné. En cas de mauvaise manipulation, il permet de revenir à cet état. Les boutons se trouvent dans la fenêtre principale de VirtualBox.
@@ -247,7 +346,8 @@ Dans un terminal, les raccourcis sont Ctrl + Maj + C pour copier et Ctrl + Maj +
 
 - Une machine virtuelle est un ordinateur simulé par un hyperviseur, ici VirtualBox. Tout le projet y est réalisé.
 - Le compte utilisateur porte ton login 42 et dispose des droits d'administration.
-- Le terminal permet de saisir des commandes. Le `$` des exemples n'en fait pas partie.
+- La commande `ssh -p 2222 wil@127.0.0.1`, saisie dans le terminal de ton ordinateur, ouvre une connexion à la machine virtuelle.
+- Le `$` des exemples représente l'invite et ne doit pas être saisi.
 
 ## Pour aller plus loin
 

@@ -146,7 +146,7 @@ Seuls root et les membres du groupe `docker` sont autorisés à communiquer avec
 sudo usermod -aG docker "$USER"
 ```
 
-Les groupes sont lus à l'ouverture de la session. **Redémarre la machine virtuelle** pour que ce changement soit pris en compte.
+Les groupes sont lus à l'ouverture de la session. **Ferme la connexion SSH avec `exit`, puis reconnecte-toi** pour que ce changement soit pris en compte.
 
 <Verifier>
 ```console
@@ -160,7 +160,7 @@ La première commande lance un conteneur de test, à partir d'une image de Debia
 </Verifier>
 
 <Piege>
-Le message `permission denied` suivi de `docker.sock` indique que la session n'a pas encore pris en compte le nouveau groupe. `docker.sock` est le fichier par lequel la commande `docker` communique avec le démon. Redémarre la machine virtuelle.
+Le message `permission denied` suivi de `docker.sock` indique que la session n'a pas encore pris en compte le nouveau groupe. `docker.sock` est le fichier par lequel la commande `docker` communique avec le démon. Ferme toutes tes connexions SSH, puis reconnecte-toi.
 </Piege>
 
 <Piege>

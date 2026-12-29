@@ -198,10 +198,10 @@ docker compose -f srcs/docker-compose.yml build nginx
 docker compose -f srcs/docker-compose.yml up -d nginx
 ```
 
-Ouvre ensuite `https://wil.42.fr` dans le navigateur **de la machine virtuelle**.
+Ouvre ensuite `https://wil.42.fr` dans Firefox, sur ton ordinateur, avec le [tunnel SSH](/domaine/#ouvrir-le-site-depuis-ton-ordinateur) ouvert.
 </Faire>
 
-Le navigateur affiche un avertissement, car le certificat est auto-signé. Dans Firefox, deux clics suffisent pour afficher le site :
+Firefox affiche un avertissement, car le certificat est auto-signé. Deux clics suffisent pour afficher le site :
 
 <Capture nom="firefox-avance" alt="Avertissement de sécurité affiché par Firefox" reperes={[
   { zone: [424, 172, 93, 32], texte: "Clique sur **Avancé**. Des explications s'affichent sous ce bouton." },

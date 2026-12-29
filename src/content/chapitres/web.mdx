@@ -78,7 +78,7 @@ python3 -m http.server 8000
 
 `<h1>` et `</h1>` délimitent un titre. `index.html` est le nom du fichier envoyé lorsque l'adresse ne précise aucune page.
 
-Le serveur s'exécute au premier plan et occupe le terminal. Ouvre un **second** terminal pour envoyer des requêtes :
+Le serveur s'exécute au premier plan et occupe le terminal. Ouvre un **second** terminal, connecté lui aussi à la machine virtuelle, pour envoyer des requêtes :
 
 ```console
 $ curl http://localhost:8000
@@ -92,7 +92,7 @@ HTTP/1.0 404 File not found
 
 `curl` est un client web en ligne de commande : il affiche la réponse sans la mettre en forme. Avec `-I`, il n'affiche que le code et les en-têtes. `HTTP/1.0` est la version du protocole, et `Server` l'en-tête qui indique le nom du serveur. Seules les premières lignes sont reproduites ici.
 
-Ouvre aussi `http://localhost:8000` dans Firefox. Le premier terminal affiche une ligne par requête : ce sont les logs du serveur. Arrête-le avec Ctrl + C.
+Le premier terminal affiche une ligne par requête : ce sont les logs du serveur. Arrête-le avec Ctrl + C.
 </Faire>
 
 Si aucun programme n'écoute sur le port demandé, la connexion échoue :
