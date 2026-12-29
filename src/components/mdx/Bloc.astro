@@ -1,6 +1,8 @@
 ---
 import { analyser } from '../../lib/commandes';
 import { enLigne } from '../../lib/texte';
+import { i18n } from '../../lib/i18n';
+const { t } = i18n(Astro.url);
 const { class: classe, style, ...reste } = Astro.props;
 const langage = reste['data-language'];
 const html = await Astro.slots.render('default');
@@ -13,12 +15,12 @@ if (inconnus.length) throw new Error(`Commande sans explication dans src/data/co
 ---
 <div class="code code--nu" data-langage={langage}>
   <pre class={classe} tabindex="0"><Fragment set:html={html} /></pre>
-  <button class="copier" type="button">Copier</button>
+  <button class="copier" type="button">{t('Copier')}</button>
 </div>
 {lectures.length > 0 && (
   <details class="lecture" data-pagefind-ignore>
-    <summary>Détail {lectures.length > 1 ? 'des commandes' : 'de la commande'}</summary>
-    <dl>{lectures.map((l) => <div><dt><code>{l.code}</code></dt><dd set:html={enLigne(l.role)} /></div>)}</dl>
+    <summary>{lectures.length > 1 ? t('Détail des commandes') : t('Détail de la commande')}</summary>
+    <dl>{lectures.map((l) => <div><dt><code>{l.code}</code></dt><dd set:html={enLigne(t(l.role))} /></div>)}</dl>
   </details>
 )}
 <style is:global>

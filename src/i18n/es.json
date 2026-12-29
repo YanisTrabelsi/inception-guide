@@ -1,0 +1,1334 @@
+{
+ "textes": {
+  "Guide Inception": "Guía de Inception",
+  "Pour commencer": "Para empezar",
+  "{partie}, chapitre {ordre} sur {total}. Environ {minutes} min de lecture.": "{partie}, capítulo {ordre} de {total}. Unos {minutes} min de lectura.",
+  "Sur cette page": "En esta página",
+  "Chapitre précédent et suivant": "Capítulo anterior y siguiente",
+  "Suivant": "Siguiente",
+  "Lien vers cette section": "Enlace a esta sección",
+  "Tableau, défilable horizontalement": "Tabla, con desplazamiento horizontal",
+  "Exigé par le sujet": "Exigido por el subject",
+  "Sujet, p. {page}": "Subject, p. {page}",
+  "Mode du schéma": "Modo del esquema",
+  "Explorer": "Explorar",
+  "Suivre une demande": "Seguir una solicitud",
+  "Le projet : le navigateur, puis NGINX, WordPress et MariaDB dans une machine virtuelle, avec deux espaces de stockage": "El proyecto: el navegador y, dentro de una máquina virtual, NGINX, WordPress y MariaDB, con dos espacios de almacenamiento",
+  "Machine virtuelle": "Máquina virtual",
+  "Réseau privé": "Red privada",
+  "Navigateur": "Navegador",
+  "Fichiers": "Archivos",
+  "du site": "del sitio",
+  "Articles": "Artículos",
+  "comptes": "cuentas",
+  "Il affiche le site à l'adresse `https://wil.42.fr` et ne communique qu'avec NGINX.": "Muestra el sitio en la dirección `https://wil.42.fr` y solo se comunica con NGINX.",
+  "Un ordinateur simulé par VirtualBox. Il contient l'ensemble du projet.": "Un ordenador simulado por VirtualBox. Contiene todo el proyecto.",
+  "Il relie les trois programmes. De l'extérieur, seul NGINX est accessible.": "Conecta los tres programas. Desde el exterior, solo se puede acceder a NGINX.",
+  "NGINX": "NGINX",
+  "Le seul point d'entrée. Il reçoit toutes les demandes. Il envoie directement les fichiers existants, comme une photo, et transmet les autres demandes à WordPress.": "El único punto de entrada. Recibe todas las solicitudes. Envía directamente los archivos existentes, como una foto, y transmite las demás solicitudes a WordPress.",
+  "WordPress": "WordPress",
+  "Il gère le contenu du site et génère les pages à partir des informations enregistrées dans MariaDB.": "Gestiona el contenido del sitio y genera las páginas a partir de la información guardada en MariaDB.",
+  "MariaDB": "MariaDB",
+  "Elle enregistre les articles, les comptes et les paramètres du site. Seul WordPress communique avec elle.": "Guarda los artículos, las cuentas y los ajustes del sitio. Solo WordPress se comunica con ella.",
+  "Les fichiers du site": "Los archivos del sitio",
+  "Un espace de stockage séparé des conteneurs. Il contient les fichiers de WordPress et les photos envoyées. WordPress y écrit, NGINX y lit.": "Un espacio de almacenamiento separado de los contenedores. Contiene los archivos de WordPress y las fotos subidas. WordPress escribe en él y NGINX lo lee.",
+  "Les données de MariaDB": "Los datos de MariaDB",
+  "Un second espace de stockage. Les articles sont conservés même si le conteneur de MariaDB est supprimé.": "Un segundo espacio de almacenamiento. Los artículos se conservan aunque se elimine el contenedor de MariaDB.",
+  "Du navigateur à NGINX": "Del navegador a NGINX",
+  "Le seul accès ouvert vers l'extérieur. Les nombres du schéma sont expliqués au chapitre 4.": "El único acceso abierto al exterior. Los números del esquema se explican en el capítulo 4.",
+  "De NGINX à WordPress": "De NGINX a WordPress",
+  "NGINX transmet la demande à WordPress, qui renvoie la page générée.": "NGINX transmite la solicitud a WordPress, que devuelve la página generada.",
+  "De WordPress à MariaDB": "De WordPress a MariaDB",
+  "WordPress demande à MariaDB le contenu nécessaire à la page.": "WordPress pide a MariaDB el contenido necesario para la página.",
+  "une page ?": "¿una página?",
+  "Étape {n} sur {total}": "Etapa {n} de {total}",
+  "Envoi de la demande": "Envío de la solicitud",
+  "Le visiteur saisit l'adresse du site. Le navigateur envoie la demande à NGINX, seul point d'entrée.": "El visitante escribe la dirección del sitio. El navegador envía la solicitud a NGINX, único punto de entrada.",
+  "Transmission à WordPress": "Transmisión a WordPress",
+  "La page demandée doit être générée. NGINX transmet la demande à WordPress.": "Hay que generar la página solicitada. NGINX transmite la solicitud a WordPress.",
+  "le texte ?": "¿el texto?",
+  "Recherche du contenu": "Búsqueda del contenido",
+  "WordPress demande le texte de l'article à MariaDB.": "WordPress pide a MariaDB el texto del artículo.",
+  "le texte": "el texto",
+  "Lecture des données": "Lectura de los datos",
+  "MariaDB lit l'article dans son espace de stockage.": "MariaDB lee el artículo en su espacio de almacenamiento.",
+  "la page": "la página",
+  "Envoi de la page": "Envío de la página",
+  "WordPress génère la page, puis NGINX l'envoie au navigateur, qui l'affiche.": "WordPress genera la página y NGINX la envía al navegador, que la muestra.",
+  "Précédent": "Anterior",
+  "Lecture": "Reproducir",
+  "Clique sur un élément du schéma.": "Haz clic en un elemento del esquema.",
+  "Erreur fréquente": "Error frecuente",
+  "Choix d'implémentation": "Decisión de implementación",
+  "Pour comprendre": "Para entender",
+  "Copié ✓": "Copiado ✓",
+  "Échec": "Error",
+  "Copier": "Copiar",
+  "Lettres minuscules, chiffres et tirets.": "Letras minúsculas, cifras y guiones.",
+  "Aucun terme ne correspond.": "Ningún término coincide.",
+  "Capture d'écran agrandie": "Captura de pantalla ampliada",
+  "Fermer": "Cerrar",
+  "L'index de recherche est créé par « npm run build » : il n'existe pas en mode développement.": "El índice de búsqueda se crea con «npm run build»: no existe en modo de desarrollo.",
+  "Aucun résultat pour « {requete} ».": "No hay resultados para «{requete}».",
+  "Pause": "Pausa",
+  "Conteneur créé. Son programme n’est pas lancé.": "Contenedor creado. Su programa no se ha iniciado.",
+  "Programme principal lancé : le conteneur est en cours d’exécution.": "Programa principal iniciado: el contenedor está en ejecución.",
+  "Création…": "Creando…",
+  "Conteneur créé, puis démarré par docker run.": "Contenedor creado e iniciado por docker run.",
+  "Conteneur arrêté. docker start permet de le relancer.": "Contenedor detenido. docker start permite volver a iniciarlo.",
+  "Le programme s’est arrêté en erreur, donc le conteneur aussi. Le redémarrage automatique est présenté au chapitre 8.": "El programa se ha detenido por un error y, con él, el contenedor. El reinicio automático se presenta en el capítulo 8.",
+  "Conteneur et fichiers supprimés. L’image permet d’en créer un nouveau.": "Contenedor y archivos eliminados. La imagen permite crear otro nuevo.",
+  "Aller au contenu": "Ir al contenido",
+  "Chapitres": "Capítulos",
+  "Langue": "Idioma",
+  "Changer de thème": "Cambiar de tema",
+  "Ton login": "Tu login",
+  "Remplace {login} dans tous les exemples.": "Sustituye a {login} en todos los ejemplos.",
+  "Découvrir Docker": "Descubrir Docker",
+  "Données, réseau et secrets": "Datos, red y secretos",
+  "Construire les services": "Construir los servicios",
+  "Terminer le projet": "Terminar el proyecto",
+  "Rechercher": "Buscar",
+  "Rechercher dans le guide": "Buscar en la guía",
+  "502, PID 1, volume nommé…": "502, PID 1, bind mount…",
+  "Résultats": "Resultados",
+  "Agrandir la capture : {alt}": "Ampliar la captura: {alt}",
+  "{de} vers {vers} : ": "De {de} a {vers}: ",
+  "Rejouer les échanges": "Repetir los intercambios",
+  "À faire": "Paso práctico",
+  "Bonne pratique": "Buena práctica",
+  "Détail des commandes": "Detalle de los comandos",
+  "Ouvre une connexion à une autre machine. Le nom du compte se place avant `@`, l'adresse de la machine après.": "Abre una conexión con otra máquina. El nombre de la cuenta va antes de `@`, y la dirección de la máquina, después.",
+  "Le port à utiliser.": "El puerto que se debe usar.",
+  "Détail de la commande": "Detalle del comando",
+  "Affiche ton nom d'utilisateur.": "Muestra tu nombre de usuario.",
+  "Relire l’explication": "Volver a leer la explicación",
+  "Ouvre un fichier dans un éditeur de texte. Ctrl + O enregistre, Ctrl + X quitte.": "Abre un archivo en un editor de texto. Ctrl + O guarda, Ctrl + X sale.",
+  "Affiche un texte.": "Muestra un texto.",
+  "Liste le contenu d'un dossier.": "Lista el contenido de un directorio.",
+  "Affiche les détails : droits, propriétaire, taille, date.": "Muestra los detalles: permisos, propietario, tamaño, fecha.",
+  "Affiche le dossier courant.": "Muestra el directorio actual.",
+  "Crée un dossier.": "Crea un directorio.",
+  "Crée aussi les dossiers intermédiaires, sans erreur s'ils existent déjà.": "Crea también los directorios intermedios, sin dar error si ya existen.",
+  "Change de dossier.": "Cambia de directorio.",
+  "Affiche le contenu d'un fichier.": "Muestra el contenido de un archivo.",
+  "Ajoute le résultat à la fin du fichier.": "Añade el resultado al final del archivo.",
+  "Écrit le résultat dans le fichier, en remplaçant son contenu.": "Escribe el resultado en el archivo, reemplazando su contenido.",
+  "Copie un fichier.": "Copia un archivo.",
+  "Déplace ou renomme un fichier.": "Mueve un archivo o le cambia el nombre.",
+  "Supprime définitivement un fichier.": "Elimina un archivo definitivamente.",
+  "Exécute la commande qui suit avec les droits d'administrateur.": "Ejecuta el comando que sigue con permisos de administrador.",
+  "Met à jour la liste des paquets disponibles.": "Actualiza la lista de paquetes disponibles.",
+  "Installe des paquets.": "Instala paquetes.",
+  "Répond oui à toutes les questions.": "Responde que sí a todas las preguntas.",
+  "Attend le nombre de secondes indiqué.": "Espera el número de segundos indicado.",
+  "Liste des processus.": "Lista los procesos.",
+  "Choisit les colonnes à afficher.": "Elige las columnas que se muestran.",
+  "Envoie un signal à un processus : par défaut, SIGTERM.": "Envía una señal a un proceso: por defecto, SIGTERM.",
+  "Lance la commande sans bloquer le terminal.": "Ejecuta el comando sin bloquear la terminal.",
+  "Le code de sortie de la commande précédente.": "El código de salida del comando anterior.",
+  "Affiche uniquement les lignes qui contiennent un texte. `^` désigne le début de la ligne.": "Muestra solo las líneas que contienen un texto. `^` indica el principio de la línea.",
+  "Le pipe : transmet le résultat de la commande de gauche à celle de droite.": "El pipe: pasa el resultado del comando de la izquierda al de la derecha.",
+  "Change les droits d'un fichier.": "Cambia los permisos de un archivo.",
+  "Exécute le script `bonjour.sh` du dossier courant.": "Ejecuta el script `hello.sh` del directorio actual.",
+  "Lance un programme Python.": "Ejecuta un programa de Python.",
+  "Exécute un module fourni avec Python, ici un serveur web.": "Ejecuta un módulo incluido en Python, aquí un servidor web.",
+  "Envoie une requête et affiche la réponse, sans navigateur.": "Envía una petición y muestra la respuesta, sin navegador.",
+  "Affiche uniquement le code et les en-têtes.": "Muestra solo el código y las cabeceras.",
+  "Trois machines virtuelles": "Tres máquinas virtuales",
+  "Programme": "Programa",
+  "Système complet": "Sistema completo",
+  "avec son noyau": "con su kernel",
+  "Système de ton ordinateur": "Sistema de tu ordenador",
+  "Matériel": "Hardware",
+  "Trois conteneurs": "Tres contenedores",
+  "Ses fichiers": "Sus archivos",
+  "Un seul noyau Linux, partagé": "Un solo kernel de Linux, compartido",
+  "Matériel (vrai ou simulé)": "Hardware (real o simulado)",
+  "Les blocs colorés représentent les noyaux Linux. Chaque machine virtuelle possède le sien. Les conteneurs partagent celui de la machine sur laquelle ils s’exécutent.": "Los bloques de color representan los kernels de Linux. Cada máquina virtual tiene el suyo. Los contenedores comparten el de la máquina en la que se ejecutan.",
+  "Pour approfondir": "Para profundizar",
+  "Vérifier": "Comprobación",
+  "N'affiche pas la progression, suit les redirections et s'arrête en cas d'erreur.": "No muestra el progreso, sigue las redirecciones y se detiene si hay un error.",
+  "Enregistre la réponse dans un fichier.": "Guarda la respuesta en un archivo.",
+  "Modifie un compte utilisateur.": "Modifica una cuenta de usuario.",
+  "Ajoute le compte à un groupe, sans le retirer des autres.": "Añade la cuenta a un grupo, sin quitarla de los demás.",
+  "Ton nom d'utilisateur.": "Tu nombre de usuario.",
+  "Crée un conteneur à partir d'une image, et le lance.": "Crea un contenedor a partir de una imagen y lo inicia.",
+  "Supprime le conteneur dès qu'il s'arrête.": "Elimina el contenedor en cuanto se detiene.",
+  "Affiche la version de Docker Compose.": "Muestra la versión de Docker Compose.",
+  "Agir sur le conteneur": "Actuar sobre el contenedor",
+  "Simuler une panne": "Simular un fallo",
+  "Aucun conteneur. Commence par docker create ou docker run.": "Ningún contenedor. Empieza con docker create o docker run.",
+  "Image": "Imagen",
+  "L'image est présente sur le disque. Aucun conteneur n'existe.": "La imagen está en el disco. No existe ningún contenedor.",
+  "Créé (created)": "Creado (created)",
+  "Le conteneur existe, avec ses propres fichiers. Son programme n'est pas lancé.": "El contenedor existe, con sus propios archivos. Su programa no se ha iniciado.",
+  "En cours d’exécution (running)": "En ejecución (running)",
+  "Le programme principal s'exécute.": "El programa principal se está ejecutando.",
+  "`docker stop`, erreur ou fin du programme": "`docker stop`, error o fin del programa",
+  "Arrêté (exited)": "Detenido (exited)",
+  "Le programme principal s'est terminé. Les fichiers du conteneur et ses logs sont conservés.": "El programa principal ha terminado. Los archivos del contenedor y sus logs se conservan.",
+  "Supprimé": "Eliminado",
+  "Les fichiers du conteneur sont supprimés. L'image est conservée.": "Los archivos del contenedor se han eliminado. La imagen se conserva.",
+  "`docker run` combine la création (`docker create`) et le démarrage (`docker start`).": "`docker run` combina la creación (`docker create`) y el inicio (`docker start`).",
+  "Permet d'interagir avec le programme au clavier.": "Permite interactuar con el programa desde el teclado.",
+  "Ouvre un shell.": "Abre un shell.",
+  "Quitte le shell.": "Sale del shell.",
+  "Donne un nom au conteneur.": "Da un nombre al contenedor.",
+  "Liste les conteneurs en cours d'exécution.": "Lista los contenedores en ejecución.",
+  "Affiche aussi les conteneurs arrêtés.": "Muestra también los contenedores detenidos.",
+  "Choisit ce qui est affiché, avec un modèle entre `{{` et `}}`.": "Elige lo que se muestra, con una plantilla entre `{{` y `}}`.",
+  "Lance le conteneur en arrière-plan.": "Inicia el contenedor en segundo plano.",
+  "Exécute une commande dans un conteneur en cours d'exécution.": "Ejecuta un comando en un contenedor en ejecución.",
+  "Affiche les logs du conteneur.": "Muestra los logs del contenedor.",
+  "Arrête un conteneur.": "Detiene un contenedor.",
+  "Supprime un conteneur arrêté.": "Elimina un contenedor detenido.",
+  "Liste les images présentes sur la machine.": "Lista las imágenes presentes en la máquina.",
+  "Conteneur": "Contenedor",
+  "ses propres fichiers": "sus propios archivos",
+  "utilisent la même image, en lecture seule": "usan la misma imagen, de solo lectura",
+  "configuration, aucun fichier": "configuración, ningún archivo",
+  "quelques Ko": "unos KB",
+  "couche la plus volumineuse": "la capa que más ocupa",
+  "image de base": "imagen base",
+  "L’image se lit de bas en haut, dans l’ordre du Dockerfile. Chaque conteneur écrit dans une couche qui lui est propre, supprimée en même temps que lui. L’image n’est pas modifiée.": "La imagen se lee de abajo arriba, en el orden del Dockerfile. Cada contenedor escribe en una capa propia, que se elimina con él. La imagen no se modifica.",
+  "Façon de lancer NGINX": "Forma de iniciar NGINX",
+  "Avec crochets": "Con corchetes",
+  "Sans crochets": "Sin corchetes",
+  "En arrière-plan": "En segundo plano",
+  "terminé": "terminado",
+  "ralenti": "ralentizado",
+  "Arrêt en 0,13 s, code 0.": "Se detiene en 0,13 s, código 0.",
+  "`docker stop` envoie le signal au PID 1, donc directement à NGINX. NGINX s'arrête correctement, avec le code de sortie 0. Durée mesurée : **0,13 s**.": "`docker stop` envía la señal al PID 1, es decir, directamente a NGINX. NGINX se detiene correctamente, con el código de salida 0. Duración medida: **0,13 s**.",
+  "SIGTERM, sans effet": "SIGTERM, sin efecto",
+  "accéléré": "acelerado",
+  "Arrêt forcé après 10 s, code 137.": "Parada forzada a los 10 s, código 137.",
+  "Le PID 1 est un shell, qui ne transmet pas le signal à NGINX. Après 10 secondes, Docker envoie SIGKILL : code de sortie **137**.": "El PID 1 es un shell, que no transmite la señal a NGINX. A los 10 segundos, Docker envía SIGKILL: código de salida **137**.",
+  "arrière-plan": "segundo plano",
+  "PID 1 terminé : le conteneur s’arrête.": "El PID 1 ha terminado: el contenedor se detiene.",
+  "nginx (se termine immédiatement)": "nginx (termina de inmediato)",
+  "Par défaut, NGINX crée un processus en arrière-plan, puis le processus initial se termine. Le PID 1 n'existe plus, donc le conteneur s'arrête.": "Por defecto, NGINX crea un proceso en segundo plano y el proceso inicial termina. El PID 1 deja de existir y, por tanto, el contenedor se detiene.",
+  "L'arrête d'abord s'il est en cours d'exécution.": "Si está en ejecución, primero lo detiene.",
+  "Construit une image à partir du Dockerfile du dossier indiqué. `.` désigne le dossier courant.": "Construye una imagen a partir del Dockerfile del directorio indicado. `.` es el directorio actual.",
+  "Définit le nom et le tag de l'image.": "Define el nombre y el tag de la imagen.",
+  "Publie un port : à gauche celui de la machine, à droite celui du conteneur.": "Publica un puerto: a la izquierda el de la máquina, a la derecha el del contenedor.",
+  "Le programme NGINX.": "El programa NGINX.",
+  "Arrête et supprime les conteneurs et le réseau.": "Detiene y elimina los contenedores y la red.",
+  "Crée et lance les conteneurs nécessaires. Un nom de service limite l'action à ce service.": "Crea e inicia los contenedores necesarios. Si se indica un servicio, solo actúa sobre él.",
+  "Lance les conteneurs en arrière-plan.": "Inicia los contenedores en segundo plano.",
+  "Construit d'abord les images.": "Construye primero las imágenes.",
+  "Affiche l'état des conteneurs du projet.": "Muestra el estado de los contenedores del proyecto.",
+  "Vérifie le fichier et l'affiche après remplacement des variables.": "Comprueba el archivo y lo muestra con las variables ya sustituidas.",
+  "Envoie SIGKILL à la place.": "Envía SIGKILL en su lugar.",
+  "Affiche les informations d'un conteneur.": "Muestra la información de un contenedor.",
+  "Exécute la commande entre parenthèses et la remplace par son résultat.": "Ejecuta el comando entre paréntesis y lo sustituye por su resultado.",
+  "Commande à simuler": "Comando simulado",
+  "down -v, puis vider les dossiers": "down -v y vaciar los directorios",
+  "conservé": "conservado",
+  "Fichiers hors volume": "Contenido fuera del volumen",
+  "Volume": "Volumen",
+  "Le même conteneur redémarre. Aucune donnée n'est supprimée, même en dehors du volume.": "Se reinicia el mismo contenedor. No se elimina ningún dato, ni siquiera fuera del volumen.",
+  "supprimé": "eliminado",
+  "Les conteneurs et le réseau sont supprimés. Au prochain `up`, de nouveaux conteneurs utilisent les mêmes volumes : le site est conservé.": "Se eliminan los contenedores y la red. En el próximo `up`, los contenedores nuevos usan los mismos volúmenes: el sitio se conserva.",
+  "Les volumes sont supprimés dans Docker. Avec l'option `device`, les fichiers restent toutefois sur l'hôte : le site est conservé au prochain `up`.": "Se eliminan los volúmenes en Docker. Sin embargo, con la opción `device`, los archivos permanecen en el host: el sitio se conserva en el próximo `up`.",
+  "Le contenu des deux dossiers de `/home/wil/data` est également supprimé. La base et le site sont perdus : le prochain démarrage effectue une nouvelle installation.": "También se elimina el contenido de los dos directorios de `/home/wil/data`. La base de datos y el sitio se pierden: el próximo arranque realiza una instalación nueva.",
+  "Supprime un volume et son contenu.": "Elimina un volumen y su contenido.",
+  "Crée un volume.": "Crea un volumen.",
+  "Monte un volume : à gauche son nom, à droite le dossier du conteneur.": "Monta un volumen: a la izquierda su nombre, a la derecha el directorio del contenedor.",
+  "Lance un shell.": "Inicia un shell.",
+  "Exécute les commandes indiquées entre guillemets simples.": "Ejecuta los comandos indicados entre comillas simples.",
+  "Affiche les numéros d'un utilisateur et de ses groupes.": "Muestra los números de un usuario y de sus grupos.",
+  "Crée un réseau.": "Crea una red.",
+  "Connecte le conteneur à ce réseau.": "Conecta el contenedor a esta red.",
+  "N'affiche pas la progression.": "No muestra el progreso.",
+  "Interroge les bases de noms du système. Avec `hosts`, affiche l'adresse IP associée à un nom.": "Consulta las bases de nombres del sistema. Con `hosts`, muestra la dirección IP asociada a un nombre.",
+  "Supprime un réseau.": "Elimina una red.",
+  "Définit une variable d'environnement dans le conteneur.": "Define una variable de entorno en el contenedor.",
+  "Génère des caractères aléatoires.": "Genera caracteres aleatorios.",
+  "Utilise des chiffres et des lettres de `a` à `f`. Le nombre indique la longueur, en paires de caractères.": "Usa cifras y letras de la `a` a la `f`. El número indica la longitud, en pares de caracteres.",
+  "Affiche les fichiers nouveaux ou modifiés.": "Muestra los archivos nuevos o modificados.",
+  "Ajoute des fichiers au prochain commit. `.` désigne tout le dossier.": "Añade archivos al próximo commit. `.` representa todo el directorio.",
+  "Enregistre un commit.": "Guarda un commit.",
+  "Le message qui le décrit.": "El mensaje que lo describe.",
+  "Envoie les commits au serveur.": "Envía los commits al servidor.",
+  "Construit et lance le projet.": "Construye e inicia el proyecto.",
+  "Exigé": "Exigido",
+  "p. {page}": "p. {page}",
+  "Présente le projet, en anglais.": "Presenta el proyecto, en inglés.",
+  "Documentation pour un utilisateur ou un administrateur.": "Documentación para un usuario o un administrador.",
+  "Documentation pour un développeur.": "Documentación para un desarrollador.",
+  "Exclut `.env` et `secrets/` du dépôt.": "Excluye `.env` y `secrets/` del repositorio.",
+  "Choix": "Decisión",
+  "Mots de passe, ignorés par Git.": "Contraseñas, ignoradas por Git.",
+  "Exemple du sujet": "Ejemplo del subject",
+  "Mot de passe du compte MariaDB utilisé par WordPress.": "Contraseña de la cuenta de MariaDB que usa WordPress.",
+  "Mot de passe root de MariaDB.": "Contraseña de root de MariaDB.",
+  "Mots de passe des deux comptes WordPress. Le sujet ne précise pas son contenu.": "Contraseñas de las dos cuentas de WordPress. El subject no precisa su contenido.",
+  "Tous les fichiers de configuration du projet.": "Todos los archivos de configuración del proyecto.",
+  "Décrit services, réseau, volumes et secrets.": "Describe los servicios, la red, los volúmenes y los secretos.",
+  "Valeurs non secrètes : domaine, noms, versions.": "Valores no secretos: dominio, nombres, versiones.",
+  "Modèle suivi par Git, pour recréer `.env` sur une autre machine.": "Plantilla guardada en Git, para volver a crear `.env` en otra máquina.",
+  "Un dossier par service.": "Un directorio por servicio.",
+  "Dockerfile, `conf/nginx.conf.template`, `tools/entrypoint.sh`.": "Dockerfile, `conf/nginx.conf.template`, `tools/entrypoint.sh`.",
+  "Dockerfile, `conf/www.conf`, `tools/entrypoint.sh`.": "Dockerfile, `conf/www.conf`, `tools/entrypoint.sh`.",
+  "Dockerfile, `conf/50-server.cnf`, `tools/entrypoint.sh`.": "Dockerfile, `conf/50-server.cnf`, `tools/entrypoint.sh`.",
+  "Présent dans l'exemple du sujet, sans précision. Non utilisé dans ce guide.": "Aparece en el ejemplo del subject, sin más detalles. No se usa en esta guía.",
+  "Explications de {chemin}": "Explicaciones de {chemin}",
+  "Ligne {a}": "Línea {a}",
+  "Lignes {a} à {b}": "Líneas {a} a {b}",
+  "Indique où se trouve le fichier `docker-compose.yml`.": "Indica dónde está el archivo `docker-compose.yml`.",
+  "N'affiche rien si tout est correct.": "No muestra nada si todo es correcto.",
+  "Crée un dépôt Git dans le dossier courant.": "Crea un repositorio de Git en el directorio actual.",
+  "Répète le mot une fois pour chaque élément entre accolades.": "Repite la palabra una vez por cada elemento entre llaves.",
+  "Écrit un texte en respectant un modèle.": "Escribe un texto según una plantilla.",
+  "Tous les fichiers du dossier.": "Todos los archivos del directorio.",
+  "Affiche une liste courte.": "Muestra una lista breve.",
+  "Affiche chaque nouveau fichier, et non seulement son dossier.": "Muestra cada archivo nuevo, y no solo su directorio.",
+  "Construit les images. Un nom de service limite l'action à ce service.": "Construye las imágenes. Si se indica un servicio, solo actúa sobre él.",
+  "Attend la réussite des healthchecks.": "Espera a que los healthchecks tengan éxito.",
+  "Client en ligne de commande de MariaDB.": "Cliente de línea de comandos de MariaDB.",
+  "Le compte à utiliser.": "La cuenta que se debe usar.",
+  "Son mot de passe, écrit sans espace après l'option.": "Su contraseña, escrita sin espacio después de la opción.",
+  "Exécute cette instruction SQL, puis quitte.": "Ejecuta esta instrucción SQL y sale.",
+  "Supprime aussi les volumes.": "Elimina también los volúmenes.",
+  "Supprime un dossier et tout son contenu, sans demander confirmation.": "Elimina un directorio y todo su contenido, sin pedir confirmación.",
+  "Affiche les nouvelles lignes en continu, jusqu'à Ctrl + C.": "Muestra las líneas nuevas de forma continua, hasta pulsar Ctrl + C.",
+  "Définit l'utilisateur qui exécute la commande.": "Define el usuario que ejecuta el comando.",
+  "Liste les comptes.": "Lista las cuentas.",
+  "Choisit les colonnes.": "Elige las columnas.",
+  "Compte les lignes au lieu de les afficher.": "Cuenta las líneas en lugar de mostrarlas.",
+  "Cherche le texte exact.": "Busca el texto exacto.",
+  "Lit le texte à chercher dans un fichier.": "Lee en un archivo el texto que se debe buscar.",
+  "Envoie la sortie d'erreur au même endroit que les résultats.": "Envía la salida de error al mismo lugar que los resultados.",
+  "Écrit le texte reçu dans un fichier.": "Escribe en un archivo el texto que recibe.",
+  "Ajoute à la fin du fichier, sans remplacer son contenu.": "Añade al final del archivo, sin reemplazar su contenido.",
+  "Ouvre un tunnel, dont l'entrée est ce port de ton ordinateur.": "Abre un túnel cuya entrada es este puerto de tu ordenador.",
+  "variable absente, vérifier srcs/.env": "falta la variable, revisar srcs/.env",
+  "Suivre une requête": "Seguir una petición",
+  "Architecture : navigateur, NGINX, WordPress avec PHP-FPM, MariaDB, deux volumes, un réseau Docker": "Arquitectura: navegador, NGINX, WordPress con PHP-FPM, MariaDB, dos volúmenes y una red de Docker",
+  "Réseau Docker": "Red de Docker",
+  "volume": "volumen",
+  "Base": "Datos",
+  "Le client. Il contacte le site à l'adresse `https://wil.42.fr`, sur le port 443.": "El cliente. Se conecta al sitio en la dirección `https://wil.42.fr`, por el puerto 443.",
+  "Protocole": "Protocolo",
+  "Configurer le nom de domaine": "Configurar el nombre de dominio",
+  "L'hôte, simulé par VirtualBox. Son noyau Linux est partagé par tous les conteneurs.": "El host, simulado por VirtualBox. Todos los contenedores comparten su kernel de Linux.",
+  "Données": "Datos",
+  "Comprendre les conteneurs": "Entender los contenedores",
+  "Un réseau privé. Les conteneurs y communiquent par leur nom, grâce au DNS de Docker. De l'extérieur, seuls les ports publiés sont accessibles.": "Una red privada. En ella, los contenedores se comunican por su nombre, gracias al DNS de Docker. Desde el exterior, solo se puede acceder a los puertos publicados.",
+  "Type": "Tipo",
+  "Relier les conteneurs": "Conectar los contenedores",
+  "Conteneur NGINX": "Contenedor de NGINX",
+  "Le seul point d'entrée. Il déchiffre les requêtes, envoie les fichiers statiques et transmet les requêtes PHP au conteneur WordPress.": "El único punto de entrada. Descifra las peticiones, envía los archivos estáticos y transmite las peticiones PHP al contenedor de WordPress.",
+  "PID 1": "PID 1",
+  "Port publié": "Puerto publicado",
+  "fichiers du site, en lecture seule": "archivos del sitio, de solo lectura",
+  "Troisième service : NGINX": "Tercer servicio: NGINX",
+  "Conteneur WordPress": "Contenedor de WordPress",
+  "PHP-FPM y exécute le code de WordPress. Il utilise FastCGI et non HTTP : un navigateur ne peut pas le contacter directement.": "PHP-FPM ejecuta en él el código de WordPress. Usa FastCGI y no HTTP: un navegador no puede conectarse a él directamente.",
+  "Port interne": "Puerto interno",
+  "fichiers du site": "archivos del sitio",
+  "Deuxième service : WordPress": "Segundo servicio: WordPress",
+  "Conteneur MariaDB": "Contenedor de MariaDB",
+  "La base de données : articles, comptes, paramètres. Seul WordPress s'y connecte, par le réseau Docker.": "La base de datos: artículos, cuentas, ajustes. Solo WordPress se conecta a ella, por la red de Docker.",
+  "base de données": "base de datos",
+  "Premier service : MariaDB": "Primer servicio: MariaDB",
+  "Volume des fichiers du site": "Volumen de los archivos del sitio",
+  "Un volume nommé, monté dans deux conteneurs. WordPress y écrit son code et les photos, NGINX y lit les fichiers statiques.": "Un volumen con nombre, montado en dos contenedores. WordPress escribe en él su código y las fotos, y NGINX lee los archivos estáticos.",
+  "Dans les conteneurs": "En los contenedores",
+  "Sur l'hôte": "En el host",
+  "Conserver les données": "Conservar los datos",
+  "Volume de la base de données": "Volumen de la base de datos",
+  "Un volume nommé, monté uniquement dans le conteneur de MariaDB. Il conserve les articles après la suppression du conteneur.": "Un volumen con nombre, montado solo en el contenedor de MariaDB. Conserva los artículos después de eliminar el contenedor.",
+  "Dans le conteneur": "En el contenedor",
+  "Port 443 : HTTPS": "Puerto 443: HTTPS",
+  "Le seul port publié. Les échanges y sont chiffrés avec TLS 1.2 ou 1.3, jusqu'à NGINX.": "El único puerto publicado. Los intercambios se cifran con TLS 1.2 o 1.3 hasta NGINX.",
+  "Port 9000 : FastCGI": "Puerto 9000: FastCGI",
+  "NGINX envoie à PHP-FPM le chemin du fichier à exécuter. PHP-FPM renvoie du HTML.": "NGINX envía a PHP-FPM la ruta del archivo que debe ejecutar. PHP-FPM devuelve HTML.",
+  "Port 3306 : SQL": "Puerto 3306: SQL",
+  "WordPress se connecte à MariaDB avec le compte et le mot de passe écrits dans `wp-config.php`.": "WordPress se conecta a MariaDB con la cuenta y la contraseña escritas en `wp-config.php`.",
+  "Traduction du nom": "Traducción del nombre",
+  "Le nom `wil.42.fr` doit être traduit en adresse IP. L'adresse est lue dans le fichier `/etc/hosts` de la machine virtuelle, car ce nom n'est pas déclaré sur Internet.": "El nombre `wil.42.fr` debe traducirse a una dirección IP. La dirección se lee en el archivo `/etc/hosts` de la máquina virtual, porque ese nombre no está declarado en Internet.",
+  "connexion": "conexión",
+  "certificat": "certificado",
+  "clé commune": "clave común",
+  "Handshake TLS": "Handshake TLS",
+  "Le navigateur se connecte au port 443. NGINX présente son certificat, puis une clé commune est établie.": "El navegador se conecta al puerto 443. NGINX presenta su certificado y después se establece una clave común.",
+  "style.css": "style.css",
+  "Cas d'un fichier statique": "Si es un archivo estático",
+  "Pour `/wp-content/…/style.css`, NGINX lit le fichier dans le volume et l'envoie directement. Les étapes suivantes ne concernent que les pages dynamiques.": "Para `/wp-content/…/style.css`, NGINX lee el archivo en el volumen y lo envía directamente. Las etapas siguientes solo se aplican a las páginas dinámicas.",
+  "FastCGI": "FastCGI",
+  "Cas d'une page dynamique": "Si es una página dinámica",
+  "Pour un article, aucun fichier ne correspond. NGINX contacte `wordpress` sur le port 9000 et demande l'exécution d'`index.php`.": "Para un artículo, ningún archivo coincide. NGINX se conecta a `wordpress` por el puerto 9000 y pide que se ejecute `index.php`.",
+  "index.php": "index.php",
+  "Lecture du code": "Lectura del código",
+  "PHP-FPM ouvre `index.php` dans le même volume, au même endroit, et l'exécute.": "PHP-FPM abre `index.php` en el mismo volumen, en la misma ubicación, y lo ejecuta.",
+  "SQL": "SQL",
+  "Requête à la base": "Consulta a la base de datos",
+  "WordPress se connecte à `mariadb`, sur le port 3306, et demande l'article et les paramètres du site.": "WordPress se conecta a `mariadb`, por el puerto 3306, y pide el artículo y los ajustes del sitio.",
+  "données": "datos",
+  "MariaDB lit ses fichiers dans `/var/lib/mysql`, donc dans le volume. Les données sont ainsi conservées lorsque le conteneur est recréé.": "MariaDB lee sus archivos en `/var/lib/mysql` y, por tanto, en el volumen. Así, los datos se conservan cuando se vuelve a crear el contenedor.",
+  "HTML": "HTML",
+  "HTTPS": "HTTPS",
+  "Envoi de la réponse": "Envío de la respuesta",
+  "WordPress produit le HTML, PHP-FPM le renvoie à NGINX, qui le chiffre et l'envoie au navigateur.": "WordPress produce el HTML y PHP-FPM lo devuelve a NGINX, que lo cifra y lo envía al navegador.",
+  "Vérifie la configuration sans démarrer.": "Comprueba la configuración sin arrancar.",
+  "Accepte un certificat auto-signé, et affiche uniquement le code et les en-têtes.": "Acepta un certificado autofirmado y muestra solo el código y las cabeceras.",
+  "Ouvre une connexion TLS et affiche ses caractéristiques.": "Abre una conexión TLS y muestra sus características.",
+  "L'adresse et le port à joindre.": "La dirección y el puerto a los que conectarse.",
+  "Utilise uniquement TLS 1.3.": "Usa únicamente TLS 1.3.",
+  "Fournit une entrée vide, pour que la commande n'attende pas de saisie.": "Proporciona una entrada vacía, para que el comando no espere a que se escriba nada.",
+  "Utilise uniquement TLS 1.1.": "Usa únicamente TLS 1.1.",
+  "Définit les méthodes de chiffrement. `SECLEVEL=0` autorise les plus anciennes, nécessaires à ce test.": "Define los métodos de cifrado. `SECLEVEL=0` autoriza los más antiguos, necesarios para esta prueba.",
+  "Change la valeur d'un réglage.": "Cambia el valor de un ajuste.",
+  "LOGIN introuvable : créer srcs/.env à partir de srcs/.env.example": "no se encuentra LOGIN: crear srcs/.env a partir de srcs/.env.example",
+  "Exécute une règle du Makefile. Sans nom, la première.": "Ejecuta una regla del Makefile. Si no se indica ninguna, la primera.",
+  "Configure Git.": "Configura Git.",
+  "Applique le paramètre à tous les projets.": "Aplica el ajuste a todos los proyectos.",
+  "Affiche uniquement les dernières lignes.": "Muestra solo las últimas líneas.",
+  "Remplace le script entrypoint par ce programme.": "Sustituye el script entrypoint por este programa.",
+  "Liste les programmes qui écoutent sur un port.": "Lista los programas que escuchan en un puerto.",
+  "Affiche uniquement les ports en écoute, avec le nom du programme.": "Muestra solo los puertos en escucha, con el nombre del programa.",
+  "Exécute du code PHP.": "Ejecuta código PHP.",
+  "Le code à exécuter.": "El código que se debe ejecutar.",
+  "Lit un certificat.": "Lee un certificado.",
+  "N'affiche pas le certificat lui-même.": "No muestra el propio certificado.",
+  "Affiche son titulaire.": "Muestra su titular.",
+  "Affiche ses dates de validité.": "Muestra sus fechas de validez.",
+  "Affiche une information précise, ici les noms de domaine couverts.": "Muestra un dato concreto, aquí los nombres de dominio para los que es válido.",
+  "Masque les messages d'erreur.": "Oculta los mensajes de error.",
+  "{n} sur {total} points vérifiés": "{n} de {total} puntos comprobados",
+  "Tout décocher": "Desmarcar todo",
+  "Points vérifiés": "Puntos comprobados",
+  "Cadre et rendu": "Marco y entrega",
+  "Tout le projet est réalisé dans une machine virtuelle.": "Todo el proyecto se realiza en una máquina virtual.",
+  "Les fichiers de configuration sont dans un dossier `srcs`.": "Los archivos de configuración están en un directorio `srcs`.",
+  "Un `Makefile` à la racine met en place toute l'application et construit les images via `docker-compose.yml`.": "Un `Makefile` en la raíz pone en marcha toda la aplicación y construye las imágenes mediante `docker-compose.yml`.",
+  "Construit les images, puis lance les conteneurs.": "Construye las imágenes e inicia los contenedores.",
+  "`docker compose` est utilisé.": "Se usa `docker compose`.",
+  "Les noms des dossiers et fichiers rendus sont corrects.": "Los nombres de los directorios y archivos entregados son correctos.",
+  "Liste les fichiers enregistrés dans le dépôt Git.": "Lista los archivos guardados en el repositorio de Git.",
+  "Images": "Imágenes",
+  "Un Dockerfile écrit par toi pour chaque service.": "Un Dockerfile escrito por ti para cada servicio.",
+  "Chaque image porte le même nom que son service.": "Cada imagen lleva el mismo nombre que su servicio.",
+  "La colonne `IMAGE` contient `mariadb`, `nginx` et `wordpress`, suivis de leur tag.": "La columna `IMAGE` contiene `mariadb`, `nginx` y `wordpress`, seguidos de su tag.",
+  "Chaque image part de l'avant-dernière version stable d'Alpine ou de Debian.": "Cada imagen parte de la penúltima versión estable de Alpine o de Debian.",
+  "Affiche la première ligne de chaque Dockerfile, qui indique l'image de départ.": "Muestra la primera línea de cada Dockerfile, que indica la imagen de partida.",
+  "Aucune image prête à l'emploi n'est téléchargée, à part Alpine ou Debian.": "No se descarga ninguna imagen ya preparada, salvo Alpine o Debian.",
+  "Le tag `latest` n'apparaît nulle part.": "El tag `latest` no aparece en ninguna parte.",
+  "Le tag figure après les deux-points, dans la colonne `IMAGE`.": "El tag figura después de los dos puntos, en la columna `IMAGE`.",
+  "Aucun mot de passe dans les Dockerfiles.": "Ninguna contraseña en los Dockerfiles.",
+  "Recherche « passw » dans les Dockerfiles. Ne doit rien afficher.": "Busca «passw» en los Dockerfiles. No debe mostrar nada.",
+  "Conteneurs": "Contenedores",
+  "Un conteneur dédié par service.": "Un contenedor dedicado por servicio.",
+  "Liste les conteneurs en cours d'exécution : trois lignes sont attendues.": "Lista los contenedores en ejecución: deben aparecer tres líneas.",
+  "Un conteneur NGINX, en TLS 1.2 ou 1.3 uniquement.": "Un contenedor de NGINX, solo con TLS 1.2 o 1.3.",
+  "Un conteneur WordPress avec php-fpm, installé et configuré, sans nginx.": "Un contenedor de WordPress con php-fpm, instalado y configurado, sin nginx.",
+  "Un conteneur MariaDB seul, sans nginx.": "Un contenedor solo con MariaDB, sin nginx.",
+  "Les conteneurs redémarrent en cas de crash.": "Los contenedores se reinician si fallan.",
+  "Affiche la restart policy de chaque conteneur. `no` ne convient pas.": "Muestra la política de reinicio de cada contenedor. `no` no es válido.",
+  "Aucune commande de démarrage ni script entrypoint ne repose sur une boucle infinie (`tail -f`, `bash`, `sleep infinity`, `while true`).": "Ningún comando de arranque ni script entrypoint se basa en un bucle infinito (`tail -f`, `bash`, `sleep infinity`, `while true`).",
+  "Recherche ces commandes dans les fichiers du projet. Ne doit rien afficher.": "Busca esos comandos en los archivos del proyecto. No debe mostrar nada.",
+  "Volumes": "Volúmenes",
+  "Un volume pour la base de données WordPress.": "Un volumen para la base de datos de WordPress.",
+  "Liste les volumes : `inception_mariadb_data` et `inception_wordpress_data` sont attendus.": "Lista los volúmenes: deben aparecer `inception_mariadb_data` e `inception_wordpress_data`.",
+  "Un second volume pour les fichiers du site.": "Un segundo volumen para los archivos del sitio.",
+  "Ces deux stockages sont des volumes nommés, pas des bind mounts.": "Estos dos espacios de almacenamiento son volúmenes con nombre, no bind mounts.",
+  "Affiche les volumes montés. Le résultat doit contenir `\"Type\":\"volume\"`.": "Muestra los volúmenes montados. El resultado debe contener `\"Type\":\"volume\"`.",
+  "Leurs données arrivent dans `/home/login/data` sur l'hôte.": "Sus datos llegan a `/home/login/data` en el host.",
+  "Affiche les fichiers de la base, puis ceux du site.": "Muestra los archivos de la base de datos y después los del sitio.",
+  "Réseau et accès": "Red y acceso",
+  "Un réseau Docker relie les conteneurs, et la ligne `network` figure dans `docker-compose.yml`.": "Una red de Docker conecta los contenedores, y la línea `network` figura en `docker-compose.yml`.",
+  "Liste les réseaux : `inception_inception` est attendu.": "Lista las redes: debe aparecer `inception_inception`.",
+  "Ni `network: host`, ni `--link`, ni `links:`.": "Ni `network: host`, ni `--link`, ni `links:`.",
+  "Recherche ces mots dans le fichier Compose. Ne doit rien afficher.": "Busca esas palabras en el archivo Compose. No debe mostrar nada.",
+  "NGINX est le seul point d'entrée, par le port 443 seulement.": "NGINX es el único punto de entrada, exclusivamente por el puerto 443.",
+  "Affiche les ports de chaque conteneur. Seule la ligne de NGINX contient une flèche, qui indique un port publié.": "Muestra los puertos de cada contenedor. Solo la línea de NGINX contiene una flecha, que indica un puerto publicado.",
+  "Le domaine `login.42.fr`, avec ton login, pointe vers ton adresse IP locale.": "El dominio `login.42.fr`, con tu login, apunta a tu dirección IP local.",
+  "Affiche l'adresse associée au nom : `127.0.0.1`.": "Muestra la dirección asociada al nombre: `127.0.0.1`.",
+  "WordPress et identifiants": "WordPress y credenciales",
+  "La base WordPress contient deux utilisateurs, dont un administrateur.": "La base de datos de WordPress contiene dos usuarios, uno de ellos administrador.",
+  "Liste les comptes du site, avec leur rôle.": "Lista las cuentas del sitio, con su rol.",
+  "Le nom de l'administrateur ne contient ni « admin » ni « administrator », avec ou sans majuscule.": "El nombre del administrador no contiene ni «admin» ni «administrator», con o sin mayúsculas.",
+  "Des variables d'environnement sont utilisées, stockées dans un fichier `.env`.": "Se usan variables de entorno, guardadas en un archivo `.env`.",
+  "Affiche les variables du projet. Aucun mot de passe ne doit y figurer.": "Muestra las variables del proyecto. No debe figurar ninguna contraseña.",
+  "Aucun identifiant, mot de passe ou clé dans le dépôt Git, historique compris.": "Ninguna credencial, contraseña o clave en el repositorio de Git, incluido el historial.",
+  "Liste tous les fichiers enregistrés dans Git depuis le début du projet. Ni `.env`, ni `secrets/` ne doivent apparaître.": "Lista todos los archivos guardados en Git desde el inicio del proyecto. No deben aparecer ni `.env` ni `secrets/`.",
+  "Documentation": "Documentación",
+  "`README.md` à la racine, en anglais, avec la première ligne en italique imposée par le sujet.": "`README.md` en la raíz, en inglés, con la primera línea en cursiva que impone el subject.",
+  "Sections Description, Instructions, Resources (dont l'usage de l'IA) et Project description.": "Secciones Description, Instructions, Resources (con el uso de la IA) y Project description.",
+  "Les quatre comparaisons : VM et Docker, secrets et variables, réseau Docker et réseau hôte, volumes et bind mounts.": "Las cuatro comparaciones: VM y Docker, secretos y variables, red de Docker y red del host, volúmenes y bind mounts.",
+  "`USER_DOC.md` à la racine : services, démarrage, accès, identifiants, vérification.": "`USER_DOC.md` en la raíz: servicios, inicio, acceso, credenciales, comprobación.",
+  "`DEV_DOC.md` à la racine : installation, construction, commandes, stockage des données.": "`DEV_DOC.md` en la raíz: instalación, construcción, comandos, almacenamiento de los datos.",
+  "Télécharge une copie complète d'un dépôt.": "Descarga una copia completa de un repositorio.",
+  "Liste les volumes.": "Lista los volúmenes.",
+  "Affiche les informations d'un volume.": "Muestra la información de un volumen.",
+  "Liste les réseaux.": "Lista las redes.",
+  "Utilise uniquement TLS 1.2.": "Usa únicamente TLS 1.2.",
+  "Filtrer les termes": "Filtrar los términos",
+  "Lire l’explication : {terme}": "Leer la explicación: {terme}",
+  "Lire l’explication": "Leer la explicación",
+  "Guide du projet Inception de 42 : VirtualBox, Linux, Docker, puis mise en place de NGINX, WordPress et MariaDB, étape par étape.": "Guía del proyecto Inception de 42: VirtualBox, Linux, Docker y la puesta en marcha de NGINX, WordPress y MariaDB, paso a paso.",
+  "Guide Inception : réaliser le projet étape par étape": "Guía de Inception: realizar el proyecto paso a paso",
+  "Réaliser le projet Inception": "Realizar el proyecto Inception",
+  "Ce guide couvre l’ensemble du projet, de la création de la machine virtuelle dans VirtualBox à la soutenance. Chaque notion est définie, appliquée au projet, puis vérifiée par une commande. Aucune expérience de Docker n’est requise.": "Esta guía abarca todo el proyecto, desde la creación de la máquina virtual en VirtualBox hasta la evaluación. Cada concepto se define, se aplica al proyecto y se comprueba con un comando. No se necesita experiencia con Docker.",
+  "Commencer par l’introduction": "Empezar por la introducción",
+  "Vérifier un projet terminé": "Comprobar un proyecto terminado",
+  "Architecture du projet. Sélectionne un élément pour afficher son rôle, ou suis une demande étape par étape.": "Arquitectura del proyecto. Selecciona un elemento para ver su función o sigue una solicitud etapa por etapa.",
+  "Utiliser le guide": "Cómo usar la guía",
+  "Les chapitres se lisent dans l’ordre : chacun s’appuie sur les notions des précédents. Les encadrés ont chacun une fonction précise.": "Los capítulos se leen en orden: cada uno se apoya en los conceptos de los anteriores. Cada recuadro tiene una función precisa.",
+  "Une étape à réaliser sur ta machine.": "Una acción que debes realizar en tu máquina.",
+  "Une contrainte du sujet v1.5, avec la page correspondante.": "Un requisito del subject v1.5, con la página correspondiente.",
+  "Une solution parmi d’autres, que tu peux remplacer si tu sais justifier la tienne.": "Una solución entre otras, que puedes sustituir si sabes justificar la tuya.",
+  "Une recommandation, non exigée par le sujet.": "Una recomendación que el subject no exige.",
+  "Une explication complémentaire, utile en soutenance.": "Una explicación complementaria, útil en la evaluación.",
+  "Un problème courant et sa solution.": "Un problema habitual y su solución.",
+  "Une commande de vérification et son résultat attendu.": "Un comando de comprobación y su resultado esperado.",
+  "Les {n} chapitres": "Los {n} capítulos",
+  "Guide indépendant, non affilié à 42. En cas de doute, le sujet et la grille d’évaluation font foi. Exemples testés en décembre 2026.": "Guía independiente, no afiliada a 42. En caso de duda, prevalecen el subject y la hoja de evaluación. Ejemplos probados en diciembre de 2026."
+ },
+ "glossaire": {
+  "NGINX": {
+   "terme": "NGINX",
+   "definition": "Servidor web y punto de entrada del proyecto. Recibe las peticiones de los visitantes, envía los archivos estáticos y transmite las demás peticiones a WordPress.",
+   "formes": [
+    "NGINX"
+   ]
+  },
+  "WordPress": {
+   "terme": "WordPress",
+   "definition": "Programa que gestiona el contenido del sitio y genera sus páginas.",
+   "formes": [
+    "WordPress"
+   ]
+  },
+  "MariaDB": {
+   "terme": "MariaDB",
+   "definition": "Programa que guarda los artículos, las cuentas y los ajustes del sitio.",
+   "formes": [
+    "MariaDB"
+   ]
+  },
+  "Conteneur": {
+   "terme": "Contenedor",
+   "definition": "Entorno aislado en el que se ejecuta un programa, con sus propios archivos. Se puede eliminar y volver a crear de forma idéntica.",
+   "formes": [
+    "contenedor(?:es)?"
+   ]
+  },
+  "Docker": {
+   "terme": "Docker",
+   "definition": "Herramienta que crea y gestiona contenedores.",
+   "formes": [
+    "Docker"
+   ]
+  },
+  "Machine virtuelle": {
+   "terme": "Máquina virtual",
+   "definition": "Ordenador completo simulado por un programa. Se abrevia como VM.",
+   "formes": [
+    "máquinas? virtual(?:es)?"
+   ]
+  },
+  "Soutenance": {
+   "terme": "Evaluación",
+   "definition": "Examen del proyecto por otro estudiante: demostración, lectura de los archivos y preguntas. También se llama defensa.",
+   "formes": [
+    "(?<!hojas? de )evaluación"
+   ]
+  },
+  "Système d'exploitation": {
+   "terme": "Sistema operativo",
+   "definition": "Software que gestiona el hardware de un ordenador y permite ejecutar programas en él. Windows, macOS y Linux son ejemplos.",
+   "formes": [
+    "sistemas? operativos?"
+   ]
+  },
+  "Linux": {
+   "terme": "Linux",
+   "definition": "Sistema operativo libre y gratuito, usado por la mayoría de las máquinas que alojan sitios web.",
+   "formes": [
+    "Linux"
+   ]
+  },
+  "VM": {
+   "terme": "VM",
+   "definition": "Abreviatura de máquina virtual: un ordenador completo simulado por un programa.",
+   "formes": [
+    "VM"
+   ]
+  },
+  "Hyperviseur": {
+   "terme": "Hipervisor",
+   "definition": "Programa que crea y ejecuta máquinas virtuales, como VirtualBox.",
+   "formes": [
+    "hipervisor(?:es)?"
+   ]
+  },
+  "VirtualBox": {
+   "terme": "VirtualBox",
+   "definition": "Programa gratuito que crea y ejecuta máquinas virtuales. Es el hipervisor que usa esta guía.",
+   "formes": [
+    "VirtualBox"
+   ]
+  },
+  "Distribution": {
+   "terme": "Distribución",
+   "definition": "Variante de Linux, con su propia selección de programas. Debian y Alpine son distribuciones.",
+   "formes": [
+    "distribución(?! (?:de tu|del) teclado)",
+    "distribuciones"
+   ]
+  },
+  "Debian": {
+   "terme": "Debian",
+   "definition": "Distribución de Linux conocida por su estabilidad, que esta guía usa en la máquina virtual y en los contenedores.",
+   "formes": [
+    "Debian"
+   ]
+  },
+  "Terminal": {
+   "terme": "Terminal",
+   "definition": "Aplicación que permite controlar el ordenador mediante comandos escritos.",
+   "formes": [
+    "terminal(?:es)?"
+   ]
+  },
+  "Partition": {
+   "terme": "Partición",
+   "definition": "Parte de un disco que se usa como un disco independiente.",
+   "formes": [
+    "partición",
+    "particiones"
+   ]
+  },
+  "Environnement de bureau": {
+   "terme": "Entorno de escritorio",
+   "definition": "Conjunto de programas que proporciona las ventanas, los menús y los iconos de Linux. GNOME y Xfce son ejemplos. El proyecto no lo necesita.",
+   "formes": [
+    "entornos? de escritorio"
+   ]
+  },
+  "GRUB": {
+   "terme": "GRUB",
+   "definition": "Programa que inicia Linux al encender la máquina.",
+   "formes": [
+    "GRUB"
+   ]
+  },
+  "SSH": {
+   "terme": "SSH",
+   "definition": "Protocolo que permite controlar una máquina a distancia, desde otro ordenador. Conecta tu ordenador con la máquina virtual.",
+   "formes": [
+    "SSH"
+   ]
+  },
+  "Redirection de port": {
+   "terme": "Redirección de puertos",
+   "definition": "Regla que transmite las conexiones recibidas en un puerto de una máquina a un puerto de otra. En inglés: port forwarding. VirtualBox en español la llama «reenvío de puertos».",
+   "formes": [
+    "redirección de puertos"
+   ]
+  },
+  "Prompt": {
+   "terme": "Prompt",
+   "definition": "Texto que muestra la terminal cuando espera un comando, como `wil@inception:~$`.",
+   "formes": [
+    "prompt"
+   ]
+  },
+  "Snapshot": {
+   "terme": "Snapshot",
+   "definition": "Copia del estado completo de una máquina virtual en un momento dado, al que se puede volver. VirtualBox en español lo llama «instantánea».",
+   "formes": [
+    "snapshots?"
+   ]
+  },
+  "Argument": {
+   "terme": "Argumento",
+   "definition": "Elemento sobre el que actúa un comando. En `ls /home`, el argumento es `/home`.",
+   "formes": [
+    "argumentos?"
+   ]
+  },
+  "Shell": {
+   "terme": "Shell",
+   "definition": "Programa que lee y ejecuta los comandos escritos en la terminal. El de Debian es `bash`.",
+   "formes": [
+    "shell"
+   ]
+  },
+  "Chemin": {
+   "terme": "Ruta",
+   "definition": "Ubicación de un archivo o de un directorio, como `/home/wil`. En inglés: path.",
+   "formes": []
+  },
+  "Root": {
+   "terme": "Root",
+   "definition": "Administrador de una máquina Linux. Tiene todos los permisos.",
+   "formes": [
+    "root"
+   ]
+  },
+  "sudo": {
+   "terme": "sudo",
+   "definition": "Comando que ejecuta otro con los permisos de root.",
+   "formes": []
+  },
+  "Paquet": {
+   "terme": "Paquete",
+   "definition": "Programa listo para instalar, distribuido por Debian o por un editor de software.",
+   "formes": [
+    "paquetes?"
+   ]
+  },
+  "Dépôt de paquets": {
+   "terme": "Repositorio de paquetes",
+   "definition": "Lugar de Internet desde el que se descargan los paquetes.",
+   "formes": [
+    "repositorios? de paquetes"
+   ]
+  },
+  "Processus": {
+   "terme": "Proceso",
+   "definition": "Programa en ejecución.",
+   "formes": [
+    "procesos?"
+   ]
+  },
+  "PID": {
+   "terme": "PID",
+   "definition": "Número que identifica un proceso.",
+   "formes": [
+    "PID(?! 1)"
+   ]
+  },
+  "Signal": {
+   "terme": "Señal",
+   "definition": "Mensaje predefinido que se envía a un proceso. SIGTERM le pide que se detenga, SIGKILL lo detiene de inmediato.",
+   "formes": [
+    "señal(?:es)?",
+    "SIGTERM",
+    "SIGKILL"
+   ]
+  },
+  "Premier plan": {
+   "terme": "Primer plano",
+   "definition": "Modo de ejecución en el que un programa ocupa la terminal hasta que termina.",
+   "formes": [
+    "en primer plano"
+   ]
+  },
+  "Arrière-plan": {
+   "terme": "Segundo plano",
+   "definition": "Modo de ejecución en el que un programa no ocupa la terminal.",
+   "formes": [
+    "(?:en|a) segundo plano"
+   ]
+  },
+  "Daemon": {
+   "terme": "Daemon",
+   "definition": "Programa que se ejecuta de forma permanente en segundo plano, a menudo desde el arranque de la máquina. También se dice «demonio».",
+   "formes": [
+    "daemons?(?! de Docker)"
+   ]
+  },
+  "Logs": {
+   "terme": "Logs",
+   "definition": "Mensajes que un programa guarda mientras se ejecuta. Permiten encontrar la causa de un fallo.",
+   "formes": [
+    "logs?"
+   ]
+  },
+  "Code de sortie": {
+   "terme": "Código de salida",
+   "definition": "Número que devuelve un comando al terminar. 0 indica que todo ha ido bien.",
+   "formes": [
+    "códigos? de salida"
+   ]
+  },
+  "Variable": {
+   "terme": "Variable",
+   "definition": "Nombre asociado a un valor. `$NOMBRE` da el valor.",
+   "formes": [
+    "variables?(?! de entorno)"
+   ]
+  },
+  "Variable d'environnement": {
+   "terme": "Variable de entorno",
+   "definition": "Variable que se pasa a un programa al iniciarlo, para configurarlo.",
+   "formes": [
+    "variables? de entorno"
+   ]
+  },
+  "Pipe": {
+   "terme": "Pipe",
+   "definition": "Símbolo `|`, que pasa el resultado de un comando al siguiente. Algunos manuales en español lo llaman «tubería».",
+   "formes": [
+    "pipes?"
+   ]
+  },
+  "Sortie standard": {
+   "terme": "Salida estándar",
+   "definition": "Salida en la que un programa escribe sus resultados. Por defecto, la terminal. En inglés: stdout.",
+   "formes": [
+    "salida estándar"
+   ]
+  },
+  "Sortie d'erreur": {
+   "terme": "Salida de error",
+   "definition": "Salida en la que un programa escribe sus mensajes de error, separados de sus resultados. En inglés: stderr.",
+   "formes": [
+    "salida de error"
+   ]
+  },
+  "Script": {
+   "terme": "Script",
+   "definition": "Archivo que contiene comandos, ejecutados en orden.",
+   "formes": [
+    "scripts?(?! entrypoint)"
+   ]
+  },
+  "Commentaire": {
+   "terme": "Comentario",
+   "definition": "Nota destinada a quien lee un archivo, que se ignora durante la ejecución. Suele empezar por `#`.",
+   "formes": []
+  },
+  "Client": {
+   "terme": "Cliente",
+   "definition": "Programa que envía peticiones a un servidor, como un navegador.",
+   "formes": []
+  },
+  "Serveur": {
+   "terme": "Servidor",
+   "definition": "Programa que espera peticiones y responde a ellas.",
+   "formes": [
+    "servidor(?:es)?"
+   ]
+  },
+  "Requête": {
+   "terme": "Petición",
+   "definition": "Solicitud que un cliente envía a un servidor. En inglés: request.",
+   "formes": [
+    "petición",
+    "peticiones"
+   ]
+  },
+  "Protocole": {
+   "terme": "Protocolo",
+   "definition": "Conjunto de reglas que definen la comunicación entre dos programas.",
+   "formes": [
+    "protocolos?"
+   ]
+  },
+  "Adresse IP": {
+   "terme": "Dirección IP",
+   "definition": "Dirección que identifica una máquina en una red, como `172.18.0.2`.",
+   "formes": [
+    "dirección IP",
+    "direcciones IP"
+   ]
+  },
+  "Localhost": {
+   "terme": "Localhost",
+   "definition": "Nombre de la dirección `127.0.0.1`, que siempre es la máquina local.",
+   "formes": [
+    "localhost"
+   ]
+  },
+  "Port": {
+   "terme": "Puerto",
+   "definition": "Número que identifica un servidor en una máquina. NGINX usa el puerto 443.",
+   "formes": [
+    "puertos?"
+   ]
+  },
+  "Écouter": {
+   "terme": "Escuchar",
+   "definition": "En el caso de un servidor, esperar peticiones en un puerto.",
+   "formes": [
+    "escuchan?",
+    "escuchar"
+   ]
+  },
+  "Nom de domaine": {
+   "terme": "Nombre de dominio",
+   "definition": "Nombre legible que se traduce a una dirección IP. El del proyecto es `wil.42.fr`.",
+   "formes": [
+    "nombres? de dominio"
+   ]
+  },
+  "DNS": {
+   "terme": "DNS",
+   "definition": "Sistema que traduce un nombre de dominio a una dirección IP.",
+   "formes": [
+    "DNS"
+   ]
+  },
+  "HTTP": {
+   "terme": "HTTP",
+   "definition": "Protocolo que usa un navegador para pedir una página a un servidor web.",
+   "formes": [
+    "HTTP"
+   ]
+  },
+  "En-tête": {
+   "terme": "Cabecera",
+   "definition": "Información que se transmite con una respuesta HTTP, antes del contenido de la página. También se llama encabezado.",
+   "formes": [
+    "cabeceras?"
+   ]
+  },
+  "Fichier statique": {
+   "terme": "Archivo estático",
+   "definition": "Archivo que está en el disco y se envía sin modificar, como una foto o una hoja de estilo.",
+   "formes": [
+    "archivos? estáticos?"
+   ]
+  },
+  "HTML": {
+   "terme": "HTML",
+   "definition": "Lenguaje que describe el contenido de una página web.",
+   "formes": [
+    "HTML"
+   ]
+  },
+  "CSS": {
+   "terme": "CSS",
+   "definition": "Lenguaje que describe el aspecto de una página web.",
+   "formes": [
+    "CSS"
+   ]
+  },
+  "JavaScript": {
+   "terme": "JavaScript",
+   "definition": "Lenguaje que hace interactiva una página web.",
+   "formes": [
+    "JavaScript"
+   ]
+  },
+  "Page dynamique": {
+   "terme": "Página dinámica",
+   "definition": "Página que un programa genera en cada petición.",
+   "formes": [
+    "páginas? dinámicas?"
+   ]
+  },
+  "PHP": {
+   "terme": "PHP",
+   "definition": "Lenguaje de programación de WordPress. Un archivo PHP se ejecuta en el servidor para producir una página HTML.",
+   "formes": [
+    "PHP(?!-FPM)"
+   ]
+  },
+  "Base de données": {
+   "terme": "Base de datos",
+   "definition": "Conjunto de información organizada en tablas, gestionado por un programa especializado como MariaDB.",
+   "formes": [
+    "bases? de datos"
+   ]
+  },
+  "SQL": {
+   "terme": "SQL",
+   "definition": "Lenguaje que se usa para consultar y modificar una base de datos.",
+   "formes": [
+    "SQL"
+   ]
+  },
+  "HTTPS": {
+   "terme": "HTTPS",
+   "definition": "HTTP cifrado con TLS. Puerto 443 por defecto.",
+   "formes": [
+    "HTTPS"
+   ]
+  },
+  "Chiffrer": {
+   "terme": "Cifrar",
+   "definition": "Transformar un mensaje para que sea ilegible sin la clave correspondiente.",
+   "formes": [
+    "cifrar",
+    "cifrad[oa]s?"
+   ]
+  },
+  "TLS": {
+   "terme": "TLS",
+   "definition": "Protocolo que cifra los intercambios entre un navegador y un sitio. El subject solo autoriza las versiones 1.2 y 1.3.",
+   "formes": [
+    "TLS"
+   ]
+  },
+  "Noyau": {
+   "terme": "Kernel",
+   "definition": "Parte central del sistema operativo, también llamada núcleo. Controla el hardware, reparte la memoria e inicia los procesos.",
+   "formes": [
+    "kernels?"
+   ]
+  },
+  "Namespace": {
+   "terme": "Namespace",
+   "definition": "Mecanismo del kernel que limita lo que ve un proceso.",
+   "formes": [
+    "namespaces?"
+   ]
+  },
+  "cgroups": {
+   "terme": "cgroups",
+   "definition": "Mecanismo del kernel que limita la memoria y el procesador que usa un grupo de procesos.",
+   "formes": [
+    "cgroups"
+   ]
+  },
+  "Hôte": {
+   "terme": "Host",
+   "definition": "Máquina en la que se ejecuta Docker. En este proyecto, la máquina virtual. También se dice «anfitrión».",
+   "formes": [
+    "(?<=(?:el|del|al|máquina) )host"
+   ]
+  },
+  "Image": {
+   "terme": "Imagen",
+   "definition": "Plantilla de solo lectura a partir de la cual se crean los contenedores. Contiene un programa y los archivos que necesita.",
+   "formes": [
+    "imagen(?! (?:ISO|de instalación|«))",
+    "imágenes"
+   ]
+  },
+  "Docker Engine": {
+   "terme": "Docker Engine",
+   "definition": "Conjunto formado por el daemon de Docker y el comando `docker`.",
+   "formes": [
+    "Docker Engine"
+   ]
+  },
+  "Daemon Docker": {
+   "terme": "Daemon de Docker",
+   "definition": "Programa en segundo plano que gestiona las imágenes y los contenedores.",
+   "formes": [
+    "daemon de Docker"
+   ]
+  },
+  "Docker Compose": {
+   "terme": "Docker Compose",
+   "definition": "Herramienta que gestiona varios contenedores, descritos en un solo archivo.",
+   "formes": [
+    "Docker Compose",
+    "Compose"
+   ]
+  },
+  "Certificat": {
+   "terme": "Certificado",
+   "definition": "Archivo que contiene el nombre de un sitio, firmado por una autoridad de certificación. Permite comprobar la identidad del sitio.",
+   "formes": [
+    "certificados?"
+   ]
+  },
+  "Autorité de certification": {
+   "terme": "Autoridad de certificación",
+   "definition": "Organismo que firma los certificados, después de comprobar que quien los solicita gestiona realmente el sitio. En inglés: certificate authority, o CA.",
+   "formes": [
+    "autoridad de certificación",
+    "autoridades de certificación"
+   ]
+  },
+  "Signature": {
+   "terme": "Firma",
+   "definition": "Dato que se añade a un archivo y permite comprobar su autor y detectar cualquier modificación.",
+   "formes": [
+    "firmas?"
+   ]
+  },
+  "Clé publique": {
+   "terme": "Clave pública",
+   "definition": "Clave que cualquiera puede descargar. Comprueba una firma, pero no permite crearla.",
+   "formes": [
+    "claves? públicas?"
+   ]
+  },
+  "Socket Unix": {
+   "terme": "Socket Unix",
+   "definition": "Archivo especial que permite a dos programas de una misma máquina comunicarse sin usar la red.",
+   "formes": [
+    "sockets? Unix"
+   ]
+  },
+  "Docker Hub": {
+   "terme": "Docker Hub",
+   "definition": "Biblioteca pública de imágenes. En este proyecto, solo se pueden descargar de ella las imágenes de Alpine y de Debian.",
+   "formes": [
+    "Docker Hub"
+   ]
+  },
+  "Tag": {
+   "terme": "Tag",
+   "definition": "Parte del nombre de una imagen que indica su versión, como `12-slim` en `debian:12-slim`. También se llama etiqueta.",
+   "formes": [
+    "tags?"
+   ]
+  },
+  "Dockerfile": {
+   "terme": "Dockerfile",
+   "definition": "Archivo de texto que contiene las instrucciones para construir una imagen.",
+   "formes": [
+    "Dockerfiles?"
+   ]
+  },
+  "Alpine": {
+   "terme": "Alpine",
+   "definition": "Distribución de Linux muy ligera. Es, junto con Debian, una de las dos bases que autoriza el subject.",
+   "formes": [
+    "Alpine"
+   ]
+  },
+  "Couche": {
+   "terme": "Capa",
+   "definition": "Modificaciones que aporta una instrucción del Dockerfile. Una imagen es una pila de capas.",
+   "formes": [
+    "capas?"
+   ]
+  },
+  "Cache": {
+   "terme": "Caché",
+   "definition": "Conjunto de capas ya construidas, que Docker reutiliza cuando las instrucciones no han cambiado.",
+   "formes": [
+    "la caché"
+   ]
+  },
+  "Contexte": {
+   "terme": "Contexto",
+   "definition": "Directorio que se envía a Docker para construir una imagen. `COPY` no puede acceder a archivos situados fuera de él.",
+   "formes": [
+    "contexto"
+   ]
+  },
+  "PID 1": {
+   "terme": "PID 1",
+   "definition": "Programa principal de un contenedor. Recibe las señales, y el contenedor se detiene cuando termina.",
+   "formes": [
+    "PID 1"
+   ]
+  },
+  "Zombie": {
+   "terme": "Zombi",
+   "definition": "Proceso terminado cuyo código de salida todavía no se ha leído.",
+   "formes": [
+    "zombis?"
+   ]
+  },
+  "Script entrypoint": {
+   "terme": "Script entrypoint",
+   "definition": "Script que se ejecuta en cada arranque de un contenedor y prepara su entorno antes de iniciar el programa principal.",
+   "formes": [
+    "scripts? entrypoint"
+   ]
+  },
+  "exec": {
+   "terme": "exec",
+   "definition": "Comando del shell que sustituye el proceso en curso por otro programa, sin cambiar su PID.",
+   "formes": []
+  },
+  "YAML": {
+   "terme": "YAML",
+   "definition": "Formato de archivo de configuración en el que la indentación define la estructura.",
+   "formes": [
+    "YAML"
+   ]
+  },
+  "Service": {
+   "terme": "Servicio",
+   "definition": "Descripción de un contenedor en un archivo Compose. Su nombre permite a los demás contenedores conectarse a él.",
+   "formes": [
+    "servicios?"
+   ]
+  },
+  "Restart policy": {
+   "terme": "Política de reinicio",
+   "definition": "Ajuste que define en qué casos Docker vuelve a iniciar un contenedor detenido. En inglés: restart policy.",
+   "formes": [
+    "políticas? de reinicio"
+   ]
+  },
+  "Healthcheck": {
+   "terme": "Healthcheck",
+   "definition": "Comando que Docker ejecuta periódicamente para comprobar que un programa funciona.",
+   "formes": [
+    "healthchecks?"
+   ]
+  },
+  "Volume": {
+   "terme": "Volumen",
+   "definition": "Espacio de almacenamiento independiente de los contenedores, que se conserva cuando estos se eliminan.",
+   "formes": [
+    "volumen(?! con nombre)",
+    "volúmenes(?! con nombre)"
+   ]
+  },
+  "Volume nommé": {
+   "terme": "Volumen con nombre",
+   "definition": "Volumen creado y gestionado por Docker, que se identifica con un nombre. En inglés: named volume.",
+   "formes": [
+    "volumen con nombre",
+    "volúmenes con nombre"
+   ]
+  },
+  "Bind mount": {
+   "terme": "Bind mount",
+   "definition": "Directorio de la máquina montado directamente en un contenedor, que se identifica con su ruta. El subject lo prohíbe para los dos espacios de almacenamiento.",
+   "formes": [
+    "bind mounts?"
+   ]
+  },
+  "UID": {
+   "terme": "UID",
+   "definition": "Número que identifica a un usuario. Linux lo guarda como propietario de cada archivo.",
+   "formes": [
+    "UID"
+   ]
+  },
+  "Réseau Docker": {
+   "terme": "Red de Docker",
+   "definition": "Red privada, interna a la máquina, que conecta contenedores.",
+   "formes": [
+    "red de Docker",
+    "redes de Docker"
+   ]
+  },
+  "Publier un port": {
+   "terme": "Publicar un puerto",
+   "definition": "Redirigir un puerto de la máquina hacia un puerto de un contenedor, para que sea accesible desde el exterior.",
+   "formes": [
+    "puertos? publicados?",
+    "publicar (?:un puerto|puertos)"
+   ]
+  },
+  "Bridge": {
+   "terme": "Bridge",
+   "definition": "Tipo de red de Docker por defecto: una red privada, limitada a una sola máquina.",
+   "formes": []
+  },
+  "Secret": {
+   "terme": "Secreto",
+   "definition": "Información confidencial, como una contraseña, que se pasa a un contenedor en forma de archivo en `/run/secrets/`.",
+   "formes": [
+    "(?<!en )secretos?"
+   ]
+  },
+  "Git": {
+   "terme": "Git",
+   "definition": "Herramienta que conserva el historial de versiones de un directorio. Se usa para entregar el proyecto.",
+   "formes": [
+    "Git"
+   ]
+  },
+  "Commit": {
+   "terme": "Commit",
+   "definition": "Versión de los archivos guardada por Git, acompañada de un mensaje.",
+   "formes": [
+    "commits?"
+   ]
+  },
+  "Dépôt Git": {
+   "terme": "Repositorio de Git",
+   "definition": "Directorio que Git sigue, con todo su historial.",
+   "formes": [
+    "repositorios? de Git"
+   ]
+  },
+  "PHP-FPM": {
+   "terme": "PHP-FPM",
+   "definition": "Programa que ejecuta los archivos PHP de WordPress. Recibe las peticiones de NGINX en el puerto 9000.",
+   "formes": [
+    "PHP-FPM"
+   ]
+  },
+  "FastCGI": {
+   "terme": "FastCGI",
+   "definition": "Protocolo con el que un servidor web transmite una petición a un programa encargado de generar la página.",
+   "formes": [
+    "FastCGI"
+   ]
+  },
+  "Hash": {
+   "terme": "Hash",
+   "definition": "Secuencia de caracteres calculada a partir de un archivo. Si el archivo cambia, el hash cambia.",
+   "formes": [
+    "hash"
+   ]
+  },
+  "WP-CLI": {
+   "terme": "WP-CLI",
+   "definition": "Herramienta oficial para administrar WordPress desde la línea de comandos.",
+   "formes": [
+    "WP-CLI"
+   ]
+  },
+  "Fonction": {
+   "terme": "Función",
+   "definition": "Serie de comandos asociada a un nombre, que se puede reutilizar en un script.",
+   "formes": []
+  },
+  "Idempotent": {
+   "terme": "Idempotente",
+   "definition": "Se dice de un script que se puede ejecutar varias veces sin que cambie el resultado obtenido.",
+   "formes": [
+    "idempotentes?"
+   ]
+  },
+  "Tunnel SSH": {
+   "terme": "Túnel SSH",
+   "definition": "Conexión SSH que transporta los datos de otro programa. Firefox lo usa para acceder al sitio de la máquina virtual.",
+   "formes": [
+    "túnel SSH",
+    "túneles SSH"
+   ]
+  },
+  "Reverse proxy": {
+   "terme": "Reverse proxy",
+   "definition": "Servidor que recibe las peticiones en lugar de otros programas y se las transmite. También se llama proxy inverso.",
+   "formes": [
+    "reverse proxy"
+   ]
+  },
+  "Clé privée": {
+   "terme": "Clave privada",
+   "definition": "Archivo confidencial que permite a un servidor demostrar que su certificado le pertenece.",
+   "formes": [
+    "claves? privadas?"
+   ]
+  },
+  "Auto-signé": {
+   "terme": "Autofirmado",
+   "definition": "Se dice de un certificado firmado por quien lo ha creado. Los intercambios están cifrados, pero ninguna autoridad garantiza la identidad del sitio.",
+   "formes": [
+    "autofirmados?"
+   ]
+  },
+  "Handshake TLS": {
+   "terme": "Handshake TLS",
+   "definition": "Primeros intercambios de una conexión cifrada, que permiten establecer una clave común.",
+   "formes": [
+    "handshake TLS"
+   ]
+  },
+  "Directive": {
+   "terme": "Directiva",
+   "definition": "Parámetro de configuración de NGINX, terminado en punto y coma.",
+   "formes": [
+    "directivas?"
+   ]
+  },
+  "Makefile": {
+   "terme": "Makefile",
+   "definition": "Archivo que agrupa comandos bajo un nombre, que se ejecutan con `make`.",
+   "formes": [
+    "Makefile"
+   ]
+  },
+  "Markdown": {
+   "terme": "Markdown",
+   "definition": "Formato de texto que usa símbolos para dar formato: títulos, listas, cursiva.",
+   "formes": [
+    "Markdown"
+   ]
+  }
+ }
+}

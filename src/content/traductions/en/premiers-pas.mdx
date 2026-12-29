@@ -1,0 +1,193 @@
+---
+titre: First steps with Docker
+court: First steps
+resume: Running a container, opening a shell in it, reading its logs, then stopping and removing it.
+---
+import CycleDeVie from '../../../components/schemas/CycleDeVie.astro';
+
+This chapter covers the basic Docker commands, using an existing image. Run them in the virtual machine's terminal.
+
+## Running a container
+
+```console
+$ docker run --rm debian:12-slim echo "Hello from a container"
+Hello from a container
+```
+
+Here is what each part of the command does:
+
+- `docker run` creates a container and starts it;
+- `--rm` removes it as soon as it stops;
+- `debian:12-slim` is the image to use;
+- `echo "Hello…"` is the command to run **in the container**.
+
+So Docker created a container, ran the command, then removed the container.
+
+### Where the image comes from
+
+The first time, Docker prints `Unable to find image 'debian:12-slim' locally`. The image is not on the machine, so Docker downloads it from **Docker Hub**, a public library of images.
+
+An image name has two parts, separated by a colon:
+
+- `debian` is its name;
+- `12-slim` is its **tag**, which identifies a version. Here, it is the slimmed-down version of Debian 12.
+
+If you leave out the tag, Docker uses `latest`. This tag does not correspond to any fixed version: the image it points to can change at any time.
+
+<Exigence page="7">
+The `latest` tag is forbidden in the project.
+</Exigence>
+
+## Opening a shell in a container
+
+The `-it` options let you interact with the program you start, here the `bash` shell:
+
+```console
+$ docker run --rm -it debian:12-slim bash
+root@7c1f0a2b9d3e:/# cat /etc/debian_version
+12.15
+root@7c1f0a2b9d3e:/# ls /home
+root@7c1f0a2b9d3e:/# exit
+```
+
+The prompt shows the `root` user and the container's **ID**, a string of characters assigned by Docker. The `#` symbol replaces `$` when the user is root. The file `/etc/debian_version` contains the Debian version number. You can see two differences from the VM:
+
+- the Debian version is not the same: the container has **its own files**;
+- `/home` is empty: the VM's directories cannot be accessed from the container.
+
+`exit` closes the shell.
+
+### Changes are not kept
+
+<Faire>
+Create a file in a container, exit, then try to read the file from a new container:
+
+```console
+$ docker run --rm -it debian:12-slim bash
+root@7c1f0a2b9d3e:/# echo "important" > /note.txt
+root@7c1f0a2b9d3e:/# exit
+$ docker run --rm debian:12-slim cat /note.txt
+cat: /note.txt: No such file or directory
+```
+</Faire>
+
+The file is not found. The second container is created from the image, which does not contain it. Files written in a container are deleted along with it. Chapter 9 explains how to keep data.
+
+## The life cycle of a container
+
+The following command runs a container with a name, `short`, and without `--rm`:
+
+```console
+$ docker run --name short debian:12-slim echo "done"
+done
+$ docker ps
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+$ docker ps -a --format 'table {{.Names}}\t{{.Status}}'
+NAMES     STATUS
+short     Exited (0) 5 seconds ago
+```
+
+`docker ps` lists running containers: there are none. The `-a` option also shows stopped containers. `Exited (0)` means that the container stopped with exit code 0, so without an error.
+
+| Column | Contents |
+| --- | --- |
+| `CONTAINER ID` | The container's ID |
+| `IMAGE` | The image it was created from |
+| `COMMAND` | Its main program |
+| `CREATED` | How long ago it was created |
+| `STATUS` | Its state |
+| `PORTS` | The ports it uses |
+| `NAMES` | Its name |
+
+The `--format` option selects which columns to display. Each one is written between `{{` and `}}`, and `\t` separates them with a tab.
+
+The container stopped because `echo` finished. This rule is essential in Docker:
+
+> A container runs for as long as its main program.
+
+### Running a container in the background
+
+`sleep 300` waits for 300 seconds, then exits. The `-d` option runs the container in the background and frees the terminal:
+
+```console
+$ docker run -d --name long debian:12-slim sleep 300
+$ docker ps --format 'table {{.Names}}\t{{.Status}}'
+NAMES     STATUS
+long      Up 3 seconds
+```
+
+`docker run -d` also prints the container's full ID, a long string of characters. The name you chose with `--name` is enough to refer to it.
+
+`Up` means that the container is running. You can then use other commands on it:
+
+```console
+$ docker exec long cat /etc/debian_version
+12.15
+$ docker logs short
+done
+$ docker stop long
+long
+$ docker rm short long
+short
+long
+```
+
+- `docker exec` runs a command **in a running container**;
+- `docker logs` prints the messages of its program, even after it has stopped;
+- `docker stop` stops the container;
+- `docker rm` removes it.
+
+Here, `docker stop` takes ten seconds, whereas a properly designed container stops almost immediately. The next chapter explains why.
+
+### Container states
+
+The diagram shows the possible states of a container and the commands that move it from one to another:
+
+<CycleDeVie />
+
+## The images on your machine
+
+```console
+$ docker images
+IMAGE            ID             DISK USAGE   CONTENT SIZE   EXTRA
+debian:12-slim   8fc23199a669        138MB         30.5MB
+```
+
+- `IMAGE` and `ID` are the image's name and ID;
+- `DISK USAGE` is the space it takes up on disk;
+- `CONTENT SIZE` is the size of the downloaded data, which is compressed;
+- `EXTRA` contains the letter `U` if a container is using the image.
+
+Sizes may vary slightly.
+
+Images stay on disk after their containers are removed, so you do not have to download them again. `docker rmi` removes an image.
+
+## Commands to know
+
+| Command | Effect |
+| --- | --- |
+| `docker run image command` | Creates a container and starts it |
+| `docker ps` | Lists running containers, or all of them with `-a` |
+| `docker logs name` | Prints the container's logs |
+| `docker exec name command` | Runs a command in a running container |
+| `docker stop name` | Stops a container |
+| `docker rm name` | Removes a stopped container |
+| `docker images` | Lists images |
+
+<Verifier>
+You should be able to answer these questions before moving on:
+
+1. What is the difference between `docker run` and `docker exec`?
+2. Why did the `short` container stop on its own?
+3. Why does `/note.txt` not exist in the second container?
+</Verifier>
+
+## Key points
+
+- `docker run` creates a **new** container every time. `docker exec` acts on an existing one.
+- A container stops when its main program exits.
+- Files written in a container are deleted along with it.
+
+## Further reading
+
+- [docker run reference](https://docs.docker.com/reference/cli/docker/container/run/)

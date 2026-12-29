@@ -1,0 +1,137 @@
+---
+titre: Writing the required documents
+court: Required documents
+resume: What README.md, USER_DOC.md, and DEV_DOC.md must contain, and how to submit the project with Git.
+---
+
+The subject asks for three documents at the root of the project. The `.md` extension denotes the **Markdown** format, which uses symbols to format text: `#` at the start of a line for a heading, a dash for a list, asterisks around a word for italics.
+
+## README.md
+
+This file presents the project.
+
+<Exigence page="11">
+At the root, **in English**, it must contain at least:
+
+- a first line in italics, whose text is imposed;
+- a *Description* section: the goal and an overview;
+- an *Instructions* section: installation and execution;
+- a *Resources* section: the references you used, and a description of how you used AI, with the tasks and parts concerned;
+- a *Project description* section: how Docker is used, the sources included, the main choices, and four comparisons.
+</Exigence>
+
+You can start from the following structure. Copy the first line exactly, with your own login. The lines between `<!--` and `-->` are placeholders to replace.
+
+```markdown
+*This activity has been created as part of the 42 curriculum by wil.*
+
+# Inception
+
+## Description
+<!-- Goal of the activity, services, one-paragraph overview -->
+
+## Instructions
+<!-- Prerequisites, .env and secrets, make, URL to open -->
+
+## Project description
+<!-- How Docker is used, what the repository contains, main design choices -->
+
+### Virtual Machines vs Docker
+### Secrets vs Environment Variables
+### Docker Network vs Host Network
+### Docker Volumes vs Bind Mounts
+
+## Resources
+<!-- Documentation and articles actually used -->
+
+### Use of AI
+<!-- Which tasks, which parts of the project, how the output was checked -->
+```
+
+These sections cover the four comparisons:
+
+- [virtual machines and containers](/virtualisation/#conteneur-et-machine-virtuelle);
+- [secrets and environment variables](/secrets/#les-secrets-de-docker);
+- [Docker network and host network](/reseaux/#ce-qui-est-interdit);
+- [volumes and bind mounts](/volumes/#volume-nommé-et-bind-mount).
+
+Write them yourself, and link each one to a choice made in **your** project.
+
+<Piege>
+The section on AI must be specific. “AI was used to help” is not enough: the subject asks for the tasks and parts concerned. If you used this guide, cite it under *Resources*.
+</Piege>
+
+## USER_DOC.md
+
+This file is for someone who **uses** the site.
+
+<Exigence page="12">
+In clear and simple terms, this file explains to a user or an administrator how to:
+
+- understand which services are provided;
+- start and stop the project;
+- access the site and the administration panel;
+- find and manage the credentials, that is, the account names and passwords;
+- check that the services are running.
+</Exigence>
+
+It must make sense to a reader who does not know Docker. It can contain:
+
+- the commands `make` and `make down`;
+- the two addresses, `https://wil.42.fr` and `https://wil.42.fr/wp-admin`;
+- the `ssh` command with the `-D` option and the Firefox settings, which are needed to open these addresses;
+- the names of the files that contain the passwords, but not the passwords themselves;
+- an explanation of the browser warning;
+- a command to check the state of the services, such as `docker ps`.
+
+## DEV_DOC.md
+
+This file is for someone who **changes** the project.
+
+<Exigence page="12">
+This file describes how a developer can:
+
+- set up the environment from scratch: prerequisites, configuration files, secrets;
+- build and start the project with the Makefile and Docker Compose;
+- use the relevant commands to manage containers and volumes;
+- find out where the data is stored and how it persists.
+</Exigence>
+
+Steps 3 and 4 of the chapter [Preparing the project directory](/structure/) and the Compose commands used in the project give you the basis for it. The prerequisites to list are VirtualBox with its port forwarding rule, Debian with an SSH server, and Docker.
+
+## Submitting the project
+
+<Faire>
+Check what the commit contains **before** you push it:
+
+```sh
+git add .
+git status --short
+```
+
+The list must contain neither `srcs/.env` nor `secrets/`. Then save the commit and push it:
+
+```sh
+git commit -m "Inception project"
+git push
+```
+
+`git push` assumes that the directory comes from a `git clone` of the repository provided by 42.
+</Faire>
+
+<Piege>
+On your first commit, Git may print `Please tell me who you are`. Every commit is linked to a name and an email address, which you only need to configure once:
+
+```sh
+git config --global user.name "wil"
+git config --global user.email "wil@example.com"
+```
+</Piege>
+
+<Verifier>
+**The documents are complete.** Clone the repository into an empty directory and follow only the instructions in `DEV_DOC.md`. The project must work without any extra steps. The chapter on the defense [describes this test in detail](/soutenance/#tester-une-copie-neuve).
+</Verifier>
+
+## Sharing the subject
+
+The subject's terms of use (cover page) restrict its contents to personal use and forbid making it public. Do not add the PDF to a public repository.

@@ -1,0 +1,88 @@
+---
+titre: Introducción al proyecto
+court: Introducción
+resume: La arquitectura que vas a montar, la función de cada programa y la organización de la guía.
+---
+import Infra from '../../../components/schemas/Infra.astro';
+
+## Objetivo del proyecto
+
+Inception consiste en montar un sitio web completo en tu propia máquina. Al terminar el proyecto, el sitio se abre desde un navegador, como Firefox o Chrome, en la dirección `https://wil.42.fr`. En ella, `wil` se sustituye por tu login, es decir, tu nombre de usuario en 42.
+
+El sitio se basa en tres programas, cada uno con una función precisa:
+
+| Programa | Función |
+| --- | --- |
+| **NGINX** | Recibe las solicitudes de los visitantes y les devuelve las páginas. |
+| **WordPress** | Gestiona el contenido del sitio y genera las páginas. Permite publicar artículos sin escribir código. |
+| **MariaDB** | Guarda los artículos, las cuentas y los ajustes del sitio. |
+
+El visitante solo se comunica con NGINX. NGINX se dirige a WordPress, y WordPress a MariaDB.
+
+## Contenedores y máquina virtual
+
+Cada uno de estos programas se ejecuta en un **contenedor**: un entorno aislado, con sus propios archivos. **Docker** es la herramienta que crea y gestiona los contenedores. Su funcionamiento se explica a partir del capítulo 5.
+
+Todo el conjunto se instala en una **máquina virtual**, es decir, un ordenador (o computadora) simulado por un programa. Esta guía utiliza **VirtualBox**, el programa más habitual en 42 para crear máquinas virtuales. Así, el proyecto queda separado del sistema de tu ordenador.
+
+<Exigence page="6">
+Debes poner en marcha varios programas que trabajan juntos, dentro de una máquina virtual. Cada uno se ejecuta en su propio contenedor.
+</Exigence>
+
+## Arquitectura del proyecto
+
+Selecciona un elemento del esquema para ver su función. «Seguir una solicitud» muestra las etapas entre la visita a una página y su aparición en pantalla.
+
+<Infra niveau="simple" />
+
+Esta arquitectura se basa en tres principios:
+
+1. **Un único punto de entrada.** Todos los visitantes pasan por NGINX. No se puede acceder a WordPress ni a MariaDB desde el exterior.
+2. **Un programa por contenedor.** Cada programa se puede detener, modificar o reemplazar sin tocar los otros dos.
+3. **Datos separados de los contenedores.** Un contenedor se puede eliminar y volver a crear. Los artículos y las cuentas se guardan aparte y se conservan.
+
+## Qué se evalúa
+
+Durante la **evaluación**, también llamada defensa, otro estudiante examina tu trabajo. El sitio debe funcionar, y además debes saber explicar cómo arranca cada programa, cómo se comunican los tres y qué ocurre si uno de ellos se detiene.
+
+Por eso, la guía explica cada archivo línea por línea.
+
+<Piege>
+Copiar los archivos sin entenderlos lleva a suspender la evaluación. El subject pide (p. 3) que uses lo que genera una IA solo si lo comprendes por completo y puedes responder de ello. La misma regla se aplica a esta guía.
+</Piege>
+
+## Organización de la guía
+
+Los capítulos se leen en orden: cada uno se apoya en los conceptos de los anteriores.
+
+1. **Para empezar.** Creación de la máquina virtual con VirtualBox, uso de la terminal, funcionamiento de un sitio web.
+2. **Descubrir Docker.** Primeros contenedores, construcción de un contenedor, descripción de varios contenedores en un archivo.
+3. **Datos, red y secretos.** Conservación de los datos, comunicación entre contenedores, protección de las contraseñas.
+4. **Construir los servicios.** Realización del proyecto: MariaDB, WordPress y después NGINX, con una comprobación tras cada etapa.
+5. **Terminar el proyecto.** Automatización, documentos que hay que entregar, diagnóstico de fallos y preparación de la evaluación.
+
+Calcula varios días. Si ya dominas la terminal de Linux, puedes saltarte el capítulo 3.
+
+## Cómo usar la guía
+
+**Términos técnicos.** Un término con subrayado de puntos ya se ha definido antes. Al hacer clic aparece su definición. Todos los términos están reunidos en el [glosario](/glossaire/).
+
+**Comandos.** Debajo de cada bloque de comandos, «Detalle del comando» explica la función de cada elemento.
+
+**Recuadros.** Cada uno tiene una función precisa:
+
+- *Exigido por el subject*: un requisito del proyecto, con la página correspondiente;
+- *Paso práctico*: una acción que debes realizar en tu máquina;
+- *Decisión de implementación*: una solución entre otras, que puedes sustituir si sabes justificar la tuya;
+- *Error frecuente*: un problema habitual y su solución;
+- *Para profundizar*: un complemento opcional en la primera lectura, útil antes de la evaluación.
+
+**Login.** Escribe tu login en la parte superior del menú: sustituye a `wil` en todos los ejemplos.
+
+<Choix>
+Los ejemplos forman un proyecto completo, construido y probado en diciembre de 2026. Existen otras soluciones posibles.
+</Choix>
+
+<Comprendre>
+Esta guía sigue la versión 1.5 del subject. Si hay diferencias con tu subject o con tu hoja de evaluación, que es la lista de puntos que se comprueban ese día, prevalecen esos documentos.
+</Comprendre>

@@ -1,5 +1,5 @@
 ---
-import { lien } from '../../lib/chapitres';
+import { i18n } from '../../lib/i18n';
 import { enLigne } from '../../lib/texte';
 
 /**
@@ -7,6 +7,7 @@ import { enLigne } from '../../lib/texte';
  * mode « explorer » : cliquer un élément ; mode « parcours » : suivre une requête.
  */
 interface Props { mode?: 'explorer' | 'parcours' | 'deux'; niveau?: 'simple' | 'complet'; legende?: string }
+const { t, lien } = i18n(Astro.url);
 const { mode = 'deux', niveau = 'complet', legende } = Astro.props;
 
 interface Element { titre: string; texte: string; faits?: [string, string][]; lien?: [string, string] }
@@ -107,19 +108,19 @@ const parcours = mode !== 'explorer';
 ---
 <infra-schema class="schema" data-mode={explorer ? 'explorer' : 'parcours'}>
   {mode === 'deux' && (
-    <div class="boutons modes" role="group" aria-label="Mode du schéma">
-      <button class="bouton" type="button" data-choix="explorer" aria-pressed="true">Explorer</button>
-      <button class="bouton" type="button" data-choix="parcours" aria-pressed="false">{simple ? 'Suivre une demande' : 'Suivre une requête'}</button>
+    <div class="boutons modes" role="group" aria-label={t('Mode du schéma')}>
+      <button class="bouton" type="button" data-choix="explorer" aria-pressed="true">{t('Explorer')}</button>
+      <button class="bouton" type="button" data-choix="parcours" aria-pressed="false">{t(simple ? 'Suivre une demande' : 'Suivre une requête')}</button>
     </div>
   )}
   <div class="scene">
-    <svg viewBox="0 0 400 520" role="group" aria-label={simple ? "Le projet : le navigateur, puis NGINX, WordPress et MariaDB dans une machine virtuelle, avec deux espaces de stockage" : "Architecture : navigateur, NGINX, WordPress avec PHP-FPM, MariaDB, deux volumes, un réseau Docker"} data-login>
+    <svg viewBox="0 0 400 520" role="group" aria-label={t(simple ? "Le projet : le navigateur, puis NGINX, WordPress et MariaDB dans une machine virtuelle, avec deux espaces de stockage" : "Architecture : navigateur, NGINX, WordPress avec PHP-FPM, MariaDB, deux volumes, un réseau Docker")} data-login>
       <defs>
         {/* Deux marqueurs plutôt que « context-stroke », que Safari dessine en noir */}
         {['pointe', 'pointe-vise'].map((id) => <marker id={id} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 .5 8 4 0 7.5z" class={id}/></marker>)}
       </defs>
-      <g data-e="hote" class="zone"><rect x="4" y="84" width="392" height="432" rx="8"/><text x="382" y="108" text-anchor="end">Machine virtuelle</text></g>
-      <g data-e="reseau" class="zone interne"><rect x="18" y="124" width="222" height="374" rx="6"/><text x="34" y="485">{simple ? 'Réseau privé' : 'Réseau Docker'}</text></g>
+      <g data-e="hote" class="zone"><rect x="4" y="84" width="392" height="432" rx="8"/><text x="382" y="108" text-anchor="end">{t('Machine virtuelle')}</text></g>
+      <g data-e="reseau" class="zone interne"><rect x="18" y="124" width="222" height="374" rx="6"/><text x="34" y="485">{t(simple ? 'Réseau privé' : 'Réseau Docker')}</text></g>
 
       <g data-e="l443" class="trait"><path class="prise" d="M129 50V172"/><path d="M129 52V168"/><text x="139" y="72">443</text></g>
       <g data-e="l9000" class="trait"><path class="prise" d="M129 228V286"/><path d="M129 230V284"/><text x="139" y="262">9000</text></g>
@@ -128,39 +129,39 @@ const parcours = mode !== 'explorer';
       <g data-e="mwp" class="trait montage" data-passif><path d="M224 315C256 315 262 300 278 300"/></g>
       <g data-e="mdb" class="trait montage" data-passif><path d="M224 433H278"/></g>
 
-      <g data-e="client" class="boite client"><rect x="44" y="6" width="170" height="44" rx="22"/><text x="129" y="33">Navigateur</text></g>
+      <g data-e="client" class="boite client"><rect x="44" y="6" width="170" height="44" rx="22"/><text x="129" y="33">{t('Navigateur')}</text></g>
       <g data-e="nginx" class="boite"><rect x="34" y="170" width="190" height="58" rx="5"/><text x="129" y="204">NGINX</text></g>
       <g data-e="wordpress" class="boite"><rect x="34" y="286" width="190" height="60" rx="5"/><text x="129" y={simple ? 321 : 311}>WordPress</text> {!simple && <text x="129" y="331" class="petit">PHP-FPM</text>}</g>
       <g data-e="mariadb" class="boite"><rect x="34" y="404" width="190" height="58" rx="5"/><text x="129" y="438">MariaDB</text></g>
-      <g data-e="volwp" class="boite volume"><path d="M280 268v62c0 7 19 12 43 12s43-5 43-12v-62"/><ellipse cx="323" cy="268" rx="43" ry="12"/><text x="323" y="303">Fichiers</text> <text x="323" y="321" class="petit">{simple ? 'du site' : 'volume'}</text></g>
-      <g data-e="voldb" class="boite volume"><path d="M280 402v62c0 7 19 12 43 12s43-5 43-12v-62"/><ellipse cx="323" cy="402" rx="43" ry="12"/><text x="323" y="437">{simple ? 'Articles' : 'Base'}</text> <text x="323" y="455" class="petit">{simple ? 'comptes' : 'volume'}</text></g>
+      <g data-e="volwp" class="boite volume"><path d="M280 268v62c0 7 19 12 43 12s43-5 43-12v-62"/><ellipse cx="323" cy="268" rx="43" ry="12"/><text x="323" y="303">{t('Fichiers')}</text> <text x="323" y="321" class="petit">{t(simple ? 'du site' : 'volume')}</text></g>
+      <g data-e="voldb" class="boite volume"><path d="M280 402v62c0 7 19 12 43 12s43-5 43-12v-62"/><ellipse cx="323" cy="402" rx="43" ry="12"/><text x="323" y="437">{t(simple ? 'Articles' : 'Base')}</text> <text x="323" y="455" class="petit">{t(simple ? 'comptes' : 'volume')}</text></g>
       {parcours && <g class="paquet" aria-hidden="true"><circle r="6.5"/><text></text></g>}
     </svg>
 
     <div class="panneau" aria-live="polite">
       {explorer && Object.entries(ELEMENTS).map(([id, e]) => (
         <section data-fiche={id} hidden={id !== 'nginx'}>
-          <p class="nom" set:html={enLigne(e.titre)} />
-          <p set:html={enLigne(e.texte)} />
-          {e.faits && <dl>{e.faits.map(([k, v]) => <div><dt>{k}</dt><dd set:html={enLigne(v)} /></div>)}</dl>}
-          {e.lien && <p><a href={lien(e.lien[0])}>{e.lien[1]}</a></p>}
+          <p class="nom" set:html={enLigne(t(e.titre))} />
+          <p set:html={enLigne(t(e.texte))} />
+          {e.faits && <dl>{e.faits.map(([k, v]) => <div><dt>{t(k)}</dt><dd set:html={enLigne(/^[`\d]/.test(v) || v === 'HTTPS' ? v : t(v))} /></div>)}</dl>}
+          {e.lien && <p><a href={lien(e.lien[0])}>{t(e.lien[1])}</a></p>}
         </section>
       ))}
       {parcours && PARCOURS.map((p, i) => (
-        <section data-etape={i} data-vise={p.vise.join(' ')} data-trajet={JSON.stringify(p.trajet)} hidden={explorer || i !== 0}>
-          <p class="rang">Étape {i + 1} sur {PARCOURS.length}</p>
-          <p class="nom" set:html={enLigne(p.titre)} />
-          <p set:html={enLigne(p.texte)} />
+        <section data-etape={i} data-vise={p.vise.join(' ')} data-trajet={JSON.stringify(p.trajet.map(([l, s, mot]) => [l, s, t(mot)]))} hidden={explorer || i !== 0}>
+          <p class="rang">{t('Étape {n} sur {total}', { n: i + 1, total: PARCOURS.length })}</p>
+          <p class="nom" set:html={enLigne(t(p.titre))} />
+          <p set:html={enLigne(t(p.texte))} />
         </section>
       ))}
       {parcours && (
         <div class="boutons pas" hidden={explorer}>
-          <button class="bouton" type="button" data-pas="-1">Précédent</button>
-          <button class="bouton" type="button" data-pas="1">Suivant</button>
-          <button class="bouton" type="button" data-lecture>Lecture</button>
+          <button class="bouton" type="button" data-pas="-1">{t('Précédent')}</button>
+          <button class="bouton" type="button" data-pas="1">{t('Suivant')}</button>
+          <button class="bouton" type="button" data-lecture>{t('Lecture')}</button>
         </div>
       )}
-      {explorer && <p class="aide">Clique sur un élément du schéma.</p>}
+      {explorer && <p class="aide">{t('Clique sur un élément du schéma.')}</p>}
     </div>
   </div>
   {legende && <p class="legende" set:html={enLigne(legende)} />}
@@ -220,6 +221,7 @@ const parcours = mode !== 'explorer';
 </style>
 
 <script>
+  import { tc } from '../../lib/client';
   type Trajet = [lien: string, sens: 1 | -1, mot: string][];
   const calme = matchMedia('(prefers-reduced-motion: reduce)');
   const attendre = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -261,7 +263,7 @@ const parcours = mode !== 'explorer';
     /* Lecture automatique : chaque étape reste affichée le temps de la lire */
     programmer(derniere: number) {
       const texte = this.querySelector(`[data-etape="${this.etape}"]`)!.textContent!;
-      this.querySelector('[data-lecture]')!.textContent = 'Pause';
+      this.querySelector('[data-lecture]')!.textContent = tc('Pause');
       this.minuterie = window.setTimeout(() => {
         this.etape++;
         this.rendre();
@@ -273,7 +275,7 @@ const parcours = mode !== 'explorer';
       clearTimeout(this.minuterie);
       this.minuterie = 0;
       const b = this.querySelector('[data-lecture]');
-      if (b) b.textContent = 'Lecture';
+      if (b) b.textContent = tc('Lecture');
     }
 
     /* Le paquet suit les liens de l'étape, dans l'ordre */
@@ -341,7 +343,7 @@ const parcours = mode !== 'explorer';
           g.setAttribute('aria-pressed', String(g.dataset.e === this.choisi));
           const visible = [...g.querySelectorAll('text')].map((t) => t.textContent).join(' ');
           const nom = this.querySelector(`[data-fiche="${g.dataset.e}"] .nom`)?.textContent ?? '';
-          g.setAttribute('aria-label', `${visible} : ${nom}`);
+          g.setAttribute('aria-label', visible === nom ? nom : `${visible}, ${nom}`);
         } else for (const a of ['role', 'tabindex', 'aria-pressed', 'aria-label']) g.removeAttribute(a);
       }
     }

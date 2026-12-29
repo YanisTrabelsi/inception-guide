@@ -184,7 +184,7 @@ Pour Docker, c'est un volume nommé : il a un nom, il apparaît dans `docker vol
 Par le nom du service, `mariadb`. Le conteneur interroge le serveur DNS interne du réseau Docker, qui renvoie l'adresse IP actuelle de MariaDB.
 </Question>
 
-<Question q="Pourquoi MariaDB n'a-t-il pas de section `ports` ?">
+<Question q="Pourquoi MariaDB n'a-t-elle pas de section `ports` ?">
 MariaDB ne doit pas être accessible de l'extérieur. Les conteneurs d'un même réseau communiquent sans publication de port. En publier un créerait un second point d'entrée, ce que le sujet interdit.
 </Question>
 
@@ -198,7 +198,7 @@ Le conteneur utiliserait directement le réseau de l'hôte. Tous ses ports serai
 Une variable est visible avec `docker inspect`, transmise à tous les programmes lancés, et peut apparaître dans les logs. Un secret est un fichier, visible seulement dans les conteneurs qui en ont besoin.
 </Question>
 
-<Question q="Que se passe-t-il si MariaDB est plus lent que WordPress ?">
+<Question q="Que se passe-t-il si MariaDB est plus lente que WordPress ?">
 Au lancement avec Compose, `depends_on` et le healthcheck retardent le démarrage de WordPress. Si la base est indisponible à un autre moment, le script s'arrête en erreur et la restart policy relance le conteneur jusqu'à ce que la base réponde.
 </Question>
 

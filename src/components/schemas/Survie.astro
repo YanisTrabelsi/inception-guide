@@ -1,5 +1,7 @@
 ---
 import { enLigne } from '../../lib/texte';
+import { i18n } from '../../lib/i18n';
+const { t } = i18n(Astro.url);
 const COLONNES = ['Conteneur', 'Fichiers hors volume', 'Volume', '`/home/wil/data`'];
 const ACTIONS: { cmd: string; etats: [string, string, string, string]; texte: string }[] = [
   { cmd: 'docker compose restart', etats: ['garde', 'garde', 'garde', 'garde'], texte: "Le même conteneur redémarre. Aucune donnée n'est supprimée, même en dehors du volume." },
@@ -10,13 +12,13 @@ const ACTIONS: { cmd: string; etats: [string, string, string, string]; texte: st
 const MOTS: Record<string, string> = { garde: 'conservé', perd: 'supprimé' };
 ---
 <survie-donnees class="schema">
-  <div class="boutons" role="group" aria-label="Commande à simuler">
-    {ACTIONS.map((a, i) => <button class="bouton" type="button" data-i={i} aria-pressed={i === 1 ? 'true' : 'false'}><code>{a.cmd}</code></button>)}
+  <div class="boutons" role="group" aria-label={t('Commande à simuler')}>
+    {ACTIONS.map((a, i) => <button class="bouton" type="button" data-i={i} aria-pressed={i === 1 ? 'true' : 'false'}><code>{a.cmd.includes('puis') ? t(a.cmd) : a.cmd}</code></button>)}
   </div>
   {ACTIONS.map((a, i) => (
     <div data-panneau={i} hidden={i !== 1}>
-      <dl>{COLONNES.map((c, n) => <div class={a.etats[n]} style={`--n:${n}`}><dt set:html={enLigne(c)} /><dd>{MOTS[a.etats[n]]}</dd></div>)}</dl>
-      <p set:html={enLigne(a.texte)} />
+      <dl>{COLONNES.map((c, n) => <div class={a.etats[n]} style={`--n:${n}`}><dt set:html={enLigne(c.startsWith('`') ? c : t(c))} /><dd>{t(MOTS[a.etats[n]])}</dd></div>)}</dl>
+      <p set:html={enLigne(t(a.texte))} />
     </div>
   ))}
 </survie-donnees>

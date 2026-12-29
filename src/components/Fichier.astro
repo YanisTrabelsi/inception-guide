@@ -2,6 +2,7 @@
 import { Code } from 'astro:components';
 import type { ShikiTransformer } from 'shiki';
 import { enLigne } from '../lib/texte';
+import { i18n, LANGUES } from '../lib/i18n';
 
 /** Affiche un fichier de src/examples (testé dans une VM), avec des notes liées à ses lignes. */
 interface Props {
@@ -15,8 +16,13 @@ const sources = import.meta.glob<string>(
   ['../examples/**/*', '../examples/**/.*'],
   { query: '?raw', import: 'default', eager: true },
 );
-const source = sources[`../examples/${chemin}`];
-if (source === undefined) throw new Error(`Fichier d'exemple introuvable : ${chemin}`);
+const { t, langue } = i18n(Astro.url);
+const origine = sources[`../examples/${chemin}`];
+if (origine === undefined) throw new Error(`Fichier d'exemple introuvable : ${chemin}`);
+// Les deux messages en français et la langue de WordPress suivent celle du guide
+const source = ['LOGIN introuvable : créer srcs/.env à partir de srcs/.env.example', 'variable absente, vérifier srcs/.env']
+  .reduce((s, m) => (s.includes(m) ? s.replace(m, t(m)) : s), origine)
+  .replace('--locale=fr_FR', `--locale=${LANGUES[langue].wp}`);
 const nbLignes = source.trimEnd().split('\n').length;
 for (const [lignes] of notes) {
   if (Number(lignes.split('-').at(-1)) > nbLignes) throw new Error(`${chemin} : pas de ligne ${lignes}`);
@@ -41,17 +47,17 @@ const numeroter: ShikiTransformer = {
   <figure class="code">
     <figcaption class="code__tete">
       <span>{chemin}</span>
-      <button class="copier" type="button">Copier</button>
+      <button class="copier" type="button">{t('Copier')}</button>
     </figcaption>
     <Code code={source.replace(/\n$/, '')} lang={lang} theme="css-variables" transformers={[numeroter]} tabindex="0" aria-label={chemin} />
   </figure>
   {
     notes.length > 0 && (
-      <ol class="annotations" aria-label={`Explications de ${chemin}`}>
+      <ol class="annotations" aria-label={t('Explications de {chemin}', { chemin })}>
         {notes.map(([lignes, texte]) => (
           <li>
             <button type="button" data-lignes={lignes} aria-pressed="false">
-              {lignes.includes('-') ? `Lignes ${lignes.replace('-', ' à ')}` : `Ligne ${lignes}`}
+              {lignes.includes('-') ? t('Lignes {a} à {b}', { a: lignes.split('-')[0], b: lignes.split('-')[1] }) : t('Ligne {a}', { a: lignes })}
             </button>
             <p set:html={enLigne(texte)} />
           </li>

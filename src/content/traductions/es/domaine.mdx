@@ -1,0 +1,145 @@
+---
+titre: Configurar el nombre de dominio
+court: Nombre de dominio
+resume: Asociar login.42.fr a la máquina virtual y configurar Firefox para abrir el sitio desde tu ordenador.
+---
+
+## Declaración local del dominio
+
+El sitio debe abrirse en la dirección `wil.42.fr`. Por tanto, ese nombre debe traducirse a una dirección IP, una función de la que normalmente se encarga el DNS.
+
+Este nombre no está declarado en Internet, y solo el propietario del dominio `42.fr` puede añadirlo. Por eso hay que declararlo **localmente, en la máquina virtual**.
+
+<Exigence page="7">
+El dominio `login.42.fr`, con tu propio login, debe apuntar a tu dirección IP local. El subject da este ejemplo: si tu login es `wil`, `wil.42.fr` lleva al sitio de `wil`.
+</Exigence>
+
+## El archivo /etc/hosts
+
+El archivo `/etc/hosts` asocia nombres a direcciones IP. Linux lo consulta **antes** de preguntar al DNS.
+
+<Sequence
+  acteurs={['Programa', 'Linux', 'Servidor DNS']}
+  etapes={[
+    { de: 0, vers: 1, texte: '¿Cuál es la dirección de `wil.42.fr`?' },
+    { de: 1, texte: 'Encuentra ese nombre en `/etc/hosts`' },
+    { de: 1, vers: 0, texte: '`127.0.0.1`', detail: "No se llega a consultar el servidor DNS." },
+  ]}
+/>
+
+Cada línea del archivo contiene una dirección y después un nombre. La dirección que hay que usar es `127.0.0.1`, porque NGINX publica su puerto en la máquina virtual y los programas que se conectan a él se ejecutan en esa misma máquina.
+
+<Faire>
+Añade el dominio al archivo `/etc/hosts` de la máquina virtual:
+
+```sh
+echo "127.0.0.1 wil.42.fr" | sudo tee -a /etc/hosts
+```
+</Faire>
+
+`tee -a` añade el texto que recibe al final de un archivo. `sudo` es necesario porque `/etc/hosts` pertenece a root.
+
+<Piege>
+`sudo echo "…" >> /etc/hosts` falla con `Permission denied`. `sudo` solo se aplica a `echo`. Quien escribe en el archivo es el shell, que no tiene los permisos necesarios.
+</Piege>
+
+<Verifier>
+```console
+$ getent hosts wil.42.fr
+127.0.0.1       wil.42.fr
+```
+
+El nombre se traduce correctamente. El sitio todavía no responde, porque ningún programa escucha en el puerto 443. NGINX se configura en el capítulo siguiente.
+</Verifier>
+
+<Piege>
+Para esta prueba, no uses `dig` ni `nslookup`, dos comandos de diagnóstico del DNS: preguntan directamente a un servidor DNS, sin consultar `/etc/hosts`.
+</Piege>
+
+## Abrir el sitio desde tu ordenador
+
+La máquina virtual no tiene navegador. Por eso, el sitio se abre en Firefox, en tu ordenador. Pero el nombre `wil.42.fr` y el puerto 443 de NGINX solo existen en la máquina virtual.
+
+La conexión SSH también puede transportar los datos de Firefox: es un **túnel SSH**. Firefox envía sus solicitudes a la entrada del túnel, en tu ordenador. El servidor SSH las realiza en el otro extremo, desde la máquina virtual:
+
+<Sequence
+  acteurs={['Firefox', 'Servidor SSH', 'NGINX']}
+  etapes={[
+    { de: 0, vers: 1, texte: 'Pide `wil.42.fr`, puerto 443', detail: "La solicitud entra en el túnel por el puerto 1080 de tu ordenador." },
+    { de: 1, texte: 'Encuentra `127.0.0.1` en `/etc/hosts`' },
+    { de: 1, vers: 2, texte: 'Conexión al puerto 443' },
+    { de: 2, vers: 1, texte: 'La página' },
+    { de: 1, vers: 0, texte: 'La página, por el túnel' },
+  ]}
+/>
+
+Este método es idéntico en Windows, Mac y Linux. No requiere permisos de administración en tu ordenador.
+
+### Abrir el túnel
+
+<Faire>
+Cierra la conexión actual con `exit`. Vuelve a conectarte desde la terminal de tu ordenador, con la opción `-D`:
+
+```sh
+ssh -p 2222 -D 1080 wil@127.0.0.1
+```
+</Faire>
+
+`-D 1080` abre la entrada del túnel en el puerto 1080 de tu ordenador. La terminal se usa como antes. **El túnel permanece abierto mientras esta conexión esté activa.** A partir de ahora, usa este comando para conectarte.
+
+Una segunda terminal no necesita la opción `-D`. Si la usa, SSH muestra `Address already in use`: la primera ya ocupa el puerto 1080. A pesar de ese mensaje, la conexión funciona.
+
+### Configurar Firefox
+
+Un **proxy** es un intermediario al que un programa confía sus solicitudes. El túnel cumple esa función para Firefox. Abre el menú ☰ de Firefox, arriba a la derecha, y después **Settings** («Ajustes»). Las capturas muestran Firefox en inglés; el nombre en español figura entre paréntesis:
+
+<Capture nom="firefox-proxy-menu" alt="Búsqueda de la palabra proxy en los ajustes de Firefox" reperes={[
+  { zone: [16, 14, 604, 33], cote: 'dedans', texte: "Escribe `proxy` en el campo de búsqueda." },
+  { zone: [41, 266, 553, 50], cote: 'dedans', texte: "Haz clic en **Advanced settings** (ajustes avanzados) y, en la página siguiente, en **Configure proxy** («Configurar proxy»). En una versión más antigua aparece un solo botón: **Settings…** («Configuración…»)." },
+]} />
+
+Se abre una ventana. Rellena estos campos y deja los demás vacíos:
+
+<Capture nom="firefox-proxy" alt="Ventana de configuración de conexión de Firefox, con el túnel SSH" reperes={[
+  { zone: [12, 169, 218, 21], cote: 'droite', texte: "**Manual proxy configuration** («Configuración manual del proxy»): Firefox usa las direcciones escritas en esta ventana." },
+  { zone: [134, 335, 417, 36], cote: 'dedans', texte: "**SOCKS Host** («Host SOCKS»): `127.0.0.1`, tu ordenador, donde está la entrada del túnel. SOCKS es el protocolo que se usa entre Firefox y el túnel." },
+  { zone: [587, 335, 65, 36], cote: 'haut', texte: "**Port** («Puerto»): `1080`, el número indicado después de `-D`." },
+  { zone: [232, 381, 102, 21], cote: 'droite', texte: "**SOCKS v5**: la versión de ese protocolo que se debe usar." },
+  { zone: [14, 709, 262, 21], cote: 'droite', texte: "**Proxy DNS when using SOCKS v5** («DNS proxy usando SOCKS v5»): marca esta casilla. Así, la máquina virtual traduce el nombre. Tu ordenador no conoce `wil.42.fr`." },
+  { zone: [577, 746, 79, 32], cote: 'haut', texte: "Confirma con **OK** («Aceptar»)." },
+]} />
+
+<Verifier>
+Abre `https://www.debian.org` en Firefox. Si aparece la página, el túnel funciona: la ha pedido la máquina virtual.
+
+`https://wil.42.fr` sigue mostrando un error, porque NGINX se configura en el capítulo siguiente.
+</Verifier>
+
+<Piege>
+Con este ajuste, **todos** los sitios que abras en Firefox pasan por el túnel. Si está cerrado, Firefox muestra «The proxy server is refusing connections» («El servidor proxy está rechazando las conexiones»). Vuelve a conectarte con la opción `-D` o selecciona **Use system proxy settings** (usar la configuración de proxy del sistema), el ajuste original de Firefox. Los demás navegadores no se ven afectados.
+</Piege>
+
+<Piege>
+Si Firefox muestra «Server Not Found» («Servidor no encontrado») para `wil.42.fr`, está traduciendo el nombre en tu ordenador. Comprueba que la casilla del DNS esté marcada para SOCKS v5.
+</Piege>
+
+<Approfondir titre="Por qué no redirigir el puerto 443 con VirtualBox">
+Una regla de redirección podría unir el puerto 443 de tu ordenador con el de la máquina virtual. Esta solución tiene dos inconvenientes:
+
+- hay que añadir el nombre `wil.42.fr` al archivo `hosts` de tu ordenador, lo que requiere permisos de administración;
+- en Linux, los puertos inferiores a 1024 están reservados al administrador: VirtualBox no puede usar el puerto 443.
+
+Redirigir otro puerto, por ejemplo el 8443, no basta: WordPress escribe su dirección en las páginas **sin** número de puerto, y el sitio se muestra mal.
+</Approfondir>
+
+## Puntos clave
+
+- `/etc/hosts` asocia un nombre a una dirección IP, en una sola máquina.
+- Se consulta antes que el DNS.
+- En la máquina virtual, `wil.42.fr` corresponde a `127.0.0.1`.
+- Firefox, en tu ordenador, accede al sitio por un túnel SSH, abierto con la opción `-D 1080`. La máquina virtual traduce el nombre.
+
+## Para saber más
+
+- [hosts(5)](https://man7.org/linux/man-pages/man5/hosts.5.html), el manual de este archivo, en inglés
+- [ssh(1)](https://man.openbsd.org/ssh.1), el manual de SSH, con la opción `-D`, en inglés

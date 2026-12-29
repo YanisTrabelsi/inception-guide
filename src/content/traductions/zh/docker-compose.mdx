@@ -1,0 +1,245 @@
+---
+titre: 用 Docker Compose 描述多个容器
+court: Docker Compose
+resume: 编写 docker-compose.yml 文件，控制启动顺序和自动重启。
+---
+
+## Docker Compose 的作用
+
+在上一章，仅启动一个容器就需要这样一条命令：
+
+```text
+docker run -d --name site -p 8080:80 my-site:1
+```
+
+项目有三个容器，各有各的配置，还要按一定的顺序启动。逐个手动启动既费时又容易出错。
+
+**Docker Compose** 用一个文件代替这些命令，文件里**描述**的是你想要的结果。Compose 会对比这份描述和容器的当前状态，只执行必要的操作。
+
+<Exigence page="6">
+项目中必须使用 `docker compose`。
+</Exigence>
+
+## 读写 YAML
+
+这个文件名为 `docker-compose.yml`，使用 **YAML** 编写，这是一种配置文件格式。项目只用到三种写法：
+
+```yaml
+name: value            # 一个配置项：名称、冒号、空格、值
+group:                 # 一组配置项，向右缩进
+  first: 1
+  second: 2
+list:                  # 一个列表：每个元素前加一个短横线
+  - nginx
+  - mariadb
+```
+
+<Piege>
+在 YAML 中，**行首的空格**（即缩进）决定文件的结构。每一级用两个空格，绝不能用制表符。大多数语法错误都是缩进不对造成的。
+</Piege>
+
+## 编写 Compose 文件
+
+<Faire>
+在上一章的 `~/test/site` 目录中，用 `nano` 创建 `docker-compose.yml`：
+
+```yaml
+services:
+  site:
+    build: .
+    image: my-site:1
+    container_name: site
+    ports:
+      - "8080:80"
+```
+
+在该目录中启动：
+
+```console
+$ cd ~/test/site
+$ docker compose up -d --build
+$ docker compose ps --format 'table {{.Name}}\t{{.Status}}'
+NAME      STATUS
+site      Up 3 seconds
+$ curl http://localhost:8080
+<h1>Version 2</h1>
+```
+</Faire>
+
+文件中的每一行都对应 `docker build` 或 `docker run` 命令的一部分：
+
+| 文件中的写法 | 对应内容 |
+| --- | --- |
+| `services:` 下的 `site:` | 一个**服务**（service）：对一个容器的描述，用名称标识 |
+| `build: .` | `docker build`，使用当前目录中的 Dockerfile |
+| `image: my-site:1` | `-t` 选项 |
+| `container_name: site` | `--name` 选项 |
+| `ports:` | `-p` 选项 |
+
+再执行一次 `docker compose up -d`，什么都不会变，因为文件描述的结果已经达到。
+
+停止并删除容器：
+
+```sh
+docker compose down
+```
+
+## 用 .env 文件做配置
+
+有些值因机器或用户而异，例如 login。它们写在 `.env` 文件里，与 `docker-compose.yml` 放在同一目录：
+
+```ini
+PORT=8080
+```
+
+在 `docker-compose.yml` 中，`${PORT}` 会被替换成这个值：
+
+```yaml
+    ports:
+      - "${PORT}:80"
+```
+
+<Faire>
+完成这两处修改，然后显示替换变量后的文件：
+
+```sh
+echo "PORT=8080" > .env
+docker compose config
+```
+
+`docker compose config` 显示完整的文件，包括 Compose 自动补上的默认值。`published` 这一行是虚拟机上的端口，应该是 `8080`。
+</Faire>
+
+<Piege>
+`.env` 文件只用来替换 `docker-compose.yml` 中的 `${…}`，其中的值不会传给容器。要把某个值传给程序，必须在对应服务的 `environment` 部分声明：
+
+```yaml
+services:
+  nginx:
+    environment:
+      DOMAIN_NAME: ${DOMAIN_NAME}
+```
+
+左边是容器中的变量名，右边是从 `.env` 读取的值。
+</Piege>
+
+## 自动重启
+
+<Exigence page="6">
+容器发生故障时必须自动重启。
+</Exigence>
+
+每个服务只需加一行。它设置的是**重启策略**（restart policy），即告诉 Docker 在什么情况下重新启动容器的规则：
+
+```yaml
+    restart: unless-stopped
+```
+
+| 值 | 出错停止后 | 正常停止后（退出码 0） | 机器重启后 |
+| --- | --- | --- | --- |
+| `no`（默认） | 不重启 | 不重启 | 不重启 |
+| `on-failure` | 重启 | 不重启 | 仅当之前因出错而停止 |
+| `always` | 重启 | 重启 | 重启，手动停止过的也一样 |
+| `unless-stopped` | 重启 | 重启 | 重启，手动停止过的除外 |
+
+<Choix>
+项目说明没有规定用哪个值，`on-failure`、`always` 和 `unless-stopped` 都符合要求。本教程使用 `unless-stopped`，这样，你手动停止的容器在机器重启后不会自行启动。
+</Choix>
+
+<Faire>
+给 `site` 服务加上 `restart: unless-stopped`，用 `docker compose up -d` 重新启动，然后在虚拟机中终止主程序来模拟故障：
+
+```console
+$ sudo kill -9 $(docker inspect -f '{{.State.Pid}}' site)
+$ docker inspect -f '{{.State.Status}}，重启次数：{{.RestartCount}}' site
+running，重启次数：1
+```
+
+`docker inspect` 显示容器的详细信息，`-f` 从中取出写在 `{{` 和 `}}` 之间的部分，这里依次是 PID、状态和重启次数。第一条命令获取程序在宿主机上的 PID，再由 `kill -9` 向它发送 SIGKILL。随后，Docker 重新启动了容器。
+</Faire>
+
+<Piege>
+做这个测试时不要用 `docker kill site`。Docker 把它视为手动停止，不会重启容器。
+</Piege>
+
+## 启动顺序
+
+WordPress 需要 MariaDB，所以 MariaDB 必须先启动。这个顺序用 `depends_on` 指定。
+
+容器启动了，并不代表马上就能使用：MariaDB 要过几秒才开始接受连接。**健康检查**（healthcheck）可以判断它何时准备就绪。这是 Docker 在容器中定期执行的一条命令。如果退出码为 0，容器就标记为 `healthy`（健康）；连续失败多次后，标记为 `unhealthy`（不健康）。
+
+```yaml
+services:
+  mariadb:
+    healthcheck:
+      test: mariadb-admin ping --silent    # 执行的命令
+      interval: 5s                         # 每 5 秒执行一次
+      timeout: 3s                          # 3 秒内没有响应即为失败
+      retries: 10                          # 连续失败 10 次后标记为 unhealthy
+      start_period: 30s                    # 启动阶段的失败不计入
+
+  wordpress:
+    depends_on:
+      mariadb:
+        condition: service_healthy         # 等待健康检查通过
+```
+
+`mariadb-admin` 是 MariaDB 自带的管理工具。它的 `ping` 命令检查服务器是否有响应，`--silent` 不显示消息。
+
+第 12 章会把这段内容写入项目文件。
+
+<Piege>
+只有通过 Compose 启动时，才会这样等待。机器重启后，Docker 重新启动容器时不遵守这个顺序。因此，WordPress 的脚本必须能应对数据库不可用的情况：它会报错退出，再由重启策略重新启动容器。
+</Piege>
+
+## 镜像的命名与构建
+
+<Exigence page="6">
+每个镜像必须与对应的服务同名。
+</Exigence>
+
+如果本机没有所需的镜像，`docker compose up` 会先尝试**下载**它。镜像名写成 `nginx:1.27` 这样时，Compose 会从 Docker Hub 获取官方镜像，而这是项目说明禁止的。
+
+<Pratique>
+使用 Docker Hub 上不存在的 tag，例如 `nginx:inception`，并且在启动前先用 `docker compose build` 构建镜像，或者使用 `up --build`。
+</Pratique>
+
+## 必须掌握的命令
+
+这些命令要在 `docker-compose.yml` 所在的目录中执行。在其他目录中，用 `-f 路径/docker-compose.yml` 选项指定文件。
+
+| 命令 | 效果 |
+| --- | --- |
+| `docker compose build` | 构建镜像 |
+| `docker compose up -d` | 创建并启动所需的容器，在后台运行 |
+| `docker compose ps` | 显示项目中各容器的状态 |
+| `docker compose logs -f` | 持续显示日志（按 Ctrl + C 退出） |
+| `docker compose restart` | 重启容器，但不重新读取文件 |
+| `docker compose down` | 停止并删除容器 |
+
+修改 `docker-compose.yml` 或 `.env` 后，要使用 `up -d`，因为 `restart` 不会应用改动。
+
+<Piege>
+旧示例中的 `version: "3.8"` 这一行已经过时，Compose 会忽略它并显示警告，可以直接删掉。
+</Piege>
+
+## 清理
+
+<Faire>
+```sh
+docker compose down
+```
+</Faire>
+
+## 小结
+
+- `docker-compose.yml` 描述需要哪些服务，`up` 创建它们，`down` 删除它们。
+- 一个服务就是对一个容器的描述。
+- `.env` 为 `${…}` 提供值，`environment` 把变量传给容器。
+- `restart` 决定出错后是否重启，`healthcheck` 和 `depends_on` 决定启动顺序。
+
+## 延伸阅读
+
+- [Compose 文件参考文档](https://docs.docker.com/reference/compose-file/)
+- [启动顺序](https://docs.docker.com/compose/how-tos/startup-order/)
+- [重启策略](https://docs.docker.com/engine/containers/start-containers-automatically/)

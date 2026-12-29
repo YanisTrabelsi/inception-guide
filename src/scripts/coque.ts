@@ -1,3 +1,4 @@
+import { tc } from '../lib/client';
 const racine = document.documentElement;
 const $ = <T extends Element>(s: string, p: ParentNode = document) => p.querySelector<T>(s);
 const $$ = <T extends Element>(s: string, p: ParentNode = document) => [...p.querySelectorAll<T>(s)];
@@ -101,6 +102,12 @@ if (liens.length) {
   suivre();
 }
 
+/* Changer de langue garde la section en cours de lecture : les ancres sont communes */
+$('#langues')?.addEventListener('toggle', () => {
+  const section = $('.sommaire a[aria-current]')?.getAttribute('href') ?? location.hash;
+  for (const a of $$<HTMLAnchorElement>('#langues a')) a.hash = scrollY > 200 ? section : '';
+});
+
 /* Copie */
 document.addEventListener('click', async (e) => {
   const bouton = (e.target as Element).closest<HTMLButtonElement>('.copier');
@@ -111,13 +118,13 @@ document.addEventListener('click', async (e) => {
     : code;
   try {
     await navigator.clipboard.writeText(texte);
-    bouton.textContent = 'Copié ✓';
+    bouton.textContent = tc('Copié ✓');
     bouton.classList.add('fait');
   } catch {
-    bouton.textContent = 'Échec';
+    bouton.textContent = tc('Échec');
   }
   setTimeout(() => {
-    bouton.textContent = 'Copier';
+    bouton.textContent = tc('Copier');
     bouton.classList.remove('fait');
   }, 1600);
 });
@@ -143,7 +150,7 @@ if (valide.test(champ.value)) appliquerLogin(champ.value);
 champ.addEventListener('input', () => {
   const login = champ.value.trim().toLowerCase();
   const correct = login === '' || valide.test(login);
-  champ.setCustomValidity(correct ? '' : 'Lettres minuscules, chiffres et tirets.');
+  champ.setCustomValidity(correct ? '' : tc('Lettres minuscules, chiffres et tirets.'));
   if (correct) {
     memoire.ecrire('login', login);
     appliquerLogin(login);

@@ -1,0 +1,88 @@
+---
+titre: Introduction to the project
+court: Introduction
+resume: The architecture you will set up, the role of each program, and how this guide is organized.
+---
+import Infra from '../../../components/schemas/Infra.astro';
+
+## What you will build
+
+In Inception, you set up a complete website on your own machine. Once the project is finished, you can open the site in a browser such as Firefox or Chrome, at `https://wil.42.fr`. Your own address uses your login, the username you have at 42, instead of `wil`.
+
+The site relies on three programs, each with a specific role:
+
+| Program | Role |
+| --- | --- |
+| **NGINX** | Receives visitors' requests and sends the pages back to them. |
+| **WordPress** | Manages the site's content and generates its pages. It lets you publish posts without writing code. |
+| **MariaDB** | Stores the site's posts, accounts, and settings. |
+
+Visitors only ever communicate with NGINX. NGINX talks to WordPress, and WordPress talks to MariaDB.
+
+## Containers and the virtual machine
+
+Each of these programs runs in a **container**: an isolated environment with its own files. **Docker** is the tool that creates and manages containers. The guide explains how it works from chapter 5 onward.
+
+Everything is installed in a **virtual machine**, a computer simulated by software. This guide uses **VirtualBox**, the most common program for creating virtual machines at 42. This keeps the project separate from your computer's own system.
+
+<Exigence page="6">
+You must set up several programs that work together, inside a virtual machine. Each one runs in its own container.
+</Exigence>
+
+## Project architecture
+
+Select an item in the diagram to see its role. “Follow a request” shows each step between visiting a page and seeing it on screen.
+
+<Infra niveau="simple" />
+
+This architecture is based on three principles:
+
+1. **A single entry point.** All visitors go through NGINX. WordPress and MariaDB cannot be reached from outside.
+2. **One program per container.** You can stop, change, or replace any program without touching the other two.
+3. **Data kept separate from containers.** A container can be deleted and created again. Posts and accounts are stored elsewhere, so they are kept.
+
+## What is evaluated
+
+During the **defense**, another student evaluates your work. The site must work, and you must also be able to explain how each program starts, how the three of them communicate, and what happens if one of them stops.
+
+That is why this guide explains every file line by line.
+
+<Piege>
+If you copy the files without understanding them, you will fail the defense. The subject (p. 3) tells you to use AI-generated content only if you fully understand it and can take responsibility for it. The same rule applies to this guide.
+</Piege>
+
+## How the guide is organized
+
+Read the chapters in order: each one builds on the previous ones.
+
+1. **Getting started.** Creating the virtual machine with VirtualBox, using the terminal, understanding how a website works.
+2. **Discovering Docker.** Running your first containers, building your own, describing several containers in one file.
+3. **Data, network, and secrets.** Keeping data, connecting containers, protecting passwords.
+4. **Building the services.** Setting up the project itself: MariaDB, WordPress, then NGINX, with a check after each step.
+5. **Finishing the project.** Automation, required documents, troubleshooting, and preparing for the defense.
+
+Plan on several days. If you are already comfortable with the Linux terminal, you can skip chapter 3.
+
+## Using the guide
+
+**Technical terms.** A term with a dotted underline has already been defined. Click it to see its definition. All the terms are listed in the [glossary](/glossaire/).
+
+**Commands.** Below each block of commands, “Command details” explains what each part does.
+
+**Callouts.** Each type has a specific purpose:
+
+- *Required by the subject*: a project requirement, with the page it comes from;
+- *To do*: a step to carry out on your machine;
+- *Implementation choice*: one solution among others, which you can replace if you can justify yours;
+- *Common mistake*: a frequent problem and how to fix it;
+- *Going deeper*: extra detail you can skip on a first read, useful before the defense.
+
+**Login.** Type your login at the top of the menu: it replaces `wil` in every example.
+
+<Choix>
+The examples form a complete project, built and tested in December 2026. Other solutions are possible.
+</Choix>
+
+<Comprendre>
+This guide follows version 1.5 of the subject. If it differs from your subject or from your evaluation sheet, the list of points checked during the defense, those documents take precedence.
+</Comprendre>

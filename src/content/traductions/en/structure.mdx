@@ -1,0 +1,191 @@
+---
+titre: Preparing the project directory
+court: Preparing the project
+resume: Creating the file tree, the .env file, the passwords, and the docker-compose.yml file for the three services.
+---
+import Arborescence from '../../../components/schemas/Arborescence.astro';
+
+This is where you start building the project. This chapter applies what you learned in the previous ones to prepare the directories and the configuration.
+
+## Order of work
+
+The services depend on one another, so you will set them up in this order:
+
+1. **This chapter**: the directories, the configuration, and the Compose file;
+2. [MariaDB](/mariadb/), which does not depend on any other service;
+3. [WordPress](/wordpress/), which depends on MariaDB;
+4. [the domain name](/domaine/), which links the site's address to the machine;
+5. [NGINX](/nginx/), which depends on WordPress and makes the site accessible;
+6. [the Makefile](/makefile/), which automates everything.
+
+Run all the commands in the virtual machine's terminal. Each step ends with a check. **It must succeed before you move on to the next step**.
+
+## The files to create
+
+This is the file tree of the finished project. The subject presents it as an example (p. 9 and 10), but other sections make some of its items mandatory. The last column shows where each item comes from.
+
+<Arborescence />
+
+Every service is organized the same way: a `Dockerfile`, a `conf/` directory for the configuration, and a `tools/` directory for the entrypoint script.
+
+<Pratique>
+Keep the names used in the subject, even when they are only examples: they make the project easier to read during the evaluation.
+</Pratique>
+
+## Step 1: the directories
+
+<Faire>
+```sh
+mkdir -p ~/inception
+cd ~/inception
+git init
+mkdir -p secrets srcs/requirements/{nginx,wordpress,mariadb}/{conf,tools}
+```
+
+If you already have the Git repository provided by 42, clone it instead of running the first three lines, then run the last one inside it.
+</Faire>
+
+`git init` may print lines that start with “hint”, about the name of the branch. A **branch** is a series of commits. The project uses only one, and its name does not matter.
+
+Braces group several names together: `{conf,tools}` creates a `conf` directory and a `tools` directory.
+
+The `~/inception` directory is the **root of the project**. In the rest of the guide, you run commands from this directory, and paths are given relative to it.
+
+## Step 2: the .gitignore file
+
+You must create this file before the passwords, so that they do not end up in Git.
+
+<Faire>
+Create `.gitignore` at the root of the project:
+
+<Fichier
+  chemin=".gitignore"
+  notes={[
+    ['1', "The configuration specific to your machine."],
+    ['2', "The directory that holds the passwords, and every file in it."],
+  ]}
+/>
+</Faire>
+
+## Step 3: the .env file
+
+<Faire>
+Create `srcs/.env.example`:
+
+<Fichier
+  chemin="srcs/.env.example"
+  notes={[
+    ['1', "Your login, used in the path `/home/login/data`."],
+    ['2', "The address of the site."],
+    ['5-6', "The name of the database and of the account that will use it. These values are not confidential."],
+    ['9-10', "The version of WordPress to install and the title of the site."],
+    ['11-12', "The username of the site's administrator and their email address. The username does not contain “admin”, as the subject requires."],
+    ['13-14', "The username and email address of the second account. The addresses can be made up: the project does not send email."],
+  ]}
+/>
+
+This file is a template that contains nothing confidential, so it can be made public. Copy it as `.env`, then fill in your login, your domain, and the account names:
+
+```sh
+cp srcs/.env.example srcs/.env
+nano srcs/.env
+```
+</Faire>
+
+## Step 4: the passwords
+
+<Faire>
+```sh
+openssl rand -hex 16 > secrets/db_password.txt
+openssl rand -hex 16 > secrets/db_root_password.txt
+printf 'WP_ADMIN_PASSWORD=%s\nWP_USER_PASSWORD=%s\n' \
+    "$(openssl rand -hex 12)" "$(openssl rand -hex 12)" > secrets/credentials.txt
+chmod 600 secrets/*
+```
+</Faire>
+
+| File | Contents |
+| --- | --- |
+| `db_password.txt` | The password WordPress uses to connect to MariaDB |
+| `db_root_password.txt` | The password of MariaDB's administrator |
+| `credentials.txt` | The passwords of the site's two accounts, one per line |
+
+`printf` writes text, replacing each `%s` with a value and `\n` with a line break. `chmod 600` restricts access to these files to your account.
+
+<Choix>
+These three names come from the example in the subject (p. 9), which does not say what `credentials.txt` should contain. Putting the WordPress passwords in it is a choice made by this guide.
+</Choix>
+
+<Verifier>
+Git must see neither `srcs/.env` nor the files in `secrets/`:
+
+```console
+$ git status --short -uall
+?? .gitignore
+?? srcs/.env.example
+```
+
+`??` marks files that Git has detected but does not track yet.
+</Verifier>
+
+## Step 5: the data directories
+
+The volumes' data is stored in `/home/login/data`. These directories must exist before the first startup:
+
+<Faire>
+```sh
+mkdir -p /home/wil/data/mariadb /home/wil/data/wordpress
+```
+</Faire>
+
+## Step 6: describing the services
+
+The `docker-compose.yml` file brings together everything covered in chapters 8 to 11: services, variables, secrets, volumes, network, healthcheck, and restart policy.
+
+<Faire>
+Create `srcs/docker-compose.yml`. Click an explanation to highlight the lines it refers to.
+
+<Fichier
+  chemin="srcs/docker-compose.yml"
+  notes={[
+    ['1', "The name of the project. Compose adds it to the start of the network and volume names, for example `inception_mariadb_data`."],
+    ['3-4', "The first service. The other containers use its name, `mariadb`, to reach it."],
+    ['5-7', "The directory that contains the Dockerfile, the name and tag of the image, and the name of the container."],
+    ['8-10', "The variables passed to the container. Their values come from `srcs/.env`."],
+    ['11-13', "The two secrets this service can access."],
+    ['14-15', "The volume, mounted on the directory where MariaDB stores its data."],
+    ['16-17', "The network shared by the three services."],
+    ['18-23', "The healthcheck, run every 5 seconds. Its settings are explained in chapter 8. `--password` passes the password of MariaDB's administrator. The double `$$` stops Compose from replacing the variable: the container's shell reads it instead."],
+    ['24', "The restart policy."],
+    ['26-29', "The second service, with the same structure."],
+    ['30-32', "Waits for MariaDB's healthcheck to succeed before starting."],
+    ['33-42', "The configuration of the site: address, title, and accounts."],
+    ['43-45', "The database password, and those of the site's accounts. The password of MariaDB's administrator is not passed, because WordPress does not use it."],
+    ['46-50', "The volume for the site's files, the network, and the restart policy."],
+    ['52-59', "The third service. It receives a single variable: the domain name."],
+    ['60-61', "The only published port in the project."],
+    ['62-63', "The same volume as WordPress, mounted read-only."],
+    ['68-70', "The network declaration, required by the subject."],
+    ['72-84', "The declaration of the two named volumes, with their location in `/home/login/data`."],
+    ['86-92', "The location of each secret on the machine. `..` is the parent directory, because this file is in `srcs`."],
+  ]}
+/>
+</Faire>
+
+<Verifier>
+Check the syntax of the file. If the command prints **nothing**, the file is correct:
+
+```sh
+docker compose -f srcs/docker-compose.yml config --quiet
+```
+
+The `-f` option gives the location of the file, because you run the command from the root of the project.
+</Verifier>
+
+<Piege>
+`variable is not set` means that a variable used in `${…}` is missing from `srcs/.env`. A message that contains `mapping` (a group of settings) or `indentation` usually points to an indentation error.
+</Piege>
+
+## Next step
+
+The services are described, but their images do not exist yet. In the next chapter, you will build the one for MariaDB.

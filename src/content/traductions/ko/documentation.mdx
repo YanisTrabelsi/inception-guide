@@ -1,0 +1,137 @@
+---
+titre: 제출 문서 작성하기
+court: 제출 문서
+resume: README.md, USER_DOC.md, DEV_DOC.md에 들어가야 할 내용과 Git으로 프로젝트를 제출하는 방법을 설명합니다.
+---
+
+서브젝트에서는 프로젝트의 최상위 디렉터리에 문서 세 개를 두도록 요구합니다. 확장자 `.md`는 **Markdown** 파일을 뜻합니다. Markdown은 기호로 텍스트의 서식을 지정하는 형식입니다. 줄 맨 앞의 `#`은 제목, 하이픈은 목록, 단어를 감싼 별표는 기울임꼴을 나타냅니다.
+
+## README.md
+
+프로젝트를 소개하는 파일입니다.
+
+<Exigence page="11">
+최상위 디렉터리에 **영어로** 작성하며, 최소한 다음 내용이 들어가야 합니다.
+
+- 서브젝트에서 정해 준 문구를 기울임꼴로 쓴 첫 줄
+- Description 섹션: 목표와 개요
+- Instructions 섹션: 설치와 실행 방법
+- Resources 섹션: 참고한 자료와 AI 사용 내용(어떤 작업과 어떤 부분에 썼는지 포함)
+- Project description 섹션: Docker 사용 방식, 포함된 소스, 주요 선택, 네 가지 비교
+</Exigence>
+
+다음 구조를 바탕으로 작성하면 됩니다. 첫 줄은 인트라 아이디만 바꾸고 그대로 써야 합니다. `<!--`와 `-->` 사이의 줄은 안내이므로 실제 내용으로 바꾸세요.
+
+```markdown
+*This activity has been created as part of the 42 curriculum by wil.*
+
+# Inception
+
+## Description
+<!-- Goal of the activity, services, one-paragraph overview -->
+
+## Instructions
+<!-- Prerequisites, .env and secrets, make, URL to open -->
+
+## Project description
+<!-- How Docker is used, what the repository contains, main design choices -->
+
+### Virtual Machines vs Docker
+### Secrets vs Environment Variables
+### Docker Network vs Host Network
+### Docker Volumes vs Bind Mounts
+
+## Resources
+<!-- Documentation and articles actually used -->
+
+### Use of AI
+<!-- Which tasks, which parts of the project, how the output was checked -->
+```
+
+네 가지 비교는 다음 섹션에서 다루었습니다.
+
+- [가상 머신과 컨테이너](/virtualisation/#conteneur-et-machine-virtuelle)
+- [시크릿과 환경 변수](/secrets/#les-secrets-de-docker)
+- [Docker 네트워크와 호스트 네트워크](/reseaux/#ce-qui-est-interdit)
+- [볼륨과 바인드 마운트](/volumes/#volume-nommé-et-bind-mount)
+
+자신의 말로 직접 쓰고, 비교마다 **내** 프로젝트에서 무엇을 왜 선택했는지 함께 적으세요.
+
+<Piege>
+AI에 관한 섹션은 구체적이어야 합니다. ‘AI was used to help’만으로는 부족합니다. 서브젝트에서는 어떤 작업과 어떤 부분에 썼는지 밝히도록 요구합니다. 이 가이드를 참고했다면 Resources에 적으세요.
+</Piege>
+
+## USER_DOC.md
+
+사이트를 **사용하는** 사람을 위한 파일입니다.
+
+<Exigence page="12">
+사용자나 관리자를 위해 다음 내용을 명확하고 쉬운 말로 설명해야 합니다.
+
+- 어떤 서비스가 제공되는지
+- 프로젝트를 시작하고 중지하는 방법
+- 사이트와 관리 화면에 접속하는 방법
+- 계정 이름과 비밀번호를 찾고 관리하는 방법
+- 서비스가 정상적으로 동작하는지 확인하는 방법
+</Exigence>
+
+Docker를 모르는 사람도 이해할 수 있어야 합니다. 다음과 같은 내용을 넣을 수 있습니다.
+
+- `make`와 `make down` 명령어
+- 사이트 주소 `https://wil.42.fr`과 관리 화면 주소 `https://wil.42.fr/wp-admin`
+- 두 주소를 여는 데 필요한 설정: `-D` 옵션을 붙인 `ssh` 명령어와 Firefox 설정
+- 비밀번호가 들어 있는 파일의 이름(비밀번호 자체는 제외)
+- 브라우저 경고에 대한 설명
+- `docker ps`처럼 서비스의 상태를 확인하는 명령어
+
+## DEV_DOC.md
+
+프로젝트를 **수정하는** 사람을 위한 파일입니다.
+
+<Exigence page="12">
+개발자를 위해 다음 내용을 설명해야 합니다.
+
+- 환경을 처음부터 준비하는 방법: 필요한 프로그램, 설정 파일, 시크릿
+- Makefile과 Docker Compose로 프로젝트를 빌드하고 실행하는 방법
+- 컨테이너와 볼륨을 관리하는 데 유용한 명령어
+- 데이터가 저장되는 위치와 보존되는 방식
+</Exigence>
+
+[프로젝트 디렉터리 준비하기](/structure/) 장의 3단계와 4단계, 그리고 프로젝트에서 사용한 Compose 명령어를 바탕으로 작성하면 됩니다. 필요한 프로그램으로는 포트 포워딩을 설정한 VirtualBox, SSH 서버가 있는 Debian, Docker를 적으세요.
+
+## 프로젝트 제출하기
+
+<Faire>
+제출하기 **전에** 커밋할 내용을 확인하세요.
+
+```sh
+git add .
+git status --short
+```
+
+목록에 `srcs/.env`나 `secrets/`가 있으면 안 됩니다. 확인했으면 커밋하고 푸시하세요.
+
+```sh
+git commit -m "Inception 프로젝트"
+git push
+```
+
+`git push`는 42에서 받은 저장소를 `git clone`으로 클론한 디렉터리에서 실행해야 합니다.
+</Faire>
+
+<Piege>
+처음 커밋할 때 Git이 `Please tell me who you are`라고 표시할 수 있습니다. 커밋마다 이름과 이메일 주소가 기록되기 때문입니다. 한 번만 설정하면 됩니다.
+
+```sh
+git config --global user.name "wil"
+git config --global user.email "wil@example.com"
+```
+</Piege>
+
+<Verifier>
+**문서에 빠진 내용이 없습니다.** 빈 디렉터리에 저장소를 클론하고 `DEV_DOC.md`의 안내만 따라 하세요. 문서에 없는 작업을 하지 않아도 프로젝트가 동작해야 합니다. 자세한 방법은 평가 준비 장의 [새 복사본으로 테스트하기](/soutenance/#tester-une-copie-neuve)를 참고하세요.
+</Verifier>
+
+## 서브젝트를 공개하지 마세요
+
+서브젝트의 이용 조건(표지)에 따르면 서브젝트는 개인 용도로만 쓸 수 있고 공개적으로 배포할 수 없습니다. 따라서 PDF를 공개 저장소에 올리면 안 됩니다.

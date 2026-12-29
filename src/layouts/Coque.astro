@@ -1,7 +1,9 @@
 ---
 import '../styles/global.css';
 import police from '@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url';
-import { lien, parParties } from '../lib/chapitres';
+import { parParties } from '../lib/chapitres';
+import { fichierPublic, i18n, lienVers, LANGUES, type Langue } from '../lib/i18n';
+import { TEXTES_CLIENT } from '../data/textes-client';
 import Curseur from '../components/Curseur.astro';
 import Recherche from '../components/Recherche.astro';
 
@@ -13,17 +15,23 @@ interface Props {
   ordre?: number;
 }
 const { titre, description, actif, ordre } = Astro.props;
-const parties = await parParties();
+const { t, lien, langue } = i18n(Astro.url);
+const parties = await parParties(langue);
 const accueil = lien('/');
+const racine = fichierPublic('/');
+const textes = langue === 'fr' ? undefined : JSON.stringify(Object.fromEntries(TEXTES_CLIENT.map((s) => [s, t(s)])));
+// La même page dans les autres langues. La page 404 renvoie vers les accueils.
+const ici = ordre === undefined ? '/' : actif ? `/${actif}/` : '/';
+const versions = (Object.keys(LANGUES) as Langue[]).map((l) => ({ l, ...LANGUES[l], href: lienVers(l, ici) }));
 // Chrome et Edge préparent la page au survol du lien ; les autres navigateurs la préchargent.
 const speculation = JSON.stringify({
-  prerender: [{ where: { href_matches: `${accueil.replace(/\/$/, '')}/*` }, eagerness: 'moderate' }],
+  prerender: [{ where: { href_matches: `${racine.replace(/\/$/, '')}/*` }, eagerness: 'moderate' }],
 });
 const canonique = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
-<html lang="fr" data-theme="light" data-ordre={ordre}>
+<html lang={LANGUES[langue].html} data-theme="light" data-ordre={ordre}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -33,9 +41,10 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={titre} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="article" />
-    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale" content={LANGUES[langue].og} />
+    {ordre !== undefined && versions.map((v) => <link rel="alternate" hreflang={v.html} href={new URL(v.href, Astro.site)} />)}
     <link rel="preload" as="font" type="font/woff2" href={police} crossorigin />
-    <link rel="icon" type="image/svg+xml" href={lien('/favicon.svg')} />
+    <link rel="icon" type="image/svg+xml" href={fichierPublic('/favicon.svg')} />
     <script is:inline>
       (() => {
         let choix = null;
@@ -62,36 +71,42 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
     </script>
     <script is:inline type="speculationrules" set:html={speculation} />
   </head>
-  <body data-base={accueil}>
-    <a class="evitement" href="#contenu">Aller au contenu</a>
+  <body data-racine={racine} data-textes={textes}>
+    <a class="evitement" href="#contenu">{t('Aller au contenu')}</a>
     <header class="entete">
       <button class="icone menu" type="button" aria-controls="lateral" aria-expanded="false">
         <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor" stroke-width="1.6"/></svg>
-        <span class="sr">Chapitres</span>
+        <span class="sr">{t('Chapitres')}</span>
       </button>
       <a class="marque" href={accueil}>
         <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 3h26v26H3zM6 6v20h20V6zM9 9h14v14H9zm3 3v8h8v-8z"/><path fill="currentColor" d="M14.5 14.5h3v3h-3z"/></svg>
-        Guide Inception
+        {t('Guide Inception')}
       </a>
       <Recherche />
+      <button class="icone langue" type="button" popovertarget="langues" aria-label={`${LANGUES[langue].court}, ${t('Langue')}, ${LANGUES[langue].nom}`}>
+        {LANGUES[langue].court}
+      </button>
+      <ul id="langues" popover aria-label={t('Langue')}>
+        {versions.map((v) => <li><a href={v.href} lang={v.html} hreflang={v.html} aria-current={v.l === langue ? 'true' : undefined}>{v.nom}</a></li>)}
+      </ul>
       <button class="icone theme" type="button">
         <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg>
-        <span class="sr">Changer de thème</span>
+        <span class="sr">{t('Changer de thème')}</span>
       </button>
       <div class="progression" aria-hidden="true"></div>
     </header>
 
     <div class="coque">
-      <nav class="lateral" id="lateral" aria-label="Chapitres">
+      <nav class="lateral" id="lateral" aria-label={t('Chapitres')}>
         <form class="login">
-          <label for="login">Ton login</label>
+          <label for="login">{t('Ton login')}</label>
           <input id="login" name="login" placeholder="wil" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="16" aria-describedby="login-aide" />
-          <p id="login-aide">Remplace <code data-fixe>wil</code> dans tous les exemples.</p>
+          <p id="login-aide"><Fragment set:html={t('Remplace {login} dans tous les exemples.', { login: '<code data-fixe>wil</code>' })} /></p>
         </form>
         {
           parties.map((partie) => (
             <section>
-              <h2>{partie.nom}</h2>
+              <h2>{t(partie.nom)}</h2>
               <ol>
                 {partie.chapitres.map((c) => (
                   <li>
@@ -143,6 +158,14 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
     border: 0; border-radius: 5px; background: none; color: var(--encre-2);
   }
   .icone:hover { background: var(--fond-survol); color: var(--encre); }
+  .langue { font-size: 0.9375rem; font-weight: 680; }
+  #langues {
+    position: fixed; inset: calc(var(--entete) + 0.35rem) 1rem auto auto; margin: 0; padding: 0.4rem; min-width: 9.5rem; list-style: none;
+    background: var(--fond); color: var(--encre); border: 1px solid var(--filet-fort); border-radius: 6px; box-shadow: 0 6px 24px rgb(8 16 20 / 0.16);
+  }
+  #langues a { display: block; padding: 0.45rem 0.7rem; border-radius: 4px; color: var(--encre-2); text-decoration: none; }
+  #langues a:hover { background: var(--fond-survol); color: var(--encre); }
+  #langues a[aria-current] { color: var(--accent); font-weight: 640; }
   .menu { display: none; margin-left: -0.6rem; }
   .progression {
     position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%;

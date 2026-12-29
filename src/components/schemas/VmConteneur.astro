@@ -1,4 +1,6 @@
 ---
+import { i18n } from '../../lib/i18n';
+const { t } = i18n(Astro.url);
 const vm = [
   ['Programme', 'Programme', 'Programme'],
   ['Système complet', 'Système complet', 'Système complet'],
@@ -6,28 +8,28 @@ const vm = [
 ---
 <figure class="schema vm">
   <div class="cote">
-    <p class="titre">Trois machines virtuelles</p>
+    <p class="titre">{t('Trois machines virtuelles')}</p>
     <div class="trio">
       {[0, 1, 2].map((i) => (
-        <div class="colonne"><span>{vm[0][i]}</span><span class="fort">{vm[1][i]}<small>avec son noyau</small></span></div>
+        <div class="colonne"><span>{t(vm[0][i])}</span><span class="fort">{t(vm[1][i])}<small>{t('avec son noyau')}</small></span></div>
       ))}
     </div>
     <span class="couche">VirtualBox</span>
-    <span class="couche">Système de ton ordinateur</span>
-    <span class="couche">Matériel</span>
+    <span class="couche">{t('Système de ton ordinateur')}</span>
+    <span class="couche">{t('Matériel')}</span>
   </div>
   <div class="cote">
-    <p class="titre">Trois conteneurs</p>
+    <p class="titre">{t('Trois conteneurs')}</p>
     <div class="trio">
       {['NGINX', 'WordPress', 'MariaDB'].map((n) => (
-        <div class="colonne"><span>{n}</span><span>Ses fichiers</span></div>
+        <div class="colonne"><span>{n}</span><span>{t('Ses fichiers')}</span></div>
       ))}
     </div>
     <span class="couche">Docker</span>
-    <span class="couche fort">Un seul noyau Linux, partagé</span>
-    <span class="couche">Matériel (vrai ou simulé)</span>
+    <span class="couche fort">{t('Un seul noyau Linux, partagé')}</span>
+    <span class="couche">{t('Matériel (vrai ou simulé)')}</span>
   </div>
-  <figcaption>Les blocs colorés représentent les noyaux Linux. Chaque machine virtuelle possède le sien. Les conteneurs partagent celui de la machine sur laquelle ils s’exécutent.</figcaption>
+  <figcaption>{t('Les blocs colorés représentent les noyaux Linux. Chaque machine virtuelle possède le sien. Les conteneurs partagent celui de la machine sur laquelle ils s’exécutent.')}</figcaption>
 </figure>
 <style>
   .vm { margin: 2rem 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 1.75rem; font-size: 0.9rem; line-height: 1.35; text-align: center; }

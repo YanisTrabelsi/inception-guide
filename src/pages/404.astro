@@ -1,11 +1,14 @@
 ---
 import Coque from '../layouts/Coque.astro';
-import { lien } from '../lib/chapitres';
+import { lienVers, LANGUES, type Langue } from '../lib/i18n';
+// GitHub Pages n'a qu'une page 404 pour tout le site : elle s'adresse à toutes les langues
+const accueils = (Object.keys(LANGUES) as Langue[]).filter((l) => l !== 'fr');
 ---
 <Coque titre="Page introuvable | Guide Inception" description="Cette page n'existe pas.">
   <main id="contenu" tabindex="-1">
     <h1>Cette page n’existe pas</h1>
-    <p>L’adresse est incorrecte ou la page a été déplacée. Utilise le menu, la recherche ou le <a href={lien('/')}>sommaire</a>.</p>
+    <p>L’adresse est incorrecte ou la page a été déplacée. Utilise le menu, la recherche ou le <a href={lienVers('fr', '/')}>sommaire</a>.</p>
+    <p>404 : {accueils.map((l, i) => <>{i > 0 && ' · '}<a href={lienVers(l, '/')} lang={LANGUES[l].html}>{LANGUES[l].nom}</a></>)}</p>
   </main>
 </Coque>
 <style>

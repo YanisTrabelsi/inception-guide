@@ -1,0 +1,193 @@
+---
+titre: Primeros pasos con Docker
+court: Primeros pasos
+resume: Ejecutar un contenedor, abrir un shell en él, consultar sus logs, detenerlo y eliminarlo.
+---
+import CycleDeVie from '../../../components/schemas/CycleDeVie.astro';
+
+Este capítulo presenta los comandos básicos de Docker a partir de una imagen ya existente. Se ejecutan en la terminal de la máquina virtual.
+
+## Ejecutar un contenedor
+
+```console
+$ docker run --rm debian:12-slim echo "Hola desde un contenedor"
+Hola desde un contenedor
+```
+
+El comando se descompone así:
+
+- `docker run` crea un contenedor y lo inicia;
+- `--rm` lo elimina en cuanto se detiene;
+- `debian:12-slim` es la imagen utilizada;
+- `echo "Hola…"` es el comando que se ejecuta **dentro del contenedor**.
+
+Es decir, Docker ha creado un contenedor, ha ejecutado el comando y ha eliminado el contenedor.
+
+### De dónde viene la imagen
+
+La primera vez, Docker muestra `Unable to find image 'debian:12-slim' locally`. La imagen no está en la máquina: Docker la descarga de **Docker Hub**, una biblioteca pública de imágenes.
+
+El nombre de una imagen tiene dos partes, separadas por dos puntos:
+
+- `debian` es su nombre;
+- `12-slim` es su **tag** (o etiqueta), que indica una versión. Aquí, Debian 12 en versión reducida.
+
+Sin tag, Docker usa `latest`. Este tag, «el más reciente» en inglés, no corresponde a ninguna versión fija: la imagen a la que apunta puede cambiar en cualquier momento.
+
+<Exigence page="7">
+El tag `latest` está prohibido en el proyecto.
+</Exigence>
+
+## Abrir un shell en un contenedor
+
+Las opciones `-it` permiten interactuar con el programa iniciado, aquí el shell `bash`:
+
+```console
+$ docker run --rm -it debian:12-slim bash
+root@7c1f0a2b9d3e:/# cat /etc/debian_version
+12.15
+root@7c1f0a2b9d3e:/# ls /home
+root@7c1f0a2b9d3e:/# exit
+```
+
+El prompt indica el usuario `root` y el **identificador** del contenedor, una secuencia de caracteres que asigna Docker. El símbolo `#` sustituye a `$` cuando el usuario es root. El archivo `/etc/debian_version` contiene el número de versión de Debian. Se aprecian dos diferencias con la VM:
+
+- la versión de Debian no es la misma: el contenedor tiene **sus propios archivos**;
+- `/home` está vacío: desde el contenedor no se puede acceder a los directorios de la VM.
+
+`exit` cierra el shell.
+
+### Los cambios no se conservan
+
+<Faire>
+Crea un archivo en un contenedor, sal de él e intenta leer ese archivo desde un contenedor nuevo:
+
+```console
+$ docker run --rm -it debian:12-slim bash
+root@7c1f0a2b9d3e:/# echo "importante" > /note.txt
+root@7c1f0a2b9d3e:/# exit
+$ docker run --rm debian:12-slim cat /note.txt
+cat: /note.txt: No such file or directory
+```
+</Faire>
+
+El mensaje significa que el archivo no existe. El segundo contenedor se crea a partir de la imagen, que no contiene ese archivo. Los archivos escritos en un contenedor se eliminan con él. El capítulo 9 explica cómo conservar los datos.
+
+## Ciclo de vida de un contenedor
+
+El siguiente comando ejecuta un contenedor con nombre, sin `--rm`:
+
+```console
+$ docker run --name short debian:12-slim echo "terminado"
+terminado
+$ docker ps
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+$ docker ps -a --format 'table {{.Names}}\t{{.Status}}'
+NAMES     STATUS
+short     Exited (0) 5 seconds ago
+```
+
+`docker ps` lista los contenedores en ejecución: no hay ninguno. La opción `-a` muestra también los contenedores detenidos. `Exited (0)` indica que terminó con el código de salida 0, es decir, sin errores.
+
+| Columna | Contenido |
+| --- | --- |
+| `CONTAINER ID` | El identificador del contenedor |
+| `IMAGE` | La imagen a partir de la cual se creó |
+| `COMMAND` | Su programa principal |
+| `CREATED` | El tiempo transcurrido desde su creación |
+| `STATUS` | Su estado |
+| `PORTS` | Los puertos que utiliza |
+| `NAMES` | Su nombre |
+
+La opción `--format` selecciona las columnas que se muestran. Cada una se escribe entre `{{` y `}}`, y `\t` las separa con una tabulación.
+
+El contenedor se detuvo porque `echo` terminó. Esta regla es esencial en Docker:
+
+> Un contenedor se ejecuta mientras se ejecute su programa principal.
+
+### Ejecutar un contenedor en segundo plano
+
+`sleep 300` espera 300 segundos antes de terminar. La opción `-d` inicia el contenedor en segundo plano y libera la terminal:
+
+```console
+$ docker run -d --name long debian:12-slim sleep 300
+$ docker ps --format 'table {{.Names}}\t{{.Status}}'
+NAMES     STATUS
+long      Up 3 seconds
+```
+
+`docker run -d` muestra también el identificador completo del contenedor, una larga secuencia de caracteres. Para referirse a él basta con el nombre elegido con `--name`.
+
+`Up` indica que el contenedor está en ejecución. Entonces se le pueden aplicar otros comandos:
+
+```console
+$ docker exec long cat /etc/debian_version
+12.15
+$ docker logs short
+terminado
+$ docker stop long
+long
+$ docker rm short long
+short
+long
+```
+
+- `docker exec` ejecuta un comando **en un contenedor en ejecución**;
+- `docker logs` muestra los mensajes de su programa, incluso después de detenerse;
+- `docker stop` detiene el contenedor;
+- `docker rm` lo elimina.
+
+Aquí, `docker stop` tarda diez segundos, mientras que un contenedor bien diseñado se detiene casi al instante. El capítulo siguiente explica el motivo.
+
+### Los estados de un contenedor
+
+El esquema muestra los estados posibles de un contenedor y los comandos que permiten pasar de uno a otro:
+
+<CycleDeVie />
+
+## Las imágenes de tu máquina
+
+```console
+$ docker images
+IMAGE            ID             DISK USAGE   CONTENT SIZE   EXTRA
+debian:12-slim   8fc23199a669        138MB         30.5MB
+```
+
+- `IMAGE` e `ID` son el nombre y el identificador de la imagen;
+- `DISK USAGE` es el espacio que ocupa en el disco;
+- `CONTENT SIZE` es el tamaño de los datos descargados, que están comprimidos;
+- `EXTRA` contiene la letra `U` si algún contenedor usa la imagen.
+
+Los tamaños pueden variar ligeramente.
+
+Las imágenes permanecen en el disco después de eliminar los contenedores, lo que evita descargarlas de nuevo. `docker rmi` elimina una imagen.
+
+## Los comandos que debes conocer
+
+| Comando | Efecto |
+| --- | --- |
+| `docker run imagen comando` | Crea un contenedor y lo inicia |
+| `docker ps` | Lista los contenedores en ejecución, o todos con `-a` |
+| `docker logs nombre` | Muestra los logs del contenedor |
+| `docker exec nombre comando` | Ejecuta un comando en un contenedor en ejecución |
+| `docker stop nombre` | Detiene un contenedor |
+| `docker rm nombre` | Elimina un contenedor detenido |
+| `docker images` | Lista las imágenes |
+
+<Verifier>
+Antes de continuar, debes saber responder a estas preguntas:
+
+1. ¿Qué diferencia hay entre `docker run` y `docker exec`?
+2. ¿Por qué se detuvo solo el contenedor `short`?
+3. ¿Por qué no existe `/note.txt` en el segundo contenedor?
+</Verifier>
+
+## Puntos clave
+
+- `docker run` crea un contenedor **nuevo** cada vez. `docker exec` actúa sobre un contenedor existente.
+- Un contenedor se detiene cuando termina su programa principal.
+- Los archivos escritos en un contenedor se eliminan con él.
+
+## Para saber más
+
+- [Referencia de docker run](https://docs.docker.com/reference/cli/docker/container/run/), en inglés

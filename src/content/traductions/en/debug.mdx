@@ -1,0 +1,243 @@
+---
+titre: Troubleshooting
+court: Troubleshooting
+resume: A troubleshooting method, useful commands, and common errors with their causes.
+---
+
+This chapter presents a method for tracking down a problem, then the most common errors in the project.
+
+## Method
+
+Restarting the containers can make a problem go away without fixing its cause. It is better to follow the path of a request and find **the first step that fails**.
+
+1. **Observe.** Write down the exact error message.
+2. **Locate.** Work out which container is involved.
+3. **Isolate.** Test one connection at a time.
+4. **Form a hypothesis**, then choose a test that confirms it or rules it out.
+5. **Fix one thing only**, then run the same test again.
+6. **Explain.** A problem is only solved once you know what caused it.
+
+## Troubleshooting commands
+
+### Container state: docker ps
+
+```console
+$ docker ps -a --format 'table {{.Names}}\t{{.Status}}'
+NAMES       STATUS
+nginx       Up 2 minutes
+wordpress   Restarting (1) 4 seconds ago
+mariadb     Up 2 minutes (healthy)
+```
+
+In this example, WordPress fails and keeps restarting. The number in parentheses is the exit code:
+
+| Code | Usual meaning |
+| --- | --- |
+| 0 | Stopped without an error. The program has finished, or it moved to the background. |
+| 1 | The program or the script reported an error. |
+| 126 | The file exists, but is not executable. |
+| 127 | Command not found. |
+| 137 | Stopped by SIGKILL: it took too long to stop, or ran out of memory. |
+| 143 | Stopped by SIGTERM. |
+
+### Program messages: docker logs
+
+```sh
+docker logs --tail 50 wordpress
+```
+
+`--tail 50` shows only the last 50 lines. The cause is usually in the last error displayed.
+
+### Testing from inside a container: docker exec
+
+With `docker exec`, you can run a test from the container involved:
+
+```sh
+docker exec -it wordpress bash
+```
+
+If the container stops immediately, you cannot use `docker exec`. Instead, run the image with a shell in place of the entrypoint script:
+
+```sh
+docker run --rm -it --entrypoint bash wordpress:inception
+```
+
+<Comprendre>
+You are allowed to use `bash` occasionally for troubleshooting. What the subject forbids is using it as a service's startup command.
+</Comprendre>
+
+### Container configuration: docker inspect
+
+`docker inspect` prints the configuration and state of a container. The `-f` option extracts part of it:
+
+```sh
+docker inspect -f '{{.State.ExitCode}} {{.State.Error}}' wordpress
+docker inspect -f '{{json .Mounts}}' nginx
+```
+
+The first command prints the exit code and the error, if there is one. The second prints the mounted volumes (*mounts*) in JSON format: a list of names and values.
+
+## A container does not start
+
+| Message or state | Likely cause | Solution |
+| --- | --- | --- |
+| Immediate `Exited (0)` | The program moved to the background | Run it [in the foreground](/docker/#rester-au-premier-plan) |
+| `Restarting (1)` | The entrypoint script fails on every startup | Look at the last error in the logs |
+| `exec …: no such file or directory` | The script is missing, or was created on Windows | Check the `COPY` line, then run `file` on the script |
+| `exec …: permission denied` | The script is not executable | Add `--chmod=755` to the `COPY` line |
+| `bind source path does not exist: …/credentials.txt` | A file is missing from `secrets/` | Recreate it |
+| `failed to mount local volume … no such file or directory` | A directory is missing from `/home/login/data` | Run `make`, which creates it |
+| `port is already allocated`, `address already in use` | Another program is already listening on port 443 | Find it with the command below |
+
+```sh
+sudo ss -tlnp | grep :443
+```
+
+A file created on Windows has different line endings. Linux then looks for a program named `/bin/sh` followed by an invisible character, which does not exist. `file` reports this as `CRLF line terminators`.
+
+<Pratique>
+To follow a script as it runs, temporarily replace `set -eu` with `set -eux`. Each command is printed before it runs, **including passwords**. Remove the `x` when you have finished troubleshooting.
+</Pratique>
+
+## WordPress cannot reach MariaDB
+
+The site displays “Error establishing a database connection”. Three tests help you find the step at fault. Run them in order and stop at the first one that fails.
+
+**1. Translating the name.** The result must be an IP address:
+
+```sh
+docker exec wordpress getent hosts mariadb
+```
+
+**2. Reaching the port.** `fsockopen` is a PHP function that opens a connection. The result must be `bool(true)`:
+
+```sh
+docker exec wordpress php -r 'var_dump((bool) @fsockopen("mariadb", 3306));'
+```
+
+**3. Authenticating.** `SELECT 1` is the simplest SQL query: it returns the number 1. The result must contain the digit 1:
+
+```sh
+docker exec mariadb sh -c 'mariadb -u"$MYSQL_USER" -p"$(cat /run/secrets/db_password)" -e "SELECT 1"'
+```
+
+| Failing test | Likely cause |
+| --- | --- |
+| 1. No result | MariaDB is stopped, or is not on the same network |
+| 2. `bool(false)` | `bind-address` is set to `127.0.0.1`, or MariaDB is not ready yet |
+| 3. `Access denied` | The password differs from the one stored in the database, or the account was never created |
+
+<Piege>
+When test 3 fails, it is usually because `secrets/db_password.txt` was changed after the database had been created. The database still expects the old password. `make re` fixes this problem, but deletes all the data.
+</Piege>
+
+## NGINX responds with an error
+
+The error code tells you which step is at fault. The matching line in `docker logs nginx` gives more detail.
+
+### 502 Bad Gateway
+
+NGINX contacted the WordPress container, but no program is listening on port 9000:
+
+```text
+connect() failed (111: Connection refused) while connecting to upstream, … upstream: "fastcgi://172.18.0.3:9000"
+```
+
+*Upstream* is the server NGINX passes the request to. Possible causes:
+
+- WordPress has not finished installing: check its logs;
+- the `listen` directive in `www.conf` is set to something other than `9000`;
+- the NGINX configuration uses a different port.
+
+### 504 Gateway Time-out
+
+```text
+upstream timed out (110: Connection timed out) while connecting to upstream
+```
+
+The address NGINX contacted does not respond. The WordPress container is stopped, or it was recreated with a different IP address. NGINX translates the name `wordpress` **only once**, when it starts: `docker restart nginx` updates the address. A 502 error with `No route to host` has the same cause and the same solution.
+
+### 403 Forbidden
+
+```text
+directory index of "/var/www/html/" is forbidden
+```
+
+The site's directory does not contain an `index.php`. WordPress has not been downloaded yet, or the two containers do not use the same volume.
+
+### File not found
+
+The page shows only `File not found.` and the NGINX logs contain `Primary script unknown`. PHP-FPM cannot find the requested file. Check that the volume is mounted on `/var/www/html` in both containers.
+
+### NGINX stops at startup
+
+```text
+[emerg] host not found in upstream "wordpress" in /etc/nginx/nginx.conf
+```
+
+`[emerg]` marks an error that prevents NGINX from starting. The name `wordpress` does not exist on the network. The service is missing, has the wrong name, or is on another network.
+
+## Certificate problems
+
+| Message | Explanation |
+| --- | --- |
+| Browser warning, or `self-signed certificate` with `curl` | Expected with a self-signed certificate. |
+| The name does not match | The certificate was created with a different `DOMAIN_NAME`. Recreate the NGINX container. |
+| `cannot load certificate` in the logs | The path in `ssl_certificate` is wrong, or the certificate was not created. |
+| `wrong version number` | The port you contacted does not use TLS: `ssl` is missing from `listen 443 ssl`. |
+
+To display the certificate presented by the server:
+
+```console
+$ openssl s_client -connect wil.42.fr:443 < /dev/null 2>/dev/null | openssl x509 -noout -subject -dates -ext subjectAltName
+subject=C=FR, O=42, CN=wil.42.fr
+notBefore=Dec 28 20:52:11 2026 GMT
+notAfter=Dec 28 20:52:11 2027 GMT
+X509v3 Subject Alternative Name:
+    DNS:wil.42.fr
+```
+
+`subject` is the holder of the certificate. `notBefore` and `notAfter` give the start and end of its validity. The last line contains the domain names it is valid for.
+
+## Permission problems
+
+| Message | Cause | Solution |
+| --- | --- | --- |
+| WordPress asks for FTP credentials to install a *plugin*, which adds features to the site | The files do not belong to `www-data`. WordPress then falls back on FTP, a file transfer protocol | Check the `chown` line and the `wp` function in the entrypoint script |
+| MariaDB: `Permission denied` on `/var/lib/mysql` | The directory does not belong to `mysql` | Check the `chown` line in the entrypoint script |
+| `rm: cannot remove` in `/home/login/data` | These files belong to another user | Use `sudo` ([explanation](/volumes/#propriétaire-des-fichiers)) |
+| `permission denied` on `docker.sock` | Your account is not in the `docker` group | Go back to [this step](/virtualisation/#utiliser-docker-sans-sudo), then close the SSH connection and reconnect |
+
+<Piege>
+Avoid `chmod -R 777`: this command gives every user full permissions. The error disappears, but its cause is not fixed and the files are no longer protected.
+</Piege>
+
+## Virtual machine problems
+
+| Message or state | Cause | Solution |
+| --- | --- | --- |
+| VirtualBox displays a `VT-x` or `AMD-V` error | Virtualization is disabled on your computer | Enable it in the BIOS or UEFI ([explanation](/machine-virtuelle/#installer-debian)) |
+| `ssh` prints `Connection refused` or `Connection reset` | The machine is off, the port forwarding rule is incorrect, or the SSH server is missing | Go through [these checks](/machine-virtuelle/#se-connecter-à-la-machine-virtuelle) again |
+| Firefox displays “The proxy server is refusing connections” | The SSH tunnel is closed | Reconnect with [the `-D 1080` option](/domaine/#ouvrir-le-tunnel) |
+| Firefox displays “Server Not Found”, although `curl` works in the virtual machine | Firefox translates the name on your computer, or does not use the tunnel | Check [the Firefox settings](/domaine/#configurer-firefox) |
+| The machine is slow | Not enough memory or processors | Increase them in [the settings](/machine-virtuelle/#modifier-les-paramètres-de-la-machine) |
+| `no space left on device` | The virtual machine's disk is full | Remove unneeded images with `docker rmi` |
+
+## Data is not kept
+
+1. **Is there a volume?** The output of `docker inspect -f '{{json .Mounts}}' mariadb` must contain `"Type":"volume"`.
+2. **Is it mounted in the right place?** MariaDB writes to `/var/lib/mysql`: the volume must be mounted on that directory.
+3. **Are the files on the host?** `sudo ls /home/wil/data/mariadb` must list the database files.
+4. **What does the entrypoint script do?** If it initializes the database unconditionally, the database is recreated on every startup.
+
+Conversely, data can remain after the volumes have been removed. See [What each command deletes](/volumes/#ce-que-chaque-commande-supprime).
+
+## Key points
+
+- Start with `docker ps -a`, then `docker logs`.
+- Test one connection at a time: the name, the port, then the account.
+- A problem is only solved once you know what caused it.
+
+## Further reading
+
+- [docker logs](https://docs.docker.com/reference/cli/docker/container/logs/), [exec](https://docs.docker.com/reference/cli/docker/container/exec/), and [inspect](https://docs.docker.com/reference/cli/docker/inspect/)

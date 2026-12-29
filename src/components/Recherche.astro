@@ -1,20 +1,24 @@
+---
+import { i18n } from '../lib/i18n';
+const { t } = i18n(Astro.url);
+---
 <button class="declencheur" type="button" aria-haspopup="dialog">
   <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="4.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5 15 15" stroke="currentColor" stroke-width="1.5"/></svg>
-  <span class="texte">Rechercher</span>
+  <span class="texte">{t('Rechercher')}</span>
   <kbd>Ctrl K</kbd>
 </button>
 
-<dialog class="recherche" aria-label="Rechercher dans le guide">
+<dialog class="recherche" aria-label={t('Rechercher dans le guide')}>
   <form method="dialog">
     <input
       type="search" role="combobox" aria-expanded="false" aria-controls="resultats" aria-autocomplete="list"
-      aria-label="Rechercher dans le guide" placeholder="502, PID 1, volume nommé…"
+      aria-label={t('Rechercher dans le guide')} placeholder={t('502, PID 1, volume nommé…')}
       autocomplete="off" autocapitalize="none" spellcheck="false"
     />
-    <button class="fermer" type="submit">Fermer</button>
+    <button class="fermer" type="submit">{t('Fermer')}</button>
   </form>
   <p class="etat" role="status"></p>
-  <ul id="resultats" role="listbox" aria-label="Résultats"></ul>
+  <ul id="resultats" role="listbox" aria-label={t('Résultats')}></ul>
 </dialog>
 
 <style>
@@ -69,6 +73,7 @@
 </style>
 
 <script>
+  import { tc } from '../lib/client';
   interface SousResultat { title: string; url: string; excerpt: string }
   interface Donnees { meta: { title: string }; url: string; sub_results: SousResultat[] }
   interface Pagefind {
@@ -81,7 +86,7 @@
   const champ = dialogue.querySelector('input')!;
   const liste = dialogue.querySelector('ul')!;
   const etat = dialogue.querySelector<HTMLElement>('.etat')!;
-  const base = document.body.dataset.base!.replace(/\/?$/, '/');
+  const base = document.body.dataset.racine!.replace(/\/?$/, '/');
   let index: Promise<Pagefind> | undefined;
   let choix = -1;
 
@@ -100,7 +105,7 @@
     champ.select();
     charger().catch(() => {
       index = undefined;
-      etat.textContent = "L'index de recherche est créé par « npm run build » : il n'existe pas en mode développement.";
+      etat.textContent = tc("L'index de recherche est créé par « npm run build » : il n'existe pas en mode développement.");
     });
   }
   function selectionner(i: number) {
@@ -144,7 +149,7 @@
         return li;
       }),
     );
-    etat.textContent = entrees.length ? '' : `Aucun résultat pour « ${requete} ».`;
+    etat.textContent = entrees.length ? '' : tc('Aucun résultat pour « {requete} ».').replace('{requete}', () => requete);
     selectionner(0);
   }
 

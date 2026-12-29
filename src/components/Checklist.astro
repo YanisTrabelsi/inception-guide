@@ -1,21 +1,23 @@
 ---
 import { enLigne } from '../lib/texte';
+import { i18n } from '../lib/i18n';
 import { EXIGENCES } from '../data/exigences';
+const { t } = i18n(Astro.url);
 const total = EXIGENCES.reduce((n, g) => n + g.points.length, 0);
 ---
 <liste-controle data-total={total}>
   <div class="bilan">
-    <p><output>0</output> sur {total} points vérifiés</p>
-    <button class="bouton" type="button">Tout décocher</button>
-    <progress max={total} value="0" aria-label="Points vérifiés"></progress>
+    <p><Fragment set:html={t('{n} sur {total} points vérifiés', { n: '<output>0</output>', total })} /></p>
+    <button class="bouton" type="button">{t('Tout décocher')}</button>
+    <progress max={total} value="0" aria-label={t('Points vérifiés')}></progress>
   </div>
   {EXIGENCES.map((groupe) => (
     <fieldset>
-      <legend>{groupe.nom}</legend>
+      <legend>{t(groupe.nom)}</legend>
       {groupe.points.map((p) => (
         <label>
           <input type="checkbox" value={p.id} />
-          <span><span set:html={enLigne(p.texte)} /> <small>p.&nbsp;{p.page}</small>{p.commande && <code class="commande">{p.commande}</code>}{p.resultat && <small class="resultat" set:html={enLigne(p.resultat)} />}</span>
+          <span><span set:html={enLigne(t(p.texte))} /> <small>{t('p. {page}', { page: p.page })}</small>{p.commande && <code class="commande">{p.commande}</code>}{p.resultat && <small class="resultat" set:html={enLigne(t(p.resultat))} />}</span>
         </label>
       ))}
     </fieldset>

@@ -1,0 +1,183 @@
+---
+titre: Connecting containers with a network
+court: Networks
+resume: How containers communicate by name, how to publish a port, and the rules set by the subject.
+---
+
+## What a Docker network is for
+
+Each container has its own IP address and its own ports. Several containers can therefore listen on port 80 without conflict.
+
+WordPress must be able to communicate with MariaDB, and NGINX with WordPress. To make this possible, the containers are connected to the same **Docker network**: a private network inside the machine. Containers connected to this network can communicate with each other.
+
+## Hands-on
+
+<Faire>
+Create a network and connect a container to it, using the image from chapter 7:
+
+```console
+$ docker network create test
+$ docker run -d --name site --network test my-site:1
+```
+
+From a second container connected to the same network, request the page served by the first one:
+
+```console
+$ docker run --rm --network test my-site:1 curl -s http://site
+<h1>Version 2</h1>
+```
+</Faire>
+
+In the address `http://site`, `site` is **the name of the container**.
+
+## Communicating by name
+
+Containers get their IP addresses when they start, and these addresses can change. You should therefore not write them in a configuration file.
+
+Docker provides an internal DNS server for every network you create. It translates a container's name into an IP address, for all the containers connected to that network.
+
+```console
+$ docker run --rm --network test my-site:1 getent hosts site
+172.18.0.2      site
+```
+
+`getent hosts` prints the IP address associated with a name. In the project, WordPress contacts MariaDB in the same way:
+
+<Sequence
+  acteurs={['WordPress', "Docker's DNS", 'MariaDB']}
+  etapes={[
+    { de: 0, vers: 1, texte: 'What is the address of `mariadb`?' },
+    { de: 1, texte: 'Searches the containers on the network' },
+    { de: 1, vers: 0, texte: '`172.18.0.2`' },
+    { de: 0, vers: 2, texte: 'Connects to `172.18.0.2`, port 3306' },
+  ]}
+  legende="With Docker Compose, the name to use is the name of the service."
+/>
+
+A container that is not connected to this network cannot translate the name:
+
+```console
+$ docker run --rm my-site:1 curl http://site
+curl: (6) Could not resolve host: site
+```
+
+## The address 127.0.0.1 in a container
+
+In a container, `127.0.0.1` means **that container**, not the virtual machine or another container. This leads to two common mistakes:
+
+- WordPress is configured to reach the database on `localhost`: it looks for it in its own container. The correct address is `mariadb`;
+- MariaDB listens only on `127.0.0.1`: it refuses connections from other containers. It must listen on all its addresses, which is written `0.0.0.0`.
+
+## Publishing a port
+
+Containers on the same network can communicate on all their ports. From outside, however, a container can only be reached if one of its ports is published.
+
+**Publishing a port** means forwarding a port on the machine to a port in the container. This is what the `-p 8080:80` option did in chapter 7.
+
+Here, “the machine” is the virtual machine. VirtualBox's port forwarding, which you used for SSH in chapter 2, applies the same principle between your computer and the virtual machine.
+
+| In the Compose file | From another container | From outside |
+| --- | --- | --- |
+| Nothing | Reachable | Not reachable |
+| `expose: 3306` | Reachable | Not reachable |
+| `ports: "443:443"` | Reachable | **Reachable** |
+
+`expose` states which port is used, for information only, like `EXPOSE` in a Dockerfile.
+
+The `site` container was started without `-p`, so it cannot be reached from the machine:
+
+```console
+$ curl http://localhost:80
+curl: (7) Failed to connect to localhost port 80 after 0 ms: Could not connect to server
+```
+
+The message says that the connection failed, because no program is listening on this port on the machine.
+
+This is exactly the situation WordPress and MariaDB should be in: reachable by the containers on the network, but not from outside.
+
+<Faire>
+Remove the test container and network:
+
+```sh
+docker rm -f site
+docker network rm test
+```
+</Faire>
+
+## What the project requires
+
+<Exigence page="6-7">
+A Docker network connects your containers, and the `network` line must appear in `docker-compose.yml`. NGINX is the only entry point, through port 443 only.
+</Exigence>
+
+In Compose, you declare a network the same way as a volume: once at the end of the file, then in each service that uses it.
+
+```yaml
+services:
+  wordpress:
+    networks:
+      - inception
+
+networks:
+  inception:
+    driver: bridge
+```
+
+`bridge` is the default network type: a private network, limited to a single machine.
+
+A single entry point means fewer ways in to protect. If MariaDB published its port, an attacker could try passwords from outside.
+
+<Comprendre>
+If you do not declare a network, Compose creates one automatically, and the services can communicate. The subject nevertheless requires an explicit declaration.
+</Comprendre>
+
+### What is forbidden
+
+<Exigence page="7">
+`network: host`, `--link`, and `links:` are forbidden.
+</Exigence>
+
+- **`network: host`** removes the isolation: the container uses the machine's network directly. All its ports become reachable, and NGINX is no longer the only entry point.
+- **`links`** is an old way of connecting two containers, replaced by networks.
+
+| Criterion | Docker network | Host network |
+| --- | --- | --- |
+| IP address | One per container | The machine's own |
+| Ports | Closed to the outside unless published | All open |
+| Communication by name | Yes | No |
+| Isolation | Yes | None |
+
+<Approfondir titre="Access from the virtual machine">
+The virtual machine is itself connected to the Docker network, so that it can pass traffic between the containers and the outside. From its terminal, you can therefore reach `172.18.0.2:3306` directly, even though the port is not published. The port still cannot be reached from outside.
+
+To check that a port is not published, test `127.0.0.1:3306`, not the container's address.
+</Approfondir>
+
+<Approfondir titre="Splitting the services across two networks">
+A single network meets the subject's requirements. You can strengthen the isolation with two networks: one for NGINX and WordPress, the other for WordPress and MariaDB. NGINX can then no longer reach the database.
+
+```yaml
+services:
+  nginx:
+    networks: [frontend]
+  wordpress:
+    networks: [frontend, backend]
+  mariadb:
+    networks: [backend]
+
+networks:
+  frontend:
+  backend:
+```
+</Approfondir>
+
+## Key points
+
+- Two containers on the same network communicate using their names.
+- In a container, `127.0.0.1` means that container.
+- Only a published port can be reached from outside. In the project, only port 443 is published.
+
+## Further reading
+
+- [Docker networking](https://docs.docker.com/engine/network/)
+- [Networking in Compose](https://docs.docker.com/compose/how-tos/networking/)

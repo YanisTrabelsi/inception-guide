@@ -1,5 +1,7 @@
 ---
 import { enLigne } from '../../lib/texte';
+import { i18n } from '../../lib/i18n';
+const { t, langue } = i18n(Astro.url);
 
 /** Une étape du film : à la fraction « a » de la durée, la ligne « li » change d'état. */
 interface Moment { a: number; li: number; etat: 'signal' | 'mort'; mot: string }
@@ -40,15 +42,15 @@ const formes: Forme[] = [
 ];
 ---
 <pid-un class="schema">
-  <div class="boutons" role="group" aria-label="Façon de lancer NGINX">
-    {formes.map((f, i) => <button class="bouton" type="button" data-forme={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>{f.nom}</button>)}
+  <div class="boutons" role="group" aria-label={t('Façon de lancer NGINX')}>
+    {formes.map((f, i) => <button class="bouton" type="button" data-forme={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>{t(f.nom)}</button>)}
   </div>
   {formes.map((f, i) => (
-    <div class="forme" data-panneau={f.id} data-film={JSON.stringify(f.film)} data-duree={f.duree} data-secondes={f.secondes} data-rythme={f.rythme} data-bilan={f.bilan} hidden={i !== 0}>
+    <div class="forme" data-panneau={f.id} data-film={JSON.stringify(f.film.map((m) => ({ ...m, mot: /^SIG[A-Z]+$/.test(m.mot) ? m.mot : t(m.mot) })))} data-duree={f.duree} data-secondes={f.secondes} data-rythme={f.rythme && t(f.rythme)} data-virgule={langue === 'fr' || langue === 'es' ? ',' : '.'} data-bilan={t(f.bilan)} hidden={i !== 0}>
       <p class="cmd"><code>{f.code}</code></p>
       <ul>
         {f.arbre.map(([pid, nom, cle], n) => (
-          <li class:list={{ cle, enfant: n > 0 }}><span>PID {pid}</span><code>{nom}</code><em aria-hidden="true"></em></li>
+          <li class:list={{ cle, enfant: n > 0 }}><span>PID {pid}</span><code>{nom.includes('immédiatement') ? t(nom) : nom}</code><em aria-hidden="true"></em></li>
         ))}
       </ul>
       <div class="essai" hidden>
@@ -56,7 +58,7 @@ const formes: Forme[] = [
         <span class="chrono" aria-hidden="true"></span>
         <span class="bilan" role="status"></span>
       </div>
-      <p set:html={enLigne(f.texte)} />
+      <p set:html={enLigne(t(f.texte))} />
     </div>
   ))}
 </pid-un>
@@ -133,7 +135,7 @@ const formes: Forme[] = [
           lignes[li].classList.add(etat);
           lignes[li].querySelector('em')!.textContent = mot;
         }
-        if (secondes) chrono.textContent = `${(x * secondes).toFixed(secondes < 1 ? 2 : 1).replace('.', ',')} s (${p.dataset.rythme})`;
+        if (secondes) chrono.textContent = `${(x * secondes).toFixed(secondes < 1 ? 2 : 1).replace('.', p.dataset.virgule!)} s (${p.dataset.rythme})`;
         if (x < 1) requestAnimationFrame(image);
         else p.querySelector('.bilan')!.textContent = p.dataset.bilan!;
       };

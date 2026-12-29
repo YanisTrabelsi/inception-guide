@@ -1,0 +1,243 @@
+---
+titre: 排查故障
+court: 故障排查
+resume: 排查方法、常用命令，以及常见错误及其原因。
+---
+
+本章先介绍一套查找故障原因的方法，再列出项目中最常见的错误。
+
+## 方法
+
+重启容器也许能让故障消失，却没有解决根本原因。更好的做法是沿着请求经过的路线，找出**第一个出错的环节**。
+
+1. **观察**：记下准确的错误消息。
+2. **定位**：确定是哪个容器出了问题。
+3. **隔离**：一次只测试一个连接。
+4. **提出假设**，再选一个能证实或排除它的测试。
+5. **只改一处**，然后重做同样的测试。
+6. **解释**：找到了原因，故障才算真正解决。
+
+## 诊断命令
+
+### 容器状态：docker ps
+
+```console
+$ docker ps -a --format 'table {{.Names}}\t{{.Status}}'
+NAMES       STATUS
+nginx       Up 2 minutes
+wordpress   Restarting (1) 4 seconds ago
+mariadb     Up 2 minutes (healthy)
+```
+
+在这个例子中，WordPress 启动失败，正在不断重启。括号中的数字是退出码：
+
+| 退出码 | 通常的含义 |
+| --- | --- |
+| 0 | 正常停止。程序已经结束，或者转入了后台。 |
+| 1 | 程序或脚本报告了错误。 |
+| 126 | 文件存在，但不能执行。 |
+| 127 | 找不到命令。 |
+| 137 | 被 SIGKILL 终止：停止超时，或者内存不足。 |
+| 143 | 被 SIGTERM 终止。 |
+
+### 程序的消息：docker logs
+
+```sh
+docker logs --tail 50 wordpress
+```
+
+`--tail 50` 只显示最后 50 行。原因通常就在最后一条错误里。
+
+### 在容器中测试：docker exec
+
+`docker exec` 可以直接在有问题的容器里做测试：
+
+```sh
+docker exec -it wordpress bash
+```
+
+如果容器一启动就停止，就无法使用 `docker exec`。这时可以用 shell 代替 entrypoint 脚本来启动镜像：
+
+```sh
+docker run --rm -it --entrypoint bash wordpress:inception
+```
+
+<Comprendre>
+为了排查问题而临时使用 `bash` 是允许的。项目说明禁止的是把它作为服务的启动命令。
+</Comprendre>
+
+### 容器的配置：docker inspect
+
+`docker inspect` 显示容器的配置和状态，`-f` 选项从中取出一部分：
+
+```sh
+docker inspect -f '{{.State.ExitCode}} {{.State.Error}}' wordpress
+docker inspect -f '{{json .Mounts}}' nginx
+```
+
+第一条命令显示退出码，以及可能存在的错误。第二条显示挂载的数据卷（mounts），采用 JSON 格式，也就是一系列名称和值。
+
+## 容器无法启动
+
+| 消息或状态 | 可能的原因 | 解决办法 |
+| --- | --- | --- |
+| 立即 `Exited (0)` | 程序转入了后台 | 让它[在前台运行](/docker/#rester-au-premier-plan) |
+| `Restarting (1)` | entrypoint 脚本每次启动都失败 | 查看日志中的最后一条错误 |
+| `exec …: no such file or directory` | 脚本不存在，或者是在 Windows 上创建的 | 检查 `COPY` 这一行，再对脚本执行 `file` 命令 |
+| `exec …: permission denied` | 脚本没有执行权限 | 在 `COPY` 这一行加上 `--chmod=755` |
+| `bind source path does not exist: …/credentials.txt` | `secrets/` 中缺少一个文件 | 重新创建它 |
+| `failed to mount local volume … no such file or directory` | `/home/login/data` 中缺少一个目录 | 执行 `make`，由它来创建 |
+| `port is already allocated`, `address already in use` | 已有其他程序监听 443 端口 | 用下面的命令找出它 |
+
+```sh
+sudo ss -tlnp | grep :443
+```
+
+Windows 上创建的文件使用不同的换行符。Linux 会因此去找一个名为 `/bin/sh`、后面还带着一个不可见字符的程序，而这个程序并不存在。遇到这种情况，`file` 命令会显示 `CRLF line terminators`。
+
+<Pratique>
+要跟踪脚本的执行过程，可以暂时把 `set -eu` 改成 `set -eux`。这样，每条命令执行之前都会显示出来，**其中也包括密码**。排查完毕后，记得去掉 `x`。
+</Pratique>
+
+## WordPress 连不上 MariaDB
+
+网站显示“建立数据库连接时出错”。用三项测试可以找出是哪个环节有问题。按顺序进行，遇到第一个失败的测试就停下来。
+
+**1. 名称解析**：结果应该是一个 IP 地址：
+
+```sh
+docker exec wordpress getent hosts mariadb
+```
+
+**2. 端口访问**：`fsockopen` 是用来建立连接的 PHP 函数。结果应该是 `bool(true)`：
+
+```sh
+docker exec wordpress php -r 'var_dump((bool) @fsockopen("mariadb", 3306));'
+```
+
+**3. 登录**：`SELECT 1` 是最简单的 SQL 查询，它返回数字 1。结果中应该有数字 1：
+
+```sh
+docker exec mariadb sh -c 'mariadb -u"$MYSQL_USER" -p"$(cat /run/secrets/db_password)" -e "SELECT 1"'
+```
+
+| 失败的测试 | 可能的原因 |
+| --- | --- |
+| 1. 没有结果 | MariaDB 已停止，或者不在同一个网络中 |
+| 2. `bool(false)` | `bind-address` 的值是 `127.0.0.1`，或者 MariaDB 还没有准备好 |
+| 3. `Access denied` | 密码与数据库中保存的不一致，或者账号从未创建过 |
+
+<Piege>
+第 3 项测试失败，多半是因为数据库已经存在时修改了 `secrets/db_password.txt`，而数据库里仍然是旧密码。`make re` 可以解决这个问题，但会删除全部数据。
+</Piege>
+
+## NGINX 返回错误
+
+错误码能说明是哪个环节有问题，`docker logs nginx` 中对应的那一行会给出细节。
+
+### 502 Bad Gateway
+
+NGINX 找到了 WordPress 容器，但那里没有程序监听 9000 端口：
+
+```text
+connect() failed (111: Connection refused) while connecting to upstream, … upstream: "fastcgi://172.18.0.3:9000"
+```
+
+upstream（上游）指 NGINX 要把请求转交给的那个服务器。`Connection refused` 表示连接遭到拒绝。可能的原因有：
+
+- WordPress 还没有安装完：查看它的日志；
+- `www.conf` 中 `listen` 的值不是 `9000`；
+- NGINX 的配置中写了别的端口。
+
+### 504 Gateway Time-out
+
+```text
+upstream timed out (110: Connection timed out) while connecting to upstream
+```
+
+所连接的地址没有响应。WordPress 容器可能已经停止，或者重新创建后换了 IP 地址。NGINX **只在启动时解析一次** `wordpress` 这个名称，执行 `docker restart nginx` 可以更新地址。如果是 502 错误，并且日志中有 `No route to host`，原因和解决办法也相同。
+
+### 403 Forbidden
+
+```text
+directory index of "/var/www/html/" is forbidden
+```
+
+网站目录中没有 `index.php`。WordPress 还没有下载，或者两个容器使用的不是同一个数据卷。
+
+### File not found
+
+页面上只有 `File not found.`，NGINX 日志中有 `Primary script unknown`。这说明 PHP-FPM 找不到所请求的文件。检查数据卷在两个容器中是否都挂载到了 `/var/www/html`。
+
+### NGINX 一启动就停止
+
+```text
+[emerg] host not found in upstream "wordpress" in /etc/nginx/nginx.conf
+```
+
+`[emerg]` 表示导致 NGINX 无法启动的错误。这里是因为网络中没有 `wordpress` 这个名称：服务不存在、名称写错，或者在另一个网络中。
+
+## 证书问题
+
+| 消息 | 说明 |
+| --- | --- |
+| 浏览器显示警告，或 `curl` 显示 `self-signed certificate` | 使用自签名证书时的正常现象。 |
+| 域名不匹配 | 创建证书时用的是另一个 `DOMAIN_NAME`。重新创建 NGINX 容器。 |
+| 日志中有 `cannot load certificate` | `ssl_certificate` 的路径写错了，或者证书没有创建。 |
+| `wrong version number` | 所连接的端口没有使用 TLS：`listen 443 ssl` 中漏写了 `ssl`。 |
+
+显示服务器出示的证书：
+
+```console
+$ openssl s_client -connect wil.42.fr:443 < /dev/null 2>/dev/null | openssl x509 -noout -subject -dates -ext subjectAltName
+subject=C=FR, O=42, CN=wil.42.fr
+notBefore=Dec 28 20:52:11 2026 GMT
+notAfter=Dec 28 20:52:11 2027 GMT
+X509v3 Subject Alternative Name:
+    DNS:wil.42.fr
+```
+
+`subject` 是证书的持有者，`notBefore` 和 `notAfter` 是有效期的起止时间，最后一行是证书适用的域名。
+
+## 权限问题
+
+| 消息 | 原因 | 解决办法 |
+| --- | --- | --- |
+| WordPress 安装插件（plugin，为网站增加功能）时要求输入 FTP 登录信息 | 文件不属于 `www-data`，WordPress 于是改用 FTP，这是一种文件传输协议 | 检查 entrypoint 脚本中的 `chown` 这一行和 `wp` 函数 |
+| MariaDB：对 `/var/lib/mysql` 显示 `Permission denied` | 目录不属于 `mysql` | 检查 entrypoint 脚本中的 `chown` 这一行 |
+| 在 `/home/login/data` 中显示 `rm: cannot remove` | 这些文件属于其他用户 | 使用 `sudo`（[说明](/volumes/#propriétaire-des-fichiers)） |
+| 对 `docker.sock` 显示 `permission denied` | 你的账号不在 `docker` 组中 | 重做[这一步](/virtualisation/#utiliser-docker-sans-sudo)，然后断开 SSH 并重新连接 |
+
+<Piege>
+不要使用 `chmod -R 777`，它会把全部权限给所有用户。错误虽然消失了，原因却没有解决，文件也不再受到保护。
+</Piege>
+
+## 虚拟机问题
+
+| 消息或状态 | 原因 | 解决办法 |
+| --- | --- | --- |
+| VirtualBox 显示 `VT-x` 或 `AMD-V` 错误 | 你的电脑没有开启虚拟化功能 | 在 BIOS 或 UEFI 中开启（[说明](/machine-virtuelle/#installer-debian)） |
+| `ssh` 显示 `Connection refused` 或 `Connection reset` | 虚拟机没有开机、端口转发设置有误，或者没有安装 SSH 服务器 | 重做[这些检查](/machine-virtuelle/#se-connecter-à-la-machine-virtuelle) |
+| Firefox 显示 “The proxy server is refusing connections”（代理服务器拒绝连接） | SSH 隧道已经关闭 | 用 [`-D 1080` 选项](/domaine/#ouvrir-le-tunnel)重新连接 |
+| Firefox 显示 “Server Not Found”（找不到服务器），但在虚拟机中 `curl` 正常 | Firefox 在你的电脑上解析域名，或者没有使用隧道 | 检查 [Firefox 的设置](/domaine/#configurer-firefox) |
+| 虚拟机运行缓慢 | 内存或处理器不足 | 在[设置](/machine-virtuelle/#modifier-les-paramètres-de-la-machine)中调高 |
+| `no space left on device` | 虚拟机的磁盘已满 | 用 `docker rmi` 删除不需要的镜像 |
+
+## 数据没有保存下来
+
+1. **数据卷是否存在**：`docker inspect -f '{{json .Mounts}}' mariadb` 的结果中应该有 `"Type":"volume"`。
+2. **挂载位置**：MariaDB 写入的是 `/var/lib/mysql`，数据卷必须挂载在这个目录上。
+3. **宿主机上的文件**：`sudo ls /home/wil/data/mariadb` 应该列出数据库的文件。
+4. **entrypoint 脚本**：如果初始化不加判断，每次启动都会重新创建数据库。
+
+反过来，删除数据卷之后，数据也可能仍然存在，参见[每条命令会删除什么](/volumes/#ce-que-chaque-commande-supprime)。
+
+## 小结
+
+- 先执行 `docker ps -a`，再看 `docker logs`。
+- 一次只测试一个环节：先是名称，再是端口，最后是账号。
+- 找到了原因，故障才算解决。
+
+## 延伸阅读
+
+- [docker logs](https://docs.docker.com/reference/cli/docker/container/logs/)、[exec](https://docs.docker.com/reference/cli/docker/container/exec/) 和 [inspect](https://docs.docker.com/reference/cli/docker/inspect/)

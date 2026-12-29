@@ -1,0 +1,206 @@
+---
+titre: "Primer servicio: MariaDB"
+court: MariaDB
+resume: Escribir el Dockerfile, la configuración y el script entrypoint de MariaDB, y comprobar que funciona.
+---
+
+## Objetivo
+
+MariaDB guarda los artículos, las cuentas y los ajustes del sitio. Al final de este capítulo, se ejecuta en su contenedor, con una base de datos vacía destinada a WordPress.
+
+<Exigence page="6">
+Un contenedor contiene únicamente MariaDB, sin NGINX.
+</Exigence>
+
+WordPress no accede directamente a los archivos de la base de datos. Se conecta al puerto 3306, se autentica con una cuenta y una contraseña, y envía consultas SQL. Solo el programa `mariadbd` lee y escribe los archivos, situados en `/var/lib/mysql`. Por eso, el volumen se monta en ese directorio.
+
+Hay que crear cuatro archivos en `srcs/requirements/mariadb/`:
+
+| Archivo | Función |
+| --- | --- |
+| `.dockerignore` | Archivos excluidos de la construcción |
+| `Dockerfile` | Instrucciones de construcción de la imagen |
+| `conf/50-server.cnf` | Configuración de MariaDB |
+| `tools/entrypoint.sh` | Script entrypoint, que inicializa la base de datos |
+
+## Paso 1: el Dockerfile
+
+<Faire>
+Crea `srcs/requirements/mariadb/.dockerignore`, presentado en el [capítulo 7](/docker/#le-contexte-et-dockerignore):
+
+<Fichier
+  chemin="srcs/requirements/mariadb/.dockerignore"
+/>
+
+Después, `srcs/requirements/mariadb/Dockerfile`:
+
+<Fichier
+  chemin="srcs/requirements/mariadb/Dockerfile"
+  notes={[
+    ['1', "La imagen de partida: Debian 12 en versión reducida."],
+    ['3-4', "Actualiza la lista de paquetes e instala el paquete `mariadb-server`, que contiene el servidor y sus herramientas."],
+    ['5', "Elimina la lista de paquetes y la base de datos que Debian crea automáticamente durante la instalación."],
+    ['6', "Crea el directorio `/run/mysqld`, donde MariaDB coloca su socket, y lo asigna al usuario `mysql`. `-o` define el propietario y `-g` el grupo."],
+    ['8', "Copia el archivo de configuración en el directorio que lee MariaDB."],
+    ['9', "Copia el script entrypoint. `--chmod=755` lo hace ejecutable."],
+    ['11', "Indica el puerto utilizado, el 3306. Esta instrucción no publica el puerto."],
+    ['13-14', "Al arrancar, ejecuta el script con `mariadbd` como argumento."],
+  ]}
+/>
+</Faire>
+
+<Piege>
+Es imprescindible eliminar `/var/lib/mysql/*`, en la línea 5. Cuando un volumen está vacío, Docker copia en él el contenido del directorio correspondiente de la imagen. El volumen contendría entonces la base de datos creada por Debian, sin la cuenta ni la contraseña del proyecto.
+</Piege>
+
+## Paso 2: la configuración
+
+<Faire>
+Crea `srcs/requirements/mariadb/conf/50-server.cnf`:
+
+<Fichier
+  chemin="srcs/requirements/mariadb/conf/50-server.cnf"
+  notes={[
+    ['1', "Sección de configuración del servidor, `mariadbd`."],
+    ['2', "El servidor se ejecuta con el usuario `mysql`, que tiene permisos limitados, y no con root."],
+    ['3', "El directorio de los datos."],
+    ['4', "El socket Unix, que permite a los comandos ejecutados **dentro del contenedor** comunicarse con el servidor sin pasar por la red."],
+    ['5-6', "Escucha en el puerto 3306, en todas las direcciones del contenedor. El valor por defecto de Debian, `127.0.0.1`, bloquea las conexiones de WordPress."],
+    ['7-8', "La codificación, es decir, la forma de guardar los caracteres, y la regla para ordenar los textos. `utf8mb4` admite todos los idiomas y los emojis."],
+  ]}
+/>
+</Faire>
+
+<Comprendre>
+Escuchar en `0.0.0.0` no hace que la base de datos sea accesible desde el exterior: el contenedor solo está conectado a la red de Docker, y su puerto no está publicado.
+</Comprendre>
+
+## Paso 3: el script entrypoint
+
+En el primer arranque, el volumen está vacío: el script crea la base de datos y la cuenta de WordPress. En los siguientes, la inicialización **no debe volver a ejecutarse**.
+
+Para distinguirlos, el script usa un archivo de marca, como el del [capítulo 3](/linux/#lire-un-script).
+
+<Faire>
+Crea `srcs/requirements/mariadb/tools/entrypoint.sh`:
+
+<Fichier
+  chemin="srcs/requirements/mariadb/tools/entrypoint.sh"
+  notes={[
+    ['1-2', "Lo ejecuta `/bin/sh`. Se detiene al primer error o si una variable no está definida."],
+    ['4-5', "Dos variables: el directorio de los datos y el archivo de marca, situado en ese directorio y, por tanto, en el volumen."],
+    ['7', "Si la marca **no existe**, se inicializa la base de datos. Si existe, el script pasa directamente a la línea 27."],
+    ['8-9', "Lee las dos contraseñas en `/run/secrets/`."],
+    ['11', "Asigna el directorio al usuario `mysql`. Como se creó en el host, al principio pertenece a tu cuenta."],
+    ['12', "Crea los archivos internos de MariaDB. `--skip-test-db` evita que se cree una base de datos de prueba, y `> /dev/null` oculta los mensajes de este comando."],
+    ['14', "Inicia MariaDB en modo `--bootstrap`: ejecuta las instrucciones que recibe y se detiene. `<<SQL` le pasa todas las líneas hasta `SQL`."],
+    ['15-21', "Las instrucciones SQL, detalladas después de este archivo."],
+    ['24', "Crea el archivo de marca una vez terminada correctamente la inicialización."],
+    ['27', "Sustituye el script por `mariadbd`, que pasa a ser el PID 1."],
+  ]}
+/>
+</Faire>
+
+### Las instrucciones SQL
+
+| Instrucción | Función |
+| --- | --- |
+| `FLUSH PRIVILEGES` | Carga la lista de cuentas y de sus permisos. |
+| `CREATE DATABASE IF NOT EXISTS` | Crea la base de datos si no existe todavía. |
+| `CREATE USER IF NOT EXISTS` | Crea la cuenta de WordPress si no existe todavía. |
+| `ALTER USER … IDENTIFIED BY` | Define la contraseña de la cuenta. |
+| `GRANT ALL PRIVILEGES ON … TO` | Concede a la cuenta todos los permisos, solo sobre esta base de datos. |
+
+Los nombres de la base de datos y de la cuenta proceden de las variables de entorno, y las contraseñas, de los secretos.
+
+En el script, el nombre de la base de datos aparece entre `` \` ``. En SQL, los acentos graves (`` ` ``, *backticks*) delimitan un nombre. La barra invertida (`\`) evita que el shell los interprete.
+
+### Nombre y procedencia de una cuenta
+
+En MariaDB, una cuenta se define por un nombre y por la dirección **desde la que** se conecta.
+
+| Cuenta | Puede conectarse desde | Permisos |
+| --- | --- | --- |
+| `'root'@'localhost'` | Solo el contenedor de MariaDB | Todos |
+| `'wp_user'@'%'` | Cualquier dirección, incluida la del contenedor de WordPress | Todos, solo sobre la base de datos del sitio |
+
+`%` autoriza todas las direcciones. Es necesario porque la dirección IP de WordPress puede cambiar. La base de datos sigue protegida, ya que solo es accesible desde la red de Docker.
+
+<Comprendre>
+La cuenta `root` de MariaDB es distinta de la cuenta root de Linux. Tienen el mismo nombre porque ambas cumplen la función de administrador.
+</Comprendre>
+
+## Paso 4: iniciar y comprobar
+
+<Faire>
+Desde la raíz del proyecto, construye la imagen e inicia solo este servicio:
+
+```sh
+docker compose -f srcs/docker-compose.yml build mariadb
+docker compose -f srcs/docker-compose.yml up -d --wait mariadb
+```
+
+Con `--wait`, el comando no termina hasta que el healthcheck tiene éxito.
+</Faire>
+
+<Verifier>
+**La base de datos existe.** Este comando se conecta con la cuenta de WordPress y muestra la lista de bases de datos:
+
+```console
+$ docker exec mariadb sh -c 'mariadb -u"$MYSQL_USER" -p"$(cat /run/secrets/db_password)" -e "SHOW DATABASES"'
+Database
+information_schema
+wordpress
+```
+
+`sh -c '…'` inicia un shell en el contenedor. Ese shell sustituye `$MYSQL_USER` y lee el secreto, porque esos dos valores solo existen dentro del contenedor. `information_schema` es una base de datos interna, en la que MariaDB describe las demás.
+
+**La cuenta de administrador está protegida.** Sin contraseña, la conexión se rechaza:
+
+```console
+$ docker exec mariadb mariadb -uroot
+ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: NO)
+```
+
+`ERROR 1045` es el código de error de MariaDB para un acceso denegado, y `using password: NO` indica que no se ha dado ninguna contraseña.
+
+**El puerto no está publicado.** Con `telnet://`, `curl` abre una simple conexión al puerto, sin usar HTTP. Desde la máquina, falla:
+
+```console
+$ curl telnet://127.0.0.1:3306
+curl: (7) Failed to connect to 127.0.0.1 port 3306 after 0 ms: Could not connect to server
+```
+</Verifier>
+
+Si alguna de estas comprobaciones falla, consulta `docker logs mariadb`. Las últimas líneas antes de la parada suelen indicar la causa.
+
+<Piege>
+Una vez terminada la inicialización, el archivo de marca existe y el script no la repite. **Por tanto, cambiar una contraseña en `secrets/` no la cambia en la base de datos.** Mientras el sitio esté vacío, elimina los datos y repite la inicialización:
+
+```sh
+docker compose -f srcs/docker-compose.yml down -v
+sudo rm -rf /home/wil/data/mariadb
+mkdir -p /home/wil/data/mariadb
+```
+</Piege>
+
+<Approfondir titre="Otros métodos de inicialización">
+El modo `--bootstrap` ejecuta las instrucciones sin abrir ningún puerto. Otro método consiste en iniciar un servidor temporal en segundo plano, esperar a que responda, enviarle las instrucciones SQL y detenerlo. Es válido, pero más largo, y la espera debe tener un límite de tiempo.
+
+Con la opción `--init-file`, MariaDB ejecuta un archivo SQL en **cada** arranque.
+</Approfondir>
+
+<Approfondir titre="La contraseña del healthcheck">
+`mariadb-admin ping` tiene éxito en cuanto el servidor responde, aunque se rechace la contraseña. Aun así, se le pasa la contraseña para evitar líneas `Access denied` en los logs.
+</Approfondir>
+
+## Puntos clave
+
+- MariaDB escucha en el puerto 3306, accesible solo desde la red de Docker.
+- El script entrypoint inicializa la base de datos una sola vez, gracias a un archivo de marca guardado en el volumen.
+- Una cuenta de MariaDB se define por un nombre y una procedencia. Es distinta de las cuentas del sitio.
+
+## Para saber más
+
+- [mariadb-install-db](https://mariadb.com/kb/en/mariadb-install-db/), en inglés
+- [CREATE USER](https://mariadb.com/kb/en/create-user/) y [GRANT](https://mariadb.com/kb/en/grant/), en inglés

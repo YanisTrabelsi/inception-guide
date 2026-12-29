@@ -1,0 +1,1092 @@
+{
+ "textes": {
+  "Guide Inception": "",
+  "Pour commencer": "",
+  "{partie}, chapitre {ordre} sur {total}. Environ {minutes} min de lecture.": "",
+  "Sur cette page": "",
+  "Chapitre précédent et suivant": "",
+  "Suivant": "",
+  "Lien vers cette section": "",
+  "Tableau, défilable horizontalement": "",
+  "Exigé par le sujet": "",
+  "Sujet, p. {page}": "",
+  "Mode du schéma": "",
+  "Explorer": "",
+  "Suivre une demande": "",
+  "Le projet : le navigateur, puis NGINX, WordPress et MariaDB dans une machine virtuelle, avec deux espaces de stockage": "",
+  "Machine virtuelle": "",
+  "Réseau privé": "",
+  "Navigateur": "",
+  "Fichiers": "",
+  "du site": "",
+  "Articles": "",
+  "comptes": "",
+  "Il affiche le site à l'adresse `https://wil.42.fr` et ne communique qu'avec NGINX.": "",
+  "Un ordinateur simulé par VirtualBox. Il contient l'ensemble du projet.": "",
+  "Il relie les trois programmes. De l'extérieur, seul NGINX est accessible.": "",
+  "NGINX": "",
+  "Le seul point d'entrée. Il reçoit toutes les demandes. Il envoie directement les fichiers existants, comme une photo, et transmet les autres demandes à WordPress.": "",
+  "WordPress": "",
+  "Il gère le contenu du site et génère les pages à partir des informations enregistrées dans MariaDB.": "",
+  "MariaDB": "",
+  "Elle enregistre les articles, les comptes et les paramètres du site. Seul WordPress communique avec elle.": "",
+  "Les fichiers du site": "",
+  "Un espace de stockage séparé des conteneurs. Il contient les fichiers de WordPress et les photos envoyées. WordPress y écrit, NGINX y lit.": "",
+  "Les données de MariaDB": "",
+  "Un second espace de stockage. Les articles sont conservés même si le conteneur de MariaDB est supprimé.": "",
+  "Du navigateur à NGINX": "",
+  "Le seul accès ouvert vers l'extérieur. Les nombres du schéma sont expliqués au chapitre 4.": "",
+  "De NGINX à WordPress": "",
+  "NGINX transmet la demande à WordPress, qui renvoie la page générée.": "",
+  "De WordPress à MariaDB": "",
+  "WordPress demande à MariaDB le contenu nécessaire à la page.": "",
+  "une page ?": "",
+  "Étape {n} sur {total}": "",
+  "Envoi de la demande": "",
+  "Le visiteur saisit l'adresse du site. Le navigateur envoie la demande à NGINX, seul point d'entrée.": "",
+  "Transmission à WordPress": "",
+  "La page demandée doit être générée. NGINX transmet la demande à WordPress.": "",
+  "le texte ?": "",
+  "Recherche du contenu": "",
+  "WordPress demande le texte de l'article à MariaDB.": "",
+  "le texte": "",
+  "Lecture des données": "",
+  "MariaDB lit l'article dans son espace de stockage.": "",
+  "la page": "",
+  "Envoi de la page": "",
+  "WordPress génère la page, puis NGINX l'envoie au navigateur, qui l'affiche.": "",
+  "Précédent": "",
+  "Lecture": "",
+  "Clique sur un élément du schéma.": "",
+  "Erreur fréquente": "",
+  "Choix d'implémentation": "",
+  "Pour comprendre": "",
+  "Copié ✓": "",
+  "Échec": "",
+  "Copier": "",
+  "Lettres minuscules, chiffres et tirets.": "",
+  "Aucun terme ne correspond.": "",
+  "Capture d'écran agrandie": "",
+  "Fermer": "",
+  "L'index de recherche est créé par « npm run build » : il n'existe pas en mode développement.": "",
+  "Aucun résultat pour « {requete} ».": "",
+  "Pause": "",
+  "Conteneur créé. Son programme n’est pas lancé.": "",
+  "Programme principal lancé : le conteneur est en cours d’exécution.": "",
+  "Création…": "",
+  "Conteneur créé, puis démarré par docker run.": "",
+  "Conteneur arrêté. docker start permet de le relancer.": "",
+  "Le programme s’est arrêté en erreur, donc le conteneur aussi. Le redémarrage automatique est présenté au chapitre 8.": "",
+  "Conteneur et fichiers supprimés. L’image permet d’en créer un nouveau.": "",
+  "Aller au contenu": "",
+  "Chapitres": "",
+  "Langue": "",
+  "Changer de thème": "",
+  "Ton login": "",
+  "Remplace {login} dans tous les exemples.": "",
+  "Découvrir Docker": "",
+  "Données, réseau et secrets": "",
+  "Construire les services": "",
+  "Terminer le projet": "",
+  "Rechercher": "",
+  "Rechercher dans le guide": "",
+  "502, PID 1, volume nommé…": "",
+  "Résultats": "",
+  "Agrandir la capture : {alt}": "",
+  "{de} vers {vers} : ": "",
+  "Rejouer les échanges": "",
+  "À faire": "",
+  "Bonne pratique": "",
+  "Détail des commandes": "",
+  "Ouvre une connexion à une autre machine. Le nom du compte se place avant `@`, l'adresse de la machine après.": "",
+  "Le port à utiliser.": "",
+  "Détail de la commande": "",
+  "Affiche ton nom d'utilisateur.": "",
+  "Relire l’explication": "",
+  "Ouvre un fichier dans un éditeur de texte. Ctrl + O enregistre, Ctrl + X quitte.": "",
+  "Affiche un texte.": "",
+  "Liste le contenu d'un dossier.": "",
+  "Affiche les détails : droits, propriétaire, taille, date.": "",
+  "Affiche le dossier courant.": "",
+  "Crée un dossier.": "",
+  "Crée aussi les dossiers intermédiaires, sans erreur s'ils existent déjà.": "",
+  "Change de dossier.": "",
+  "Affiche le contenu d'un fichier.": "",
+  "Ajoute le résultat à la fin du fichier.": "",
+  "Écrit le résultat dans le fichier, en remplaçant son contenu.": "",
+  "Copie un fichier.": "",
+  "Déplace ou renomme un fichier.": "",
+  "Supprime définitivement un fichier.": "",
+  "Exécute la commande qui suit avec les droits d'administrateur.": "",
+  "Met à jour la liste des paquets disponibles.": "",
+  "Installe des paquets.": "",
+  "Répond oui à toutes les questions.": "",
+  "Attend le nombre de secondes indiqué.": "",
+  "Liste des processus.": "",
+  "Choisit les colonnes à afficher.": "",
+  "Envoie un signal à un processus : par défaut, SIGTERM.": "",
+  "Lance la commande sans bloquer le terminal.": "",
+  "Le code de sortie de la commande précédente.": "",
+  "Affiche uniquement les lignes qui contiennent un texte. `^` désigne le début de la ligne.": "",
+  "Le pipe : transmet le résultat de la commande de gauche à celle de droite.": "",
+  "Change les droits d'un fichier.": "",
+  "Exécute le script `bonjour.sh` du dossier courant.": "",
+  "Lance un programme Python.": "",
+  "Exécute un module fourni avec Python, ici un serveur web.": "",
+  "Envoie une requête et affiche la réponse, sans navigateur.": "",
+  "Affiche uniquement le code et les en-têtes.": "",
+  "Trois machines virtuelles": "",
+  "Programme": "",
+  "Système complet": "",
+  "avec son noyau": "",
+  "Système de ton ordinateur": "",
+  "Matériel": "",
+  "Trois conteneurs": "",
+  "Ses fichiers": "",
+  "Un seul noyau Linux, partagé": "",
+  "Matériel (vrai ou simulé)": "",
+  "Les blocs colorés représentent les noyaux Linux. Chaque machine virtuelle possède le sien. Les conteneurs partagent celui de la machine sur laquelle ils s’exécutent.": "",
+  "Pour approfondir": "",
+  "Vérifier": "",
+  "N'affiche pas la progression, suit les redirections et s'arrête en cas d'erreur.": "",
+  "Enregistre la réponse dans un fichier.": "",
+  "Modifie un compte utilisateur.": "",
+  "Ajoute le compte à un groupe, sans le retirer des autres.": "",
+  "Ton nom d'utilisateur.": "",
+  "Crée un conteneur à partir d'une image, et le lance.": "",
+  "Supprime le conteneur dès qu'il s'arrête.": "",
+  "Affiche la version de Docker Compose.": "",
+  "Agir sur le conteneur": "",
+  "Simuler une panne": "",
+  "Aucun conteneur. Commence par docker create ou docker run.": "",
+  "Image": "",
+  "L'image est présente sur le disque. Aucun conteneur n'existe.": "",
+  "Créé (created)": "",
+  "Le conteneur existe, avec ses propres fichiers. Son programme n'est pas lancé.": "",
+  "En cours d’exécution (running)": "",
+  "Le programme principal s'exécute.": "",
+  "`docker stop`, erreur ou fin du programme": "",
+  "Arrêté (exited)": "",
+  "Le programme principal s'est terminé. Les fichiers du conteneur et ses logs sont conservés.": "",
+  "Supprimé": "",
+  "Les fichiers du conteneur sont supprimés. L'image est conservée.": "",
+  "`docker run` combine la création (`docker create`) et le démarrage (`docker start`).": "",
+  "Permet d'interagir avec le programme au clavier.": "",
+  "Ouvre un shell.": "",
+  "Quitte le shell.": "",
+  "Donne un nom au conteneur.": "",
+  "Liste les conteneurs en cours d'exécution.": "",
+  "Affiche aussi les conteneurs arrêtés.": "",
+  "Choisit ce qui est affiché, avec un modèle entre `{{` et `}}`.": "",
+  "Lance le conteneur en arrière-plan.": "",
+  "Exécute une commande dans un conteneur en cours d'exécution.": "",
+  "Affiche les logs du conteneur.": "",
+  "Arrête un conteneur.": "",
+  "Supprime un conteneur arrêté.": "",
+  "Liste les images présentes sur la machine.": "",
+  "Conteneur": "",
+  "ses propres fichiers": "",
+  "utilisent la même image, en lecture seule": "",
+  "configuration, aucun fichier": "",
+  "quelques Ko": "",
+  "couche la plus volumineuse": "",
+  "image de base": "",
+  "L’image se lit de bas en haut, dans l’ordre du Dockerfile. Chaque conteneur écrit dans une couche qui lui est propre, supprimée en même temps que lui. L’image n’est pas modifiée.": "",
+  "Façon de lancer NGINX": "",
+  "Avec crochets": "",
+  "Sans crochets": "",
+  "En arrière-plan": "",
+  "terminé": "",
+  "ralenti": "",
+  "Arrêt en 0,13 s, code 0.": "",
+  "`docker stop` envoie le signal au PID 1, donc directement à NGINX. NGINX s'arrête correctement, avec le code de sortie 0. Durée mesurée : **0,13 s**.": "",
+  "SIGTERM, sans effet": "",
+  "accéléré": "",
+  "Arrêt forcé après 10 s, code 137.": "",
+  "Le PID 1 est un shell, qui ne transmet pas le signal à NGINX. Après 10 secondes, Docker envoie SIGKILL : code de sortie **137**.": "",
+  "arrière-plan": "",
+  "PID 1 terminé : le conteneur s’arrête.": "",
+  "nginx (se termine immédiatement)": "",
+  "Par défaut, NGINX crée un processus en arrière-plan, puis le processus initial se termine. Le PID 1 n'existe plus, donc le conteneur s'arrête.": "",
+  "L'arrête d'abord s'il est en cours d'exécution.": "",
+  "Construit une image à partir du Dockerfile du dossier indiqué. `.` désigne le dossier courant.": "",
+  "Définit le nom et le tag de l'image.": "",
+  "Publie un port : à gauche celui de la machine, à droite celui du conteneur.": "",
+  "Le programme NGINX.": "",
+  "Arrête et supprime les conteneurs et le réseau.": "",
+  "Crée et lance les conteneurs nécessaires. Un nom de service limite l'action à ce service.": "",
+  "Lance les conteneurs en arrière-plan.": "",
+  "Construit d'abord les images.": "",
+  "Affiche l'état des conteneurs du projet.": "",
+  "Vérifie le fichier et l'affiche après remplacement des variables.": "",
+  "Envoie SIGKILL à la place.": "",
+  "Affiche les informations d'un conteneur.": "",
+  "Exécute la commande entre parenthèses et la remplace par son résultat.": "",
+  "Commande à simuler": "",
+  "down -v, puis vider les dossiers": "",
+  "conservé": "",
+  "Fichiers hors volume": "",
+  "Volume": "",
+  "Le même conteneur redémarre. Aucune donnée n'est supprimée, même en dehors du volume.": "",
+  "supprimé": "",
+  "Les conteneurs et le réseau sont supprimés. Au prochain `up`, de nouveaux conteneurs utilisent les mêmes volumes : le site est conservé.": "",
+  "Les volumes sont supprimés dans Docker. Avec l'option `device`, les fichiers restent toutefois sur l'hôte : le site est conservé au prochain `up`.": "",
+  "Le contenu des deux dossiers de `/home/wil/data` est également supprimé. La base et le site sont perdus : le prochain démarrage effectue une nouvelle installation.": "",
+  "Supprime un volume et son contenu.": "",
+  "Crée un volume.": "",
+  "Monte un volume : à gauche son nom, à droite le dossier du conteneur.": "",
+  "Lance un shell.": "",
+  "Exécute les commandes indiquées entre guillemets simples.": "",
+  "Affiche les numéros d'un utilisateur et de ses groupes.": "",
+  "Crée un réseau.": "",
+  "Connecte le conteneur à ce réseau.": "",
+  "N'affiche pas la progression.": "",
+  "Interroge les bases de noms du système. Avec `hosts`, affiche l'adresse IP associée à un nom.": "",
+  "Supprime un réseau.": "",
+  "Définit une variable d'environnement dans le conteneur.": "",
+  "Génère des caractères aléatoires.": "",
+  "Utilise des chiffres et des lettres de `a` à `f`. Le nombre indique la longueur, en paires de caractères.": "",
+  "Affiche les fichiers nouveaux ou modifiés.": "",
+  "Ajoute des fichiers au prochain commit. `.` désigne tout le dossier.": "",
+  "Enregistre un commit.": "",
+  "Le message qui le décrit.": "",
+  "Envoie les commits au serveur.": "",
+  "Construit et lance le projet.": "",
+  "Exigé": "",
+  "p. {page}": "",
+  "Présente le projet, en anglais.": "",
+  "Documentation pour un utilisateur ou un administrateur.": "",
+  "Documentation pour un développeur.": "",
+  "Exclut `.env` et `secrets/` du dépôt.": "",
+  "Choix": "",
+  "Mots de passe, ignorés par Git.": "",
+  "Exemple du sujet": "",
+  "Mot de passe du compte MariaDB utilisé par WordPress.": "",
+  "Mot de passe root de MariaDB.": "",
+  "Mots de passe des deux comptes WordPress. Le sujet ne précise pas son contenu.": "",
+  "Tous les fichiers de configuration du projet.": "",
+  "Décrit services, réseau, volumes et secrets.": "",
+  "Valeurs non secrètes : domaine, noms, versions.": "",
+  "Modèle suivi par Git, pour recréer `.env` sur une autre machine.": "",
+  "Un dossier par service.": "",
+  "Dockerfile, `conf/nginx.conf.template`, `tools/entrypoint.sh`.": "",
+  "Dockerfile, `conf/www.conf`, `tools/entrypoint.sh`.": "",
+  "Dockerfile, `conf/50-server.cnf`, `tools/entrypoint.sh`.": "",
+  "Présent dans l'exemple du sujet, sans précision. Non utilisé dans ce guide.": "",
+  "Explications de {chemin}": "",
+  "Ligne {a}": "",
+  "Lignes {a} à {b}": "",
+  "Indique où se trouve le fichier `docker-compose.yml`.": "",
+  "N'affiche rien si tout est correct.": "",
+  "Crée un dépôt Git dans le dossier courant.": "",
+  "Répète le mot une fois pour chaque élément entre accolades.": "",
+  "Écrit un texte en respectant un modèle.": "",
+  "Tous les fichiers du dossier.": "",
+  "Affiche une liste courte.": "",
+  "Affiche chaque nouveau fichier, et non seulement son dossier.": "",
+  "Construit les images. Un nom de service limite l'action à ce service.": "",
+  "Attend la réussite des healthchecks.": "",
+  "Client en ligne de commande de MariaDB.": "",
+  "Le compte à utiliser.": "",
+  "Son mot de passe, écrit sans espace après l'option.": "",
+  "Exécute cette instruction SQL, puis quitte.": "",
+  "Supprime aussi les volumes.": "",
+  "Supprime un dossier et tout son contenu, sans demander confirmation.": "",
+  "Affiche les nouvelles lignes en continu, jusqu'à Ctrl + C.": "",
+  "Définit l'utilisateur qui exécute la commande.": "",
+  "Liste les comptes.": "",
+  "Choisit les colonnes.": "",
+  "Compte les lignes au lieu de les afficher.": "",
+  "Cherche le texte exact.": "",
+  "Lit le texte à chercher dans un fichier.": "",
+  "Envoie la sortie d'erreur au même endroit que les résultats.": "",
+  "Écrit le texte reçu dans un fichier.": "",
+  "Ajoute à la fin du fichier, sans remplacer son contenu.": "",
+  "Ouvre un tunnel, dont l'entrée est ce port de ton ordinateur.": "",
+  "variable absente, vérifier srcs/.env": "",
+  "Suivre une requête": "",
+  "Architecture : navigateur, NGINX, WordPress avec PHP-FPM, MariaDB, deux volumes, un réseau Docker": "",
+  "Réseau Docker": "",
+  "volume": "",
+  "Base": "",
+  "Le client. Il contacte le site à l'adresse `https://wil.42.fr`, sur le port 443.": "",
+  "Protocole": "",
+  "Configurer le nom de domaine": "",
+  "L'hôte, simulé par VirtualBox. Son noyau Linux est partagé par tous les conteneurs.": "",
+  "Données": "",
+  "Comprendre les conteneurs": "",
+  "Un réseau privé. Les conteneurs y communiquent par leur nom, grâce au DNS de Docker. De l'extérieur, seuls les ports publiés sont accessibles.": "",
+  "Type": "",
+  "Relier les conteneurs": "",
+  "Conteneur NGINX": "",
+  "Le seul point d'entrée. Il déchiffre les requêtes, envoie les fichiers statiques et transmet les requêtes PHP au conteneur WordPress.": "",
+  "PID 1": "",
+  "Port publié": "",
+  "fichiers du site, en lecture seule": "",
+  "Troisième service : NGINX": "",
+  "Conteneur WordPress": "",
+  "PHP-FPM y exécute le code de WordPress. Il utilise FastCGI et non HTTP : un navigateur ne peut pas le contacter directement.": "",
+  "Port interne": "",
+  "fichiers du site": "",
+  "Deuxième service : WordPress": "",
+  "Conteneur MariaDB": "",
+  "La base de données : articles, comptes, paramètres. Seul WordPress s'y connecte, par le réseau Docker.": "",
+  "base de données": "",
+  "Premier service : MariaDB": "",
+  "Volume des fichiers du site": "",
+  "Un volume nommé, monté dans deux conteneurs. WordPress y écrit son code et les photos, NGINX y lit les fichiers statiques.": "",
+  "Dans les conteneurs": "",
+  "Sur l'hôte": "",
+  "Conserver les données": "",
+  "Volume de la base de données": "",
+  "Un volume nommé, monté uniquement dans le conteneur de MariaDB. Il conserve les articles après la suppression du conteneur.": "",
+  "Dans le conteneur": "",
+  "Port 443 : HTTPS": "",
+  "Le seul port publié. Les échanges y sont chiffrés avec TLS 1.2 ou 1.3, jusqu'à NGINX.": "",
+  "Port 9000 : FastCGI": "",
+  "NGINX envoie à PHP-FPM le chemin du fichier à exécuter. PHP-FPM renvoie du HTML.": "",
+  "Port 3306 : SQL": "",
+  "WordPress se connecte à MariaDB avec le compte et le mot de passe écrits dans `wp-config.php`.": "",
+  "Traduction du nom": "",
+  "Le nom `wil.42.fr` doit être traduit en adresse IP. L'adresse est lue dans le fichier `/etc/hosts` de la machine virtuelle, car ce nom n'est pas déclaré sur Internet.": "",
+  "connexion": "",
+  "certificat": "",
+  "clé commune": "",
+  "Handshake TLS": "",
+  "Le navigateur se connecte au port 443. NGINX présente son certificat, puis une clé commune est établie.": "",
+  "style.css": "",
+  "Cas d'un fichier statique": "",
+  "Pour `/wp-content/…/style.css`, NGINX lit le fichier dans le volume et l'envoie directement. Les étapes suivantes ne concernent que les pages dynamiques.": "",
+  "FastCGI": "",
+  "Cas d'une page dynamique": "",
+  "Pour un article, aucun fichier ne correspond. NGINX contacte `wordpress` sur le port 9000 et demande l'exécution d'`index.php`.": "",
+  "index.php": "",
+  "Lecture du code": "",
+  "PHP-FPM ouvre `index.php` dans le même volume, au même endroit, et l'exécute.": "",
+  "SQL": "",
+  "Requête à la base": "",
+  "WordPress se connecte à `mariadb`, sur le port 3306, et demande l'article et les paramètres du site.": "",
+  "données": "",
+  "MariaDB lit ses fichiers dans `/var/lib/mysql`, donc dans le volume. Les données sont ainsi conservées lorsque le conteneur est recréé.": "",
+  "HTML": "",
+  "HTTPS": "",
+  "Envoi de la réponse": "",
+  "WordPress produit le HTML, PHP-FPM le renvoie à NGINX, qui le chiffre et l'envoie au navigateur.": "",
+  "Vérifie la configuration sans démarrer.": "",
+  "Accepte un certificat auto-signé, et affiche uniquement le code et les en-têtes.": "",
+  "Ouvre une connexion TLS et affiche ses caractéristiques.": "",
+  "L'adresse et le port à joindre.": "",
+  "Utilise uniquement TLS 1.3.": "",
+  "Fournit une entrée vide, pour que la commande n'attende pas de saisie.": "",
+  "Utilise uniquement TLS 1.1.": "",
+  "Définit les méthodes de chiffrement. `SECLEVEL=0` autorise les plus anciennes, nécessaires à ce test.": "",
+  "Change la valeur d'un réglage.": "",
+  "LOGIN introuvable : créer srcs/.env à partir de srcs/.env.example": "",
+  "Exécute une règle du Makefile. Sans nom, la première.": "",
+  "Configure Git.": "",
+  "Applique le paramètre à tous les projets.": "",
+  "Affiche uniquement les dernières lignes.": "",
+  "Remplace le script entrypoint par ce programme.": "",
+  "Liste les programmes qui écoutent sur un port.": "",
+  "Affiche uniquement les ports en écoute, avec le nom du programme.": "",
+  "Exécute du code PHP.": "",
+  "Le code à exécuter.": "",
+  "Lit un certificat.": "",
+  "N'affiche pas le certificat lui-même.": "",
+  "Affiche son titulaire.": "",
+  "Affiche ses dates de validité.": "",
+  "Affiche une information précise, ici les noms de domaine couverts.": "",
+  "Masque les messages d'erreur.": "",
+  "{n} sur {total} points vérifiés": "",
+  "Tout décocher": "",
+  "Points vérifiés": "",
+  "Cadre et rendu": "",
+  "Tout le projet est réalisé dans une machine virtuelle.": "",
+  "Les fichiers de configuration sont dans un dossier `srcs`.": "",
+  "Un `Makefile` à la racine met en place toute l'application et construit les images via `docker-compose.yml`.": "",
+  "Construit les images, puis lance les conteneurs.": "",
+  "`docker compose` est utilisé.": "",
+  "Les noms des dossiers et fichiers rendus sont corrects.": "",
+  "Liste les fichiers enregistrés dans le dépôt Git.": "",
+  "Images": "",
+  "Un Dockerfile écrit par toi pour chaque service.": "",
+  "Chaque image porte le même nom que son service.": "",
+  "La colonne `IMAGE` contient `mariadb`, `nginx` et `wordpress`, suivis de leur tag.": "",
+  "Chaque image part de l'avant-dernière version stable d'Alpine ou de Debian.": "",
+  "Affiche la première ligne de chaque Dockerfile, qui indique l'image de départ.": "",
+  "Aucune image prête à l'emploi n'est téléchargée, à part Alpine ou Debian.": "",
+  "Le tag `latest` n'apparaît nulle part.": "",
+  "Le tag figure après les deux-points, dans la colonne `IMAGE`.": "",
+  "Aucun mot de passe dans les Dockerfiles.": "",
+  "Recherche « passw » dans les Dockerfiles. Ne doit rien afficher.": "",
+  "Conteneurs": "",
+  "Un conteneur dédié par service.": "",
+  "Liste les conteneurs en cours d'exécution : trois lignes sont attendues.": "",
+  "Un conteneur NGINX, en TLS 1.2 ou 1.3 uniquement.": "",
+  "Un conteneur WordPress avec php-fpm, installé et configuré, sans nginx.": "",
+  "Un conteneur MariaDB seul, sans nginx.": "",
+  "Les conteneurs redémarrent en cas de crash.": "",
+  "Affiche la restart policy de chaque conteneur. `no` ne convient pas.": "",
+  "Aucune commande de démarrage ni script entrypoint ne repose sur une boucle infinie (`tail -f`, `bash`, `sleep infinity`, `while true`).": "",
+  "Recherche ces commandes dans les fichiers du projet. Ne doit rien afficher.": "",
+  "Volumes": "",
+  "Un volume pour la base de données WordPress.": "",
+  "Liste les volumes : `inception_mariadb_data` et `inception_wordpress_data` sont attendus.": "",
+  "Un second volume pour les fichiers du site.": "",
+  "Ces deux stockages sont des volumes nommés, pas des bind mounts.": "",
+  "Affiche les volumes montés. Le résultat doit contenir `\"Type\":\"volume\"`.": "",
+  "Leurs données arrivent dans `/home/login/data` sur l'hôte.": "",
+  "Affiche les fichiers de la base, puis ceux du site.": "",
+  "Réseau et accès": "",
+  "Un réseau Docker relie les conteneurs, et la ligne `network` figure dans `docker-compose.yml`.": "",
+  "Liste les réseaux : `inception_inception` est attendu.": "",
+  "Ni `network: host`, ni `--link`, ni `links:`.": "",
+  "Recherche ces mots dans le fichier Compose. Ne doit rien afficher.": "",
+  "NGINX est le seul point d'entrée, par le port 443 seulement.": "",
+  "Affiche les ports de chaque conteneur. Seule la ligne de NGINX contient une flèche, qui indique un port publié.": "",
+  "Le domaine `login.42.fr`, avec ton login, pointe vers ton adresse IP locale.": "",
+  "Affiche l'adresse associée au nom : `127.0.0.1`.": "",
+  "WordPress et identifiants": "",
+  "La base WordPress contient deux utilisateurs, dont un administrateur.": "",
+  "Liste les comptes du site, avec leur rôle.": "",
+  "Le nom de l'administrateur ne contient ni « admin » ni « administrator », avec ou sans majuscule.": "",
+  "Des variables d'environnement sont utilisées, stockées dans un fichier `.env`.": "",
+  "Affiche les variables du projet. Aucun mot de passe ne doit y figurer.": "",
+  "Aucun identifiant, mot de passe ou clé dans le dépôt Git, historique compris.": "",
+  "Liste tous les fichiers enregistrés dans Git depuis le début du projet. Ni `.env`, ni `secrets/` ne doivent apparaître.": "",
+  "Documentation": "",
+  "`README.md` à la racine, en anglais, avec la première ligne en italique imposée par le sujet.": "",
+  "Sections Description, Instructions, Resources (dont l'usage de l'IA) et Project description.": "",
+  "Les quatre comparaisons : VM et Docker, secrets et variables, réseau Docker et réseau hôte, volumes et bind mounts.": "",
+  "`USER_DOC.md` à la racine : services, démarrage, accès, identifiants, vérification.": "",
+  "`DEV_DOC.md` à la racine : installation, construction, commandes, stockage des données.": "",
+  "Télécharge une copie complète d'un dépôt.": "",
+  "Liste les volumes.": "",
+  "Affiche les informations d'un volume.": "",
+  "Liste les réseaux.": "",
+  "Utilise uniquement TLS 1.2.": "",
+  "Filtrer les termes": "",
+  "Lire l’explication : {terme}": "",
+  "Lire l’explication": "",
+  "Guide du projet Inception de 42 : VirtualBox, Linux, Docker, puis mise en place de NGINX, WordPress et MariaDB, étape par étape.": "",
+  "Guide Inception : réaliser le projet étape par étape": "",
+  "Réaliser le projet Inception": "",
+  "Ce guide couvre l’ensemble du projet, de la création de la machine virtuelle dans VirtualBox à la soutenance. Chaque notion est définie, appliquée au projet, puis vérifiée par une commande. Aucune expérience de Docker n’est requise.": "",
+  "Commencer par l’introduction": "",
+  "Vérifier un projet terminé": "",
+  "Architecture du projet. Sélectionne un élément pour afficher son rôle, ou suis une demande étape par étape.": "",
+  "Utiliser le guide": "",
+  "Les chapitres se lisent dans l’ordre : chacun s’appuie sur les notions des précédents. Les encadrés ont chacun une fonction précise.": "",
+  "Une étape à réaliser sur ta machine.": "",
+  "Une contrainte du sujet v1.5, avec la page correspondante.": "",
+  "Une solution parmi d’autres, que tu peux remplacer si tu sais justifier la tienne.": "",
+  "Une recommandation, non exigée par le sujet.": "",
+  "Une explication complémentaire, utile en soutenance.": "",
+  "Un problème courant et sa solution.": "",
+  "Une commande de vérification et son résultat attendu.": "",
+  "Les {n} chapitres": "",
+  "Guide indépendant, non affilié à 42. En cas de doute, le sujet et la grille d’évaluation font foi. Exemples testés en décembre 2026.": ""
+ },
+ "glossaire": {
+  "NGINX": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "WordPress": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "MariaDB": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Conteneur": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Docker": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Machine virtuelle": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Soutenance": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Système d'exploitation": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Linux": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "VM": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Hyperviseur": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "VirtualBox": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Distribution": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Debian": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Terminal": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Partition": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Environnement de bureau": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "GRUB": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "SSH": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Redirection de port": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Prompt": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Snapshot": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Argument": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Shell": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Chemin": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Root": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "sudo": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Paquet": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Dépôt de paquets": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Processus": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "PID": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Signal": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Premier plan": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Arrière-plan": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Daemon": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Logs": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Code de sortie": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Variable": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Variable d'environnement": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Pipe": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Sortie standard": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Sortie d'erreur": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Script": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Commentaire": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Client": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Serveur": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Requête": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Protocole": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Adresse IP": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Localhost": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Port": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Écouter": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Nom de domaine": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "DNS": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "HTTP": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "En-tête": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Fichier statique": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "HTML": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "CSS": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "JavaScript": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Page dynamique": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "PHP": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Base de données": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "SQL": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "HTTPS": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Chiffrer": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "TLS": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Noyau": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Namespace": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "cgroups": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Hôte": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Image": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Docker Engine": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Daemon Docker": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Docker Compose": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Certificat": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Autorité de certification": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Signature": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Clé publique": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Socket Unix": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Docker Hub": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Tag": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Dockerfile": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Alpine": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Couche": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Cache": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Contexte": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "PID 1": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Zombie": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Script entrypoint": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "exec": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "YAML": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Service": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Restart policy": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Healthcheck": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Volume": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Volume nommé": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Bind mount": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "UID": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Réseau Docker": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Publier un port": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Bridge": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Secret": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Git": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Commit": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Dépôt Git": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "PHP-FPM": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "FastCGI": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Hash": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "WP-CLI": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Fonction": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Idempotent": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Tunnel SSH": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Reverse proxy": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Clé privée": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Auto-signé": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Handshake TLS": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Directive": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Makefile": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  },
+  "Markdown": {
+   "terme": "",
+   "definition": "",
+   "formes": []
+  }
+ }
+}

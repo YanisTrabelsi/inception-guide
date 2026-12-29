@@ -1,0 +1,245 @@
+---
+titre: Docker Compose로 여러 컨테이너 기술하기
+court: Docker Compose
+resume: docker-compose.yml 파일을 작성하고 시작 순서와 자동 재시작을 설정합니다.
+---
+
+## Docker Compose의 역할
+
+앞 장에서는 컨테이너 하나를 실행하는 데 이 명령어가 필요했습니다.
+
+```text
+docker run -d --name site -p 8080:80 my-site:1
+```
+
+프로젝트에는 컨테이너가 세 개 있고, 컨테이너마다 설정이 다르며, 시작 순서도 지켜야 합니다. 하나씩 따로 실행하면 번거롭고 실수하기 쉽습니다.
+
+**Docker Compose**를 쓰면 이런 명령어 대신 원하는 결과를 **기술한** 파일 하나만 있으면 됩니다. Compose는 이 파일을 컨테이너의 현재 상태와 비교해 필요한 작업만 수행합니다.
+
+<Exigence page="6">
+프로젝트에서는 `docker compose`를 반드시 사용해야 합니다.
+</Exigence>
+
+## YAML 읽고 쓰기
+
+파일 이름은 `docker-compose.yml`이며, 설정 파일 형식인 **YAML**로 작성합니다. 프로젝트에는 세 가지 표기만 알면 충분합니다.
+
+```yaml
+이름: 값               # 설정 하나: 이름, 콜론, 공백, 값
+그룹:                  # 설정의 묶음: 오른쪽으로 들여 씁니다
+  첫째: 1
+  둘째: 2
+목록:                  # 목록: 항목마다 하이픈 하나
+  - nginx
+  - mariadb
+```
+
+<Piege>
+YAML에서는 **줄 앞의 공백**(들여쓰기)이 파일의 구조를 결정합니다. 한 단계마다 공백 두 칸을 쓰고 탭은 절대 쓰지 마세요. 문법 오류는 대부분 잘못된 들여쓰기 때문에 생깁니다.
+</Piege>
+
+## Compose 파일 작성하기
+
+<Faire>
+앞 장의 `~/test/site` 디렉터리에서 `nano`로 `docker-compose.yml`을 만드세요.
+
+```yaml
+services:
+  site:
+    build: .
+    image: my-site:1
+    container_name: site
+    ports:
+      - "8080:80"
+```
+
+이 디렉터리에서 실행하세요.
+
+```console
+$ cd ~/test/site
+$ docker compose up -d --build
+$ docker compose ps --format 'table {{.Name}}\t{{.Status}}'
+NAME      STATUS
+site      Up 3 seconds
+$ curl http://localhost:8080
+<h1>Version 2</h1>
+```
+</Faire>
+
+각 줄은 `docker build`와 `docker run` 명령어의 요소에 대응합니다.
+
+| 파일의 내용 | 대응하는 요소 |
+| --- | --- |
+| `services:`와 그 아래의 `site:` | **서비스**: 이름을 붙여 컨테이너를 기술한 것 |
+| `build: .` | 현재 디렉터리의 Dockerfile로 실행하는 `docker build` |
+| `image: my-site:1` | `-t` 옵션 |
+| `container_name: site` | `--name` 옵션 |
+| `ports:` | `-p` 옵션 |
+
+`docker compose up -d`를 한 번 더 실행해도 아무것도 바뀌지 않습니다. 기술한 결과가 이미 갖춰져 있기 때문입니다.
+
+컨테이너를 중지하고 삭제하려면 다음 명령어를 실행합니다.
+
+```sh
+docker compose down
+```
+
+## .env 파일로 설정하기
+
+인트라 아이디처럼 머신이나 사용자에 따라 달라지는 값이 있습니다. 이런 값은 `docker-compose.yml`과 같은 디렉터리의 `.env` 파일에 둡니다.
+
+```ini
+PORT=8080
+```
+
+`docker-compose.yml`의 `${PORT}`가 이 값으로 바뀝니다.
+
+```yaml
+    ports:
+      - "${PORT}:80"
+```
+
+<Faire>
+두 파일을 이렇게 수정한 다음, 변수를 값으로 바꾼 결과를 확인하세요.
+
+```sh
+echo "PORT=8080" > .env
+docker compose config
+```
+
+`docker compose config`는 Compose가 추가한 기본값까지 포함해 완성된 파일을 보여 줍니다. 머신의 포트를 나타내는 `published` 줄에 `8080`이 있어야 합니다.
+</Faire>
+
+<Piege>
+`.env` 파일은 `docker-compose.yml`의 `${…}`를 바꾸는 데만 쓰입니다. 그 값이 컨테이너에 전달되지는 않습니다. 프로그램에 값을 전달하려면 해당 서비스의 `environment` 섹션에 선언하세요.
+
+```yaml
+services:
+  nginx:
+    environment:
+      DOMAIN_NAME: ${DOMAIN_NAME}
+```
+
+왼쪽은 컨테이너 안에서 쓸 변수의 이름이고, 오른쪽은 `.env`에서 읽은 값입니다.
+</Piege>
+
+## 자동 재시작
+
+<Exigence page="6">
+컨테이너는 비정상 종료되면 다시 시작되어야 합니다.
+</Exigence>
+
+서비스마다 한 줄이면 충분합니다. 이 줄은 Docker가 언제 컨테이너를 다시 시작할지 정하는 **재시작 정책**(restart policy)을 지정합니다.
+
+```yaml
+    restart: unless-stopped
+```
+
+| 값 | 오류로 종료된 뒤 | 오류 없이 종료된 뒤(코드 0) | 머신을 다시 시작한 뒤 |
+| --- | --- | --- | --- |
+| `no`(기본값) | 아니요 | 아니요 | 아니요 |
+| `on-failure` | 예 | 아니요 | 오류로 종료된 상태였을 때만 |
+| `always` | 예 | 예 | 예, 직접 중지한 경우에도 |
+| `unless-stopped` | 예 | 예 | 예, 직접 중지한 경우는 제외 |
+
+<Choix>
+서브젝트에서 특정 값을 요구하지는 않습니다. `on-failure`, `always`, `unless-stopped` 모두 조건을 만족합니다. 이 가이드에서는 직접 중지한 상태를 유지해 주는 `unless-stopped`를 사용합니다.
+</Choix>
+
+<Faire>
+`site` 서비스에 `restart: unless-stopped`를 추가하고 `docker compose up -d`로 다시 실행하세요. 그런 다음 가상 머신에서 주 프로그램을 종료시켜 장애를 재현해 보세요.
+
+```console
+$ sudo kill -9 $(docker inspect -f '{{.State.Pid}}' site)
+$ docker inspect -f '{{.State.Status}}, 재시작 횟수: {{.RestartCount}}' site
+running, 재시작 횟수: 1
+```
+
+`docker inspect`는 컨테이너의 정보를 표시하고, `-f`는 그중 `{{`와 `}}` 사이에 적은 부분만 고릅니다. 여기서는 PID, 상태, 재시작 횟수입니다. 첫 번째 명령어는 호스트에서 본 프로그램의 PID를 구하고 `kill -9`로 SIGKILL을 보냅니다. 그 뒤에 Docker가 컨테이너를 다시 시작했습니다.
+</Faire>
+
+<Piege>
+이 테스트에는 `docker kill site`를 쓰지 마세요. Docker는 이 명령어를 사용자가 직접 중지한 것으로 보므로 컨테이너가 다시 시작되지 않습니다.
+</Piege>
+
+## 시작 순서
+
+WordPress에는 MariaDB가 필요하므로 MariaDB가 먼저 시작되어야 합니다. 이 순서는 `depends_on`으로 지정합니다.
+
+컨테이너가 시작되었다고 해서 곧바로 사용할 수 있는 것은 아닙니다. MariaDB가 연결을 받아들이기까지는 몇 초가 걸립니다. 준비가 끝났는지는 **헬스체크**(healthcheck)로 알 수 있습니다. 헬스체크는 Docker가 컨테이너 안에서 주기적으로 실행하는 명령어입니다. 종료 코드가 0이면 컨테이너는 `healthy`(정상) 상태가 되고, 여러 번 실패하면 `unhealthy`(비정상) 상태가 됩니다.
+
+```yaml
+services:
+  mariadb:
+    healthcheck:
+      test: mariadb-admin ping --silent    # 실행할 명령어
+      interval: 5s                         # 5초마다 한 번 실행
+      timeout: 3s                          # 3초 안에 응답이 없으면 실패
+      retries: 10                          # 10번 연속 실패하면 unhealthy
+      start_period: 30s                    # 시작 직후 이 시간 동안의 실패는 무시
+
+  wordpress:
+    depends_on:
+      mariadb:
+        condition: service_healthy         # 헬스체크가 성공할 때까지 대기
+```
+
+`mariadb-admin`은 MariaDB에 포함된 관리 도구입니다. `ping`은 서버가 응답하는지 확인하고, `--silent`는 메시지를 숨깁니다.
+
+이 내용은 12장에서 프로젝트 파일에 넣습니다.
+
+<Piege>
+이 대기는 Compose로 실행할 때만 적용됩니다. 머신을 다시 시작하면 Docker는 이 순서를 지키지 않고 컨테이너를 다시 시작합니다. 따라서 WordPress의 스크립트는 데이터베이스가 없는 상황도 처리해야 합니다. 이때 스크립트는 오류로 종료되고, 재시작 정책에 따라 컨테이너가 다시 시작됩니다.
+</Piege>
+
+## 이미지 이름 정하기와 빌드하기
+
+<Exigence page="6">
+이미지의 이름은 해당 서비스의 이름과 같아야 합니다.
+</Exigence>
+
+머신에 이미지가 없으면 `docker compose up`은 먼저 이미지를 **내려받으려고** 합니다. `nginx:1.27` 같은 이름을 쓰면 Compose가 Docker Hub에서 공식 이미지를 가져오는데, 이는 서브젝트에서 금지한 일입니다.
+
+<Pratique>
+`nginx:inception`처럼 Docker Hub에 없는 태그를 사용하고, 실행하기 전에 `docker compose build`나 `up --build`로 이미지를 빌드하세요.
+</Pratique>
+
+## 알아 두어야 할 명령어
+
+다음 명령어는 `docker-compose.yml`이 있는 디렉터리에서 실행합니다. 다른 디렉터리에서 실행할 때는 `-f 경로/docker-compose.yml` 옵션으로 사용할 파일을 지정합니다.
+
+| 명령어 | 효과 |
+| --- | --- |
+| `docker compose build` | 이미지를 빌드합니다. |
+| `docker compose up -d` | 필요한 컨테이너를 만들고 백그라운드에서 실행합니다. |
+| `docker compose ps` | 프로젝트 컨테이너의 상태를 표시합니다. |
+| `docker compose logs -f` | 로그를 실시간으로 표시합니다(Ctrl + C로 종료). |
+| `docker compose restart` | 파일을 다시 읽지 않고 컨테이너를 재시작합니다. |
+| `docker compose down` | 컨테이너를 중지하고 삭제합니다. |
+
+`docker-compose.yml`이나 `.env`를 수정한 뒤에는 `up -d`를 사용하세요. `restart`는 변경 사항을 반영하지 않습니다.
+
+<Piege>
+오래된 예제에 나오는 `version: "3.8"` 줄은 더 이상 쓰이지 않습니다. Compose는 이 줄을 무시하고 경고를 표시합니다. 삭제해도 됩니다.
+</Piege>
+
+## 정리하기
+
+<Faire>
+```sh
+docker compose down
+```
+</Faire>
+
+## 핵심 정리
+
+- `docker-compose.yml`은 원하는 서비스를 기술합니다. `up`은 서비스를 만들고 `down`은 삭제합니다.
+- 서비스는 컨테이너 하나를 기술한 것입니다.
+- `.env`는 `${…}`에 들어갈 값을 제공하고, `environment`는 컨테이너에 변수를 전달합니다.
+- `restart`는 오류가 난 뒤의 재시작 방식을, `healthcheck`와 `depends_on`은 시작 순서를 정합니다.
+
+## 더 읽을거리
+
+- [Compose 파일 레퍼런스](https://docs.docker.com/reference/compose-file/)
+- [시작 순서](https://docs.docker.com/compose/how-tos/startup-order/)
+- [재시작 정책](https://docs.docker.com/engine/containers/start-containers-automatically/)

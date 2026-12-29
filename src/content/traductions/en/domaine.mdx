@@ -1,0 +1,145 @@
+---
+titre: Setting up the domain name
+court: Domain name
+resume: Pointing login.42.fr to the virtual machine, and configuring Firefox to open the site from your computer.
+---
+
+## Declaring the domain locally
+
+The site must be accessible at `wil.42.fr`. This name therefore has to be translated into an IP address, a job usually done by the DNS.
+
+The name is not registered on the Internet, and only the owner of the `42.fr` domain can add it. You must therefore declare it **locally, on the virtual machine**.
+
+<Exigence page="7">
+The domain `login.42.fr`, with your own login, must point to your local IP address. The subject gives this example: if your login is `wil`, `wil.42.fr` leads to `wil`'s site.
+</Exigence>
+
+## The /etc/hosts file
+
+The `/etc/hosts` file maps names to IP addresses. Linux looks there **before** querying the DNS.
+
+<Sequence
+  acteurs={['Program', 'Linux', 'DNS server']}
+  etapes={[
+    { de: 0, vers: 1, texte: 'What is the address of `wil.42.fr`?' },
+    { de: 1, texte: 'Finds this name in `/etc/hosts`' },
+    { de: 1, vers: 0, texte: '`127.0.0.1`', detail: "The DNS server is never queried." },
+  ]}
+/>
+
+Each line of the file contains an address, then a name. The address to use is `127.0.0.1`, because NGINX publishes its port on the virtual machine, and the programs that contact it run on that same machine.
+
+<Faire>
+Add the domain to the virtual machine's `/etc/hosts` file:
+
+```sh
+echo "127.0.0.1 wil.42.fr" | sudo tee -a /etc/hosts
+```
+</Faire>
+
+`tee -a` appends the text it receives to the end of a file. `sudo` is needed because `/etc/hosts` belongs to root.
+
+<Piege>
+`sudo echo "…" >> /etc/hosts` fails with `Permission denied`. `sudo` applies only to `echo`. The shell is what writes to the file, and it does not have the necessary permissions.
+</Piege>
+
+<Verifier>
+```console
+$ getent hosts wil.42.fr
+127.0.0.1       wil.42.fr
+```
+
+The name is translated correctly. The site does not respond yet, because no program is listening on port 443. You will set up NGINX in the next chapter.
+</Verifier>
+
+<Piege>
+Do not use `dig` or `nslookup` for this test. These two DNS troubleshooting commands query a DNS server directly, without looking at `/etc/hosts`.
+</Piege>
+
+## Opening the site from your computer
+
+The virtual machine has no browser, so you view the site in Firefox, on your computer. However, the name `wil.42.fr` and NGINX's port 443 exist only in the virtual machine.
+
+The SSH connection can also carry Firefox's traffic: this is an **SSH tunnel**. Firefox sends its requests to the entrance of the tunnel, on your computer. The SSH server carries them out at the other end, from the virtual machine:
+
+<Sequence
+  acteurs={['Firefox', 'SSH server', 'NGINX']}
+  etapes={[
+    { de: 0, vers: 1, texte: 'Requests `wil.42.fr`, port 443', detail: "The request enters the tunnel through port 1080 on your computer." },
+    { de: 1, texte: 'Finds `127.0.0.1` in `/etc/hosts`' },
+    { de: 1, vers: 2, texte: 'Connects to port 443' },
+    { de: 2, vers: 1, texte: 'The page' },
+    { de: 1, vers: 0, texte: 'The page, through the tunnel' },
+  ]}
+/>
+
+This method is the same on Windows, Mac, and Linux. It does not require administrator privileges on your computer.
+
+### Opening the tunnel
+
+<Faire>
+Close the current connection with `exit`. Then reconnect from your computer's terminal, adding the `-D` option:
+
+```sh
+ssh -p 2222 -D 1080 wil@127.0.0.1
+```
+</Faire>
+
+`-D 1080` opens the entrance of the tunnel on port 1080 of your computer. You can use the terminal as before. **The tunnel stays open as long as this connection is active.** From now on, use this command to connect.
+
+A second terminal does not need the `-D` option. If you use it anyway, SSH prints `Address already in use`: the first terminal is already using port 1080. The connection works despite this message.
+
+### Configuring Firefox
+
+A **proxy** is an intermediary to which a program hands over its requests. The tunnel plays this role for Firefox. Open Firefox's ☰ menu, at the top right, then **Settings**:
+
+<Capture nom="firefox-proxy-menu" alt="Searching for the word proxy in Firefox settings" reperes={[
+  { zone: [16, 14, 604, 33], cote: 'dedans', texte: "Type `proxy` in the search box." },
+  { zone: [41, 266, 553, 50], cote: 'dedans', texte: "Click **Advanced settings**, then **Configure proxy** on the next page. In older versions, there is a single button: **Settings…**" },
+]} />
+
+A window opens. Fill in these fields and leave the others empty:
+
+<Capture nom="firefox-proxy" alt="Firefox connection settings window, with the SSH tunnel" reperes={[
+  { zone: [12, 169, 218, 21], cote: 'droite', texte: "**Manual proxy configuration**: Firefox uses the addresses you enter in this window." },
+  { zone: [134, 335, 417, 36], cote: 'dedans', texte: "**SOCKS Host**: `127.0.0.1`, your computer, where the entrance of the tunnel is. SOCKS is the protocol used between Firefox and the tunnel." },
+  { zone: [587, 335, 65, 36], cote: 'haut', texte: "**Port**: `1080`, the number given after `-D`." },
+  { zone: [232, 381, 102, 21], cote: 'droite', texte: "**SOCKS v5**: the version of this protocol to use." },
+  { zone: [14, 709, 262, 21], cote: 'droite', texte: "**Proxy DNS when using SOCKS v5**: check this box. The virtual machine then translates the name. Your computer does not know `wil.42.fr`." },
+  { zone: [577, 746, 79, 32], cote: 'haut', texte: "Click **OK** to confirm." },
+]} />
+
+<Verifier>
+Open `https://www.debian.org` in Firefox. If the page is displayed, the tunnel works: the virtual machine is the one that requested it.
+
+`https://wil.42.fr` still shows an error, because you will set up NGINX in the next chapter.
+</Verifier>
+
+<Piege>
+With this setting, **every** site you open in Firefox goes through the tunnel. If the tunnel is closed, Firefox displays “The proxy server is refusing connections”. Reconnect with the `-D` option, or select **Use system proxy settings**, Firefox's default setting. Other browsers are not affected.
+</Piege>
+
+<Piege>
+If Firefox displays “Server Not Found” for `wil.42.fr`, it is translating the name on your computer. Check that the **Proxy DNS when using SOCKS v5** box is checked.
+</Piege>
+
+<Approfondir titre="Why not forward port 443 with VirtualBox">
+A port forwarding rule could connect port 443 on your computer to the one on the virtual machine. This solution has two constraints:
+
+- the name `wil.42.fr` must be added to your computer's `hosts` file, which requires administrator privileges;
+- on Linux, ports below 1024 are reserved for the administrator, so VirtualBox cannot use port 443.
+
+Forwarding another port, such as 8443, is not enough: WordPress writes its address in the pages **without** a port number, and the site is not displayed correctly.
+</Approfondir>
+
+## Key points
+
+- `/etc/hosts` maps a name to an IP address, on a single machine.
+- It is consulted before the DNS.
+- In the virtual machine, `wil.42.fr` corresponds to `127.0.0.1`.
+- Firefox, on your computer, reaches the site through an SSH tunnel, opened with the `-D 1080` option. The virtual machine translates the name.
+
+## Further reading
+
+- [hosts(5)](https://man7.org/linux/man-pages/man5/hosts.5.html), the manual page for this file
+- [ssh(1)](https://man.openbsd.org/ssh.1), the SSH manual page, which covers the `-D` option

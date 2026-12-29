@@ -1,6 +1,6 @@
 # Guide Inception
 
-Guide en français du projet **Inception** de 42, accessible aux débutants : terminal Linux, fonctionnement du web, Docker, puis réalisation du projet étape par étape.
+Guide en français du projet **Inception** de 42, accessible aux débutants : terminal Linux, fonctionnement du web, Docker, puis réalisation du projet étape par étape. Il est traduit en anglais, en espagnol, en chinois et en coréen.
 
 **Site en ligne : https://yanistrabelsi.github.io/inception-guide/**
 
@@ -20,6 +20,7 @@ npm run preview   # sert dist/
 npm run check     # types et contenu
 npm run links     # liens et ancres internes (après un build)
 npm run termes    # aucun mot technique avant son explication (après un build)
+npm run traductions  # traductions complètes, conformes et à jour
 ```
 
 L'index de recherche est créé par `npm run build`. Pour essayer la recherche, utilise `build` puis `preview`.
@@ -55,13 +56,15 @@ BASE_PATH=/<depot> npm run preview
 | Chemin | Contenu |
 | --- | --- |
 | `src/content/chapitres/` | Les chapitres, en MDX. L'ordre de lecture est dans leur en-tête (`ordre`) |
+| `src/content/traductions/<langue>/` | Les mêmes chapitres dans les autres langues |
+| `src/i18n/` | Interface, checklist, commandes et glossaire traduits, et état des traductions (`sources.json`) |
 | `src/examples/` | L'infrastructure de référence, affichée telle quelle dans les chapitres |
-| `src/assets/captures/` | Les captures d'écran affichées dans les chapitres |
+| `src/assets/captures/` | Les captures d'écran affichées dans les chapitres. `en/` : celles des versions traduites |
 | `src/data/` | Exigences du sujet (checklist), glossaire, explication des commandes, parties du menu |
 | `src/components/` | Notes, fichiers annotés, recherche ; `schemas/` pour les schémas interactifs |
 | `src/layouts/Coque.astro` | En-tête, navigation, thème |
 | `src/styles/global.css` | Couleurs, typographie, blocs de code |
-| `scripts/` | Contrôle des liens internes et de l'ordre d'apparition des termes |
+| `scripts/` | Contrôle des liens internes, de l'ordre d'apparition des termes et des traductions |
 
 ### Écrire un chapitre
 
@@ -76,6 +79,18 @@ Ces composants sont disponibles sans import :
 - `<Capture nom="…" alt="…" reperes={[{ zone: [x, y, largeur, hauteur], texte: '…' }]} />` : une capture de `src/assets/captures` (WebP sans perte, recadrée sur l'utile), avec des repères numérotés. Les zones sont en pixels de l'image ; `cote` place le numéro (`gauche`, `droite`, `haut`, `bas`, `dedans`).
 
 Un lien interne commence par `/` (`/nginx/#le-certificat`) : le chemin de base est ajouté tout seul. Écris les exemples avec le login `wil`, que le site remplace par celui du lecteur.
+
+### Traduire
+
+Le français est la source, à la racine du site. Chaque langue a son adresse (`/en/`, `/es/`, `/zh/`, `/ko/`) et son index de recherche.
+
+- **Chapitres** : `src/content/traductions/<langue>/<chapitre>.mdx`, avec `titre`, `court` et `resume` en en-tête. Titres, composants, commandes et liens suivent le même ordre que le français. Les liens gardent les ancres françaises, communes à toutes les langues.
+- **Autres textes** : `src/i18n/<langue>.json`. La clé est le texte français. Un texte manquant arrête le build.
+- **Vocabulaire** : le terme employé par les développeurs de la langue, et non sa traduction littérale. Le glossaire de chaque langue fait référence.
+
+Quand un texte français change, `npm run traductions` indique ce qui est à mettre à jour. Après la mise à jour : `npm run traductions -- --marquer <langue> <chapitre>`.
+
+Pour ajouter une langue : complète `LANGUES` dans `src/lib/i18n.ts`, copie `src/i18n/modele.json` sous le nom `<langue>.json`, puis traduis les chapitres.
 
 ### Refaire les captures
 

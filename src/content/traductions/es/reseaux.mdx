@@ -1,0 +1,183 @@
+---
+titre: Conectar los contenedores con una red
+court: Redes
+resume: Comunicación entre contenedores por su nombre, publicación de un puerto y reglas que impone el subject.
+---
+
+## Para qué sirve una red de Docker
+
+Cada contenedor tiene su propia dirección IP y sus propios puertos. Por eso, varios contenedores pueden escuchar en el puerto 80 sin conflicto.
+
+WordPress debe poder comunicarse con MariaDB, y NGINX con WordPress. Para ello, los contenedores se conectan a una misma **red de Docker**: una red privada, interna a la máquina. Los contenedores conectados a ella pueden comunicarse entre sí.
+
+## En la práctica
+
+<Faire>
+Crea una red y conecta a ella un contenedor a partir de la imagen del capítulo 7:
+
+```console
+$ docker network create test
+$ docker run -d --name site --network test my-site:1
+```
+
+Desde un segundo contenedor conectado a la misma red, pide la página del primero:
+
+```console
+$ docker run --rm --network test my-site:1 curl -s http://site
+<h1>Versión 2</h1>
+```
+</Faire>
+
+En la dirección `http://site`, `site` es **el nombre del contenedor**.
+
+## Comunicarse por el nombre
+
+Las direcciones IP de los contenedores se asignan al arrancar y pueden cambiar. Por tanto, no deben escribirse en un archivo de configuración.
+
+Docker proporciona un servidor DNS interno en cada red creada. Traduce el nombre de un contenedor a una dirección IP para todos los contenedores conectados a esa red.
+
+```console
+$ docker run --rm --network test my-site:1 getent hosts site
+172.18.0.2      site
+```
+
+`getent hosts` muestra la dirección IP asociada a un nombre. En el proyecto, WordPress se conecta a MariaDB de la misma manera:
+
+<Sequence
+  acteurs={['WordPress', 'DNS de Docker', 'MariaDB']}
+  etapes={[
+    { de: 0, vers: 1, texte: '¿Cuál es la dirección de `mariadb`?' },
+    { de: 1, texte: 'Busca entre los contenedores de la red' },
+    { de: 1, vers: 0, texte: '`172.18.0.2`' },
+    { de: 0, vers: 2, texte: 'Conexión a `172.18.0.2`, puerto 3306' },
+  ]}
+  legende="Con Docker Compose, el nombre que se usa es el del servicio."
+/>
+
+Un contenedor que no está conectado a esa red no puede traducir el nombre:
+
+```console
+$ docker run --rm my-site:1 curl http://site
+curl: (6) Could not resolve host: site
+```
+
+## La dirección 127.0.0.1 en un contenedor
+
+Dentro de un contenedor, `127.0.0.1` es **ese contenedor**, y no la máquina virtual ni otro contenedor. De ahí vienen dos errores habituales:
+
+- WordPress está configurado para buscar la base de datos en `localhost`: la busca en su propio contenedor. La dirección correcta es `mariadb`;
+- MariaDB solo escucha en `127.0.0.1`: rechaza las conexiones de los demás contenedores. Debe escuchar en todas sus direcciones, lo que se escribe `0.0.0.0`.
+
+## Publicar un puerto
+
+Los contenedores de una misma red pueden comunicarse por todos sus puertos. Desde el exterior, en cambio, solo se puede acceder a un contenedor si uno de sus puertos está publicado.
+
+**Publicar un puerto** consiste en redirigir un puerto de la máquina hacia un puerto del contenedor. Es la función de la opción `-p 8080:80`, utilizada en el capítulo 7.
+
+Aquí, «la máquina» es la máquina virtual. La redirección de puertos de VirtualBox, que se usó para SSH en el capítulo 2, aplica el mismo principio entre tu ordenador y la máquina virtual.
+
+| En Compose | Desde otro contenedor | Desde el exterior |
+| --- | --- | --- |
+| Nada | Accesible | Inaccesible |
+| `expose: 3306` | Accesible | Inaccesible |
+| `ports: "443:443"` | Accesible | **Accesible** |
+
+`expose` indica el puerto utilizado, a título informativo, igual que `EXPOSE` en un Dockerfile.
+
+El contenedor `site` se inició sin `-p`. Por tanto, no se puede acceder a él desde la máquina:
+
+```console
+$ curl http://localhost:80
+curl: (7) Failed to connect to localhost port 80 after 0 ms: Could not connect to server
+```
+
+El mensaje indica que la conexión ha fallado, porque ningún programa escucha en ese puerto de la máquina.
+
+WordPress y MariaDB deben estar en esta situación: accesibles para los contenedores de la red, pero no desde el exterior.
+
+<Faire>
+Elimina el contenedor y la red de prueba:
+
+```sh
+docker rm -f site
+docker network rm test
+```
+</Faire>
+
+## Qué pide el proyecto
+
+<Exigence page="6-7">
+Una red de Docker conecta tus contenedores, y la línea `network` debe figurar en `docker-compose.yml`. NGINX es el único punto de entrada, exclusivamente por el puerto 443.
+</Exigence>
+
+En Compose, una red se declara igual que un volumen: una vez al final del archivo y después en cada servicio que la usa.
+
+```yaml
+services:
+  wordpress:
+    networks:
+      - inception
+
+networks:
+  inception:
+    driver: bridge
+```
+
+`bridge` es el tipo de red por defecto: una red privada, limitada a una sola máquina.
+
+Con un único punto de entrada hay menos accesos que proteger. Si MariaDB publicara su puerto, un atacante podría probar contraseñas desde el exterior.
+
+<Comprendre>
+Si no se declara ninguna red, Compose crea una automáticamente y los servicios se comunican. Aun así, el subject exige una declaración explícita.
+</Comprendre>
+
+### Qué está prohibido
+
+<Exigence page="7">
+`network: host`, `--link` y `links:` están prohibidos.
+</Exigence>
+
+- **`network: host`** elimina el aislamiento: el contenedor usa directamente la red de la máquina. Todos sus puertos quedan accesibles, y NGINX deja de ser el único punto de entrada.
+- **`links`** es un método antiguo para conectar dos contenedores, sustituido por las redes.
+
+| Criterio | Red de Docker | Red del host |
+| --- | --- | --- |
+| Dirección IP | Una por contenedor | La de la máquina |
+| Puertos | Cerrados al exterior, salvo los publicados | Todos abiertos |
+| Comunicación por el nombre | Sí | No |
+| Aislamiento | Sí | Ninguno |
+
+<Approfondir titre="Acceso desde la máquina virtual">
+La propia máquina virtual está conectada a la red de Docker para transmitir los intercambios entre los contenedores y el exterior. Por eso, desde su terminal se puede acceder directamente a `172.18.0.2:3306`, aunque el puerto no esté publicado. Desde el exterior sigue siendo inaccesible.
+
+Para comprobar que un puerto no está publicado, prueba con `127.0.0.1:3306` y no con la dirección del contenedor.
+</Approfondir>
+
+<Approfondir titre="Separar los servicios en dos redes">
+Una sola red cumple los requisitos del subject. El aislamiento se puede reforzar con dos redes: una para NGINX y WordPress, y otra para WordPress y MariaDB. Así, NGINX ya no puede acceder a la base de datos.
+
+```yaml
+services:
+  nginx:
+    networks: [frontend]
+  wordpress:
+    networks: [frontend, backend]
+  mariadb:
+    networks: [backend]
+
+networks:
+  frontend:
+  backend:
+```
+</Approfondir>
+
+## Puntos clave
+
+- Dos contenedores de una misma red se comunican usando su nombre.
+- Dentro de un contenedor, `127.0.0.1` es ese contenedor.
+- Solo se puede acceder desde el exterior a un puerto publicado. En el proyecto, solo se publica el puerto 443.
+
+## Para saber más
+
+- [Redes de Docker](https://docs.docker.com/engine/network/), en inglés
+- [Redes en Compose](https://docs.docker.com/compose/how-tos/networking/), en inglés

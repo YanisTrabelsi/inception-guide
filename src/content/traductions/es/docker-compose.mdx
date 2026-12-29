@@ -1,0 +1,247 @@
+---
+titre: Describir varios contenedores con Docker Compose
+court: Docker Compose
+resume: Escribir un archivo docker-compose.yml y gestionar el orden de arranque y el reinicio automático.
+---
+
+## Para qué sirve Docker Compose
+
+En el capítulo anterior, para ejecutar un solo contenedor hacía falta este comando:
+
+```text
+docker run -d --name site -p 8080:80 my-site:1
+```
+
+El proyecto tiene tres contenedores, cada uno con su configuración, y hay que respetar un orden de arranque. Iniciarlos por separado sería largo y propenso a errores.
+
+**Docker Compose** sustituye esos comandos por un archivo que **describe** el resultado esperado. Compose lo compara con el estado actual de los contenedores y realiza solo las operaciones necesarias.
+
+<Exigence page="6">
+`docker compose` es obligatorio en el proyecto.
+</Exigence>
+
+## Leer y escribir YAML
+
+El archivo se llama `docker-compose.yml`. Está escrito en **YAML**, un formato de archivo de configuración. Para el proyecto bastan tres notaciones:
+
+```yaml
+nombre: valor          # un parámetro: un nombre, dos puntos, un espacio, un valor
+grupo:                 # un grupo de parámetros, desplazados a la derecha
+  primero: 1
+  segundo: 2
+lista:                 # una lista: un guion por elemento
+  - nginx
+  - mariadb
+```
+
+<Piege>
+En YAML, los **espacios al principio de la línea** (la indentación) definen la estructura del archivo. Usa dos espacios por nivel y nunca tabulaciones. La mayoría de los errores de sintaxis se deben a una indentación incorrecta.
+</Piege>
+
+## Escribir un archivo Compose
+
+<Faire>
+En el directorio `~/test/site` del capítulo anterior, crea `docker-compose.yml` con `nano`:
+
+```yaml
+services:
+  site:
+    build: .
+    image: my-site:1
+    container_name: site
+    ports:
+      - "8080:80"
+```
+
+Inícialo desde ese directorio:
+
+```console
+$ cd ~/test/site
+$ docker compose up -d --build
+$ docker compose ps --format 'table {{.Name}}\t{{.Status}}'
+NAME      STATUS
+site      Up 3 seconds
+$ curl http://localhost:8080
+<h1>Versión 2</h1>
+```
+</Faire>
+
+Cada línea corresponde a un elemento de los comandos `docker build` y `docker run`:
+
+| En el archivo | Equivalente |
+| --- | --- |
+| `services:` y después `site:` | Un **servicio**: la descripción de un contenedor, identificada por un nombre |
+| `build: .` | `docker build`, con el Dockerfile del directorio actual |
+| `image: my-site:1` | La opción `-t` |
+| `container_name: site` | La opción `--name` |
+| `ports:` | La opción `-p` |
+
+Si se ejecuta `docker compose up -d` por segunda vez, no cambia nada: el resultado descrito ya se ha alcanzado.
+
+Para detener y eliminar los contenedores:
+
+```sh
+docker compose down
+```
+
+## Configurar con un archivo .env
+
+Algunos valores dependen de la máquina o del usuario, como el login. Se colocan en un archivo `.env`, en el mismo directorio que `docker-compose.yml`:
+
+```ini
+PORT=8080
+```
+
+En `docker-compose.yml`, `${PORT}` se sustituirá por ese valor:
+
+```yaml
+    ports:
+      - "${PORT}:80"
+```
+
+<Faire>
+Haz estos dos cambios y muestra el archivo con las variables ya sustituidas:
+
+```sh
+echo "PORT=8080" > .env
+docker compose config
+```
+
+`docker compose config` muestra el archivo completo, con los valores por defecto que añade Compose. La línea `published`, que indica el puerto de la máquina, debe contener `8080`.
+</Faire>
+
+<Piege>
+El archivo `.env` solo sirve para sustituir los `${…}` de `docker-compose.yml`. Sus valores no se pasan a los contenedores. Para pasar un valor a un programa, decláralo en la sección `environment` de su servicio:
+
+```yaml
+services:
+  nginx:
+    environment:
+      DOMAIN_NAME: ${DOMAIN_NAME}
+```
+
+A la izquierda, el nombre de la variable en el contenedor. A la derecha, el valor leído en `.env`.
+</Piege>
+
+## Reinicio automático
+
+<Exigence page="6">
+Tus contenedores deben reiniciarse si fallan.
+</Exigence>
+
+Basta con una línea por servicio. Define la **política de reinicio** (*restart policy*), la regla que indica a Docker cuándo volver a iniciar un contenedor:
+
+```yaml
+    restart: unless-stopped
+```
+
+| Valor | Tras un error | Tras terminar sin error (código 0) | Tras reiniciar la máquina |
+| --- | --- | --- | --- |
+| `no` (por defecto) | No | No | No |
+| `on-failure` | Sí | No | Solo si se había detenido por un error |
+| `always` | Sí | Sí | Sí, incluso si se había detenido a mano |
+| `unless-stopped` | Sí | Sí | Sí, salvo si se había detenido a mano |
+
+<Choix>
+El subject no impone ningún valor. `on-failure`, `always` y `unless-stopped` son válidos. La guía usa `unless-stopped`, que respeta una parada manual.
+</Choix>
+
+<Faire>
+Añade `restart: unless-stopped` al servicio `site`, vuelve a ejecutar `docker compose up -d` y simula un fallo deteniendo el programa principal desde la máquina virtual:
+
+```console
+$ sudo kill -9 $(docker inspect -f '{{.State.Pid}}' site)
+$ docker inspect -f '{{.State.Status}}, reinicios: {{.RestartCount}}' site
+running, reinicios: 1
+```
+
+`docker inspect` muestra la información de un contenedor, y `-f` selecciona una parte de ella, escrita entre `{{` y `}}`: aquí el PID, el estado y el número de reinicios. El primer comando obtiene el PID del programa en el host, y `kill -9` le envía SIGKILL. Después, Docker ha vuelto a iniciar el contenedor.
+</Faire>
+
+<Piege>
+Para esta prueba, no uses `docker kill site`. Docker considera ese comando una parada manual: el contenedor no se reinicia.
+</Piege>
+
+## Orden de arranque
+
+WordPress necesita MariaDB, que por tanto debe arrancar primero. `depends_on` define ese orden.
+
+Un contenedor recién iniciado no está listo de inmediato: MariaDB tarda unos segundos en aceptar conexiones. Un **healthcheck** permite saber cuándo está lista. Es un comando que Docker ejecuta periódicamente en el contenedor. Si su código de salida es 0, el contenedor se declara `healthy` («sano»). Tras varios intentos fallidos, se declara `unhealthy`.
+
+```yaml
+services:
+  mariadb:
+    healthcheck:
+      test: mariadb-admin ping --silent    # comando que se ejecuta
+      interval: 5s                         # una ejecución cada 5 segundos
+      timeout: 3s                          # falla si no responde en 3 segundos
+      retries: 10                          # unhealthy tras 10 fallos consecutivos
+      start_period: 30s                    # fallos ignorados durante el arranque
+
+  wordpress:
+    depends_on:
+      mariadb:
+        condition: service_healthy         # espera a que el healthcheck tenga éxito
+```
+
+`mariadb-admin` es una herramienta de administración incluida en MariaDB. Su comando `ping` comprueba que el servidor responde, y `--silent` oculta sus mensajes.
+
+Este fragmento se integrará en el archivo del proyecto en el capítulo 12.
+
+<Piege>
+Esta espera solo se aplica cuando es Compose quien levanta los contenedores. Tras un reinicio de la máquina, Docker vuelve a iniciarlos sin respetar ese orden. Por tanto, el script de WordPress debe prever que la base de datos no esté disponible: termina con un error, y la política de reinicio vuelve a iniciar el contenedor.
+</Piege>
+
+## Nombrar y construir las imágenes
+
+<Exigence page="6">
+Cada imagen lleva el mismo nombre que su servicio.
+</Exigence>
+
+Si la imagen no existe en la máquina, `docker compose up` intenta primero **descargarla**. Con un nombre como `nginx:1.27`, Compose obtiene la imagen oficial de Docker Hub, algo que el subject prohíbe.
+
+<Pratique>
+Usa un tag que no exista en Docker Hub, como `nginx:inception`, y construye las imágenes antes de iniciar los contenedores, con `docker compose build` o `up --build`.
+</Pratique>
+
+## Los comandos que debes conocer
+
+Estos comandos se ejecutan en el directorio que contiene `docker-compose.yml`. Desde otro directorio, la opción `-f ruta/docker-compose.yml` indica el archivo que se debe usar.
+
+| Comando | Efecto |
+| --- | --- |
+| `docker compose build` | Construye las imágenes |
+| `docker compose up -d` | Crea e inicia los contenedores necesarios, en segundo plano |
+| `docker compose ps` | Muestra el estado de los contenedores del proyecto |
+| `docker compose logs -f` | Muestra los logs de forma continua (Ctrl + C para salir) |
+| `docker compose restart` | Reinicia los contenedores sin volver a leer el archivo |
+| `docker compose down` | Detiene y elimina los contenedores |
+
+Después de modificar `docker-compose.yml` o `.env`, usa `up -d`: `restart` no tiene en cuenta los cambios.
+
+<Piege>
+La línea `version: "3.8"`, presente en ejemplos antiguos, está obsoleta: Compose la ignora y muestra una advertencia. Se puede eliminar.
+</Piege>
+
+## Limpiar
+
+<Faire>
+```sh
+docker compose down
+```
+</Faire>
+
+## Puntos clave
+
+- `docker-compose.yml` describe los servicios esperados. `up` los crea, `down` los elimina.
+- Un servicio es la descripción de un contenedor.
+- `.env` proporciona los valores de los `${…}`. `environment` pasa variables a los contenedores.
+- `restart` define el reinicio tras un error. `healthcheck` y `depends_on` definen el orden de arranque.
+
+## Para saber más
+
+Documentación en inglés:
+
+- [Referencia del archivo Compose](https://docs.docker.com/reference/compose-file/)
+- [Orden de arranque](https://docs.docker.com/compose/how-tos/startup-order/)
+- [Políticas de reinicio](https://docs.docker.com/engine/containers/start-containers-automatically/)

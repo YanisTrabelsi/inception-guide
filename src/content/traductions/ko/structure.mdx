@@ -1,0 +1,191 @@
+---
+titre: 프로젝트 디렉터리 준비하기
+court: 프로젝트 준비
+resume: 디렉터리 구조, .env 파일, 비밀번호, 그리고 세 서비스를 기술하는 docker-compose.yml 파일을 만듭니다.
+---
+import Arborescence from '../../../components/schemas/Arborescence.astro';
+
+이제부터 프로젝트를 실제로 만듭니다. 이 장에서는 지금까지 배운 개념을 적용해 디렉터리와 설정을 준비합니다.
+
+## 작업 순서
+
+서비스는 서로 의존하므로 다음 순서로 구축합니다.
+
+1. **이 장**: 디렉터리, 설정, Compose 파일을 준비합니다.
+2. [MariaDB](/mariadb/): 다른 서비스에 의존하지 않습니다.
+3. [WordPress](/wordpress/): MariaDB에 의존합니다.
+4. [도메인 이름](/domaine/): 사이트 주소를 머신에 연결합니다.
+5. [NGINX](/nginx/): WordPress에 의존하며, 사이트에 접속할 수 있게 합니다.
+6. [Makefile](/makefile/): 전체 과정을 자동화합니다.
+
+모든 명령어는 가상 머신의 터미널에서 실행합니다. 각 단계는 결과를 확인하면서 끝납니다. **확인에 성공한 뒤에 다음 단계로 넘어가세요.**
+
+## 만들어야 할 파일
+
+아래는 완성된 프로젝트의 디렉터리 구조입니다. 서브젝트(9~10쪽)에는 예시로 나와 있지만, 일부 항목은 다른 부분에서 필수로 요구합니다. 마지막 열에서 각 항목의 근거를 확인할 수 있습니다.
+
+<Arborescence />
+
+서비스마다 구성이 같습니다. `Dockerfile`, 설정을 두는 `conf/` 디렉터리, entrypoint 스크립트를 두는 `tools/` 디렉터리로 이루어집니다.
+
+<Pratique>
+예시로 나온 이름이라도 서브젝트의 이름을 그대로 쓰세요. 평가할 때 프로젝트를 훨씬 쉽게 파악할 수 있습니다.
+</Pratique>
+
+## 1단계: 디렉터리
+
+<Faire>
+```sh
+mkdir -p ~/inception
+cd ~/inception
+git init
+mkdir -p secrets srcs/requirements/{nginx,wordpress,mariadb}/{conf,tools}
+```
+
+42에서 받은 Git 저장소가 이미 있다면 처음 세 줄 대신 그 저장소를 클론하고, 그 안에서 마지막 줄을 실행하세요.
+</Faire>
+
+`git init`을 실행하면 브랜치 이름에 관한 ‘hint’로 시작하는 줄이 나올 수 있습니다. **브랜치**(branch)는 커밋이 이어진 줄기입니다. 이 프로젝트에서는 하나만 사용하며 이름은 무엇이든 상관없습니다.
+
+중괄호는 여러 이름을 묶어 줍니다. `{conf,tools}`는 `conf` 디렉터리와 `tools` 디렉터리를 각각 만듭니다.
+
+`~/inception` 디렉터리가 **프로젝트의 최상위 디렉터리**입니다. 앞으로 모든 명령어는 이 디렉터리에서 실행하고, 경로도 여기를 기준으로 적습니다.
+
+## 2단계: .gitignore 파일
+
+비밀번호가 Git에 저장되지 않도록 이 파일을 비밀번호보다 먼저 만들어야 합니다.
+
+<Faire>
+프로젝트의 최상위 디렉터리에 `.gitignore`를 만드세요.
+
+<Fichier
+  chemin=".gitignore"
+  notes={[
+    ['1', "머신마다 달라지는 설정입니다."],
+    ['2', "비밀번호를 두는 디렉터리와 그 안의 모든 파일입니다."],
+  ]}
+/>
+</Faire>
+
+## 3단계: .env 파일
+
+<Faire>
+`srcs/.env.example`을 만드세요.
+
+<Fichier
+  chemin="srcs/.env.example"
+  notes={[
+    ['1', "인트라 아이디입니다. `/home/login/data` 경로에 사용합니다."],
+    ['2', "사이트의 주소입니다."],
+    ['5-6', "데이터베이스의 이름과 그 데이터베이스를 사용할 계정의 이름입니다. 민감한 값이 아닙니다."],
+    ['9-10', "설치할 WordPress 버전과 사이트의 제목입니다."],
+    ['11-12', "사이트 관리자의 이름과 이메일 주소입니다. 서브젝트의 요구대로 이름에 ‘admin’이 들어가지 않습니다."],
+    ['13-14', "두 번째 계정의 이름과 이메일 주소입니다. 프로젝트에서 이메일을 보내지 않으므로 가짜 주소여도 됩니다."],
+  ]}
+/>
+
+이 파일은 민감한 정보가 없는 견본이므로 공개해도 됩니다. `.env`라는 이름으로 복사한 뒤 자신의 인트라 아이디, 도메인, 계정 이름을 입력하세요.
+
+```sh
+cp srcs/.env.example srcs/.env
+nano srcs/.env
+```
+</Faire>
+
+## 4단계: 비밀번호
+
+<Faire>
+```sh
+openssl rand -hex 16 > secrets/db_password.txt
+openssl rand -hex 16 > secrets/db_root_password.txt
+printf 'WP_ADMIN_PASSWORD=%s\nWP_USER_PASSWORD=%s\n' \
+    "$(openssl rand -hex 12)" "$(openssl rand -hex 12)" > secrets/credentials.txt
+chmod 600 secrets/*
+```
+</Faire>
+
+| 파일 | 내용 |
+| --- | --- |
+| `db_password.txt` | WordPress가 MariaDB에 연결할 때 쓰는 비밀번호 |
+| `db_root_password.txt` | MariaDB 관리자의 비밀번호 |
+| `credentials.txt` | 사이트의 두 계정 비밀번호, 한 줄에 하나씩 |
+
+`printf`는 `%s`를 값으로, `\n`을 줄바꿈으로 바꿔 텍스트를 씁니다. `chmod 600`은 내 계정만 이 파일에 접근할 수 있게 합니다.
+
+<Choix>
+세 파일의 이름은 서브젝트의 예시(9쪽)에서 가져왔습니다. 서브젝트에서는 `credentials.txt`의 내용을 설명하지 않으므로, 여기에 WordPress 비밀번호를 둔 것은 이 가이드의 선택입니다.
+</Choix>
+
+<Verifier>
+Git에 `srcs/.env`와 `secrets/`의 파일이 보이면 안 됩니다.
+
+```console
+$ git status --short -uall
+?? .gitignore
+?? srcs/.env.example
+```
+
+`??`는 Git이 발견했지만 아직 추적하지 않는 파일을 뜻합니다.
+</Verifier>
+
+## 5단계: 데이터 디렉터리
+
+볼륨의 데이터는 `/home/login/data`에 저장됩니다. 처음 시작하기 전에 디렉터리가 있어야 합니다.
+
+<Faire>
+```sh
+mkdir -p /home/wil/data/mariadb /home/wil/data/wordpress
+```
+</Faire>
+
+## 6단계: 서비스 기술하기
+
+`docker-compose.yml` 파일에는 8장부터 11장까지 살펴본 서비스, 변수, 시크릿, 볼륨, 네트워크, 헬스체크, 재시작 정책이 모두 들어갑니다.
+
+<Faire>
+`srcs/docker-compose.yml`을 만드세요. 설명을 클릭하면 해당하는 줄이 강조됩니다.
+
+<Fichier
+  chemin="srcs/docker-compose.yml"
+  notes={[
+    ['1', "프로젝트의 이름입니다. Compose는 네트워크와 볼륨의 이름 앞에 이 이름을 붙입니다. 예를 들면 `inception_mariadb_data`입니다."],
+    ['3-4', "첫 번째 서비스입니다. 다른 컨테이너는 `mariadb`라는 이름으로 이 서비스에 연결합니다."],
+    ['5-7', "Dockerfile이 있는 디렉터리, 이미지의 이름과 태그, 컨테이너의 이름입니다."],
+    ['8-10', "컨테이너에 전달하는 변수입니다. 값은 `srcs/.env`에서 가져옵니다."],
+    ['11-13', "이 서비스가 접근할 수 있는 시크릿 두 개입니다."],
+    ['14-15', "볼륨입니다. MariaDB가 데이터를 저장하는 디렉터리에 마운트합니다."],
+    ['16-17', "세 서비스가 함께 쓰는 네트워크입니다."],
+    ['18-23', "5초마다 실행되는 헬스체크입니다. 각 설정은 8장에서 설명했습니다. `--password`는 MariaDB 관리자의 비밀번호를 전달합니다. `$$`처럼 두 번 쓰면 Compose가 변수로 바꾸지 않고 컨테이너의 셸이 해석합니다."],
+    ['24', "재시작 정책입니다."],
+    ['26-29', "두 번째 서비스이며 구조는 같습니다."],
+    ['30-32', "MariaDB의 헬스체크가 성공할 때까지 기다렸다가 시작합니다."],
+    ['33-42', "주소, 제목, 계정 등 사이트의 설정입니다."],
+    ['43-45', "데이터베이스의 비밀번호와 사이트 계정의 비밀번호입니다. WordPress는 MariaDB 관리자의 비밀번호를 쓰지 않으므로 전달하지 않습니다."],
+    ['46-50', "사이트 파일 볼륨, 네트워크, 재시작 정책입니다."],
+    ['52-59', "세 번째 서비스입니다. 도메인 이름 변수 하나만 받습니다."],
+    ['60-61', "프로젝트에서 유일하게 게시하는 포트입니다."],
+    ['62-63', "WordPress와 같은 볼륨을 읽기 전용으로 마운트합니다."],
+    ['68-70', "서브젝트에서 요구하는 네트워크 선언입니다."],
+    ['72-84', "네임드 볼륨 두 개를 선언하고 위치를 `/home/login/data`로 지정합니다."],
+    ['86-92', "머신에 있는 각 시크릿 파일의 위치입니다. 이 파일이 `srcs`에 있으므로 상위 디렉터리를 뜻하는 `..`를 사용합니다."],
+  ]}
+/>
+</Faire>
+
+<Verifier>
+파일의 문법을 확인하세요. 명령어가 **아무것도** 출력하지 않으면 올바른 것입니다.
+
+```sh
+docker compose -f srcs/docker-compose.yml config --quiet
+```
+
+명령어를 프로젝트의 최상위 디렉터리에서 실행하므로 `-f` 옵션으로 파일의 위치를 알려 줍니다.
+</Verifier>
+
+<Piege>
+`variable is not set`은 `${…}`에 사용한 변수가 `srcs/.env`에 없다는 뜻입니다. `mapping`(설정의 묶음)이나 `indentation`이 들어 있는 메시지는 대부분 들여쓰기 오류입니다.
+</Piege>
+
+## 다음 단계
+
+서비스는 모두 기술했지만 이미지는 아직 없습니다. 다음 장에서 MariaDB의 이미지를 빌드합니다.

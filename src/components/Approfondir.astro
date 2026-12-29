@@ -1,11 +1,13 @@
 ---
 /** Contenu facultatif à la première lecture, replié. */
 import { enLigne } from '../lib/texte';
+import { i18n } from '../lib/i18n';
 interface Props { titre: string }
 const { titre } = Astro.props;
+const { t } = i18n(Astro.url);
 ---
 <details class="approfondir">
-  <summary><span class="approfondir__genre">Pour approfondir</span><span set:html={enLigne(titre)} /></summary>
+  <summary><span class="approfondir__genre">{t('Pour approfondir')}</span><span set:html={enLigne(titre)} /></summary>
   <section><slot /></section>
 </details>
 <style is:global>

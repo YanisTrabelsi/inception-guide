@@ -1,0 +1,243 @@
+---
+titre: Diagnosticar un fallo
+court: Diagnosticar un fallo
+resume: Método de diagnóstico, comandos útiles y errores frecuentes con su causa.
+---
+
+Este capítulo presenta un método para encontrar la causa de un fallo y, después, los errores más frecuentes del proyecto.
+
+## Método
+
+Reiniciar los contenedores puede hacer desaparecer un fallo sin corregir su causa. Es preferible seguir el recorrido de una petición e identificar **la primera etapa que falla**.
+
+1. **Observar.** Anotar el mensaje de error exacto.
+2. **Localizar.** Determinar qué contenedor está afectado.
+3. **Aislar.** Probar una sola conexión cada vez.
+4. **Formular una hipótesis** y elegir una prueba que la confirme o la descarte.
+5. **Corregir un solo elemento** y repetir la misma prueba.
+6. **Explicar.** Un fallo está resuelto cuando se conoce su causa.
+
+## Comandos de diagnóstico
+
+### Estado de los contenedores: docker ps
+
+```console
+$ docker ps -a --format 'table {{.Names}}\t{{.Status}}'
+NAMES       STATUS
+nginx       Up 2 minutes
+wordpress   Restarting (1) 4 seconds ago
+mariadb     Up 2 minutes (healthy)
+```
+
+En este ejemplo, WordPress falla y se reinicia una y otra vez. El número entre paréntesis es el código de salida:
+
+| Código | Significado habitual |
+| --- | --- |
+| 0 | Terminó sin errores. El programa ha acabado o ha pasado a segundo plano. |
+| 1 | El programa o el script ha señalado un error. |
+| 126 | El archivo existe, pero no es ejecutable. |
+| 127 | Comando no encontrado. |
+| 137 | Detenido por SIGKILL: se agotó el tiempo de parada o faltó memoria. |
+| 143 | Detenido por SIGTERM. |
+
+### Mensajes del programa: docker logs
+
+```sh
+docker logs --tail 50 wordpress
+```
+
+`--tail 50` muestra solo las 50 últimas líneas. La causa suele estar en el último error que aparece.
+
+### Prueba desde un contenedor: docker exec
+
+`docker exec` permite hacer una prueba desde el contenedor afectado:
+
+```sh
+docker exec -it wordpress bash
+```
+
+Si el contenedor se detiene de inmediato, no se puede usar `docker exec`. En ese caso, ejecuta la imagen con un shell en lugar del script entrypoint:
+
+```sh
+docker run --rm -it --entrypoint bash wordpress:inception
+```
+
+<Comprendre>
+Está permitido usar `bash` de forma puntual para un diagnóstico. El subject prohíbe usarlo como comando de arranque de un servicio.
+</Comprendre>
+
+### Configuración del contenedor: docker inspect
+
+`docker inspect` muestra la configuración y el estado de un contenedor. La opción `-f` extrae una parte:
+
+```sh
+docker inspect -f '{{.State.ExitCode}} {{.State.Error}}' wordpress
+docker inspect -f '{{json .Mounts}}' nginx
+```
+
+El primer comando muestra el código de salida y el posible error. El segundo muestra los volúmenes montados (*mounts*), en formato JSON: una lista de nombres y valores.
+
+## Un contenedor no arranca
+
+| Mensaje o estado | Causa probable | Solución |
+| --- | --- | --- |
+| `Exited (0)` inmediato | El programa ha pasado a segundo plano | Iniciarlo [en primer plano](/docker/#rester-au-premier-plan) |
+| `Restarting (1)` | El script entrypoint falla en cada arranque | Consultar el último error en los logs |
+| `exec …: no such file or directory` | El script no existe o se creó en Windows | Revisar la línea `COPY` y ejecutar `file` sobre el script |
+| `exec …: permission denied` | El script no es ejecutable | Añadir `--chmod=755` a la línea `COPY` |
+| `bind source path does not exist: …/credentials.txt` | Falta un archivo de `secrets/` | Volver a crearlo |
+| `failed to mount local volume … no such file or directory` | Falta un directorio de `/home/login/data` | Ejecutar `make`, que lo crea |
+| `port is already allocated`, `address already in use` | Otro programa ya escucha en el puerto 443 | Encontrarlo con el comando que sigue |
+
+```sh
+sudo ss -tlnp | grep :443
+```
+
+Un archivo creado en Windows tiene finales de línea diferentes. Linux busca entonces un programa llamado `/bin/sh` seguido de un carácter invisible, que no existe. `file` señala este caso con la mención `CRLF line terminators`.
+
+<Pratique>
+Para seguir la ejecución de un script, sustituye temporalmente `set -eu` por `set -eux`. Cada comando se muestra antes de ejecutarse, **contraseñas incluidas**. Quita la `x` cuando termines el diagnóstico.
+</Pratique>
+
+## WordPress no consigue conectarse a MariaDB
+
+El sitio muestra «Error al establecer una conexión con la base de datos». Tres pruebas permiten identificar la etapa que falla. Realízalas en orden y detente en la primera que no salga bien.
+
+**1. Traducción del nombre.** El resultado debe ser una dirección IP:
+
+```sh
+docker exec wordpress getent hosts mariadb
+```
+
+**2. Acceso al puerto.** `fsockopen` es una función de PHP que abre una conexión. El resultado debe ser `bool(true)`:
+
+```sh
+docker exec wordpress php -r 'var_dump((bool) @fsockopen("mariadb", 3306));'
+```
+
+**3. Autenticación.** `SELECT 1` es la consulta SQL más sencilla: devuelve el número 1. El resultado debe contener la cifra 1:
+
+```sh
+docker exec mariadb sh -c 'mariadb -u"$MYSQL_USER" -p"$(cat /run/secrets/db_password)" -e "SELECT 1"'
+```
+
+| Prueba que falla | Causa probable |
+| --- | --- |
+| 1. Ningún resultado | MariaDB está detenida o no está en la misma red |
+| 2. `bool(false)` | `bind-address` vale `127.0.0.1`, o MariaDB todavía no está lista |
+| 3. `Access denied` | La contraseña no es la que está guardada, o la cuenta no se llegó a crear |
+
+<Piege>
+La prueba 3 suele fallar porque se modificó `secrets/db_password.txt` cuando la base de datos ya existía. La contraseña antigua sigue siendo válida en la base de datos. `make re` corrige este problema, pero elimina todos los datos.
+</Piege>
+
+## NGINX responde con un error
+
+El código de error indica qué etapa falla. La línea correspondiente de `docker logs nginx` precisa el problema.
+
+### 502 Bad Gateway
+
+NGINX ha llegado hasta el contenedor de WordPress, pero ningún programa escucha en el puerto 9000:
+
+```text
+connect() failed (111: Connection refused) while connecting to upstream, … upstream: "fastcgi://172.18.0.3:9000"
+```
+
+*Upstream* es el servidor al que NGINX transmite la petición. `Connection refused` significa que se ha rechazado la conexión. Causas posibles:
+
+- la instalación de WordPress no ha terminado: consulta sus logs;
+- la directiva `listen` de `www.conf` tiene un valor distinto de `9000`;
+- la configuración de NGINX utiliza otro puerto.
+
+### 504 Gateway Time-out
+
+```text
+upstream timed out (110: Connection timed out) while connecting to upstream
+```
+
+La dirección a la que se conecta no responde. El contenedor de WordPress está detenido, o se ha vuelto a crear con otra dirección IP. NGINX traduce el nombre `wordpress` **una sola vez**, al arrancar: `docker restart nginx` actualiza la dirección. Un error 502 con `No route to host` tiene la misma causa y la misma solución.
+
+### 403 Forbidden
+
+```text
+directory index of "/var/www/html/" is forbidden
+```
+
+El directorio del sitio no contiene ningún `index.php`. WordPress todavía no se ha descargado, o los dos contenedores no usan el mismo volumen.
+
+### File not found
+
+La página solo muestra `File not found.` y los logs de NGINX contienen `Primary script unknown`. PHP-FPM no encuentra el archivo solicitado. Comprueba que el volumen esté montado en `/var/www/html` en los dos contenedores.
+
+### NGINX se detiene al arrancar
+
+```text
+[emerg] host not found in upstream "wordpress" in /etc/nginx/nginx.conf
+```
+
+`[emerg]` señala un error que impide arrancar a NGINX. El nombre `wordpress` no existe en la red. El servicio no está, tiene otro nombre o se encuentra en otra red.
+
+## Problemas de certificado
+
+| Mensaje | Explicación |
+| --- | --- |
+| Advertencia del navegador, `self-signed certificate` con `curl` | Es el comportamiento esperado con un certificado autofirmado. |
+| El nombre no coincide | El certificado se creó con otro `DOMAIN_NAME`. Vuelve a crear el contenedor de NGINX. |
+| `cannot load certificate` en los logs | La ruta de `ssl_certificate` es incorrecta, o el certificado no se ha creado. |
+| `wrong version number` | El puerto al que te conectas no usa TLS: falta `ssl` en `listen 443 ssl`. |
+
+Para mostrar el certificado que presenta el servidor:
+
+```console
+$ openssl s_client -connect wil.42.fr:443 < /dev/null 2>/dev/null | openssl x509 -noout -subject -dates -ext subjectAltName
+subject=C=FR, O=42, CN=wil.42.fr
+notBefore=Dec 28 20:52:11 2026 GMT
+notAfter=Dec 28 20:52:11 2027 GMT
+X509v3 Subject Alternative Name:
+    DNS:wil.42.fr
+```
+
+`subject` es el titular del certificado. `notBefore` y `notAfter` indican el principio y el final de su validez. La última línea contiene los nombres de dominio para los que es válido.
+
+## Problemas de permisos
+
+| Mensaje | Causa | Solución |
+| --- | --- | --- |
+| WordPress pide credenciales FTP para instalar un *plugin*, que añade funciones al sitio | Los archivos no pertenecen a `www-data`. WordPress propone entonces FTP, un protocolo de transferencia de archivos | Revisar la línea `chown` y la función `wp` del script entrypoint |
+| MariaDB: `Permission denied` en `/var/lib/mysql` | El directorio no pertenece a `mysql` | Revisar la línea `chown` del script entrypoint |
+| `rm: cannot remove` en `/home/login/data` | Esos archivos pertenecen a otro usuario | Usar `sudo` ([explicación](/volumes/#propriétaire-des-fichiers)) |
+| `permission denied` en `docker.sock` | Tu cuenta no pertenece al grupo `docker` | Repetir [este paso](/virtualisation/#utiliser-docker-sans-sudo), cerrar la conexión SSH y volver a conectarse |
+
+<Piege>
+Evita `chmod -R 777`: este comando da todos los permisos a todos los usuarios. El error desaparece, pero su causa no se corrige y los archivos dejan de estar protegidos.
+</Piege>
+
+## Problemas de la máquina virtual
+
+| Mensaje o estado | Causa | Solución |
+| --- | --- | --- |
+| VirtualBox muestra un error `VT-x` o `AMD-V` | La virtualización está desactivada en tu ordenador | Activarla en la BIOS o la UEFI ([explicación](/machine-virtuelle/#installer-debian)) |
+| `ssh` muestra `Connection refused` o `Connection reset` | La máquina está apagada, la redirección de puertos es incorrecta o falta el servidor SSH | Repetir [estas comprobaciones](/machine-virtuelle/#se-connecter-à-la-machine-virtuelle) |
+| Firefox muestra «The proxy server is refusing connections» («El servidor proxy está rechazando las conexiones») | El túnel SSH está cerrado | Volver a conectarse con [la opción `-D 1080`](/domaine/#ouvrir-le-tunnel) |
+| Firefox muestra «Server Not Found» («Servidor no encontrado»), pero `curl` funciona en la máquina virtual | Firefox traduce el nombre en tu ordenador o no usa el túnel | Revisar [la configuración de Firefox](/domaine/#configurer-firefox) |
+| La máquina va lenta | Memoria o procesadores insuficientes | Aumentarlos en [los ajustes](/machine-virtuelle/#modifier-les-paramètres-de-la-machine) |
+| `no space left on device` | El disco de la máquina virtual está lleno | Eliminar las imágenes que no se usan con `docker rmi` |
+
+## Los datos no se conservan
+
+1. **Presencia del volumen.** `docker inspect -f '{{json .Mounts}}' mariadb` debe contener `"Type":"volume"`.
+2. **Punto de montaje.** MariaDB escribe en `/var/lib/mysql`: el volumen debe estar montado en ese directorio.
+3. **Archivos en el host.** `sudo ls /home/wil/data/mariadb` debe mostrar los archivos de la base de datos.
+4. **Script entrypoint.** Una inicialización sin condición vuelve a crear la base de datos en cada arranque.
+
+También puede ocurrir lo contrario: que haya datos que se conserven después de eliminar los volúmenes. Consulta [Qué elimina cada comando](/volumes/#ce-que-chaque-commande-supprime).
+
+## Puntos clave
+
+- Empieza por `docker ps -a` y sigue con `docker logs`.
+- Prueba una conexión cada vez: el nombre, el puerto y después la cuenta.
+- Un fallo está resuelto cuando se conoce su causa.
+
+## Para saber más
+
+- [docker logs](https://docs.docker.com/reference/cli/docker/container/logs/), [exec](https://docs.docker.com/reference/cli/docker/container/exec/) e [inspect](https://docs.docker.com/reference/cli/docker/inspect/), en inglés

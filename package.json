@@ -7,7 +7,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "links": "node scripts/verifier-liens.mjs",
-    "termes": "node --disable-warning=ExperimentalWarning scripts/verifier-termes.mjs"
+    "termes": "node --disable-warning=ExperimentalWarning scripts/verifier-termes.mjs",
+    "traductions": "node --disable-warning=ExperimentalWarning scripts/verifier-traductions.mjs"
   },
   "description": "Guide interactif du projet Inception (42)",
   "dependencies": {

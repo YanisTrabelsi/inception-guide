@@ -1,0 +1,260 @@
+---
+titre: Dockerfile로 이미지 빌드하기
+court: Dockerfile
+resume: Dockerfile의 명령, 레이어와 캐시, 주 프로그램(PID 1), entrypoint 스크립트를 다룹니다.
+---
+import Couches from '../../../components/schemas/Couches.astro';
+import Pid1 from '../../../components/schemas/Pid1.astro';
+
+앞 장에서는 이미 있는 이미지를 사용했습니다. 프로젝트에서는 이미지를 직접 빌드해야 합니다.
+
+## Dockerfile 작성하기
+
+**Dockerfile**은 이미지를 빌드하는 명령을 적은 텍스트 파일입니다. Docker는 이 명령을 순서대로 실행합니다.
+
+<Exigence page="6">
+서비스마다 Dockerfile을 하나씩, 즉 세 프로그램에 대해 각각 작성합니다. 바로 쓸 수 있게 만들어진 이미지는 내려받을 수 없습니다. 베이스 이미지인 Debian과 Alpine(또 다른 Linux 배포판)만 예외입니다.
+</Exigence>
+
+다음 예제는 NGINX와 웹 페이지 하나가 들어 있는 이미지를 빌드합니다.
+
+<Faire>
+페이지가 들어 있는 디렉터리를 만드세요.
+
+```sh
+mkdir -p ~/test/site
+cd ~/test/site
+echo '<h1>첫 번째 컨테이너</h1>' > index.html
+```
+
+이어서 `nano Dockerfile`로 확장자 없이 정확히 `Dockerfile`이라는 이름의 파일을 만드세요.
+
+```dockerfile
+FROM debian:12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends nginx curl
+COPY index.html /var/www/html/index.html
+CMD ["nginx", "-g", "daemon off;"]
+```
+</Faire>
+
+한 줄에 명령이 하나씩 있습니다.
+
+1. **FROM**은 출발점이 되는 이미지를 지정합니다. 여기서는 Debian 12의 경량 버전입니다.
+2. **RUN**은 명령어를 실행합니다. 여기서는 NGINX와 `curl`을 설치합니다.
+3. **COPY**는 페이지를 `/var/www/html`에 복사합니다. Debian에서 NGINX가 파일을 찾는 디렉터리입니다.
+4. **CMD**는 컨테이너가 시작할 때 실행할 프로그램을 정합니다. 여기서는 NGINX입니다. `daemon off;` 옵션은 [뒤에서](#rester-au-premier-plan) 설명합니다.
+
+이미지를 빌드하고 컨테이너를 실행한 다음 페이지를 요청하세요.
+
+```console
+$ docker build -t my-site:1 .
+$ docker run -d --name site -p 8080:80 my-site:1
+$ curl http://localhost:8080
+<h1>첫 번째 컨테이너</h1>
+```
+
+- `docker build`는 Dockerfile을 읽습니다. `-t`는 이미지에 이름과 태그를 붙입니다. 끝의 점은 Dockerfile이 있는 디렉터리를 가리키며, 여기서는 현재 디렉터리입니다.
+- `-p 8080:80`은 가상 머신의 8080번 포트를 컨테이너의 80번 포트에 연결합니다. 80번은 NGINX가 기본으로 수신 대기하는 포트입니다.
+
+이 페이지는 아직 내 컴퓨터의 브라우저에서 열 수 없습니다. 브라우저로 접속하는 방법은 15장에서 설정합니다.
+
+## 빌드할 때와 시작할 때
+
+명령이 모두 같은 시점에 실행되는 것은 아닙니다.
+
+- `RUN`과 `COPY`는 이미지를 **빌드하는 동안** 한 번만 실행됩니다.
+- `CMD`는 컨테이너가 **시작할 때마다** 실행됩니다.
+
+따라서 `RUN`으로 실행한 프로그램은 이미지 빌드가 끝나면 더 이상 실행되지 않습니다. 그 프로그램이 쓴 파일만 남습니다.
+
+| 명령 | 시점 | 역할 |
+| --- | --- | --- |
+| `FROM` | 빌드 | 출발점이 되는 이미지를 지정합니다. |
+| `RUN` | 빌드 | 명령어를 실행하고 결과를 저장합니다. |
+| `COPY` | 빌드 | 파일을 이미지에 복사합니다. |
+| `ARG` | 빌드 | 빌드하는 동안에만 쓸 수 있는 변수를 정의합니다. |
+| `ENV` | 둘 다 | 환경 변수를 정의합니다. |
+| `WORKDIR` | 둘 다 | 명령어를 실행할 작업 디렉터리를 지정합니다. |
+| `EXPOSE` | 해당 없음 | 사용하는 포트를 참고용으로 표시합니다. **포트를 열지는 않습니다.** |
+| `ENTRYPOINT` | 시작 | 가장 먼저 실행할 프로그램을 지정합니다. |
+| `CMD` | 시작 | 기본 명령어를 지정합니다. |
+
+### 베이스 이미지 고르기
+
+<Exigence page="6">
+컨테이너는 Alpine 또는 Debian의 안정 버전 가운데 최신 버전 바로 이전 버전으로 빌드합니다. 둘 중 어느 쪽을 쓸지는 자유입니다.
+</Exigence>
+
+**안정**(stable) 버전은 개발 중인 버전과 달리 완성되어 일반적인 사용에 권장되는 버전입니다. 어느 것이 바로 이전 버전인지는 제출하는 날짜를 기준으로 판단합니다. 2026년 12월 말 기준은 다음과 같습니다.
+
+| 배포판 | 최신 안정 버전 | 바로 이전 안정 버전 | Dockerfile의 첫 줄 |
+| --- | --- | --- | --- |
+| Debian | 13 | **12** | `FROM debian:12-slim` |
+| Alpine | 3.25 | **3.24** | `FROM alpine:3.24` |
+
+[debian.org/releases](https://www.debian.org/releases/)와 [alpinelinux.org/releases](https://alpinelinux.org/releases/)에서 확인하세요. Alpine은 1년에 두 번 새 버전을 내놓으므로 프로젝트를 하는 동안 사용해야 할 버전이 바뀔 수 있습니다.
+
+<Choix>
+**Alpine**은 매우 가벼운 배포판이지만 명령어와 경로가 Debian과 다릅니다. 이 가이드에서는 가상 머신과 마찬가지로 Debian을 사용합니다. `slim`이 붙은 이미지는 같은 버전의 Debian에서 잘 쓰지 않는 파일을 뺀 것입니다.
+</Choix>
+
+## 레이어와 캐시
+
+<Faire>
+`index.html`을 수정하고 이미지를 다시 빌드하세요.
+
+```sh
+echo '<h1>Version 2</h1>' > index.html
+docker build -t my-site:1 .
+```
+</Faire>
+
+두 번째 빌드는 거의 즉시 끝납니다. NGINX를 설치하는 단계 앞에 `CACHED`가 표시됩니다. 다시 실행하지 않았다는 뜻입니다.
+
+파일을 변경하는 명령은 이미지에 **레이어**(layer)를 하나씩 추가하며, 레이어는 이전 레이어 위에 쌓입니다. Docker는 이 레이어를 보관해 두는데, 이것이 **캐시**입니다. 명령이 바뀌지 않았으면 레이어를 재사용합니다. 명령이 하나라도 바뀌면 그 레이어와 **이후의 모든 레이어**를 다시 빌드합니다.
+
+<Couches />
+
+여기서 두 가지를 알 수 있습니다.
+
+- 패키지 설치처럼 거의 바뀌지 않는 명령은 파일 복사처럼 자주 바뀌는 명령보다 **앞에** 둡니다.
+- 나중 레이어에서 파일을 삭제해도 이미지의 크기는 줄지 않습니다. 이전 레이어에 그 파일이 그대로 남아 있기 때문입니다.
+
+그래서 설치와 정리를 `RUN` 하나로 묶습니다.
+
+```dockerfile
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends nginx \
+    && rm -rf /var/lib/apt/lists/*
+```
+
+줄 끝의 백슬래시 `\`는 명령어가 다음 줄로 이어진다는 뜻입니다. `--no-install-recommends`는 필수가 아닌 패키지를 제외하고, 마지막 줄은 더 이상 필요 없는 패키지 목록을 삭제합니다.
+
+### 빌드 컨텍스트와 .dockerignore
+
+`docker build … .`의 마지막 점은 **빌드 컨텍스트**(build context)를 가리킵니다. 빌드할 때 Docker에 전달하는 디렉터리입니다. `COPY`는 이 디렉터리 밖에 있는 파일에 접근할 수 없습니다.
+
+`.dockerignore` 파일에는 빌드 컨텍스트에서 제외할 파일을 적습니다. 프로젝트에서는 같은 파일을 세 이미지에 모두 쓸 수 있습니다.
+
+<Fichier
+  chemin="srcs/requirements/nginx/.dockerignore"
+/>
+
+`.git`에는 프로젝트의 기록이, `.env`에는 설정이 들어 있습니다. `*.md`는 이름이 `.md`로 끝나는 모든 파일로, 제출할 문서의 형식입니다. 모두 이미지에는 필요 없으며, `.env`에는 민감한 정보가 들어 있을 수 있습니다.
+
+## 주 프로그램, PID 1
+
+컨테이너는 주 프로그램이 실행되는 동안에만 실행됩니다. 주 프로그램은 컨테이너에서 가장 먼저 실행되는 프로세스이며, 언제나 **PID 1**입니다.
+
+### 포그라운드에서 실행하기
+
+위의 Dockerfile에서 사용한 명령어는 `nginx -g "daemon off;"`입니다. `-g` 옵션이 없으면 컨테이너가 중지됩니다.
+
+```console
+$ docker run -d --name failed my-site:1 nginx
+$ docker ps -a --format 'table {{.Names}}\t{{.Status}}'
+NAMES     STATUS
+failed    Exited (0) 2 seconds ago
+site      Up 5 minutes
+```
+
+`failed` 컨테이너는 오류 없이 곧바로 중지되었습니다. NGINX는 기본적으로 데몬처럼 동작합니다. 처음 실행된 프로세스가 백그라운드에 다른 프로세스를 만들고 종료됩니다. Docker가 보기에는 주 프로그램이 끝난 것이므로 컨테이너가 중지됩니다.
+
+`daemon off;`는 NGINX를 포그라운드에서 계속 실행하게 합니다. 프로젝트의 다른 프로그램에도 같은 역할을 하는 방법이 있습니다.
+
+| 프로그램 | 포그라운드에서 실행하는 명령어 |
+| --- | --- |
+| NGINX | `nginx -g "daemon off;"` |
+| WordPress를 실행하는 PHP-FPM | `php-fpm8.2 -F` |
+| MariaDB | `mariadbd`(기본 동작) |
+
+### 종료 시그널 받기
+
+`docker stop`은 PID 1에만 SIGTERM을 보냅니다. 프로세스가 10초 안에 종료되지 않으면 Docker는 SIGKILL을 보내 즉시 종료합니다.
+
+따라서 PID 1은 **프로그램 자신**이어야 합니다. 어떤 프로세스가 PID 1이 되는지는 `CMD`를 쓰는 방식에 따라 달라집니다. 다음 그림은 세 가지 작성 방식을 비교합니다. 프로세스 목록에서 `master process`는 NGINX의 주 프로세스이고, `worker process`는 요청을 처리하려고 만든 프로세스입니다.
+
+<Pid1 />
+
+대괄호를 쓰는 `["nginx", "-g", "daemon off;"]` 형식은 NGINX를 직접 실행합니다. 이 형식을 사용해야 합니다. 대괄호가 없으면 Docker가 셸을 실행하고, 그 셸이 PID 1이 됩니다.
+
+### 무한 루프가 금지된 이유
+
+<Exigence page="7">
+무한 루프로 동작하는 명령어로 컨테이너를 실행하면 안 됩니다. 시작 스크립트에도 똑같이 적용됩니다. 서브젝트에 나온 예는 `tail -f`, `bash`, `sleep infinity`, `while true`입니다.
+</Exigence>
+
+모두 스스로 끝나지 않는 명령어입니다.
+
+| 명령어 | 효과 |
+| --- | --- |
+| `tail -f` | 파일의 끝부분을 출력하고 새 줄이 추가되기를 기다립니다. |
+| `bash` | 사용자가 명령어를 입력하기를 기다립니다. |
+| `sleep infinity` | 시간 제한 없이 기다립니다. |
+| `while true` | 스크립트의 명령어를 끝없이 반복합니다. |
+
+끝나지 않는 명령어로 컨테이너를 계속 살려 두는 것은 흔한 실수입니다. 예를 들어 NGINX를 백그라운드에서 시작한 다음, 무한정 기다리는 `tail -f /dev/null`을 실행하는 경우입니다.
+
+컨테이너는 계속 실행되지만 주 프로그램은 `tail`입니다. NGINX가 멈춰도 Docker는 알아차리지 못합니다. 종료 시그널도 NGINX에 전달되지 않습니다.
+
+올바른 방법은 프로그램을 포그라운드에서 실행하는 것입니다.
+
+<Approfondir titre="PID 1이 SIGTERM을 무시하는 이유">
+SIGTERM을 받은 프로세스가 이 시그널을 따로 처리하지 않으면 커널이 프로세스를 종료합니다. PID 1은 예외입니다. PID 1이 이 시그널을 처리하지 않으면 커널은 시그널을 무시합니다. 앞 장에서 `sleep 300`이 중지되는 데 10초가 걸린 것도 이 때문입니다.
+
+PID 1에는 역할이 하나 더 있습니다. 프로세스가 끝나면 그 프로세스를 만든 쪽이 종료 코드를 읽어야 합니다. 읽기 전까지는 끝난 프로세스가 목록에 남는데, 이를 **좀비 프로세스**라고 합니다. 자신을 만든 프로세스가 사라진 프로세스는 PID 1에 맡겨집니다. NGINX, PHP-FPM, MariaDB는 자기 프로세스를 올바르게 관리합니다.
+</Approfondir>
+
+## entrypoint 스크립트
+
+프로젝트의 세 프로그램은 실행하기 전에 준비 작업이 필요합니다. 데이터베이스를 만들거나, WordPress를 내려받거나, 설정 파일을 작성하는 일입니다. 이런 작업은 컨테이너가 시작할 때마다 실행되는 **entrypoint 스크립트**가 맡습니다.
+
+이 스크립트는 `CMD`와 함께 `ENTRYPOINT`로 지정합니다.
+
+```dockerfile
+ENTRYPOINT ["entrypoint.sh"]
+CMD ["nginx", "-g", "daemon off;"]
+```
+
+두 명령이 모두 있으면 Docker는 `ENTRYPOINT`를 실행하면서 `CMD`의 내용을 인수로 전달합니다. 스크립트는 준비 작업을 한 뒤 다음 줄로 끝납니다.
+
+```bash
+exec "$@"
+```
+
+- `"$@"`는 전달받은 인수 전체를 뜻합니다. 여기서는 `nginx -g "daemon off;"`입니다.
+- `exec`는 새 프로세스를 만들지 않고 스크립트의 프로세스를 이 명령어로 **대체**합니다.
+
+그 결과 NGINX가 스크립트의 PID, 즉 PID 1을 그대로 이어받습니다.
+
+<Piege>
+`exec`가 없으면 스크립트가 계속 PID 1로 남고 NGINX는 별도의 프로세스에서 실행됩니다. 그러면 NGINX가 종료 시그널을 받지 못합니다.
+</Piege>
+
+<Approfondir titre="`COPY`와 `ADD`, 이미지 속의 비밀번호">
+`ADD`는 `COPY`와 비슷하지만 파일을 내려받거나, 여러 파일을 하나로 묶은 압축 파일을 자동으로 풀 수도 있습니다. Docker 문서에서는 이런 기능이 필요하지 않으면 `COPY`를 쓰라고 권장합니다.
+
+`ARG`나 `ENV`를 쓰더라도 Dockerfile에는 비밀번호를 절대 넣지 마세요. 빌드 명령을 전부 보여 주는 `docker history --no-trunc`로 이미지에서 읽을 수 있습니다. 올바른 방법은 11장에서 설명합니다.
+</Approfondir>
+
+## 정리하기
+
+<Faire>
+컨테이너 두 개를 삭제하세요. 이미지와 `~/test/site` 디렉터리는 다음 장에서 사용하므로 남겨 둡니다.
+
+```sh
+docker rm -f site failed
+```
+</Faire>
+
+## 핵심 정리
+
+- Dockerfile은 이미지를 기술하고, `docker build`는 이미지를 빌드하고, `docker run`은 그 이미지로 컨테이너를 실행합니다.
+- `RUN`은 빌드하는 동안, `CMD`는 시작할 때마다 실행됩니다.
+- 주 프로그램은 포그라운드에서 실행되어야 하며 PID 1이어야 합니다.
+- entrypoint 스크립트는 컨테이너를 준비한 뒤 `exec "$@"`로 프로그램을 실행합니다.
+
+## 더 읽을거리
+
+- [Dockerfile 레퍼런스](https://docs.docker.com/reference/dockerfile/)
+- [빌드 모범 사례](https://docs.docker.com/build/building/best-practices/)

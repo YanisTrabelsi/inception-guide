@@ -1,0 +1,206 @@
+---
+titre: 第一个服务：MariaDB
+court: MariaDB
+resume: 编写 MariaDB 的 Dockerfile、配置文件和 entrypoint 脚本，然后验证它能正常工作。
+---
+
+## 目标
+
+MariaDB 保存网站的文章、账号和设置。完成本章后，它会在自己的容器中运行，里面有一个为 WordPress 准备的空数据库。
+
+<Exigence page="6">
+一个容器只包含 MariaDB，不含 NGINX。
+</Exigence>
+
+WordPress 并不直接访问数据库文件。它连接 3306 端口，用账号和密码登录，然后发送 SQL 查询。只有 `mariadbd` 这个程序会读写数据库文件，这些文件位于 `/var/lib/mysql`，所以数据卷就挂载在这个目录上。
+
+需要在 `srcs/requirements/mariadb/` 中创建四个文件：
+
+| 文件 | 作用 |
+| --- | --- |
+| `.dockerignore` | 构建时要排除的文件 |
+| `Dockerfile` | 构建镜像的指令 |
+| `conf/50-server.cnf` | MariaDB 的配置 |
+| `tools/entrypoint.sh` | entrypoint 脚本，负责初始化数据库 |
+
+## 第 1 步：Dockerfile
+
+<Faire>
+创建 `srcs/requirements/mariadb/.dockerignore`，它的作用见[第 7 章](/docker/#le-contexte-et-dockerignore)：
+
+<Fichier
+  chemin="srcs/requirements/mariadb/.dockerignore"
+/>
+
+然后创建 `srcs/requirements/mariadb/Dockerfile`：
+
+<Fichier
+  chemin="srcs/requirements/mariadb/Dockerfile"
+  notes={[
+    ['1', "基础镜像：精简版的 Debian 12。"],
+    ['3-4', "更新软件包列表，然后安装 `mariadb-server`，其中包含服务器及其工具。"],
+    ['5', "删除软件包列表，以及 Debian 在安装时自动创建的数据库。"],
+    ['6', "创建 `/run/mysqld` 目录，供 MariaDB 存放套接字，并把它交给 `mysql` 用户。`-o` 指定所有者，`-g` 指定用户组。"],
+    ['8', "把配置文件复制到 MariaDB 会读取的目录。"],
+    ['9', "复制 entrypoint 脚本。`--chmod=755` 让它可以执行。"],
+    ['11', "说明使用的端口是 3306。这条指令不会发布端口。"],
+    ['13-14', "启动时运行脚本，并把 `mariadbd` 作为参数传给它。"],
+  ]}
+/>
+</Faire>
+
+<Piege>
+第 5 行删除 `/var/lib/mysql/*` 必不可少。数据卷为空时，Docker 会把镜像中对应目录的内容复制进去。如果不删除，数据卷里就会是 Debian 创建的数据库，其中没有项目所需的账号和密码。
+</Piege>
+
+## 第 2 步：配置
+
+<Faire>
+创建 `srcs/requirements/mariadb/conf/50-server.cnf`：
+
+<Fichier
+  chemin="srcs/requirements/mariadb/conf/50-server.cnf"
+  notes={[
+    ['1', "`mariadbd` 服务器的配置部分。"],
+    ['2', "服务器以权限受限的 `mysql` 用户运行，而不是 root。"],
+    ['3', "数据目录。"],
+    ['4', "Unix 套接字。**容器内**执行的命令通过它与服务器通信，不经过网络。"],
+    ['5-6', "监听 3306 端口，使用容器的所有地址。Debian 的默认值是 `127.0.0.1`，会挡住 WordPress 的连接。"],
+    ['7-8', "字符编码（字符的存储方式）和文字的排序规则。`utf8mb4` 支持所有语言和表情符号。"],
+  ]}
+/>
+</Faire>
+
+<Comprendre>
+监听 `0.0.0.0` 并不会让外部能够访问数据库：容器只接入了 Docker 网络，端口也没有发布。
+</Comprendre>
+
+## 第 3 步：entrypoint 脚本
+
+首次启动时，数据卷是空的，由脚本创建数据库和供 WordPress 使用的账号。以后再启动时，**绝不能重复执行**初始化。
+
+为了区分这两种情况，脚本使用一个标记文件，做法与[第 3 章](/linux/#lire-un-script)相同。
+
+<Faire>
+创建 `srcs/requirements/mariadb/tools/entrypoint.sh`：
+
+<Fichier
+  chemin="srcs/requirements/mariadb/tools/entrypoint.sh"
+  notes={[
+    ['1-2', "由 `/bin/sh` 执行。一旦出错或用到未定义的变量，就立即停止。"],
+    ['4-5', "两个变量：数据目录和标记文件。标记文件放在数据目录里，因此也在数据卷里。"],
+    ['7', "如果标记文件**不存在**，就初始化数据库；否则直接跳到第 27 行。"],
+    ['8-9', "从 `/run/secrets/` 读取两个密码。"],
+    ['11', "把目录交给 `mysql` 用户。这个目录是在宿主机上创建的，原本属于你的账号。"],
+    ['12', "创建 MariaDB 的内部文件。`--skip-test-db` 不创建测试数据库，`> /dev/null` 不显示这条命令的消息。"],
+    ['14', "以 `--bootstrap` 模式启动 MariaDB：执行完收到的语句就停止。`<<SQL` 把后面直到 `SQL` 为止的所有行传给它。"],
+    ['15-21', "SQL 语句，下文会逐条说明。"],
+    ['24', "初始化成功后，创建标记文件。"],
+    ['27', "用 `mariadbd` 替换脚本，使它成为 PID 1。"],
+  ]}
+/>
+</Faire>
+
+### SQL 语句
+
+| 语句 | 作用 |
+| --- | --- |
+| `FLUSH PRIVILEGES` | 加载账号及其权限的列表。 |
+| `CREATE DATABASE IF NOT EXISTS` | 如果数据库不存在，就创建它。 |
+| `CREATE USER IF NOT EXISTS` | 如果 WordPress 使用的账号不存在，就创建它。 |
+| `ALTER USER … IDENTIFIED BY` | 设置账号的密码。 |
+| `GRANT ALL PRIVILEGES ON … TO` | 授予账号全部权限，但仅限这个数据库。 |
+
+数据库名和账号名来自环境变量，密码来自 secret。
+
+在脚本中，数据库名的两边写的是 `` \` ``。SQL 用反引号（`` ` ``）包住名称，前面的反斜杠（`\`）则防止 shell 解释它。
+
+### 账号名与来源地址
+
+在 MariaDB 中，一个账号由用户名和**连接来源**的地址共同确定。
+
+| 账号 | 可以从哪里连接 | 权限 |
+| --- | --- | --- |
+| `'root'@'localhost'` | 只能从 MariaDB 容器内部 | 全部 |
+| `'wp_user'@'%'` | 任何地址，包括 WordPress 容器 | 仅限网站数据库的全部权限 |
+
+`%` 表示允许任何地址。这是必要的，因为 WordPress 的 IP 地址可能会变。数据库仍然是安全的，因为只有 Docker 网络内部才能访问它。
+
+<Comprendre>
+MariaDB 的 `root` 账号与 Linux 的 root 账号是两回事。它们同名，只是因为两者都是管理员。
+</Comprendre>
+
+## 第 4 步：启动并验证
+
+<Faire>
+在项目根目录中构建镜像，并且只启动这个服务：
+
+```sh
+docker compose -f srcs/docker-compose.yml build mariadb
+docker compose -f srcs/docker-compose.yml up -d --wait mariadb
+```
+
+`--wait` 让命令等到健康检查通过后才结束。
+</Faire>
+
+<Verifier>
+**数据库已经存在**。这条命令用 WordPress 的账号登录，并列出数据库：
+
+```console
+$ docker exec mariadb sh -c 'mariadb -u"$MYSQL_USER" -p"$(cat /run/secrets/db_password)" -e "SHOW DATABASES"'
+Database
+information_schema
+wordpress
+```
+
+`sh -c '…'` 在容器中启动一个 shell，由它替换 `$MYSQL_USER` 并读取 secret，因为这两个值只存在于容器中。`information_schema` 是 MariaDB 用来描述其他数据库的内部数据库。
+
+**管理员账号受到保护**。不提供密码时，登录会被拒绝：
+
+```console
+$ docker exec mariadb mariadb -uroot
+ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: NO)
+```
+
+`ERROR 1045` 是 MariaDB 拒绝访问时的错误码，`using password: NO` 表示没有提供密码。
+
+**端口没有发布**。使用 `telnet://` 时，`curl` 只是连接端口，不使用 HTTP。从虚拟机上连接应该失败：
+
+```console
+$ curl telnet://127.0.0.1:3306
+curl: (7) Failed to connect to 127.0.0.1 port 3306 after 0 ms: Could not connect to server
+```
+</Verifier>
+
+如果某项验证没有通过，查看 `docker logs mariadb`。停止前的最后几行通常会说明原因。
+
+<Piege>
+初始化成功后，标记文件已经存在，脚本不会再执行初始化。因此，**修改 `secrets/` 中的密码，并不会改变数据库中的密码**。只要网站还没有内容，就可以删除数据，重新初始化：
+
+```sh
+docker compose -f srcs/docker-compose.yml down -v
+sudo rm -rf /home/wil/data/mariadb
+mkdir -p /home/wil/data/mariadb
+```
+</Piege>
+
+<Approfondir titre="其他初始化方法">
+`--bootstrap` 模式执行语句时不会打开端口。另一种方法是在后台启动一个临时服务器，等它有响应后发送 SQL 语句，再把它停止。这种方法也可行，但步骤更多，而且必须给等待设置时间上限。
+
+使用 `--init-file` 选项时，MariaDB **每次**启动都会执行指定的 SQL 文件。
+</Approfondir>
+
+<Approfondir titre="健康检查中的密码">
+只要服务器有响应，`mariadb-admin ping` 就算成功，即使密码错误也一样。这里仍然提供密码，是为了避免日志中出现 `Access denied`。
+</Approfondir>
+
+## 小结
+
+- MariaDB 监听 3306 端口，只有 Docker 网络内部才能访问。
+- entrypoint 脚本借助保存在数据卷中的标记文件，保证数据库只初始化一次。
+- MariaDB 账号由用户名和来源地址确定，与网站账号是两回事。
+
+## 延伸阅读
+
+- [mariadb-install-db](https://mariadb.com/kb/en/mariadb-install-db/)
+- [CREATE USER](https://mariadb.com/kb/en/create-user/) 和 [GRANT](https://mariadb.com/kb/en/grant/)

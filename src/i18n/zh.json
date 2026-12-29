@@ -1,0 +1,1326 @@
+{
+ "textes": {
+  "Guide Inception": "Inception 教程",
+  "Pour commencer": "入门准备",
+  "{partie}, chapitre {ordre} sur {total}. Environ {minutes} min de lecture.": "{partie}，第 {ordre} 章（共 {total} 章）。阅读约需 {minutes} 分钟。",
+  "Sur cette page": "本页内容",
+  "Chapitre précédent et suivant": "上一章与下一章",
+  "Suivant": "下一个",
+  "Lien vers cette section": "本节链接",
+  "Tableau, défilable horizontalement": "表格，可横向滚动",
+  "Exigé par le sujet": "项目要求",
+  "Sujet, p. {page}": "项目说明第 {page} 页",
+  "Mode du schéma": "图示模式",
+  "Explorer": "自由查看",
+  "Suivre une demande": "跟踪一次访问",
+  "Le projet : le navigateur, puis NGINX, WordPress et MariaDB dans une machine virtuelle, avec deux espaces de stockage": "项目架构：浏览器，然后是虚拟机中的 NGINX、WordPress 和 MariaDB，以及两处存储空间",
+  "Machine virtuelle": "虚拟机",
+  "Réseau privé": "专用网络",
+  "Navigateur": "浏览器",
+  "Fichiers": "网站文件",
+  "du site": "含图片",
+  "Articles": "文章",
+  "comptes": "账号",
+  "Il affiche le site à l'adresse `https://wil.42.fr` et ne communique qu'avec NGINX.": "它显示 `https://wil.42.fr` 上的网站，只与 NGINX 通信。",
+  "Un ordinateur simulé par VirtualBox. Il contient l'ensemble du projet.": "由 VirtualBox 模拟的计算机，整个项目都在里面。",
+  "Il relie les trois programmes. De l'extérieur, seul NGINX est accessible.": "它把三个程序连接起来。从外部只能访问 NGINX。",
+  "NGINX": "NGINX",
+  "Le seul point d'entrée. Il reçoit toutes les demandes. Il envoie directement les fichiers existants, comme une photo, et transmet les autres demandes à WordPress.": "唯一的入口，接收所有请求。图片等已有的文件由它直接发送，其他请求则转交给 WordPress。",
+  "WordPress": "WordPress",
+  "Il gère le contenu du site et génère les pages à partir des informations enregistrées dans MariaDB.": "管理网站内容，并根据保存在 MariaDB 中的信息生成页面。",
+  "MariaDB": "MariaDB",
+  "Elle enregistre les articles, les comptes et les paramètres du site. Seul WordPress communique avec elle.": "保存网站的文章、账号和设置，只有 WordPress 与它通信。",
+  "Les fichiers du site": "网站文件",
+  "Un espace de stockage séparé des conteneurs. Il contient les fichiers de WordPress et les photos envoyées. WordPress y écrit, NGINX y lit.": "与容器分开的存储空间，存放 WordPress 的文件和上传的图片。WordPress 写入，NGINX 读取。",
+  "Les données de MariaDB": "MariaDB 的数据",
+  "Un second espace de stockage. Les articles sont conservés même si le conteneur de MariaDB est supprimé.": "第二处存储空间。即使删除 MariaDB 容器，文章也不会丢失。",
+  "Du navigateur à NGINX": "从浏览器到 NGINX",
+  "Le seul accès ouvert vers l'extérieur. Les nombres du schéma sont expliqués au chapitre 4.": "唯一对外开放的通道。图中的数字会在第 4 章解释。",
+  "De NGINX à WordPress": "从 NGINX 到 WordPress",
+  "NGINX transmet la demande à WordPress, qui renvoie la page générée.": "NGINX 把请求转交给 WordPress，WordPress 返回生成的页面。",
+  "De WordPress à MariaDB": "从 WordPress 到 MariaDB",
+  "WordPress demande à MariaDB le contenu nécessaire à la page.": "WordPress 向 MariaDB 索取页面所需的内容。",
+  "une page ?": "要页面",
+  "Étape {n} sur {total}": "第 {n} 步，共 {total} 步",
+  "Envoi de la demande": "发送请求",
+  "Le visiteur saisit l'adresse du site. Le navigateur envoie la demande à NGINX, seul point d'entrée.": "访客输入网址，浏览器把请求发送给唯一的入口 NGINX。",
+  "Transmission à WordPress": "转交给 WordPress",
+  "La page demandée doit être générée. NGINX transmet la demande à WordPress.": "所请求的页面需要生成，NGINX 把请求转交给 WordPress。",
+  "le texte ?": "要正文",
+  "Recherche du contenu": "查找内容",
+  "WordPress demande le texte de l'article à MariaDB.": "WordPress 向 MariaDB 请求文章正文。",
+  "le texte": "正文",
+  "Lecture des données": "读取数据",
+  "MariaDB lit l'article dans son espace de stockage.": "MariaDB 从自己的存储空间中读取文章。",
+  "la page": "页面",
+  "Envoi de la page": "返回页面",
+  "WordPress génère la page, puis NGINX l'envoie au navigateur, qui l'affiche.": "WordPress 生成页面，NGINX 把它发送给浏览器显示。",
+  "Précédent": "上一个",
+  "Lecture": "播放",
+  "Clique sur un élément du schéma.": "点击图中的任意元素。",
+  "Erreur fréquente": "常见错误",
+  "Choix d'implémentation": "实现选择",
+  "Pour comprendre": "原理说明",
+  "Copié ✓": "已复制 ✓",
+  "Échec": "复制失败",
+  "Copier": "复制",
+  "Lettres minuscules, chiffres et tirets.": "只能使用小写字母、数字和连字符。",
+  "Aucun terme ne correspond.": "没有匹配的术语。",
+  "Capture d'écran agrandie": "放大的截图",
+  "Fermer": "关闭",
+  "L'index de recherche est créé par « npm run build » : il n'existe pas en mode développement.": "搜索索引由 “npm run build” 生成，开发模式下没有索引。",
+  "Aucun résultat pour « {requete} ».": "没有找到与“{requete}”相关的结果。",
+  "Pause": "暂停",
+  "Conteneur créé. Son programme n’est pas lancé.": "容器已创建，程序尚未启动。",
+  "Programme principal lancé : le conteneur est en cours d’exécution.": "主程序已启动，容器正在运行。",
+  "Création…": "正在创建…",
+  "Conteneur créé, puis démarré par docker run.": "docker run 创建并启动了容器。",
+  "Conteneur arrêté. docker start permet de le relancer.": "容器已停止，可以用 docker start 重新启动。",
+  "Le programme s’est arrêté en erreur, donc le conteneur aussi. Le redémarrage automatique est présenté au chapitre 8.": "程序出错停止，容器也随之停止。第 8 章会介绍自动重启。",
+  "Conteneur et fichiers supprimés. L’image permet d’en créer un nouveau.": "容器及其文件已删除，可以用镜像再创建一个。",
+  "Aller au contenu": "跳到正文",
+  "Chapitres": "章节",
+  "Langue": "语言",
+  "Changer de thème": "切换主题",
+  "Ton login": "你的 login",
+  "Remplace {login} dans tous les exemples.": "替换所有示例中的 {login}。",
+  "Découvrir Docker": "认识 Docker",
+  "Données, réseau et secrets": "数据、网络与 secret",
+  "Construire les services": "构建服务",
+  "Terminer le projet": "完成项目",
+  "Rechercher": "搜索",
+  "Rechercher dans le guide": "在教程中搜索",
+  "502, PID 1, volume nommé…": "502、PID 1、命名卷…",
+  "Résultats": "搜索结果",
+  "Agrandir la capture : {alt}": "放大截图：{alt}",
+  "{de} vers {vers} : ": "{de} → {vers}：",
+  "Rejouer les échanges": "重新播放通信过程",
+  "À faire": "动手操作",
+  "Bonne pratique": "建议做法",
+  "Détail des commandes": "命令详解",
+  "Ouvre une connexion à une autre machine. Le nom du compte se place avant `@`, l'adresse de la machine après.": "连接另一台机器。`@` 前面是账号名，后面是机器的地址。",
+  "Le port à utiliser.": "要使用的端口。",
+  "Détail de la commande": "命令详解",
+  "Affiche ton nom d'utilisateur.": "显示你的用户名。",
+  "Relire l’explication": "重新阅读说明",
+  "Ouvre un fichier dans un éditeur de texte. Ctrl + O enregistre, Ctrl + X quitte.": "在文本编辑器中打开文件。Ctrl + O 保存，Ctrl + X 退出。",
+  "Affiche un texte.": "显示一段文字。",
+  "Liste le contenu d'un dossier.": "列出目录中的内容。",
+  "Affiche les détails : droits, propriétaire, taille, date.": "显示详细信息：权限、所有者、大小、日期。",
+  "Affiche le dossier courant.": "显示当前目录。",
+  "Crée un dossier.": "创建目录。",
+  "Crée aussi les dossiers intermédiaires, sans erreur s'ils existent déjà.": "同时创建缺少的上级目录，目录已存在时也不报错。",
+  "Change de dossier.": "切换目录。",
+  "Affiche le contenu d'un fichier.": "显示文件内容。",
+  "Ajoute le résultat à la fin du fichier.": "把结果追加到文件末尾。",
+  "Écrit le résultat dans le fichier, en remplaçant son contenu.": "把结果写入文件，覆盖原有内容。",
+  "Copie un fichier.": "复制文件。",
+  "Déplace ou renomme un fichier.": "移动或重命名文件。",
+  "Supprime définitivement un fichier.": "永久删除文件。",
+  "Exécute la commande qui suit avec les droits d'administrateur.": "以管理员权限执行后面的命令。",
+  "Met à jour la liste des paquets disponibles.": "更新可用软件包的列表。",
+  "Installe des paquets.": "安装软件包。",
+  "Répond oui à toutes les questions.": "对所有问题自动回答“是”。",
+  "Attend le nombre de secondes indiqué.": "等待指定的秒数。",
+  "Liste des processus.": "列出进程。",
+  "Choisit les colonnes à afficher.": "选择要显示的列。",
+  "Envoie un signal à un processus : par défaut, SIGTERM.": "向进程发送信号，默认是 SIGTERM。",
+  "Lance la commande sans bloquer le terminal.": "启动命令后不占用终端。",
+  "Le code de sortie de la commande précédente.": "上一条命令的退出码。",
+  "Affiche uniquement les lignes qui contiennent un texte. `^` désigne le début de la ligne.": "只显示包含指定文字的行。`^` 表示行首。",
+  "Le pipe : transmet le résultat de la commande de gauche à celle de droite.": "管道：把左边命令的结果交给右边的命令。",
+  "Change les droits d'un fichier.": "修改文件的权限。",
+  "Exécute le script `bonjour.sh` du dossier courant.": "执行当前目录中的脚本 `hello.sh`。",
+  "Lance un programme Python.": "运行 Python 程序。",
+  "Exécute un module fourni avec Python, ici un serveur web.": "执行 Python 自带的模块，这里是一个 Web 服务器。",
+  "Envoie une requête et affiche la réponse, sans navigateur.": "不用浏览器，直接发送请求并显示响应。",
+  "Affiche uniquement le code et les en-têtes.": "只显示状态码和响应头。",
+  "Trois machines virtuelles": "三台虚拟机",
+  "Programme": "程序",
+  "Système complet": "完整系统",
+  "avec son noyau": "自带内核",
+  "Système de ton ordinateur": "你电脑的系统",
+  "Matériel": "硬件",
+  "Trois conteneurs": "三个容器",
+  "Ses fichiers": "各自的文件",
+  "Un seul noyau Linux, partagé": "共用一个 Linux 内核",
+  "Matériel (vrai ou simulé)": "硬件（真实或模拟）",
+  "Les blocs colorés représentent les noyaux Linux. Chaque machine virtuelle possède le sien. Les conteneurs partagent celui de la machine sur laquelle ils s’exécutent.": "彩色方块代表 Linux 内核。每台虚拟机都有自己的内核，容器则共用所在机器的内核。",
+  "Pour approfondir": "深入了解",
+  "Vérifier": "验证",
+  "N'affiche pas la progression, suit les redirections et s'arrête en cas d'erreur.": "不显示进度，跟随重定向，出错时中止。",
+  "Enregistre la réponse dans un fichier.": "把响应保存到文件中。",
+  "Modifie un compte utilisateur.": "修改用户账号。",
+  "Ajoute le compte à un groupe, sans le retirer des autres.": "把账号加入一个组，同时保留它原来所属的组。",
+  "Ton nom d'utilisateur.": "你的用户名。",
+  "Crée un conteneur à partir d'une image, et le lance.": "根据镜像创建容器并启动。",
+  "Supprime le conteneur dès qu'il s'arrête.": "容器停止后自动删除。",
+  "Affiche la version de Docker Compose.": "显示 Docker Compose 的版本。",
+  "Agir sur le conteneur": "操作容器",
+  "Simuler une panne": "模拟故障",
+  "Aucun conteneur. Commence par docker create ou docker run.": "目前没有容器。先执行 docker create 或 docker run。",
+  "Image": "镜像",
+  "L'image est présente sur le disque. Aucun conteneur n'existe.": "磁盘上已有镜像，还没有容器。",
+  "Créé (created)": "已创建（created）",
+  "Le conteneur existe, avec ses propres fichiers. Son programme n'est pas lancé.": "容器已经存在，有自己的文件，但程序还没有启动。",
+  "En cours d’exécution (running)": "正在运行（running）",
+  "Le programme principal s'exécute.": "主程序正在运行。",
+  "`docker stop`, erreur ou fin du programme": "`docker stop`、出错或程序结束",
+  "Arrêté (exited)": "已停止（exited）",
+  "Le programme principal s'est terminé. Les fichiers du conteneur et ses logs sont conservés.": "主程序已经结束，容器的文件和日志仍然保留。",
+  "Supprimé": "已删除",
+  "Les fichiers du conteneur sont supprimés. L'image est conservée.": "容器的文件已删除，镜像仍然保留。",
+  "`docker run` combine la création (`docker create`) et le démarrage (`docker start`).": "`docker run` 相当于先创建（`docker create`）再启动（`docker start`）。",
+  "Permet d'interagir avec le programme au clavier.": "允许用键盘与程序交互。",
+  "Ouvre un shell.": "打开一个 shell。",
+  "Quitte le shell.": "退出 shell。",
+  "Donne un nom au conteneur.": "给容器指定名称。",
+  "Liste les conteneurs en cours d'exécution.": "列出正在运行的容器。",
+  "Affiche aussi les conteneurs arrêtés.": "同时显示已停止的容器。",
+  "Choisit ce qui est affiché, avec un modèle entre `{{` et `}}`.": "选择要显示的内容，模板写在 `{{` 和 `}}` 之间。",
+  "Lance le conteneur en arrière-plan.": "在后台启动容器。",
+  "Exécute une commande dans un conteneur en cours d'exécution.": "在正在运行的容器中执行命令。",
+  "Affiche les logs du conteneur.": "显示容器的日志。",
+  "Arrête un conteneur.": "停止容器。",
+  "Supprime un conteneur arrêté.": "删除已停止的容器。",
+  "Liste les images présentes sur la machine.": "列出本机上的镜像。",
+  "Conteneur": "容器",
+  "ses propres fichiers": "自己的文件",
+  "utilisent la même image, en lecture seule": "共用同一个只读镜像",
+  "configuration, aucun fichier": "只有配置，没有文件",
+  "quelques Ko": "几 KB",
+  "couche la plus volumineuse": "体积最大的一层",
+  "image de base": "基础镜像",
+  "L’image se lit de bas en haut, dans l’ordre du Dockerfile. Chaque conteneur écrit dans une couche qui lui est propre, supprimée en même temps que lui. L’image n’est pas modifiée.": "镜像从下往上看，与 Dockerfile 中的顺序一致。每个容器都写入自己专属的一层，这一层随容器一起删除，镜像不会改变。",
+  "Façon de lancer NGINX": "启动 NGINX 的方式",
+  "Avec crochets": "带方括号",
+  "Sans crochets": "不带方括号",
+  "En arrière-plan": "在后台运行",
+  "terminé": "已结束",
+  "ralenti": "慢放",
+  "Arrêt en 0,13 s, code 0.": "0.13 秒后停止，退出码 0。",
+  "`docker stop` envoie le signal au PID 1, donc directement à NGINX. NGINX s'arrête correctement, avec le code de sortie 0. Durée mesurée : **0,13 s**.": "`docker stop` 把信号发送给 PID 1，也就是直接发送给 NGINX。NGINX 正常停止，退出码为 0。实测耗时：**0.13 秒**。",
+  "SIGTERM, sans effet": "SIGTERM，无效",
+  "accéléré": "快放",
+  "Arrêt forcé après 10 s, code 137.": "10 秒后强制停止，退出码 137。",
+  "Le PID 1 est un shell, qui ne transmet pas le signal à NGINX. Après 10 secondes, Docker envoie SIGKILL : code de sortie **137**.": "PID 1 是 shell，它不会把信号传给 NGINX。10 秒后，Docker 发送 SIGKILL，退出码为 **137**。",
+  "arrière-plan": "转入后台",
+  "PID 1 terminé : le conteneur s’arrête.": "PID 1 已结束，容器停止。",
+  "nginx (se termine immédiatement)": "nginx（立即结束）",
+  "Par défaut, NGINX crée un processus en arrière-plan, puis le processus initial se termine. Le PID 1 n'existe plus, donc le conteneur s'arrête.": "默认情况下，NGINX 在后台创建一个进程，然后最初的进程结束。PID 1 不复存在，所以容器停止。",
+  "L'arrête d'abord s'il est en cours d'exécution.": "如果容器正在运行，先停止它。",
+  "Construit une image à partir du Dockerfile du dossier indiqué. `.` désigne le dossier courant.": "用指定目录中的 Dockerfile 构建镜像。`.` 表示当前目录。",
+  "Définit le nom et le tag de l'image.": "指定镜像的名称和 tag。",
+  "Publie un port : à gauche celui de la machine, à droite celui du conteneur.": "发布端口：左边是机器的端口，右边是容器的端口。",
+  "Le programme NGINX.": "NGINX 程序。",
+  "Arrête et supprime les conteneurs et le réseau.": "停止并删除容器和网络。",
+  "Crée et lance les conteneurs nécessaires. Un nom de service limite l'action à ce service.": "创建并启动所需的容器。写上服务名，就只处理该服务。",
+  "Lance les conteneurs en arrière-plan.": "在后台启动容器。",
+  "Construit d'abord les images.": "先构建镜像。",
+  "Affiche l'état des conteneurs du projet.": "显示项目中各容器的状态。",
+  "Vérifie le fichier et l'affiche après remplacement des variables.": "检查文件，并显示替换变量后的内容。",
+  "Envoie SIGKILL à la place.": "改为发送 SIGKILL。",
+  "Affiche les informations d'un conteneur.": "显示容器的详细信息。",
+  "Exécute la commande entre parenthèses et la remplace par son résultat.": "执行括号中的命令，并替换成它的结果。",
+  "Commande à simuler": "要模拟的命令",
+  "down -v, puis vider les dossiers": "down -v，再清空目录",
+  "conservé": "保留",
+  "Fichiers hors volume": "数据卷以外的文件",
+  "Volume": "数据卷",
+  "Le même conteneur redémarre. Aucune donnée n'est supprimée, même en dehors du volume.": "重启后仍是同一个容器，所有数据都保留，包括数据卷以外的文件。",
+  "supprimé": "删除",
+  "Les conteneurs et le réseau sont supprimés. Au prochain `up`, de nouveaux conteneurs utilisent les mêmes volumes : le site est conservé.": "删除容器和网络。下次执行 `up` 时，新容器使用原来的数据卷，网站得以保留。",
+  "Les volumes sont supprimés dans Docker. Avec l'option `device`, les fichiers restent toutefois sur l'hôte : le site est conservé au prochain `up`.": "Docker 中的数据卷已删除。但使用 `device` 选项时，文件仍留在宿主机上，下次执行 `up` 时，网站依然存在。",
+  "Le contenu des deux dossiers de `/home/wil/data` est également supprimé. La base et le site sont perdus : le prochain démarrage effectue une nouvelle installation.": "`/home/wil/data` 下两个目录的内容也删除了。数据库和网站都已丢失，下次启动会重新安装。",
+  "Supprime un volume et son contenu.": "删除数据卷及其内容。",
+  "Crée un volume.": "创建数据卷。",
+  "Monte un volume : à gauche son nom, à droite le dossier du conteneur.": "挂载数据卷：左边是名称，右边是容器中的目录。",
+  "Lance un shell.": "启动一个 shell。",
+  "Exécute les commandes indiquées entre guillemets simples.": "执行单引号中的命令。",
+  "Affiche les numéros d'un utilisateur et de ses groupes.": "显示用户及其所属组的编号。",
+  "Crée un réseau.": "创建网络。",
+  "Connecte le conteneur à ce réseau.": "把容器接入这个网络。",
+  "N'affiche pas la progression.": "不显示进度。",
+  "Interroge les bases de noms du système. Avec `hosts`, affiche l'adresse IP associée à un nom.": "查询系统的名称数据库。加上 `hosts`，就显示名称对应的 IP 地址。",
+  "Supprime un réseau.": "删除网络。",
+  "Définit une variable d'environnement dans le conteneur.": "在容器中定义环境变量。",
+  "Génère des caractères aléatoires.": "生成随机字符。",
+  "Utilise des chiffres et des lettres de `a` à `f`. Le nombre indique la longueur, en paires de caractères.": "使用数字和字母 `a` 到 `f`。后面的数字表示长度，以两个字符为单位。",
+  "Affiche les fichiers nouveaux ou modifiés.": "显示新增或修改过的文件。",
+  "Ajoute des fichiers au prochain commit. `.` désigne tout le dossier.": "把文件加入下一次 commit。`.` 表示整个目录。",
+  "Enregistre un commit.": "保存一个 commit。",
+  "Le message qui le décrit.": "commit 的说明。",
+  "Envoie les commits au serveur.": "把 commit 发送到服务器。",
+  "Construit et lance le projet.": "构建并启动项目。",
+  "Exigé": "要求",
+  "p. {page}": "第 {page} 页",
+  "Présente le projet, en anglais.": "用英文介绍项目。",
+  "Documentation pour un utilisateur ou un administrateur.": "面向用户或管理员的文档。",
+  "Documentation pour un développeur.": "面向开发者的文档。",
+  "Exclut `.env` et `secrets/` du dépôt.": "不让 `.env` 和 `secrets/` 进入仓库。",
+  "Choix": "自选",
+  "Mots de passe, ignorés par Git.": "存放密码，Git 会忽略。",
+  "Exemple du sujet": "项目说明示例",
+  "Mot de passe du compte MariaDB utilisé par WordPress.": "WordPress 所用 MariaDB 账号的密码。",
+  "Mot de passe root de MariaDB.": "MariaDB 的 root 密码。",
+  "Mots de passe des deux comptes WordPress. Le sujet ne précise pas son contenu.": "两个 WordPress 账号的密码。项目说明没有规定它的内容。",
+  "Tous les fichiers de configuration du projet.": "项目的所有配置文件。",
+  "Décrit services, réseau, volumes et secrets.": "描述服务、网络、数据卷和 secret。",
+  "Valeurs non secrètes : domaine, noms, versions.": "不需要保密的值：域名、名称、版本。",
+  "Modèle suivi par Git, pour recréer `.env` sur une autre machine.": "由 Git 跟踪的模板，用来在另一台机器上重新创建 `.env`。",
+  "Un dossier par service.": "每个服务一个目录。",
+  "Dockerfile, `conf/nginx.conf.template`, `tools/entrypoint.sh`.": "Dockerfile、`conf/nginx.conf.template`、`tools/entrypoint.sh`。",
+  "Dockerfile, `conf/www.conf`, `tools/entrypoint.sh`.": "Dockerfile、`conf/www.conf`、`tools/entrypoint.sh`。",
+  "Dockerfile, `conf/50-server.cnf`, `tools/entrypoint.sh`.": "Dockerfile、`conf/50-server.cnf`、`tools/entrypoint.sh`。",
+  "Présent dans l'exemple du sujet, sans précision. Non utilisé dans ce guide.": "项目说明的示例中有它，但没有说明用途。本教程不使用。",
+  "Explications de {chemin}": "{chemin} 的说明",
+  "Ligne {a}": "第 {a} 行",
+  "Lignes {a} à {b}": "第 {a} 至 {b} 行",
+  "Indique où se trouve le fichier `docker-compose.yml`.": "指定 `docker-compose.yml` 文件的位置。",
+  "N'affiche rien si tout est correct.": "没有错误时不显示任何内容。",
+  "Crée un dépôt Git dans le dossier courant.": "在当前目录中创建 Git 仓库。",
+  "Répète le mot une fois pour chaque élément entre accolades.": "依次用花括号中的每一项替换，生成多个名称。",
+  "Écrit un texte en respectant un modèle.": "按照模板输出文字。",
+  "Tous les fichiers du dossier.": "目录中的所有文件。",
+  "Affiche une liste courte.": "显示简短的列表。",
+  "Affiche chaque nouveau fichier, et non seulement son dossier.": "逐个显示新文件，而不只是显示所在目录。",
+  "Construit les images. Un nom de service limite l'action à ce service.": "构建镜像。写上服务名，就只处理该服务。",
+  "Attend la réussite des healthchecks.": "等待健康检查通过。",
+  "Client en ligne de commande de MariaDB.": "MariaDB 的命令行客户端。",
+  "Le compte à utiliser.": "要使用的账号。",
+  "Son mot de passe, écrit sans espace après l'option.": "账号的密码，紧跟在选项后面，中间没有空格。",
+  "Exécute cette instruction SQL, puis quitte.": "执行这条 SQL 语句，然后退出。",
+  "Supprime aussi les volumes.": "同时删除数据卷。",
+  "Supprime un dossier et tout son contenu, sans demander confirmation.": "直接删除目录及其全部内容，不要求确认。",
+  "Affiche les nouvelles lignes en continu, jusqu'à Ctrl + C.": "持续显示新增的行，直到按下 Ctrl + C。",
+  "Définit l'utilisateur qui exécute la commande.": "指定用哪个用户执行命令。",
+  "Liste les comptes.": "列出账号。",
+  "Choisit les colonnes.": "选择要显示的列。",
+  "Compte les lignes au lieu de les afficher.": "只统计行数，不显示内容。",
+  "Cherche le texte exact.": "按字面查找，不把任何符号当作特殊符号。",
+  "Lit le texte à chercher dans un fichier.": "从文件中读取要查找的文字。",
+  "Envoie la sortie d'erreur au même endroit que les résultats.": "把标准错误输出与正常结果合并在一起。",
+  "Écrit le texte reçu dans un fichier.": "把收到的文字写入文件。",
+  "Ajoute à la fin du fichier, sans remplacer son contenu.": "追加到文件末尾，不覆盖原有内容。",
+  "Ouvre un tunnel, dont l'entrée est ce port de ton ordinateur.": "打开隧道，入口是你电脑上的这个端口。",
+  "variable absente, vérifier srcs/.env": "变量未定义，请检查 srcs/.env",
+  "Suivre une requête": "跟踪一个请求",
+  "Architecture : navigateur, NGINX, WordPress avec PHP-FPM, MariaDB, deux volumes, un réseau Docker": "架构：浏览器、NGINX、运行 PHP-FPM 的 WordPress、MariaDB、两个数据卷和一个 Docker 网络",
+  "Réseau Docker": "Docker 网络",
+  "volume": "数据卷",
+  "Base": "数据库",
+  "Le client. Il contacte le site à l'adresse `https://wil.42.fr`, sur le port 443.": "客户端。它通过 443 端口访问 `https://wil.42.fr`。",
+  "Protocole": "协议",
+  "Configurer le nom de domaine": "配置域名",
+  "L'hôte, simulé par VirtualBox. Son noyau Linux est partagé par tous les conteneurs.": "由 VirtualBox 模拟的宿主机，所有容器共用它的 Linux 内核。",
+  "Données": "数据",
+  "Comprendre les conteneurs": "理解容器",
+  "Un réseau privé. Les conteneurs y communiquent par leur nom, grâce au DNS de Docker. De l'extérieur, seuls les ports publiés sont accessibles.": "专用网络。借助 Docker 的 DNS，容器在其中用名称互相通信。从外部只能访问已发布的端口。",
+  "Type": "类型",
+  "Relier les conteneurs": "用网络连接容器",
+  "Conteneur NGINX": "NGINX 容器",
+  "Le seul point d'entrée. Il déchiffre les requêtes, envoie les fichiers statiques et transmet les requêtes PHP au conteneur WordPress.": "唯一的入口。它解密请求，发送静态文件，并把 PHP 请求转交给 WordPress 容器。",
+  "PID 1": "PID 1",
+  "Port publié": "发布的端口",
+  "fichiers du site, en lecture seule": "网站文件，只读",
+  "Troisième service : NGINX": "第三个服务：NGINX",
+  "Conteneur WordPress": "WordPress 容器",
+  "PHP-FPM y exécute le code de WordPress. Il utilise FastCGI et non HTTP : un navigateur ne peut pas le contacter directement.": "PHP-FPM 在这里执行 WordPress 的代码。它使用 FastCGI 而不是 HTTP，所以浏览器无法直接访问它。",
+  "Port interne": "内部端口",
+  "fichiers du site": "网站文件",
+  "Deuxième service : WordPress": "第二个服务：WordPress",
+  "Conteneur MariaDB": "MariaDB 容器",
+  "La base de données : articles, comptes, paramètres. Seul WordPress s'y connecte, par le réseau Docker.": "数据库，存放文章、账号和设置。只有 WordPress 通过 Docker 网络连接它。",
+  "base de données": "数据库",
+  "Premier service : MariaDB": "第一个服务：MariaDB",
+  "Volume des fichiers du site": "网站文件的数据卷",
+  "Un volume nommé, monté dans deux conteneurs. WordPress y écrit son code et les photos, NGINX y lit les fichiers statiques.": "挂载在两个容器中的命名卷。WordPress 写入代码和图片，NGINX 从中读取静态文件。",
+  "Dans les conteneurs": "在容器中",
+  "Sur l'hôte": "在宿主机上",
+  "Conserver les données": "用数据卷保存数据",
+  "Volume de la base de données": "数据库的数据卷",
+  "Un volume nommé, monté uniquement dans le conteneur de MariaDB. Il conserve les articles après la suppression du conteneur.": "只挂载在 MariaDB 容器中的命名卷。容器删除后，文章仍然保留在里面。",
+  "Dans le conteneur": "在容器中",
+  "Port 443 : HTTPS": "443 端口：HTTPS",
+  "Le seul port publié. Les échanges y sont chiffrés avec TLS 1.2 ou 1.3, jusqu'à NGINX.": "唯一发布的端口。从浏览器到 NGINX，通信内容都用 TLS 1.2 或 1.3 加密。",
+  "Port 9000 : FastCGI": "9000 端口：FastCGI",
+  "NGINX envoie à PHP-FPM le chemin du fichier à exécuter. PHP-FPM renvoie du HTML.": "NGINX 把要执行的文件的路径发送给 PHP-FPM，PHP-FPM 返回 HTML。",
+  "Port 3306 : SQL": "3306 端口：SQL",
+  "WordPress se connecte à MariaDB avec le compte et le mot de passe écrits dans `wp-config.php`.": "WordPress 用 `wp-config.php` 中的账号和密码连接 MariaDB。",
+  "Traduction du nom": "解析域名",
+  "Le nom `wil.42.fr` doit être traduit en adresse IP. L'adresse est lue dans le fichier `/etc/hosts` de la machine virtuelle, car ce nom n'est pas déclaré sur Internet.": "`wil.42.fr` 必须先解析为 IP 地址。这个名称没有在互联网上登记，所以地址从虚拟机的 `/etc/hosts` 文件中读取。",
+  "connexion": "连接",
+  "certificat": "证书",
+  "clé commune": "共同密钥",
+  "Handshake TLS": "TLS 握手",
+  "Le navigateur se connecte au port 443. NGINX présente son certificat, puis une clé commune est établie.": "浏览器连接 443 端口，NGINX 出示证书，然后双方建立共同的密钥。",
+  "style.css": "style.css",
+  "Cas d'un fichier statique": "静态文件的情况",
+  "Pour `/wp-content/…/style.css`, NGINX lit le fichier dans le volume et l'envoie directement. Les étapes suivantes ne concernent que les pages dynamiques.": "对于 `/wp-content/…/style.css`，NGINX 从数据卷中读取文件并直接发送。后面的步骤只适用于动态页面。",
+  "FastCGI": "FastCGI",
+  "Cas d'une page dynamique": "动态页面的情况",
+  "Pour un article, aucun fichier ne correspond. NGINX contacte `wordpress` sur le port 9000 et demande l'exécution d'`index.php`.": "文章没有对应的文件。NGINX 连接 `wordpress` 的 9000 端口，要求执行 `index.php`。",
+  "index.php": "index.php",
+  "Lecture du code": "读取代码",
+  "PHP-FPM ouvre `index.php` dans le même volume, au même endroit, et l'exécute.": "PHP-FPM 在同一个数据卷的相同位置打开 `index.php` 并执行。",
+  "SQL": "SQL",
+  "Requête à la base": "查询数据库",
+  "WordPress se connecte à `mariadb`, sur le port 3306, et demande l'article et les paramètres du site.": "WordPress 连接 `mariadb` 的 3306 端口，查询文章和网站设置。",
+  "données": "数据",
+  "MariaDB lit ses fichiers dans `/var/lib/mysql`, donc dans le volume. Les données sont ainsi conservées lorsque le conteneur est recréé.": "MariaDB 读取 `/var/lib/mysql` 中的文件，也就是读取数据卷。因此，重新创建容器后数据仍然存在。",
+  "HTML": "HTML",
+  "HTTPS": "HTTPS",
+  "Envoi de la réponse": "返回响应",
+  "WordPress produit le HTML, PHP-FPM le renvoie à NGINX, qui le chiffre et l'envoie au navigateur.": "WordPress 生成 HTML，PHP-FPM 把它交给 NGINX，NGINX 加密后发送给浏览器。",
+  "Vérifie la configuration sans démarrer.": "只检查配置，不启动。",
+  "Accepte un certificat auto-signé, et affiche uniquement le code et les en-têtes.": "接受自签名证书，并且只显示状态码和响应头。",
+  "Ouvre une connexion TLS et affiche ses caractéristiques.": "建立 TLS 连接，并显示连接的信息。",
+  "L'adresse et le port à joindre.": "要连接的地址和端口。",
+  "Utilise uniquement TLS 1.3.": "只使用 TLS 1.3。",
+  "Fournit une entrée vide, pour que la commande n'attende pas de saisie.": "提供空输入，让命令不必等待键盘输入。",
+  "Utilise uniquement TLS 1.1.": "只使用 TLS 1.1。",
+  "Définit les méthodes de chiffrement. `SECLEVEL=0` autorise les plus anciennes, nécessaires à ce test.": "指定加密算法。`SECLEVEL=0` 允许最旧的算法，这项测试需要用到。",
+  "Change la valeur d'un réglage.": "修改某项设置的值。",
+  "LOGIN introuvable : créer srcs/.env à partir de srcs/.env.example": "找不到 LOGIN：请根据 srcs/.env.example 创建 srcs/.env",
+  "Exécute une règle du Makefile. Sans nom, la première.": "执行 Makefile 中的规则。不写名称时，执行第一条。",
+  "Configure Git.": "配置 Git。",
+  "Applique le paramètre à tous les projets.": "把设置应用到所有项目。",
+  "Affiche uniquement les dernières lignes.": "只显示最后几行。",
+  "Remplace le script entrypoint par ce programme.": "用这个程序代替 entrypoint 脚本。",
+  "Liste les programmes qui écoutent sur un port.": "列出正在监听端口的程序。",
+  "Affiche uniquement les ports en écoute, avec le nom du programme.": "只显示正在监听的端口，以及对应的程序名。",
+  "Exécute du code PHP.": "执行 PHP 代码。",
+  "Le code à exécuter.": "要执行的代码。",
+  "Lit un certificat.": "读取证书。",
+  "N'affiche pas le certificat lui-même.": "不显示证书原文。",
+  "Affiche son titulaire.": "显示证书的持有者。",
+  "Affiche ses dates de validité.": "显示证书的有效期。",
+  "Affiche une information précise, ici les noms de domaine couverts.": "显示指定的信息，这里是证书适用的域名。",
+  "Masque les messages d'erreur.": "不显示错误消息。",
+  "{n} sur {total} points vérifiés": "已验证 {n} 项，共 {total} 项",
+  "Tout décocher": "全部取消勾选",
+  "Points vérifiés": "已验证的项目",
+  "Cadre et rendu": "项目环境与提交",
+  "Tout le projet est réalisé dans une machine virtuelle.": "整个项目在虚拟机中完成。",
+  "Les fichiers de configuration sont dans un dossier `srcs`.": "配置文件都在 `srcs` 目录中。",
+  "Un `Makefile` à la racine met en place toute l'application et construit les images via `docker-compose.yml`.": "根目录中的 `Makefile` 能搭建整个应用，并通过 `docker-compose.yml` 构建镜像。",
+  "Construit les images, puis lance les conteneurs.": "构建镜像，然后启动容器。",
+  "`docker compose` est utilisé.": "使用了 `docker compose`。",
+  "Les noms des dossiers et fichiers rendus sont corrects.": "提交的目录和文件名称正确。",
+  "Liste les fichiers enregistrés dans le dépôt Git.": "列出 Git 仓库中保存的文件。",
+  "Images": "镜像",
+  "Un Dockerfile écrit par toi pour chaque service.": "每个服务都有一个你自己编写的 Dockerfile。",
+  "Chaque image porte le même nom que son service.": "每个镜像都与对应的服务同名。",
+  "La colonne `IMAGE` contient `mariadb`, `nginx` et `wordpress`, suivis de leur tag.": "`IMAGE` 列中有 `mariadb`、`nginx` 和 `wordpress`，后面是各自的 tag。",
+  "Chaque image part de l'avant-dernière version stable d'Alpine ou de Debian.": "每个镜像都基于 Alpine 或 Debian 的倒数第二个稳定版。",
+  "Affiche la première ligne de chaque Dockerfile, qui indique l'image de départ.": "显示每个 Dockerfile 的第一行，其中指定了基础镜像。",
+  "Aucune image prête à l'emploi n'est téléchargée, à part Alpine ou Debian.": "除 Alpine 或 Debian 外，没有下载任何现成的镜像。",
+  "Le tag `latest` n'apparaît nulle part.": "任何地方都没有使用 `latest` 这个 tag。",
+  "Le tag figure après les deux-points, dans la colonne `IMAGE`.": "tag 显示在 `IMAGE` 列的冒号后面。",
+  "Aucun mot de passe dans les Dockerfiles.": "Dockerfile 中没有密码。",
+  "Recherche « passw » dans les Dockerfiles. Ne doit rien afficher.": "在各个 Dockerfile 中搜索 “passw”，不应显示任何内容。",
+  "Conteneurs": "容器",
+  "Un conteneur dédié par service.": "每个服务都有专用的容器。",
+  "Liste les conteneurs en cours d'exécution : trois lignes sont attendues.": "列出正在运行的容器，应该有三行。",
+  "Un conteneur NGINX, en TLS 1.2 ou 1.3 uniquement.": "一个 NGINX 容器，只使用 TLS 1.2 或 1.3。",
+  "Un conteneur WordPress avec php-fpm, installé et configuré, sans nginx.": "一个 WordPress 容器，php-fpm 已安装并配置好，不含 nginx。",
+  "Un conteneur MariaDB seul, sans nginx.": "一个只有 MariaDB 的容器，不含 nginx。",
+  "Les conteneurs redémarrent en cas de crash.": "容器崩溃后会自动重启。",
+  "Affiche la restart policy de chaque conteneur. `no` ne convient pas.": "显示每个容器的重启策略，不能是 `no`。",
+  "Aucune commande de démarrage ni script entrypoint ne repose sur une boucle infinie (`tail -f`, `bash`, `sleep infinity`, `while true`).": "启动命令和 entrypoint 脚本都不依赖无限循环（`tail -f`、`bash`、`sleep infinity`、`while true`）。",
+  "Recherche ces commandes dans les fichiers du projet. Ne doit rien afficher.": "在项目文件中搜索这些命令，不应显示任何内容。",
+  "Volumes": "数据卷",
+  "Un volume pour la base de données WordPress.": "一个数据卷存放 WordPress 数据库。",
+  "Liste les volumes : `inception_mariadb_data` et `inception_wordpress_data` sont attendus.": "列出数据卷，应该有 `inception_mariadb_data` 和 `inception_wordpress_data`。",
+  "Un second volume pour les fichiers du site.": "另一个数据卷存放网站文件。",
+  "Ces deux stockages sont des volumes nommés, pas des bind mounts.": "这两处存储都是命名卷，而不是绑定挂载。",
+  "Affiche les volumes montés. Le résultat doit contenir `\"Type\":\"volume\"`.": "显示挂载的数据卷，结果中必须有 `\"Type\":\"volume\"`。",
+  "Leurs données arrivent dans `/home/login/data` sur l'hôte.": "数据存放在宿主机的 `/home/login/data` 中。",
+  "Affiche les fichiers de la base, puis ceux du site.": "先显示数据库的文件，再显示网站的文件。",
+  "Réseau et accès": "网络与访问",
+  "Un réseau Docker relie les conteneurs, et la ligne `network` figure dans `docker-compose.yml`.": "容器通过 Docker 网络连接，`docker-compose.yml` 中有 `network` 这一行。",
+  "Liste les réseaux : `inception_inception` est attendu.": "列出网络，应该有 `inception_inception`。",
+  "Ni `network: host`, ni `--link`, ni `links:`.": "没有使用 `network: host`、`--link` 和 `links:`。",
+  "Recherche ces mots dans le fichier Compose. Ne doit rien afficher.": "在 Compose 文件中搜索这些写法，不应显示任何内容。",
+  "NGINX est le seul point d'entrée, par le port 443 seulement.": "NGINX 是唯一入口，只能通过 443 端口访问。",
+  "Affiche les ports de chaque conteneur. Seule la ligne de NGINX contient une flèche, qui indique un port publié.": "显示每个容器的端口。只有 NGINX 那一行有箭头，表示端口已发布。",
+  "Le domaine `login.42.fr`, avec ton login, pointe vers ton adresse IP locale.": "域名 `login.42.fr`（换成你的 login）指向你的本机 IP 地址。",
+  "Affiche l'adresse associée au nom : `127.0.0.1`.": "显示名称对应的地址：`127.0.0.1`。",
+  "WordPress et identifiants": "WordPress 与登录信息",
+  "La base WordPress contient deux utilisateurs, dont un administrateur.": "WordPress 数据库中有两个用户，其中一个是管理员。",
+  "Liste les comptes du site, avec leur rôle.": "列出网站的账号及其角色。",
+  "Le nom de l'administrateur ne contient ni « admin » ni « administrator », avec ou sans majuscule.": "管理员的用户名不包含 “admin” 或 “administrator”，不论大小写。",
+  "Des variables d'environnement sont utilisées, stockées dans un fichier `.env`.": "使用了环境变量，并保存在 `.env` 文件中。",
+  "Affiche les variables du projet. Aucun mot de passe ne doit y figurer.": "显示项目的变量，其中不能有密码。",
+  "Aucun identifiant, mot de passe ou clé dans le dépôt Git, historique compris.": "Git 仓库及其历史中没有任何登录信息、密码或密钥。",
+  "Liste tous les fichiers enregistrés dans Git depuis le début du projet. Ni `.env`, ni `secrets/` ne doivent apparaître.": "列出项目开始以来 Git 保存过的所有文件，其中不能有 `.env` 和 `secrets/`。",
+  "Documentation": "文档",
+  "`README.md` à la racine, en anglais, avec la première ligne en italique imposée par le sujet.": "根目录中有英文的 `README.md`，第一行是项目说明规定的斜体文字。",
+  "Sections Description, Instructions, Resources (dont l'usage de l'IA) et Project description.": "包含 Description、Instructions、Resources（含 AI 使用说明）和 Project description 四个部分。",
+  "Les quatre comparaisons : VM et Docker, secrets et variables, réseau Docker et réseau hôte, volumes et bind mounts.": "四组比较：虚拟机与 Docker、secret 与环境变量、Docker 网络与宿主机网络、数据卷与绑定挂载。",
+  "`USER_DOC.md` à la racine : services, démarrage, accès, identifiants, vérification.": "根目录中有 `USER_DOC.md`：服务、启动、访问、登录信息、检查方法。",
+  "`DEV_DOC.md` à la racine : installation, construction, commandes, stockage des données.": "根目录中有 `DEV_DOC.md`：安装、构建、命令、数据存储。",
+  "Télécharge une copie complète d'un dépôt.": "下载仓库的完整副本。",
+  "Liste les volumes.": "列出数据卷。",
+  "Affiche les informations d'un volume.": "显示数据卷的详细信息。",
+  "Liste les réseaux.": "列出网络。",
+  "Utilise uniquement TLS 1.2.": "只使用 TLS 1.2。",
+  "Filtrer les termes": "筛选术语",
+  "Lire l’explication : {terme}": "阅读详细说明：{terme}",
+  "Lire l’explication": "阅读详细说明",
+  "Guide du projet Inception de 42 : VirtualBox, Linux, Docker, puis mise en place de NGINX, WordPress et MariaDB, étape par étape.": "42 的 Inception 项目教程：从 VirtualBox、Linux、Docker 开始，一步步搭建 NGINX、WordPress 和 MariaDB。",
+  "Guide Inception : réaliser le projet étape par étape": "Inception 教程：一步步完成项目",
+  "Réaliser le projet Inception": "完成 Inception 项目",
+  "Ce guide couvre l’ensemble du projet, de la création de la machine virtuelle dans VirtualBox à la soutenance. Chaque notion est définie, appliquée au projet, puis vérifiée par une commande. Aucune expérience de Docker n’est requise.": "本教程涵盖整个项目，从在 VirtualBox 中创建虚拟机一直到答辩。每个概念都会先讲清定义，再用到项目中，最后用命令验证。不需要任何 Docker 经验。",
+  "Commencer par l’introduction": "从项目介绍开始",
+  "Vérifier un projet terminé": "检查已完成的项目",
+  "Architecture du projet. Sélectionne un élément pour afficher son rôle, ou suis une demande étape par étape.": "项目架构。点击任意元素查看它的作用，或者一步步跟踪一次访问。",
+  "Utiliser le guide": "如何使用本教程",
+  "Les chapitres se lisent dans l’ordre : chacun s’appuie sur les notions des précédents. Les encadrés ont chacun une fonction précise.": "请按顺序阅读各章，每一章都建立在前面章节的知识之上。每种提示框都有固定用途。",
+  "Une étape à réaliser sur ta machine.": "需要在你的机器上完成的步骤。",
+  "Une contrainte du sujet v1.5, avec la page correspondante.": "项目说明 1.5 版中的要求，附对应页码。",
+  "Une solution parmi d’autres, que tu peux remplacer si tu sais justifier la tienne.": "多种方案中的一种，只要能说明理由，你可以换成自己的方案。",
+  "Une recommandation, non exigée par le sujet.": "建议采用的做法，项目说明没有要求。",
+  "Une explication complémentaire, utile en soutenance.": "补充说明，答辩时用得上。",
+  "Un problème courant et sa solution.": "常见问题及其解决办法。",
+  "Une commande de vérification et son résultat attendu.": "用来验证的命令，以及预期的结果。",
+  "Les {n} chapitres": "全部 {n} 章",
+  "Guide indépendant, non affilié à 42. En cas de doute, le sujet et la grille d’évaluation font foi. Exemples testés en décembre 2026.": "独立编写的教程，与 42 没有隶属关系。如有疑问，以项目说明和评分表为准。示例于 2026 年 12 月测试通过。"
+ },
+ "glossaire": {
+  "NGINX": {
+   "terme": "NGINX",
+   "definition": "Web 服务器，也是项目的入口。它接收访客的请求，发送静态文件，并把其他请求转交给 WordPress。",
+   "formes": [
+    "NGINX"
+   ]
+  },
+  "WordPress": {
+   "terme": "WordPress",
+   "definition": "管理网站内容并生成页面的程序。",
+   "formes": [
+    "WordPress"
+   ]
+  },
+  "MariaDB": {
+   "terme": "MariaDB",
+   "definition": "保存网站文章、账号和设置的程序。",
+   "formes": [
+    "MariaDB"
+   ]
+  },
+  "Conteneur": {
+   "terme": "容器",
+   "definition": "运行程序的隔离环境，拥有自己的文件。可以删除，再原样重建。",
+   "formes": [
+    "容器"
+   ]
+  },
+  "Docker": {
+   "terme": "Docker",
+   "definition": "创建和管理容器的工具。",
+   "formes": [
+    "Docker"
+   ]
+  },
+  "Machine virtuelle": {
+   "terme": "虚拟机",
+   "definition": "由软件模拟出来的完整计算机，缩写为 VM。",
+   "formes": [
+    "虚拟机(?!管理程序)"
+   ]
+  },
+  "Soutenance": {
+   "terme": "答辩",
+   "definition": "由另一名学生评审项目，包括演示、查看文件和提问。",
+   "formes": [
+    "答辩"
+   ]
+  },
+  "Système d'exploitation": {
+   "terme": "操作系统",
+   "definition": "管理计算机硬件、让程序得以运行的软件，例如 Windows、macOS 和 Linux。",
+   "formes": [
+    "操作系统"
+   ]
+  },
+  "Linux": {
+   "terme": "Linux",
+   "definition": "自由且免费的操作系统，大多数托管网站的机器都使用它。",
+   "formes": [
+    "Linux"
+   ]
+  },
+  "VM": {
+   "terme": "VM",
+   "definition": "虚拟机（virtual machine）的缩写，即由软件模拟出来的完整计算机。",
+   "formes": [
+    "VMs?"
+   ]
+  },
+  "Hyperviseur": {
+   "terme": "虚拟机管理程序",
+   "definition": "创建和运行虚拟机的软件（hypervisor），例如 VirtualBox。",
+   "formes": [
+    "虚拟机管理程序",
+    "hypervisor"
+   ]
+  },
+  "VirtualBox": {
+   "terme": "VirtualBox",
+   "definition": "创建和运行虚拟机的免费软件，也是本教程使用的虚拟机管理程序。",
+   "formes": [
+    "VirtualBox"
+   ]
+  },
+  "Distribution": {
+   "terme": "发行版",
+   "definition": "Linux 的一个版本，带有自己精选的一批软件。Debian 和 Alpine 都是发行版。",
+   "formes": [
+    "发行版"
+   ]
+  },
+  "Debian": {
+   "terme": "Debian",
+   "definition": "以稳定著称的 Linux 发行版。本教程的虚拟机和容器都使用它。",
+   "formes": [
+    "Debian"
+   ]
+  },
+  "Terminal": {
+   "terme": "终端",
+   "definition": "用文字命令控制计算机的应用程序。",
+   "formes": [
+    "终端"
+   ]
+  },
+  "Partition": {
+   "terme": "分区",
+   "definition": "磁盘的一部分，可以当作一块独立的磁盘使用。",
+   "formes": [
+    "分区"
+   ]
+  },
+  "Environnement de bureau": {
+   "terme": "桌面环境",
+   "definition": "为 Linux 提供窗口、菜单和图标的一组软件，例如 GNOME 和 Xfce。项目用不到它。",
+   "formes": [
+    "桌面环境"
+   ]
+  },
+  "GRUB": {
+   "terme": "GRUB",
+   "definition": "开机时启动 Linux 的程序。",
+   "formes": [
+    "GRUB"
+   ]
+  },
+  "SSH": {
+   "terme": "SSH",
+   "definition": "从一台计算机远程控制另一台机器的协议。它把你的电脑和虚拟机连接起来。",
+   "formes": [
+    "SSH"
+   ]
+  },
+  "Redirection de port": {
+   "terme": "端口转发",
+   "definition": "把一台机器的某个端口收到的连接，转发到另一台机器的某个端口。",
+   "formes": [
+    "端口转发"
+   ]
+  },
+  "Prompt": {
+   "terme": "提示符",
+   "definition": "终端等待命令时显示的文字（prompt），例如 `wil@inception:~$`。",
+   "formes": [
+    "提示符"
+   ]
+  },
+  "Snapshot": {
+   "terme": "快照",
+   "definition": "虚拟机在某一时刻的完整状态记录（snapshot），以后可以恢复到这个状态。",
+   "formes": [
+    "快照"
+   ]
+  },
+  "Argument": {
+   "terme": "参数",
+   "definition": "命令要处理的对象（argument）。在 `ls /home` 中，参数是 `/home`。",
+   "formes": [
+    "参数"
+   ]
+  },
+  "Shell": {
+   "terme": "shell",
+   "definition": "负责读取并执行终端命令的程序。Debian 使用的是 `bash`。",
+   "formes": [
+    "shell"
+   ]
+  },
+  "Chemin": {
+   "terme": "路径",
+   "definition": "文件或目录所在的位置，例如 `/home/wil`。",
+   "formes": []
+  },
+  "Root": {
+   "terme": "root",
+   "definition": "Linux 机器的管理员，拥有全部权限。",
+   "formes": [
+    "root"
+   ]
+  },
+  "sudo": {
+   "terme": "sudo",
+   "definition": "以 root 权限执行另一条命令的命令。",
+   "formes": []
+  },
+  "Paquet": {
+   "terme": "软件包",
+   "definition": "可以直接安装的软件，由 Debian 或软件厂商发布。",
+   "formes": [
+    "软件包"
+   ]
+  },
+  "Dépôt de paquets": {
+   "terme": "软件源",
+   "definition": "网上存放软件包、供下载安装的地方。",
+   "formes": [
+    "软件源"
+   ]
+  },
+  "Processus": {
+   "terme": "进程",
+   "definition": "正在运行的程序。",
+   "formes": [
+    "进程(?!池)"
+   ]
+  },
+  "PID": {
+   "terme": "PID",
+   "definition": "进程的编号，用来标识进程。",
+   "formes": [
+    "PID(?! 1)"
+   ]
+  },
+  "Signal": {
+   "terme": "信号",
+   "definition": "发送给进程的预定义消息。SIGTERM 请求进程停止，SIGKILL 立即终止进程。",
+   "formes": [
+    "信号",
+    "SIGTERM",
+    "SIGKILL"
+   ]
+  },
+  "Premier plan": {
+   "terme": "前台",
+   "definition": "程序占用终端、直到运行结束的执行方式。",
+   "formes": [
+    "前台"
+   ]
+  },
+  "Arrière-plan": {
+   "terme": "后台",
+   "definition": "程序不占用终端的执行方式。",
+   "formes": [
+    "(?<!管理)后台"
+   ]
+  },
+  "Daemon": {
+   "terme": "守护进程",
+   "definition": "长期在后台运行的程序（daemon），往往开机时就自动启动。",
+   "formes": [
+    "守护进程"
+   ]
+  },
+  "Logs": {
+   "terme": "日志",
+   "definition": "程序运行时记录下来的消息，可以用来查找故障原因。",
+   "formes": [
+    "日志"
+   ]
+  },
+  "Code de sortie": {
+   "terme": "退出码",
+   "definition": "命令结束时返回的数字，0 表示成功。",
+   "formes": [
+    "退出码"
+   ]
+  },
+  "Variable": {
+   "terme": "变量",
+   "definition": "给一个值取的名字。`$NAME` 得到这个值。",
+   "formes": [
+    "变量"
+   ]
+  },
+  "Variable d'environnement": {
+   "terme": "环境变量",
+   "definition": "启动程序时传给它的变量，用来配置程序。",
+   "formes": [
+    "环境变量"
+   ]
+  },
+  "Pipe": {
+   "terme": "管道",
+   "definition": "符号 `|`（pipe），把一条命令的结果交给下一条命令处理。",
+   "formes": [
+    "管道"
+   ]
+  },
+  "Sortie standard": {
+   "terme": "标准输出",
+   "definition": "程序输出结果的地方（stdout），默认是终端。",
+   "formes": [
+    "标准输出"
+   ]
+  },
+  "Sortie d'erreur": {
+   "terme": "标准错误输出",
+   "definition": "程序输出错误消息的地方（stderr），与结果分开。",
+   "formes": [
+    "标准错误输出"
+   ]
+  },
+  "Script": {
+   "terme": "脚本",
+   "definition": "包含多条命令的文件，这些命令会按顺序执行。",
+   "formes": [
+    "脚本"
+   ]
+  },
+  "Commentaire": {
+   "terme": "注释",
+   "definition": "写给文件读者看的说明，执行时会被忽略，常以 `#` 开头。",
+   "formes": []
+  },
+  "Client": {
+   "terme": "客户端",
+   "definition": "向服务器发送请求的程序，例如浏览器。",
+   "formes": []
+  },
+  "Serveur": {
+   "terme": "服务器",
+   "definition": "等待请求并作出回应的程序。",
+   "formes": [
+    "服务器"
+   ]
+  },
+  "Requête": {
+   "terme": "请求",
+   "definition": "客户端向服务器发出的内容，要求它返回某样东西。",
+   "formes": [
+    "请求"
+   ]
+  },
+  "Protocole": {
+   "terme": "协议",
+   "definition": "规定两个程序如何通信的一套规则。",
+   "formes": [
+    "协议"
+   ]
+  },
+  "Adresse IP": {
+   "terme": "IP 地址",
+   "definition": "在网络中标识一台机器的地址，例如 `172.18.0.2`。",
+   "formes": [
+    "IP 地址"
+   ]
+  },
+  "Localhost": {
+   "terme": "localhost",
+   "definition": "地址 `127.0.0.1` 的名称，始终指本机。",
+   "formes": [
+    "localhost"
+   ]
+  },
+  "Port": {
+   "terme": "端口",
+   "definition": "在一台机器上标识某个服务器的数字。NGINX 使用 443 端口。",
+   "formes": [
+    "端口(?!映射)"
+   ]
+  },
+  "Écouter": {
+   "terme": "监听",
+   "definition": "服务器在某个端口上等待请求。",
+   "formes": [
+    "监听"
+   ]
+  },
+  "Nom de domaine": {
+   "terme": "域名",
+   "definition": "便于记忆的名称，会解析为 IP 地址。项目的域名是 `wil.42.fr`。",
+   "formes": [
+    "域名"
+   ]
+  },
+  "DNS": {
+   "terme": "DNS",
+   "definition": "把域名解析为 IP 地址的系统。",
+   "formes": [
+    "DNS"
+   ]
+  },
+  "HTTP": {
+   "terme": "HTTP",
+   "definition": "浏览器向 Web 服务器请求页面时使用的协议。",
+   "formes": [
+    "HTTP"
+   ]
+  },
+  "En-tête": {
+   "terme": "响应头",
+   "definition": "HTTP 响应中附带的信息（header），位于页面内容之前。",
+   "formes": [
+    "响应头"
+   ]
+  },
+  "Fichier statique": {
+   "terme": "静态文件",
+   "definition": "存放在磁盘上、原样发送的文件，例如图片或样式表。",
+   "formes": [
+    "静态文件"
+   ]
+  },
+  "HTML": {
+   "terme": "HTML",
+   "definition": "描述网页内容的语言。",
+   "formes": [
+    "HTML"
+   ]
+  },
+  "CSS": {
+   "terme": "CSS",
+   "definition": "描述网页外观的语言。",
+   "formes": [
+    "CSS"
+   ]
+  },
+  "JavaScript": {
+   "terme": "JavaScript",
+   "definition": "让网页可以交互的语言。",
+   "formes": [
+    "JavaScript"
+   ]
+  },
+  "Page dynamique": {
+   "terme": "动态页面",
+   "definition": "每次收到请求时由程序生成的页面。",
+   "formes": [
+    "动态页面"
+   ]
+  },
+  "PHP": {
+   "terme": "PHP",
+   "definition": "WordPress 使用的编程语言。PHP 文件在服务器端执行，生成 HTML 页面。",
+   "formes": [
+    "PHP(?!-FPM)"
+   ]
+  },
+  "Base de données": {
+   "terme": "数据库",
+   "definition": "以表的形式组织的信息集合，由 MariaDB 这样的专门程序管理。",
+   "formes": [
+    "数据库"
+   ]
+  },
+  "SQL": {
+   "terme": "SQL",
+   "definition": "查询和修改数据库的语言。",
+   "formes": [
+    "SQL"
+   ]
+  },
+  "HTTPS": {
+   "terme": "HTTPS",
+   "definition": "用 TLS 加密的 HTTP，默认端口是 443。",
+   "formes": [
+    "HTTPS"
+   ]
+  },
+  "Chiffrer": {
+   "terme": "加密",
+   "definition": "转换消息内容，没有对应的密钥就无法读懂。",
+   "formes": [
+    "加密"
+   ]
+  },
+  "TLS": {
+   "terme": "TLS",
+   "definition": "对浏览器与网站之间的通信加密的协议。项目说明只允许 1.2 和 1.3 版。",
+   "formes": [
+    "TLS"
+   ]
+  },
+  "Noyau": {
+   "terme": "内核",
+   "definition": "操作系统的核心部分，负责控制硬件、分配内存和启动进程。",
+   "formes": [
+    "内核"
+   ]
+  },
+  "Namespace": {
+   "terme": "命名空间",
+   "definition": "限制进程能看到哪些内容的内核机制（namespace）。",
+   "formes": [
+    "命名空间",
+    "namespaces?"
+   ]
+  },
+  "cgroups": {
+   "terme": "cgroups",
+   "definition": "限制一组进程所用内存和处理器的内核机制。",
+   "formes": [
+    "cgroups"
+   ]
+  },
+  "Hôte": {
+   "terme": "宿主机",
+   "definition": "运行 Docker 的机器（host）。在本项目中就是虚拟机。",
+   "formes": [
+    "宿主机"
+   ]
+  },
+  "Image": {
+   "terme": "镜像",
+   "definition": "创建容器所用的只读模板（image），包含程序及其所需的文件。",
+   "formes": [
+    "(?<!安装)镜像(?!站)"
+   ]
+  },
+  "Docker Engine": {
+   "terme": "Docker Engine",
+   "definition": "由 Docker 守护进程和 `docker` 命令组成。",
+   "formes": [
+    "Docker Engine"
+   ]
+  },
+  "Daemon Docker": {
+   "terme": "Docker 守护进程",
+   "definition": "在后台管理镜像和容器的程序。",
+   "formes": [
+    "Docker 守护进程"
+   ]
+  },
+  "Docker Compose": {
+   "terme": "Docker Compose",
+   "definition": "用一个文件描述并管理多个容器的工具。",
+   "formes": [
+    "Docker Compose",
+    "Compose"
+   ]
+  },
+  "Certificat": {
+   "terme": "证书",
+   "definition": "包含网站名称并由证书颁发机构签名的文件，用来验证网站的身份。",
+   "formes": [
+    "证书(?!颁发)"
+   ]
+  },
+  "Autorité de certification": {
+   "terme": "证书颁发机构",
+   "definition": "签发证书的机构（certificate authority，简称 CA）。签发之前，它会确认申请者确实管理着该网站。",
+   "formes": [
+    "证书颁发机构"
+   ]
+  },
+  "Signature": {
+   "terme": "签名",
+   "definition": "附加在文件上的数据，用来确认文件由谁发布、是否被改动过。",
+   "formes": [
+    "签名"
+   ]
+  },
+  "Clé publique": {
+   "terme": "公钥",
+   "definition": "任何人都可以下载的密钥。它能验证签名，但不能生成签名。",
+   "formes": [
+    "公钥"
+   ]
+  },
+  "Socket Unix": {
+   "terme": "Unix 套接字",
+   "definition": "让同一台机器上的两个程序不经过网络就能通信的特殊文件（socket）。",
+   "formes": [
+    "Unix 套接字"
+   ]
+  },
+  "Docker Hub": {
+   "terme": "Docker Hub",
+   "definition": "公共镜像库。本项目只能从中下载 Alpine 和 Debian 的镜像。",
+   "formes": [
+    "Docker Hub"
+   ]
+  },
+  "Tag": {
+   "terme": "tag",
+   "definition": "镜像名中表示版本的部分（标签），例如 `debian:12-slim` 中的 `12-slim`。",
+   "formes": [
+    "tags?"
+   ]
+  },
+  "Dockerfile": {
+   "terme": "Dockerfile",
+   "definition": "写有镜像构建指令的文本文件。",
+   "formes": [
+    "Dockerfiles?"
+   ]
+  },
+  "Alpine": {
+   "terme": "Alpine",
+   "definition": "非常轻量的 Linux 发行版。项目说明只允许用它或 Debian 作为基础镜像。",
+   "formes": [
+    "Alpine"
+   ]
+  },
+  "Couche": {
+   "terme": "镜像层",
+   "definition": "Dockerfile 中一条指令所做的改动（layer）。镜像由多个层叠加而成。",
+   "formes": [
+    "镜像层"
+   ]
+  },
+  "Cache": {
+   "terme": "缓存",
+   "definition": "已经构建好的镜像层。指令没有变化时，Docker 会直接复用。",
+   "formes": [
+    "缓存"
+   ]
+  },
+  "Contexte": {
+   "terme": "构建上下文",
+   "definition": "构建镜像时传给 Docker 的目录（build context）。`COPY` 无法访问这个目录以外的文件。",
+   "formes": [
+    "构建上下文"
+   ]
+  },
+  "PID 1": {
+   "terme": "PID 1",
+   "definition": "容器的主程序。它接收信号，它结束时容器也随之停止。",
+   "formes": [
+    "PID 1"
+   ]
+  },
+  "Zombie": {
+   "terme": "僵尸进程",
+   "definition": "已经结束、但退出码还没有被读取的进程（zombie）。",
+   "formes": [
+    "僵尸进程"
+   ]
+  },
+  "Script entrypoint": {
+   "terme": "entrypoint 脚本",
+   "definition": "容器每次启动时执行的脚本，先准备好环境，再启动主程序。",
+   "formes": [
+    "entrypoint 脚本"
+   ]
+  },
+  "exec": {
+   "terme": "exec",
+   "definition": "shell 的一个命令，用另一个程序替换当前进程，PID 保持不变。",
+   "formes": []
+  },
+  "YAML": {
+   "terme": "YAML",
+   "definition": "一种配置文件格式，用缩进表示结构。",
+   "formes": [
+    "YAML"
+   ]
+  },
+  "Service": {
+   "terme": "服务",
+   "definition": "Compose 文件中对一个容器的描述（service）。其他容器用它的名称来访问它。",
+   "formes": [
+    "服务(?!器)"
+   ]
+  },
+  "Restart policy": {
+   "terme": "重启策略",
+   "definition": "决定 Docker 何时重新启动已停止容器的规则（restart policy）。",
+   "formes": [
+    "重启策略"
+   ]
+  },
+  "Healthcheck": {
+   "terme": "健康检查",
+   "definition": "Docker 定期执行的命令（healthcheck），用来确认程序是否正常。",
+   "formes": [
+    "健康检查"
+   ]
+  },
+  "Volume": {
+   "terme": "数据卷",
+   "definition": "独立于容器的存储空间（volume），删除容器后仍然保留。",
+   "formes": [
+    "数据卷"
+   ]
+  },
+  "Volume nommé": {
+   "terme": "命名卷",
+   "definition": "由 Docker 创建和管理、用名称指定的数据卷（named volume）。",
+   "formes": [
+    "命名卷"
+   ]
+  },
+  "Bind mount": {
+   "terme": "绑定挂载",
+   "definition": "把机器上的目录直接挂载到容器中（bind mount），用路径指定。项目的两处存储都不允许使用它。",
+   "formes": [
+    "绑定挂载"
+   ]
+  },
+  "UID": {
+   "terme": "UID",
+   "definition": "用户的编号。Linux 用它记录每个文件的所有者。",
+   "formes": [
+    "UID"
+   ]
+  },
+  "Réseau Docker": {
+   "terme": "Docker 网络",
+   "definition": "机器内部连接各个容器的专用网络。",
+   "formes": [
+    "Docker 网络"
+   ]
+  },
+  "Publier un port": {
+   "terme": "发布端口",
+   "definition": "把机器的一个端口映射到容器的一个端口，让外部可以访问。",
+   "formes": [
+    "发布端口",
+    "发布的端口",
+    "端口映射"
+   ]
+  },
+  "Bridge": {
+   "terme": "bridge",
+   "definition": "Docker 默认的网络类型：只限于单台机器的专用网络。",
+   "formes": []
+  },
+  "Secret": {
+   "terme": "secret",
+   "definition": "密码等机密信息，以文件形式放在容器的 `/run/secrets/` 中。",
+   "formes": [
+    "secrets?"
+   ]
+  },
+  "Git": {
+   "terme": "Git",
+   "definition": "保存目录版本历史的工具，用来提交项目。",
+   "formes": [
+    "Git"
+   ]
+  },
+  "Commit": {
+   "terme": "commit",
+   "definition": "Git 保存的一个文件版本，附有说明。",
+   "formes": [
+    "commits?"
+   ]
+  },
+  "Dépôt Git": {
+   "terme": "Git 仓库",
+   "definition": "由 Git 跟踪的目录，包含全部历史。",
+   "formes": [
+    "Git 仓库",
+    "仓库"
+   ]
+  },
+  "PHP-FPM": {
+   "terme": "PHP-FPM",
+   "definition": "执行 WordPress 的 PHP 文件的程序，在 9000 端口接收 NGINX 的请求。",
+   "formes": [
+    "PHP-FPM"
+   ]
+  },
+  "FastCGI": {
+   "terme": "FastCGI",
+   "definition": "Web 服务器把请求转交给页面生成程序时使用的协议。",
+   "formes": [
+    "FastCGI"
+   ]
+  },
+  "Hash": {
+   "terme": "哈希值",
+   "definition": "根据文件内容计算出的一串字符（hash）。文件改变，哈希值也会改变。",
+   "formes": [
+    "哈希值"
+   ]
+  },
+  "WP-CLI": {
+   "terme": "WP-CLI",
+   "definition": "WordPress 官方的命令行管理工具。",
+   "formes": [
+    "WP-CLI"
+   ]
+  },
+  "Fonction": {
+   "terme": "函数",
+   "definition": "取了名字的一组命令，可以在脚本中重复使用。",
+   "formes": []
+  },
+  "Idempotent": {
+   "terme": "幂等",
+   "definition": "脚本执行多次，得到的结果都一样（idempotent）。",
+   "formes": [
+    "幂等"
+   ]
+  },
+  "Tunnel SSH": {
+   "terme": "SSH 隧道",
+   "definition": "转发其他程序网络流量的 SSH 连接。Firefox 通过它访问虚拟机中的网站。",
+   "formes": [
+    "SSH 隧道"
+   ]
+  },
+  "Reverse proxy": {
+   "terme": "反向代理",
+   "definition": "代替其他程序接收请求，再转交给它们的服务器（reverse proxy）。",
+   "formes": [
+    "反向代理"
+   ]
+  },
+  "Clé privée": {
+   "terme": "私钥",
+   "definition": "需要保密的文件，服务器用它证明证书属于自己。",
+   "formes": [
+    "私钥"
+   ]
+  },
+  "Auto-signé": {
+   "terme": "自签名",
+   "definition": "由创建者自己签名的证书。通信内容经过加密，但没有机构担保网站的身份。",
+   "formes": [
+    "自签名"
+   ]
+  },
+  "Handshake TLS": {
+   "terme": "TLS 握手",
+   "definition": "加密连接开始时的通信过程（handshake），用来建立共同的密钥。",
+   "formes": [
+    "TLS 握手"
+   ]
+  },
+  "Directive": {
+   "terme": "NGINX 指令",
+   "definition": "NGINX 的配置项（directive），以分号结尾。",
+   "formes": [
+    "NGINX 指令"
+   ]
+  },
+  "Makefile": {
+   "terme": "Makefile",
+   "definition": "把命令归到一个个名称下的文件，用 `make` 执行。",
+   "formes": [
+    "Makefile"
+   ]
+  },
+  "Markdown": {
+   "terme": "Markdown",
+   "definition": "用符号设置标题、列表、斜体等样式的文本格式。",
+   "formes": [
+    "Markdown"
+   ]
+  }
+ }
+}

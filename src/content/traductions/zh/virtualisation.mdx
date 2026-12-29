@@ -1,0 +1,301 @@
+---
+titre: 理解容器并安装 Docker
+court: 容器
+resume: 什么是容器、它和虚拟机有什么区别，以及如何安装 Docker。
+---
+import VmConteneur from '../../../components/schemas/VmConteneur.astro';
+
+## 为什么使用容器
+
+MariaDB、WordPress 和 NGINX 也可以直接装在虚拟机里，但这样做有三个缺点：
+
+- 三个程序的文件混在同一批目录中；
+- 更新其中一个，可能导致另一个无法运行；
+- 要在另一台机器上重现这套环境，每一步都得手动重做。
+
+容器让每个程序都拥有**自己的文件**，并与其他程序隔离。它可以随时删除，再原样重建，在同一台机器或别的机器上都可以。
+
+## 容器与虚拟机的区别
+
+两者都能隔离程序，但方式不同，关键差别在于内核。
+
+**内核**（kernel）是操作系统的核心部分，负责控制硬件、分配内存和启动进程。所有程序都要依靠它才能运行。
+
+- **虚拟机**有自己的内核。VirtualBox 模拟出一台完整的计算机，要先开机才能使用。
+- **容器**没有内核。它是机器上的一个进程，由内核加以**隔离**：它既看不到其他进程，也看不到机器上的文件。
+
+<VmConteneur />
+
+| 对比项 | 虚拟机 | 容器 |
+| --- | --- | --- |
+| 内核 | 自己的内核 | 使用所在机器的内核 |
+| 启动 | 启动整个系统 | 启动一个程序 |
+| 大小 | 往往有好几 GB | 本项目中为 160 到 470 MB |
+| 隔离程度 | 强 | 较弱 |
+| 在 Inception 中的作用 | 运行 Docker | 只运行一个程序 |
+
+<Exigence page="7">
+容器不是虚拟机。项目说明特别强调了这一点，你需要能解释原因。
+</Exigence>
+
+<Comprendre>
+在本项目中，两者互相配合。虚拟机提供一个专用的 Linux 系统，你在其中拥有管理员权限；容器则在这个系统内部把各个程序隔离开。
+</Comprendre>
+
+<Approfondir titre="内核的隔离机制">
+容器结合了 Linux 内核的三种机制：
+
+- **命名空间**（namespace）限制进程能**看到**什么：它有自己的进程列表和 IP 地址；
+- **cgroups** 可以限制进程能**消耗**多少资源，如内存和处理器；
+- 独立的根目录，里面是容器自己的文件，取代了机器的根目录。
+
+从机器上仍然可以看到容器里的进程，只是它的 PID 与在容器内看到的不同。
+</Approfondir>
+
+## 宿主机
+
+项目分三层运行：
+
+1. 你的电脑运行 VirtualBox，即虚拟机管理程序；
+2. VirtualBox 运行虚拟机；
+3. 在虚拟机中，Docker 运行三个容器。
+
+运行 Docker 的机器叫作**宿主机**（host）。因此在本教程中，“宿主机”始终指**虚拟机**，而不是你的电脑。
+
+## 镜像与容器
+
+这是两个不同的概念：
+
+- **镜像**（image）是只读的模板，包含程序及其所需的全部文件；
+- **容器**是镜像的一个实例，在启动时根据镜像创建，程序就在里面运行。
+
+用同一个镜像可以创建多个容器。删除容器不会改变镜像。
+
+## Docker 的组成
+
+**Docker Engine** 包括两个程序：
+
+- **Docker 守护进程**（Docker daemon），在后台运行，管理镜像和容器；
+- **`docker`** 命令，把指令传给守护进程。
+
+这就是上一章介绍的客户端与服务器模式，只不过两者在同一台机器上。
+
+**Docker Compose** 是另外安装的组件，用一个文件管理多个容器，第 8 章会专门介绍。
+
+## 安装 Docker
+
+`apt-get` 默认只认识 Debian 自己的软件源。Docker 另有一个自己的软件源，里面的版本比 Debian 提供的更新。要使用这个软件源，`apt-get` 需要两项信息：
+
+- **软件源的地址**：知道从哪里下载软件包；
+- **Docker 的密钥**：确认这些软件包确实由 Docker 发布。
+
+<Comprendre>
+安装软件包时使用的是 root 权限，所以一个伪造的软件包可以篡改整台机器。正因如此，如果无法确认软件源的来源，`apt-get` 就会拒绝使用它。Debian 自带其官方软件源的密钥，但没有 Docker 的密钥。
+</Comprendre>
+
+安装分为四步，都在虚拟机的终端中完成。
+
+### 第 1 步：做好下载准备
+
+Docker 的密钥要通过 HTTPS 下载，需要两个软件包：
+
+- `curl` 负责下载；
+- `ca-certificates` 让 `curl` 能够验证所连接网站的身份。
+
+建立 HTTPS 连接时，网站首先出示一份**证书**：这是一个包含网站名称的文件，由**证书颁发机构**（certificate authority，简称 CA）签发。这类机构会先确认申请者确实管理着该网站，然后才签发证书。
+
+`curl` 只接受它认识的机构签发的证书，而 `ca-certificates` 软件包提供的正是这些机构的名单。没有这份名单，`curl` 就无法确认对方是不是 Docker 的网站，会拒绝下载。第 4 步中，`apt-get` 也要用到同一份名单，因为 Docker 的软件源同样使用 HTTPS。
+
+<Faire>
+安装这两个软件包：
+
+```sh
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl
+```
+</Faire>
+
+系统里往往已经有这两个软件包。这时 `apt-get` 会给出提示，不会重复安装。
+
+### 第 2 步：保存 Docker 的密钥
+
+软件源会提供一份软件包清单，其中为每个软件包记录了一个值，这个值根据软件包的内容计算得出。软件包一旦被改动，计算结果就与清单对不上，`apt-get` 会拒绝安装。
+
+为了证明这份清单确实出自自己，Docker 会对它**签名**。数字签名依靠一对同时生成的密钥：
+
+- 一个是保密的密钥，只有 Docker 持有，用来生成**签名**；
+- 一个是**公钥**，任何人都可以下载，用来验证签名。用它无法生成签名。
+
+<Faire>
+下载 Docker 的公钥：
+
+```sh
+sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+```
+</Faire>
+
+这条命令的含义如下：
+
+- `curl` 下载指定地址的文件。文件名 `gpg` 来自一个用于生成和验证签名的工具；
+- `-fsSL` 表示出错时中止、不显示进度，文件换了地址时自动转到新地址；
+- `-o` 把结果保存到 `/etc/apt/keyrings/docker.asc`，而不是显示在屏幕上；
+- 必须使用 `sudo`，因为这个目录属于 root。
+
+`/etc/apt` 目录存放 `apt-get` 的配置。其中的 `keyrings`（钥匙串）子目录是 Debian 专门留给管理员添加密钥的地方。扩展名 `.asc` 表示这是文本格式的密钥。
+
+到这里，公钥只是保存好了。下一步会告诉 `apt-get`，这个公钥用于哪个软件源。
+
+<Verifier>
+```console
+$ grep PUBLIC /etc/apt/keyrings/docker.asc
+-----BEGIN PGP PUBLIC KEY BLOCK-----
+-----END PGP PUBLIC KEY BLOCK-----
+```
+
+这是文件的第一行和最后一行。`PUBLIC KEY` 表示这是公钥，PGP 是它的格式名称。
+</Verifier>
+
+### 第 3 步：添加软件源
+
+现在，`apt-get` 还需要软件源的地址。Debian 用 `/etc/apt/sources.list.d` 目录存放额外添加的软件源，每个软件源一个文件。
+
+<Faire>
+为 Docker 的软件源创建文件：
+
+```sh
+sudo nano /etc/apt/sources.list.d/docker.sources
+```
+
+粘贴下面五行，按 **Ctrl + O** 和回车保存，再按 **Ctrl + X** 退出：
+
+```text
+Types: deb
+URIs: https://download.docker.com/linux/debian
+Suites: trixie
+Components: stable
+Signed-By: /etc/apt/keyrings/docker.asc
+```
+</Faire>
+
+每一行向 `apt-get` 提供一项信息：
+
+- `Types`：软件源的内容类型。`deb` 表示可以直接安装的 Debian 格式软件包；
+- `URIs`：软件源的地址；
+- `Suites`：Debian 版本的代号。`trixie` 是 Debian 13 的代号；
+- `Components`：使用哪一类软件包。`stable` 表示 Docker 的稳定版；
+- `Signed-By`：第 2 步保存的公钥所在位置。`apt-get` 用它来验证这个软件源。
+
+<Verifier>
+```console
+$ grep CODENAME /etc/os-release
+VERSION_CODENAME=trixie
+```
+
+`/etc/os-release` 描述了当前安装的系统。如果显示的是别的代号，就在文件中用它替换 `trixie`。
+</Verifier>
+
+### 第 4 步：安装软件包
+
+<Faire>
+更新软件包列表，然后安装 Docker：
+
+```sh
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+</Faire>
+
+第一条命令和第 1 步中的相同，但必须再执行一次，因为 `apt-get` 现在还要读取 Docker 的软件源。公钥就在这时发挥作用：
+
+<Sequence
+  acteurs={['apt-get', 'Docker 软件源']}
+  etapes={[
+    { de: 0, vers: 1, texte: '请求软件包清单', detail: "由 `apt-get update` 触发，地址来自 `docker.sources`。" },
+    { de: 1, vers: 0, texte: '由 Docker 签名的清单' },
+    { de: 0, texte: '用 `docker.asc` 验证签名' },
+    { de: 0, vers: 1, texte: '请求五个软件包', detail: "由 `apt-get install` 触发。" },
+    { de: 1, vers: 0, texte: '软件包' },
+    { de: 0, texte: '把每个软件包与清单核对，然后安装' },
+  ]}
+/>
+
+Docker Engine 和 Docker Compose 分布在五个软件包中：
+
+| 软件包 | 内容 |
+| --- | --- |
+| `docker-ce` | Docker 守护进程。`ce` 是 Community Edition（社区版）的缩写，即免费版本。 |
+| `docker-ce-cli` | `docker` 命令。 |
+| `containerd.io` | 守护进程把运行容器的工作交给这个程序。 |
+| `docker-buildx-plugin` | 构建镜像的工具。 |
+| `docker-compose-plugin` | `docker compose` 命令。 |
+
+安装完成后，守护进程会立即启动，以后每次开机也会自动启动。
+
+<Piege>
+这一步可能出现三种错误消息：
+
+- `The repository '…' is not signed.`：`apt-get` 找不到公钥。重做第 2 步，然后检查 `Signed-By` 这一行；
+- `The repository '…' does not have a Release file.`：地址或版本代号有误。检查 `URIs` 和 `Suites` 两行；
+- `Package 'docker-ce' has no installation candidate`：`apt-get` 还不认识 Docker 的软件源。重做第 3 步，再执行一次 `sudo apt-get update`。
+</Piege>
+
+<Approfondir titre="与官方安装步骤的区别">
+[Docker 官方文档](https://docs.docker.com/engine/install/debian/)用另外一些命令得到同样的结果：
+
+- `install -m 0755 -d /etc/apt/keyrings` 创建存放密钥的目录，而 Debian 已经自带这个目录；
+- `chmod a+r` 允许所有用户读取公钥：`a` 代表 all，`r` 代表 read。这样做是因为 `apt-get` 用一个权限受限的账号 `_apt` 来读取公钥。在 Debian 的默认设置下，用 `sudo` 创建的文件本来就是所有人可读的；
+- `tee` 直接写入 `docker.sources` 文件，不需要打开编辑器，其中的 Debian 版本代号由一条命令自动填入；
+- 第六行 `Architectures` 指明处理器类型，即 `amd64` 或 `arm64`。不写这一行时，`apt-get` 采用本机的类型。
+</Approfondir>
+
+### 不加 sudo 使用 Docker
+
+只有 root 和 `docker` 组的成员才能与守护进程通信。把你的账号加入这个组：
+
+```sh
+sudo usermod -aG docker "$USER"
+```
+
+系统在登录时读取用户所属的组。**用 `exit` 断开 SSH 连接，再重新连接**，改动才会生效。
+
+<Verifier>
+```console
+$ docker run --rm debian:12-slim echo "Docker 工作正常"
+Docker 工作正常
+$ docker compose version
+Docker Compose version v5.8.1
+```
+
+第一条命令用名为 `debian:12-slim` 的 Debian 镜像启动一个测试容器，下一章会详细讲解。镜像的 Debian 版本与虚拟机的版本互不相关。第一次运行时，Docker 还会显示下载进度。你看到的版本号可能更新。
+</Verifier>
+
+<Piege>
+如果出现 `permission denied`，后面还提到 `docker.sock`，说明当前会话还没有识别到新的用户组。`docker.sock` 是 `docker` 命令与守护进程通信所用的文件。关闭所有 SSH 连接，再重新连接。
+</Piege>
+
+<Piege>
+带连字符的 `docker-compose` 是这个工具的第一代版本，已经停止维护。项目说明使用的是 `docker compose`，中间是空格。
+</Piege>
+
+<Approfondir titre="`docker run` 背后的程序">
+执行 `docker run` 时，多个程序会依次参与：
+
+1. `docker` 命令把指令转换成请求；
+2. 名为 `dockerd` 的守护进程接收请求；
+3. `containerd` 管理容器的生命周期；
+4. `runc` 建立隔离环境，启动程序，然后退出。
+
+命令与守护进程通过 `/var/run/docker.sock` 通信。它是一个 **Unix 套接字**（socket）：一种特殊文件，让同一台机器上的两个程序不经过网络就能通信。能写入这个套接字，就相当于拥有机器的 root 权限，所以它只对一个特定的用户组开放。
+</Approfondir>
+
+## 小结
+
+- 容器是一个隔离的进程，拥有自己的文件，并与其他容器共用宿主机的内核。
+- 在本项目中，宿主机就是虚拟机。
+- 镜像是只读的模板，容器是镜像的实例。
+- 要使用外部软件源，`apt-get` 需要它的地址，还需要用来验证软件包来源的公钥。
+
+## 延伸阅读
+
+- [Docker 概览](https://docs.docker.com/get-started/docker-overview/)
+- [在 Debian 上安装 Docker](https://docs.docker.com/engine/install/debian/)

@@ -54,7 +54,7 @@
       rond.showPopover();
     };
     new MutationObserver(devant).observe(document.body, { subtree: true, attributeFilter: ['open'] });
-    document.addEventListener('toggle', (e) => e.target.matches?.('.definition:popover-open') && devant(), true);
+    document.addEventListener('toggle', (e) => e.target.matches?.('.definition:popover-open, #langues:popover-open') && devant(), true);
 
     // D'une page à l'autre, le rond reste où était la souris
     const retenir = () => {

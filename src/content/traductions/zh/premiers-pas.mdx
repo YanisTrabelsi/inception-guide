@@ -1,0 +1,193 @@
+---
+titre: Docker 入门
+court: Docker 入门
+resume: 运行容器、在容器中打开 shell、查看日志、停止并删除容器。
+---
+import CycleDeVie from '../../../components/schemas/CycleDeVie.astro';
+
+本章用一个现成的镜像来介绍 Docker 的基本命令。所有命令都在虚拟机的终端中执行。
+
+## 运行容器
+
+```console
+$ docker run --rm debian:12-slim echo "来自容器的问候"
+来自容器的问候
+```
+
+这条命令由几部分组成：
+
+- `docker run` 创建一个容器并启动它；
+- `--rm` 让容器停止后自动删除；
+- `debian:12-slim` 是所用的镜像；
+- `echo "来自…"` 是**在容器内**执行的命令。
+
+也就是说，Docker 创建了一个容器，执行了命令，然后删除了这个容器。
+
+### 镜像从哪里来
+
+第一次运行时，Docker 会显示 `Unable to find image 'debian:12-slim' locally`，意思是本机没有这个镜像。于是 Docker 从公共镜像库 **Docker Hub** 下载它。
+
+镜像名由两部分组成，用冒号隔开：
+
+- `debian` 是名称；
+- `12-slim` 是 **tag**（标签），表示版本，这里是精简版的 Debian 12。
+
+不写 tag 时，Docker 使用 `latest`。它的字面意思是“最新”，但并不对应某个固定版本，所指的镜像随时可能改变。
+
+<Exigence page="7">
+项目中禁止使用 `latest` 这个 tag。
+</Exigence>
+
+## 在容器中打开 shell
+
+加上 `-it` 选项，就可以与启动的程序交互，这里启动的是 `bash`：
+
+```console
+$ docker run --rm -it debian:12-slim bash
+root@7c1f0a2b9d3e:/# cat /etc/debian_version
+12.15
+root@7c1f0a2b9d3e:/# ls /home
+root@7c1f0a2b9d3e:/# exit
+```
+
+提示符中显示了用户 `root` 和容器的 **ID**，也就是 Docker 分配的一串字符。当前用户是 root 时，提示符末尾是 `#` 而不是 `$`。`/etc/debian_version` 文件里是 Debian 的版本号。从输出中能看出与虚拟机的两处不同：
+
+- Debian 版本不一样：容器有**自己的文件**；
+- `/home` 是空的：在容器里访问不到虚拟机的目录。
+
+`exit` 退出 shell。
+
+### 改动不会保留
+
+<Faire>
+在容器中创建一个文件，退出，然后在新的容器中读取它：
+
+```console
+$ docker run --rm -it debian:12-slim bash
+root@7c1f0a2b9d3e:/# echo "重要内容" > /note.txt
+root@7c1f0a2b9d3e:/# exit
+$ docker run --rm debian:12-slim cat /note.txt
+cat: /note.txt: No such file or directory
+```
+</Faire>
+
+消息的意思是“没有这个文件或目录”。第二个容器是根据镜像创建的，而镜像中没有这个文件。写在容器里的文件会随容器一起删除。第 9 章会介绍如何保存数据。
+
+## 容器的生命周期
+
+下面的命令运行一个有名字的容器，这次不加 `--rm`：
+
+```console
+$ docker run --name short debian:12-slim echo "完成"
+完成
+$ docker ps
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+$ docker ps -a --format 'table {{.Names}}\t{{.Status}}'
+NAMES     STATUS
+short     Exited (0) 5 seconds ago
+```
+
+`docker ps` 列出正在运行的容器，这里一个也没有。加上 `-a` 选项，还会显示已停止的容器。`Exited (0)` 表示容器以退出码 0 停止，也就是没有出错。
+
+| 列 | 内容 |
+| --- | --- |
+| `CONTAINER ID` | 容器的 ID |
+| `IMAGE` | 创建容器所用的镜像 |
+| `COMMAND` | 容器的主程序 |
+| `CREATED` | 创建至今的时间 |
+| `STATUS` | 状态 |
+| `PORTS` | 使用的端口 |
+| `NAMES` | 名称 |
+
+`--format` 选项用来挑选要显示的列。每一列都写在 `{{` 和 `}}` 之间，`\t` 用制表符把它们隔开。
+
+容器之所以停止，是因为 `echo` 已经结束。这是 Docker 中最重要的一条规则：
+
+> 主程序运行多久，容器就运行多久。
+
+### 在后台运行容器
+
+`sleep 300` 等待 300 秒后结束。`-d` 选项让容器在后台运行，不占用终端：
+
+```console
+$ docker run -d --name long debian:12-slim sleep 300
+$ docker ps --format 'table {{.Names}}\t{{.Status}}'
+NAMES     STATUS
+long      Up 3 seconds
+```
+
+`docker run -d` 还会显示容器的完整 ID，这是很长的一串字符。平时用 `--name` 指定的名称来称呼容器就够了。
+
+`Up` 表示容器正在运行。对运行中的容器，还可以使用其他命令：
+
+```console
+$ docker exec long cat /etc/debian_version
+12.15
+$ docker logs short
+完成
+$ docker stop long
+long
+$ docker rm short long
+short
+long
+```
+
+- `docker exec` 在**正在运行的容器**中执行命令；
+- `docker logs` 显示容器中程序输出的消息，容器停止后也能查看；
+- `docker stop` 停止容器；
+- `docker rm` 删除容器。
+
+这里 `docker stop` 用了十秒，而设计良好的容器几乎会立即停止。下一章会解释原因。
+
+### 容器的各种状态
+
+下图展示了容器可能处于的状态，以及在这些状态之间切换的命令：
+
+<CycleDeVie />
+
+## 本机上的镜像
+
+```console
+$ docker images
+IMAGE            ID             DISK USAGE   CONTENT SIZE   EXTRA
+debian:12-slim   8fc23199a669        138MB         30.5MB
+```
+
+- `IMAGE` 和 `ID` 是镜像的名称和 ID；
+- `DISK USAGE` 是占用的磁盘空间；
+- `CONTENT SIZE` 是下载数据的大小，这些数据是压缩过的；
+- `EXTRA` 中如果有字母 `U`，表示有容器正在使用这个镜像。
+
+实际大小可能略有不同。
+
+删除容器后，镜像仍然留在磁盘上，下次不必重新下载。`docker rmi` 用来删除镜像。
+
+## 必须掌握的命令
+
+| 命令 | 效果 |
+| --- | --- |
+| `docker run 镜像 命令` | 创建容器并启动 |
+| `docker ps` | 列出正在运行的容器，加 `-a` 则列出全部 |
+| `docker logs 名称` | 显示容器的日志 |
+| `docker exec 名称 命令` | 在正在运行的容器中执行命令 |
+| `docker stop 名称` | 停止容器 |
+| `docker rm 名称` | 删除已停止的容器 |
+| `docker images` | 列出镜像 |
+
+<Verifier>
+继续之前，确认你能回答这些问题：
+
+1. `docker run` 和 `docker exec` 有什么区别？
+2. 为什么没有人操作，`short` 容器却自己停止了？
+3. 为什么第二个容器中没有 `/note.txt`？
+</Verifier>
+
+## 小结
+
+- `docker run` 每次都会创建一个**新**容器，`docker exec` 则作用于已有的容器。
+- 主程序结束，容器就停止。
+- 写在容器里的文件会随容器一起删除。
+
+## 延伸阅读
+
+- [docker run 参考文档](https://docs.docker.com/reference/cli/docker/container/run/)

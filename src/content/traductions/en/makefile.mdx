@@ -1,0 +1,131 @@
+---
+titre: Automating the project with a Makefile
+court: Makefile
+resume: Building, starting, stopping, and cleaning up the project with the make command.
+---
+
+## What the Makefile does
+
+Starting the project involves several operations: creating two directories, building three images, and starting three containers.
+
+`make` runs commands grouped under a name in a file called a **Makefile**. A single `make` command is then enough to build and start the project.
+
+<Exigence page="5">
+A Makefile is placed at the root. It must set up the entire application, that is, build the Docker images through `docker-compose.yml`.
+</Exigence>
+
+## The structure of a rule
+
+A Makefile consists of **rules**, which all have the same structure:
+
+```makefile
+up: build
+	docker compose up -d
+```
+
+- `up` is the **target**: the name of the rule, which you run with `make up`;
+- `build` is a **prerequisite**: another rule, which runs before this one;
+- the indented line contains the command to run.
+
+<Piege>
+The command must be preceded by a **tab** (the Tab key), not by spaces, unlike in YAML. Otherwise, `make` prints the error `missing separator`. Check this after copying the file.
+</Piege>
+
+## Writing the Makefile
+
+<Faire>
+Create `Makefile` at the root of the project, with no extension:
+
+<Fichier
+  chemin="Makefile"
+  notes={[
+    ['1', "Defines the variable `LOGIN`. `$(shell …)` runs a command, which here reads the login from `srcs/.env`. This way, it is written in only one place."],
+    ['2-4', "A safety check. `ifeq` compares two values: if `LOGIN` is empty, `make` stops with an error message. Without this check, the rule that deletes the data would act on the wrong directory."],
+    ['6-7', "Two variables: the data directory and the start of the Compose commands."],
+    ['8', "Stops build information, including the date, from being added to the images. Without this line, every `make` would recreate the images, even if nothing had changed."],
+    ['10', "Without an argument, `make` runs the first rule, which calls `up`."],
+    ['12-13', "Creates the two data directories. `$@` is replaced with the name of the target."],
+    ['15-16', "Builds the three images."],
+    ['18-19', "Builds the images, creates the directories if they are missing, then starts the containers."],
+    ['21-22', "Removes the containers and the network. The data is kept."],
+    ['24-25', "Also removes the images and the volumes. The files in `/home/login/data` are kept."],
+    ['27-28', "Permanently deletes the data. `sudo` is needed because these files belong to other users."],
+    ['30', "Deletes everything, then starts the project again."],
+    ['32-36', "Two extra rules, not required by the subject: `make logs` follows the logs as they are written, and `make ps` shows the state of the containers."],
+    ['38', "States that these targets are not files. Without this line, a file named `build` would prevent `make build` from running."],
+  ]}
+/>
+</Faire>
+
+<Choix>
+The subject does not require any specific rule names. `clean`, `fclean` (*full clean*), and `re` (start over) follow 42 conventions.
+</Choix>
+
+## What each rule does
+
+| Rule | Containers | Images | Volumes | `/home/login/data` |
+| --- | --- | --- | --- | --- |
+| `make` | Created | Built | Created | Kept |
+| `make down` | Removed | Kept | Kept | Kept |
+| `make clean` | Removed | Removed | Removed | Kept |
+| `make fclean` | Removed | Removed | Removed | **Deleted** |
+| `make re` | Recreated | Rebuilt | Recreated | **Deleted**, then recreated |
+
+## Checking the result
+
+<Verifier>
+**The project can be rebuilt from scratch.** `make fclean` deletes all of the site's data:
+
+```console
+$ make fclean
+$ make
+$ docker compose -f srcs/docker-compose.yml ps --format 'table {{.Name}}\t{{.Image}}\t{{.Status}}'
+NAME        IMAGE                 STATUS
+mariadb     mariadb:inception     Up 2 minutes (healthy)
+nginx       nginx:inception       Up 2 minutes
+wordpress   wordpress:inception   Up 2 minutes
+```
+
+Once the installation is finished, `https://wil.42.fr` shows a brand-new site.
+
+**Running it again changes nothing.** A second `make` finishes quickly, and the containers keep running.
+</Verifier>
+
+<Comprendre>
+Right after `make`, the site may return a 403 error, then a 502, for a few seconds: NGINX is ready before WordPress has finished installing. You can follow its progress with `make logs`.
+</Comprendre>
+
+## Testing persistence and restarts
+
+The project is complete. These three tests check that the data is kept and that the services restart.
+
+<Faire>
+1. **Data is kept.** Publish a post, then run `make down` and `make`. The post must still be there.
+2. **Restart after a crash.** Kill NGINX's main program, then check that the container has restarted:
+
+   ```sh
+   sudo kill -9 $(docker inspect -f '{{.State.Pid}}' nginx)
+   docker ps
+   ```
+
+3. **Restart after a reboot.** Restart the virtual machine with `sudo reboot` and wait a minute. Reconnect with `ssh -p 2222 -D 1080 wil@127.0.0.1`, then open the site without running any other command.
+</Faire>
+
+<Approfondir titre="Two cleanup commands to avoid">
+`docker compose down --rmi local` does **not** remove this project's images: `local` only covers images without a custom name, and the subject requires you to name yours. The option to use is `--rmi all`.
+
+`docker system prune -a` removes everything unused on the machine, including what belongs to other projects. A Makefile should only delete what it created.
+</Approfondir>
+
+<Approfondir titre="The `|` symbol on line 18">
+In `up: build | …`, the prerequisites after the `|` only need to **exist**: `make` ignores their modification date. This notation suits directories, whose date changes every time something is written to them.
+</Approfondir>
+
+## Key points
+
+- A rule consists of a target, prerequisites, and commands preceded by a tab.
+- `make` builds and starts the project, `make down` stops it, and `make fclean` deletes everything, including the data.
+
+## Further reading
+
+- [GNU Make manual](https://www.gnu.org/software/make/manual/make.html)

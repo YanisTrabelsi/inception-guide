@@ -1,0 +1,1236 @@
+{
+  "textes": {
+    "Guide Inception": "Inception 가이드",
+    "Pour commencer": "시작하기",
+    "{partie}, chapitre {ordre} sur {total}. Environ {minutes} min de lecture.": "{partie}, 전체 {total}장 중 {ordre}장. 읽는 데 약 {minutes}분.",
+    "Sur cette page": "이 페이지의 내용",
+    "Chapitre précédent et suivant": "이전 장과 다음 장",
+    "Suivant": "다음",
+    "Lien vers cette section": "이 섹션으로 가는 링크",
+    "Tableau, défilable horizontalement": "가로로 스크롤할 수 있는 표",
+    "Exigé par le sujet": "서브젝트 요구 사항",
+    "Sujet, p. {page}": "서브젝트 {page}쪽",
+    "Mode du schéma": "그림 보기 방식",
+    "Explorer": "구성 요소 보기",
+    "Suivre une demande": "요청 따라가기",
+    "Le projet : le navigateur, puis NGINX, WordPress et MariaDB dans une machine virtuelle, avec deux espaces de stockage": "프로젝트 구성: 브라우저와, 가상 머신 안의 NGINX, WordPress, MariaDB, 그리고 저장 공간 두 개",
+    "Machine virtuelle": "가상 머신",
+    "Réseau privé": "사설 네트워크",
+    "Navigateur": "브라우저",
+    "Fichiers": "파일",
+    "du site": "사이트",
+    "Articles": "글",
+    "comptes": "계정",
+    "Il affiche le site à l'adresse `https://wil.42.fr` et ne communique qu'avec NGINX.": "`https://wil.42.fr` 주소로 사이트를 표시하며 NGINX하고만 통신합니다.",
+    "Un ordinateur simulé par VirtualBox. Il contient l'ensemble du projet.": "VirtualBox로 구현한 컴퓨터입니다. 프로젝트 전체가 이 안에 있습니다.",
+    "Il relie les trois programmes. De l'extérieur, seul NGINX est accessible.": "세 프로그램을 연결합니다. 외부에서는 NGINX에만 접근할 수 있습니다.",
+    "NGINX": "NGINX",
+    "Le seul point d'entrée. Il reçoit toutes les demandes. Il envoie directement les fichiers existants, comme une photo, et transmet les autres demandes à WordPress.": "유일한 진입점으로, 모든 요청을 받습니다. 사진처럼 이미 있는 파일은 직접 보내고, 나머지 요청은 WordPress에 전달합니다.",
+    "WordPress": "WordPress",
+    "Il gère le contenu du site et génère les pages à partir des informations enregistrées dans MariaDB.": "사이트의 콘텐츠를 관리하고, MariaDB에 저장된 정보로 페이지를 생성합니다.",
+    "MariaDB": "MariaDB",
+    "Elle enregistre les articles, les comptes et les paramètres du site. Seul WordPress communique avec elle.": "사이트의 글, 계정, 설정을 저장합니다. WordPress만 MariaDB와 통신합니다.",
+    "Les fichiers du site": "사이트 파일",
+    "Un espace de stockage séparé des conteneurs. Il contient les fichiers de WordPress et les photos envoyées. WordPress y écrit, NGINX y lit.": "컨테이너와 분리된 저장 공간입니다. WordPress의 파일과 업로드한 사진이 들어 있습니다. WordPress는 여기에 쓰고 NGINX는 여기에서 읽습니다.",
+    "Les données de MariaDB": "MariaDB 데이터",
+    "Un second espace de stockage. Les articles sont conservés même si le conteneur de MariaDB est supprimé.": "두 번째 저장 공간입니다. MariaDB 컨테이너를 삭제해도 글은 그대로 남습니다.",
+    "Du navigateur à NGINX": "브라우저에서 NGINX로",
+    "Le seul accès ouvert vers l'extérieur. Les nombres du schéma sont expliqués au chapitre 4.": "외부에 열려 있는 유일한 통로입니다. 그림의 숫자는 4장에서 설명합니다.",
+    "De NGINX à WordPress": "NGINX에서 WordPress로",
+    "NGINX transmet la demande à WordPress, qui renvoie la page générée.": "NGINX가 WordPress에 요청을 전달하면 WordPress가 생성한 페이지를 돌려줍니다.",
+    "De WordPress à MariaDB": "WordPress에서 MariaDB로",
+    "WordPress demande à MariaDB le contenu nécessaire à la page.": "WordPress가 페이지에 필요한 내용을 MariaDB에 요청합니다.",
+    "une page ?": "페이지?",
+    "Étape {n} sur {total}": "{total}단계 중 {n}단계",
+    "Envoi de la demande": "요청 보내기",
+    "Le visiteur saisit l'adresse du site. Le navigateur envoie la demande à NGINX, seul point d'entrée.": "방문자가 사이트 주소를 입력합니다. 브라우저는 유일한 진입점인 NGINX에 요청을 보냅니다.",
+    "Transmission à WordPress": "WordPress에 전달",
+    "La page demandée doit être générée. NGINX transmet la demande à WordPress.": "요청받은 페이지는 새로 생성해야 합니다. NGINX가 WordPress에 요청을 전달합니다.",
+    "le texte ?": "본문?",
+    "Recherche du contenu": "콘텐츠 찾기",
+    "WordPress demande le texte de l'article à MariaDB.": "WordPress가 MariaDB에 글의 본문을 요청합니다.",
+    "le texte": "본문",
+    "Lecture des données": "데이터 읽기",
+    "MariaDB lit l'article dans son espace de stockage.": "MariaDB가 저장 공간에서 글을 읽습니다.",
+    "la page": "페이지",
+    "Envoi de la page": "페이지 보내기",
+    "WordPress génère la page, puis NGINX l'envoie au navigateur, qui l'affiche.": "WordPress가 페이지를 생성하고, NGINX가 브라우저에 보내면 화면에 표시됩니다.",
+    "Précédent": "이전",
+    "Lecture": "재생",
+    "Clique sur un élément du schéma.": "그림에서 구성 요소를 클릭하세요.",
+    "Erreur fréquente": "자주 하는 실수",
+    "Choix d'implémentation": "구현 선택",
+    "Pour comprendre": "이해하기",
+    "Copié ✓": "복사됨 ✓",
+    "Échec": "실패",
+    "Copier": "복사",
+    "Lettres minuscules, chiffres et tirets.": "영문 소문자, 숫자, 하이픈만 쓸 수 있습니다.",
+    "Aucun terme ne correspond.": "일치하는 용어가 없습니다.",
+    "Capture d'écran agrandie": "확대한 스크린샷",
+    "Fermer": "닫기",
+    "L'index de recherche est créé par « npm run build » : il n'existe pas en mode développement.": "검색 색인은 ‘npm run build’로 생성됩니다. 개발 모드에서는 사용할 수 없습니다.",
+    "Aucun résultat pour « {requete} ».": "‘{requete}’에 대한 검색 결과가 없습니다.",
+    "Pause": "일시정지",
+    "Conteneur créé. Son programme n’est pas lancé.": "컨테이너를 만들었습니다. 프로그램은 아직 실행되지 않았습니다.",
+    "Programme principal lancé : le conteneur est en cours d’exécution.": "주 프로그램이 시작되어 컨테이너가 실행 중입니다.",
+    "Création…": "만드는 중…",
+    "Conteneur créé, puis démarré par docker run.": "docker run으로 컨테이너를 만들고 시작했습니다.",
+    "Conteneur arrêté. docker start permet de le relancer.": "컨테이너가 중지되었습니다. docker start로 다시 시작할 수 있습니다.",
+    "Le programme s’est arrêté en erreur, donc le conteneur aussi. Le redémarrage automatique est présenté au chapitre 8.": "프로그램이 오류로 종료되어 컨테이너도 중지되었습니다. 자동 재시작은 8장에서 설명합니다.",
+    "Conteneur et fichiers supprimés. L’image permet d’en créer un nouveau.": "컨테이너와 파일을 삭제했습니다. 이미지로 새 컨테이너를 만들 수 있습니다.",
+    "Aller au contenu": "본문으로 건너뛰기",
+    "Chapitres": "목차",
+    "Langue": "언어",
+    "Changer de thème": "테마 바꾸기",
+    "Ton login": "인트라 아이디",
+    "Remplace {login} dans tous les exemples.": "모든 예제의 {login}을 이 아이디로 바꿉니다.",
+    "Découvrir Docker": "Docker 익히기",
+    "Données, réseau et secrets": "데이터, 네트워크, 시크릿",
+    "Construire les services": "서비스 구축하기",
+    "Terminer le projet": "프로젝트 마무리",
+    "Rechercher": "검색",
+    "Rechercher dans le guide": "가이드에서 검색",
+    "502, PID 1, volume nommé…": "502, PID 1, 네임드 볼륨…",
+    "Résultats": "검색 결과",
+    "Agrandir la capture : {alt}": "스크린샷 확대: {alt}",
+    "{de} vers {vers} : ": "보내는 쪽 {de}, 받는 쪽 {vers}: ",
+    "Rejouer les échanges": "통신 과정 다시 재생",
+    "À faire": "실습",
+    "Bonne pratique": "권장 사항",
+    "Détail des commandes": "명령어 설명",
+    "Ouvre une connexion à une autre machine. Le nom du compte se place avant `@`, l'adresse de la machine après.": "다른 머신에 접속합니다. `@` 앞에는 계정 이름, 뒤에는 머신의 주소를 씁니다.",
+    "Le port à utiliser.": "사용할 포트입니다.",
+    "Détail de la commande": "명령어 설명",
+    "Affiche ton nom d'utilisateur.": "현재 사용자의 이름을 표시합니다.",
+    "Relire l’explication": "설명 다시 읽기",
+    "Ouvre un fichier dans un éditeur de texte. Ctrl + O enregistre, Ctrl + X quitte.": "텍스트 편집기로 파일을 엽니다. Ctrl + O로 저장하고 Ctrl + X로 종료합니다.",
+    "Affiche un texte.": "텍스트를 출력합니다.",
+    "Liste le contenu d'un dossier.": "디렉터리의 내용을 나열합니다.",
+    "Affiche les détails : droits, propriétaire, taille, date.": "권한, 소유자, 크기, 날짜 등 자세한 정보를 표시합니다.",
+    "Affiche le dossier courant.": "현재 디렉터리를 표시합니다.",
+    "Crée un dossier.": "디렉터리를 만듭니다.",
+    "Crée aussi les dossiers intermédiaires, sans erreur s'ils existent déjà.": "중간 디렉터리도 함께 만들고, 이미 있어도 오류를 내지 않습니다.",
+    "Change de dossier.": "다른 디렉터리로 이동합니다.",
+    "Affiche le contenu d'un fichier.": "파일의 내용을 출력합니다.",
+    "Ajoute le résultat à la fin du fichier.": "결과를 파일 끝에 덧붙입니다.",
+    "Écrit le résultat dans le fichier, en remplaçant son contenu.": "결과를 파일에 쓰며 기존 내용을 덮어씁니다.",
+    "Copie un fichier.": "파일을 복사합니다.",
+    "Déplace ou renomme un fichier.": "파일을 이동하거나 이름을 바꿉니다.",
+    "Supprime définitivement un fichier.": "파일을 영구적으로 삭제합니다.",
+    "Exécute la commande qui suit avec les droits d'administrateur.": "뒤에 오는 명령어를 관리자 권한으로 실행합니다.",
+    "Met à jour la liste des paquets disponibles.": "설치할 수 있는 패키지의 목록을 갱신합니다.",
+    "Installe des paquets.": "패키지를 설치합니다.",
+    "Répond oui à toutes les questions.": "모든 질문에 ‘예’로 답합니다.",
+    "Attend le nombre de secondes indiqué.": "지정한 시간(초) 동안 기다립니다.",
+    "Liste des processus.": "프로세스 목록을 표시합니다.",
+    "Choisit les colonnes à afficher.": "표시할 열을 고릅니다.",
+    "Envoie un signal à un processus : par défaut, SIGTERM.": "프로세스에 시그널을 보냅니다. 기본값은 SIGTERM입니다.",
+    "Lance la commande sans bloquer le terminal.": "터미널을 차지하지 않고 명령어를 실행합니다.",
+    "Le code de sortie de la commande précédente.": "바로 앞에 실행한 명령어의 종료 코드입니다.",
+    "Affiche uniquement les lignes qui contiennent un texte. `^` désigne le début de la ligne.": "지정한 텍스트가 들어 있는 줄만 표시합니다. `^`는 줄의 시작을 뜻합니다.",
+    "Le pipe : transmet le résultat de la commande de gauche à celle de droite.": "파이프입니다. 왼쪽 명령어의 결과를 오른쪽 명령어로 전달합니다.",
+    "Change les droits d'un fichier.": "파일의 권한을 바꿉니다.",
+    "Exécute le script `bonjour.sh` du dossier courant.": "현재 디렉터리의 `hello.sh` 스크립트를 실행합니다.",
+    "Lance un programme Python.": "Python 프로그램을 실행합니다.",
+    "Exécute un module fourni avec Python, ici un serveur web.": "Python에 포함된 모듈을 실행합니다. 여기서는 웹 서버입니다.",
+    "Envoie une requête et affiche la réponse, sans navigateur.": "브라우저 없이 요청을 보내고 응답을 표시합니다.",
+    "Affiche uniquement le code et les en-têtes.": "상태 코드와 헤더만 표시합니다.",
+    "Trois machines virtuelles": "가상 머신 세 개",
+    "Programme": "프로그램",
+    "Système complet": "전체 시스템",
+    "avec son noyau": "자체 커널 포함",
+    "Système de ton ordinateur": "내 컴퓨터의 시스템",
+    "Matériel": "하드웨어",
+    "Trois conteneurs": "컨테이너 세 개",
+    "Ses fichiers": "자체 파일",
+    "Un seul noyau Linux, partagé": "함께 쓰는 Linux 커널 하나",
+    "Matériel (vrai ou simulé)": "하드웨어(실제 또는 가상)",
+    "Les blocs colorés représentent les noyaux Linux. Chaque machine virtuelle possède le sien. Les conteneurs partagent celui de la machine sur laquelle ils s’exécutent.": "색이 있는 블록은 Linux 커널입니다. 가상 머신에는 각각 자체 커널이 있고, 컨테이너는 자신이 실행되는 머신의 커널을 함께 사용합니다.",
+    "Pour approfondir": "더 깊이 알아보기",
+    "Vérifier": "확인하기",
+    "N'affiche pas la progression, suit les redirections et s'arrête en cas d'erreur.": "진행 상황을 숨기고, 리디렉션을 따라가고, 오류가 나면 중단합니다.",
+    "Enregistre la réponse dans un fichier.": "응답을 파일에 저장합니다.",
+    "Modifie un compte utilisateur.": "사용자 계정을 수정합니다.",
+    "Ajoute le compte à un groupe, sans le retirer des autres.": "기존 그룹을 유지하면서 계정을 그룹에 추가합니다.",
+    "Ton nom d'utilisateur.": "현재 사용자의 이름입니다.",
+    "Crée un conteneur à partir d'une image, et le lance.": "이미지로 컨테이너를 만들고 실행합니다.",
+    "Supprime le conteneur dès qu'il s'arrête.": "컨테이너가 중지되면 바로 삭제합니다.",
+    "Affiche la version de Docker Compose.": "Docker Compose의 버전을 표시합니다.",
+    "Agir sur le conteneur": "컨테이너 조작하기",
+    "Simuler une panne": "장애 재현하기",
+    "Aucun conteneur. Commence par docker create ou docker run.": "컨테이너가 없습니다. docker create나 docker run부터 시작하세요.",
+    "Image": "이미지",
+    "L'image est présente sur le disque. Aucun conteneur n'existe.": "이미지가 디스크에 있습니다. 컨테이너는 아직 없습니다.",
+    "Créé (created)": "생성됨(created)",
+    "Le conteneur existe, avec ses propres fichiers. Son programme n'est pas lancé.": "자체 파일을 가진 컨테이너가 있습니다. 프로그램은 아직 실행되지 않았습니다.",
+    "En cours d’exécution (running)": "실행 중(running)",
+    "Le programme principal s'exécute.": "주 프로그램이 실행되고 있습니다.",
+    "`docker stop`, erreur ou fin du programme": "`docker stop`, 오류 또는 프로그램 종료",
+    "Arrêté (exited)": "종료됨(exited)",
+    "Le programme principal s'est terminé. Les fichiers du conteneur et ses logs sont conservés.": "주 프로그램이 끝났습니다. 컨테이너의 파일과 로그는 남아 있습니다.",
+    "Supprimé": "삭제됨",
+    "Les fichiers du conteneur sont supprimés. L'image est conservée.": "컨테이너의 파일이 삭제되었습니다. 이미지는 남아 있습니다.",
+    "`docker run` combine la création (`docker create`) et le démarrage (`docker start`).": "`docker run`은 생성(`docker create`)과 시작(`docker start`)을 한 번에 합니다.",
+    "Permet d'interagir avec le programme au clavier.": "키보드로 프로그램과 상호 작용할 수 있게 합니다.",
+    "Ouvre un shell.": "셸을 엽니다.",
+    "Quitte le shell.": "셸을 종료합니다.",
+    "Donne un nom au conteneur.": "컨테이너에 이름을 붙입니다.",
+    "Liste les conteneurs en cours d'exécution.": "실행 중인 컨테이너를 나열합니다.",
+    "Affiche aussi les conteneurs arrêtés.": "중지된 컨테이너도 표시합니다.",
+    "Choisit ce qui est affiché, avec un modèle entre `{{` et `}}`.": "`{{`와 `}}` 사이에 적은 템플릿으로 표시할 내용을 고릅니다.",
+    "Lance le conteneur en arrière-plan.": "컨테이너를 백그라운드에서 실행합니다.",
+    "Exécute une commande dans un conteneur en cours d'exécution.": "실행 중인 컨테이너 안에서 명령어를 실행합니다.",
+    "Affiche les logs du conteneur.": "컨테이너의 로그를 표시합니다.",
+    "Arrête un conteneur.": "컨테이너를 중지합니다.",
+    "Supprime un conteneur arrêté.": "중지된 컨테이너를 삭제합니다.",
+    "Liste les images présentes sur la machine.": "머신에 있는 이미지를 나열합니다.",
+    "Conteneur": "컨테이너",
+    "ses propres fichiers": "자체 파일",
+    "utilisent la même image, en lecture seule": "같은 이미지를 읽기 전용으로 사용",
+    "configuration, aucun fichier": "설정만 있음, 파일 없음",
+    "quelques Ko": "수 KB",
+    "couche la plus volumineuse": "가장 큰 레이어",
+    "image de base": "베이스 이미지",
+    "L’image se lit de bas en haut, dans l’ordre du Dockerfile. Chaque conteneur écrit dans une couche qui lui est propre, supprimée en même temps que lui. L’image n’est pas modifiée.": "이미지는 Dockerfile의 순서대로 아래에서 위로 읽습니다. 컨테이너마다 자체 레이어에 파일을 쓰며, 이 레이어는 컨테이너와 함께 삭제됩니다. 이미지는 바뀌지 않습니다.",
+    "Façon de lancer NGINX": "NGINX 실행 방식",
+    "Avec crochets": "대괄호 사용",
+    "Sans crochets": "대괄호 없음",
+    "En arrière-plan": "백그라운드에서",
+    "terminé": "종료됨",
+    "ralenti": "느리게 재생",
+    "Arrêt en 0,13 s, code 0.": "0.13초 만에 종료, 코드 0.",
+    "`docker stop` envoie le signal au PID 1, donc directement à NGINX. NGINX s'arrête correctement, avec le code de sortie 0. Durée mesurée : **0,13 s**.": "`docker stop`은 PID 1에, 즉 NGINX에 직접 시그널을 보냅니다. NGINX는 종료 코드 0으로 정상 종료됩니다. 측정한 시간은 **0.13초**입니다.",
+    "SIGTERM, sans effet": "SIGTERM, 효과 없음",
+    "accéléré": "빠르게 재생",
+    "Arrêt forcé après 10 s, code 137.": "10초 뒤 강제 종료, 코드 137.",
+    "Le PID 1 est un shell, qui ne transmet pas le signal à NGINX. Après 10 secondes, Docker envoie SIGKILL : code de sortie **137**.": "PID 1이 셸이며, 셸은 NGINX에 시그널을 전달하지 않습니다. 10초가 지나면 Docker가 SIGKILL을 보내고 종료 코드는 **137**이 됩니다.",
+    "arrière-plan": "백그라운드",
+    "PID 1 terminé : le conteneur s’arrête.": "PID 1이 종료되어 컨테이너가 중지됩니다.",
+    "nginx (se termine immédiatement)": "nginx (즉시 종료됨)",
+    "Par défaut, NGINX crée un processus en arrière-plan, puis le processus initial se termine. Le PID 1 n'existe plus, donc le conteneur s'arrête.": "NGINX는 기본적으로 백그라운드에 프로세스를 만들고, 처음 실행된 프로세스는 종료됩니다. PID 1이 없어지므로 컨테이너가 중지됩니다.",
+    "L'arrête d'abord s'il est en cours d'exécution.": "실행 중이면 먼저 중지합니다.",
+    "Construit une image à partir du Dockerfile du dossier indiqué. `.` désigne le dossier courant.": "지정한 디렉터리의 Dockerfile로 이미지를 빌드합니다. `.`는 현재 디렉터리입니다.",
+    "Définit le nom et le tag de l'image.": "이미지의 이름과 태그를 지정합니다.",
+    "Publie un port : à gauche celui de la machine, à droite celui du conteneur.": "포트를 게시합니다. 왼쪽은 머신의 포트, 오른쪽은 컨테이너의 포트입니다.",
+    "Le programme NGINX.": "NGINX 프로그램입니다.",
+    "Arrête et supprime les conteneurs et le réseau.": "컨테이너와 네트워크를 중지하고 삭제합니다.",
+    "Crée et lance les conteneurs nécessaires. Un nom de service limite l'action à ce service.": "필요한 컨테이너를 만들고 실행합니다. 서비스 이름을 적으면 그 서비스에만 적용됩니다.",
+    "Lance les conteneurs en arrière-plan.": "컨테이너를 백그라운드에서 실행합니다.",
+    "Construit d'abord les images.": "먼저 이미지를 빌드합니다.",
+    "Affiche l'état des conteneurs du projet.": "프로젝트 컨테이너의 상태를 표시합니다.",
+    "Vérifie le fichier et l'affiche après remplacement des variables.": "파일을 검사하고 변수를 값으로 바꾼 결과를 표시합니다.",
+    "Envoie SIGKILL à la place.": "대신 SIGKILL을 보냅니다.",
+    "Affiche les informations d'un conteneur.": "컨테이너의 정보를 표시합니다.",
+    "Exécute la commande entre parenthèses et la remplace par son résultat.": "괄호 안의 명령어를 실행하고 그 결과로 바꿉니다.",
+    "Commande à simuler": "시뮬레이션할 명령어",
+    "down -v, puis vider les dossiers": "down -v 후 디렉터리 비우기",
+    "conservé": "유지",
+    "Fichiers hors volume": "볼륨 밖의 파일",
+    "Volume": "볼륨",
+    "Le même conteneur redémarre. Aucune donnée n'est supprimée, même en dehors du volume.": "같은 컨테이너가 다시 시작됩니다. 볼륨 밖에 있는 데이터도 삭제되지 않습니다.",
+    "supprimé": "삭제",
+    "Les conteneurs et le réseau sont supprimés. Au prochain `up`, de nouveaux conteneurs utilisent les mêmes volumes : le site est conservé.": "컨테이너와 네트워크가 삭제됩니다. 다음에 `up`을 실행하면 새 컨테이너가 같은 볼륨을 사용하므로 사이트는 그대로 유지됩니다.",
+    "Les volumes sont supprimés dans Docker. Avec l'option `device`, les fichiers restent toutefois sur l'hôte : le site est conservé au prochain `up`.": "Docker에서 볼륨이 삭제됩니다. 하지만 `device` 옵션을 쓰면 파일이 호스트에 남으므로, 다음에 `up`을 실행해도 사이트가 유지됩니다.",
+    "Le contenu des deux dossiers de `/home/wil/data` est également supprimé. La base et le site sont perdus : le prochain démarrage effectue une nouvelle installation.": "`/home/wil/data`의 두 디렉터리에 있는 내용도 삭제됩니다. 데이터베이스와 사이트가 사라지므로 다음에 시작할 때 처음부터 다시 설치합니다.",
+    "Supprime un volume et son contenu.": "볼륨과 그 내용을 삭제합니다.",
+    "Crée un volume.": "볼륨을 만듭니다.",
+    "Monte un volume : à gauche son nom, à droite le dossier du conteneur.": "볼륨을 마운트합니다. 왼쪽은 볼륨의 이름, 오른쪽은 컨테이너의 디렉터리입니다.",
+    "Lance un shell.": "셸을 실행합니다.",
+    "Exécute les commandes indiquées entre guillemets simples.": "작은따옴표 안에 적은 명령어를 실행합니다.",
+    "Affiche les numéros d'un utilisateur et de ses groupes.": "사용자와 그 사용자가 속한 그룹의 번호를 표시합니다.",
+    "Crée un réseau.": "네트워크를 만듭니다.",
+    "Connecte le conteneur à ce réseau.": "컨테이너를 이 네트워크에 연결합니다.",
+    "N'affiche pas la progression.": "진행 상황을 표시하지 않습니다.",
+    "Interroge les bases de noms du système. Avec `hosts`, affiche l'adresse IP associée à un nom.": "시스템의 이름 데이터베이스를 조회합니다. `hosts`를 붙이면 이름에 대응하는 IP 주소를 표시합니다.",
+    "Supprime un réseau.": "네트워크를 삭제합니다.",
+    "Définit une variable d'environnement dans le conteneur.": "컨테이너의 환경 변수를 지정합니다.",
+    "Génère des caractères aléatoires.": "무작위 문자를 생성합니다.",
+    "Utilise des chiffres et des lettres de `a` à `f`. Le nombre indique la longueur, en paires de caractères.": "숫자와 `a`부터 `f`까지의 글자를 사용합니다. 뒤에 적은 수의 두 배만큼 글자가 나옵니다.",
+    "Affiche les fichiers nouveaux ou modifiés.": "새 파일과 변경된 파일을 표시합니다.",
+    "Ajoute des fichiers au prochain commit. `.` désigne tout le dossier.": "다음 커밋에 파일을 추가합니다. `.`는 디렉터리 전체를 뜻합니다.",
+    "Enregistre un commit.": "커밋을 저장합니다.",
+    "Le message qui le décrit.": "커밋을 설명하는 메시지입니다.",
+    "Envoie les commits au serveur.": "커밋을 서버로 보냅니다.",
+    "Construit et lance le projet.": "프로젝트를 빌드하고 실행합니다.",
+    "Exigé": "필수",
+    "p. {page}": "{page}쪽",
+    "Présente le projet, en anglais.": "영어로 작성하는 프로젝트 소개입니다.",
+    "Documentation pour un utilisateur ou un administrateur.": "사용자나 관리자를 위한 문서입니다.",
+    "Documentation pour un développeur.": "개발자를 위한 문서입니다.",
+    "Exclut `.env` et `secrets/` du dépôt.": "`.env`와 `secrets/`를 저장소에서 제외합니다.",
+    "Choix": "선택",
+    "Mots de passe, ignorés par Git.": "비밀번호입니다. Git에서 제외합니다.",
+    "Exemple du sujet": "서브젝트의 예시",
+    "Mot de passe du compte MariaDB utilisé par WordPress.": "WordPress가 사용하는 MariaDB 계정의 비밀번호입니다.",
+    "Mot de passe root de MariaDB.": "MariaDB의 root 비밀번호입니다.",
+    "Mots de passe des deux comptes WordPress. Le sujet ne précise pas son contenu.": "WordPress 계정 두 개의 비밀번호입니다. 서브젝트에는 이 파일의 내용이 나와 있지 않습니다.",
+    "Tous les fichiers de configuration du projet.": "프로젝트의 모든 설정 파일입니다.",
+    "Décrit services, réseau, volumes et secrets.": "서비스, 네트워크, 볼륨, 시크릿을 기술합니다.",
+    "Valeurs non secrètes : domaine, noms, versions.": "도메인, 이름, 버전처럼 민감하지 않은 값입니다.",
+    "Modèle suivi par Git, pour recréer `.env` sur une autre machine.": "다른 머신에서 `.env`를 다시 만들 수 있도록 Git으로 관리하는 견본입니다.",
+    "Un dossier par service.": "서비스마다 디렉터리가 하나씩 있습니다.",
+    "Dockerfile, `conf/nginx.conf.template`, `tools/entrypoint.sh`.": "Dockerfile, `conf/nginx.conf.template`, `tools/entrypoint.sh`.",
+    "Dockerfile, `conf/www.conf`, `tools/entrypoint.sh`.": "Dockerfile, `conf/www.conf`, `tools/entrypoint.sh`.",
+    "Dockerfile, `conf/50-server.cnf`, `tools/entrypoint.sh`.": "Dockerfile, `conf/50-server.cnf`, `tools/entrypoint.sh`.",
+    "Présent dans l'exemple du sujet, sans précision. Non utilisé dans ce guide.": "서브젝트의 예시에 나오지만 설명은 없습니다. 이 가이드에서는 사용하지 않습니다.",
+    "Explications de {chemin}": "{chemin} 설명",
+    "Ligne {a}": "{a}번째 줄",
+    "Lignes {a} à {b}": "{a}~{b}번째 줄",
+    "Indique où se trouve le fichier `docker-compose.yml`.": "`docker-compose.yml` 파일의 위치를 지정합니다.",
+    "N'affiche rien si tout est correct.": "문제가 없으면 아무것도 출력하지 않습니다.",
+    "Crée un dépôt Git dans le dossier courant.": "현재 디렉터리에 Git 저장소를 만듭니다.",
+    "Répète le mot une fois pour chaque élément entre accolades.": "중괄호 안의 항목마다 단어를 한 번씩 반복합니다.",
+    "Écrit un texte en respectant un modèle.": "지정한 형식에 맞춰 텍스트를 출력합니다.",
+    "Tous les fichiers du dossier.": "디렉터리의 모든 파일입니다.",
+    "Affiche une liste courte.": "목록을 간략하게 표시합니다.",
+    "Affiche chaque nouveau fichier, et non seulement son dossier.": "디렉터리만이 아니라 새 파일을 하나하나 표시합니다.",
+    "Construit les images. Un nom de service limite l'action à ce service.": "이미지를 빌드합니다. 서비스 이름을 적으면 그 서비스에만 적용됩니다.",
+    "Attend la réussite des healthchecks.": "헬스체크가 성공할 때까지 기다립니다.",
+    "Client en ligne de commande de MariaDB.": "MariaDB의 명령줄 클라이언트입니다.",
+    "Le compte à utiliser.": "사용할 계정입니다.",
+    "Son mot de passe, écrit sans espace après l'option.": "계정의 비밀번호입니다. 옵션 뒤에 공백 없이 붙여 씁니다.",
+    "Exécute cette instruction SQL, puis quitte.": "이 SQL 구문을 실행하고 종료합니다.",
+    "Supprime aussi les volumes.": "볼륨도 삭제합니다.",
+    "Supprime un dossier et tout son contenu, sans demander confirmation.": "디렉터리와 그 안의 모든 내용을 확인 없이 삭제합니다.",
+    "Affiche les nouvelles lignes en continu, jusqu'à Ctrl + C.": "Ctrl + C를 누를 때까지 새로운 줄을 실시간으로 표시합니다.",
+    "Définit l'utilisateur qui exécute la commande.": "명령어를 실행할 사용자를 지정합니다.",
+    "Liste les comptes.": "계정을 나열합니다.",
+    "Choisit les colonnes.": "열을 고릅니다.",
+    "Compte les lignes au lieu de les afficher.": "줄을 출력하는 대신 개수를 셉니다.",
+    "Cherche le texte exact.": "텍스트를 있는 그대로 찾습니다.",
+    "Lit le texte à chercher dans un fichier.": "찾을 텍스트를 파일에서 읽습니다.",
+    "Envoie la sortie d'erreur au même endroit que les résultats.": "표준 에러를 결과와 같은 곳으로 보냅니다.",
+    "Écrit le texte reçu dans un fichier.": "전달받은 텍스트를 파일에 씁니다.",
+    "Ajoute à la fin du fichier, sans remplacer son contenu.": "기존 내용을 지우지 않고 파일 끝에 덧붙입니다.",
+    "Ouvre un tunnel, dont l'entrée est ce port de ton ordinateur.": "내 컴퓨터의 이 포트를 입구로 하는 터널을 엽니다.",
+    "variable absente, vérifier srcs/.env": "변수가 없습니다. srcs/.env를 확인하세요",
+    "Suivre une requête": "요청 따라가기",
+    "Architecture : navigateur, NGINX, WordPress avec PHP-FPM, MariaDB, deux volumes, un réseau Docker": "아키텍처: 브라우저, NGINX, PHP-FPM을 포함한 WordPress, MariaDB, 볼륨 두 개, Docker 네트워크 하나",
+    "Réseau Docker": "Docker 네트워크",
+    "volume": "볼륨",
+    "Base": "DB",
+    "Le client. Il contacte le site à l'adresse `https://wil.42.fr`, sur le port 443.": "클라이언트입니다. `https://wil.42.fr` 주소의 443번 포트로 사이트에 연결합니다.",
+    "Protocole": "프로토콜",
+    "Configurer le nom de domaine": "도메인 이름 설정하기",
+    "L'hôte, simulé par VirtualBox. Son noyau Linux est partagé par tous les conteneurs.": "VirtualBox로 구현한 호스트입니다. 모든 컨테이너가 이 가상 머신의 Linux 커널을 함께 사용합니다.",
+    "Données": "데이터",
+    "Comprendre les conteneurs": "컨테이너 이해하기",
+    "Un réseau privé. Les conteneurs y communiquent par leur nom, grâce au DNS de Docker. De l'extérieur, seuls les ports publiés sont accessibles.": "사설 네트워크입니다. Docker의 DNS 덕분에 컨테이너끼리 이름으로 통신합니다. 외부에서는 게시된 포트에만 접근할 수 있습니다.",
+    "Type": "종류",
+    "Relier les conteneurs": "컨테이너 연결하기",
+    "Conteneur NGINX": "NGINX 컨테이너",
+    "Le seul point d'entrée. Il déchiffre les requêtes, envoie les fichiers statiques et transmet les requêtes PHP au conteneur WordPress.": "유일한 진입점입니다. 요청을 복호화하고, 정적 파일을 보내고, PHP 요청을 WordPress 컨테이너에 전달합니다.",
+    "PID 1": "PID 1",
+    "Port publié": "게시된 포트",
+    "fichiers du site, en lecture seule": "사이트 파일, 읽기 전용",
+    "Troisième service : NGINX": "세 번째 서비스: NGINX",
+    "Conteneur WordPress": "WordPress 컨테이너",
+    "PHP-FPM y exécute le code de WordPress. Il utilise FastCGI et non HTTP : un navigateur ne peut pas le contacter directement.": "PHP-FPM이 WordPress의 코드를 실행합니다. HTTP가 아니라 FastCGI를 사용하므로 브라우저가 직접 연결할 수 없습니다.",
+    "Port interne": "내부 포트",
+    "fichiers du site": "사이트 파일",
+    "Deuxième service : WordPress": "두 번째 서비스: WordPress",
+    "Conteneur MariaDB": "MariaDB 컨테이너",
+    "La base de données : articles, comptes, paramètres. Seul WordPress s'y connecte, par le réseau Docker.": "글, 계정, 설정을 저장하는 데이터베이스입니다. WordPress만 Docker 네트워크를 통해 연결합니다.",
+    "base de données": "데이터베이스",
+    "Premier service : MariaDB": "첫 번째 서비스: MariaDB",
+    "Volume des fichiers du site": "사이트 파일 볼륨",
+    "Un volume nommé, monté dans deux conteneurs. WordPress y écrit son code et les photos, NGINX y lit les fichiers statiques.": "컨테이너 두 개에 마운트한 네임드 볼륨입니다. WordPress는 코드와 사진을 쓰고, NGINX는 정적 파일을 읽습니다.",
+    "Dans les conteneurs": "컨테이너 안",
+    "Sur l'hôte": "호스트",
+    "Conserver les données": "데이터 보존하기",
+    "Volume de la base de données": "데이터베이스 볼륨",
+    "Un volume nommé, monté uniquement dans le conteneur de MariaDB. Il conserve les articles après la suppression du conteneur.": "MariaDB 컨테이너에만 마운트한 네임드 볼륨입니다. 컨테이너를 삭제해도 글이 보존됩니다.",
+    "Dans le conteneur": "컨테이너 안",
+    "Port 443 : HTTPS": "443번 포트: HTTPS",
+    "Le seul port publié. Les échanges y sont chiffrés avec TLS 1.2 ou 1.3, jusqu'à NGINX.": "유일하게 게시된 포트입니다. NGINX까지의 통신은 TLS 1.2 또는 1.3으로 암호화됩니다.",
+    "Port 9000 : FastCGI": "9000번 포트: FastCGI",
+    "NGINX envoie à PHP-FPM le chemin du fichier à exécuter. PHP-FPM renvoie du HTML.": "NGINX가 실행할 파일의 경로를 PHP-FPM에 보내면 PHP-FPM이 HTML을 돌려줍니다.",
+    "Port 3306 : SQL": "3306번 포트: SQL",
+    "WordPress se connecte à MariaDB avec le compte et le mot de passe écrits dans `wp-config.php`.": "WordPress가 `wp-config.php`에 적힌 계정과 비밀번호로 MariaDB에 연결합니다.",
+    "Traduction du nom": "이름 변환",
+    "Le nom `wil.42.fr` doit être traduit en adresse IP. L'adresse est lue dans le fichier `/etc/hosts` de la machine virtuelle, car ce nom n'est pas déclaré sur Internet.": "`wil.42.fr`이라는 이름을 IP 주소로 변환해야 합니다. 이 이름은 인터넷에 등록되어 있지 않으므로 가상 머신의 `/etc/hosts` 파일에서 주소를 읽습니다.",
+    "connexion": "연결",
+    "certificat": "인증서",
+    "clé commune": "공통 키",
+    "Handshake TLS": "TLS 핸드셰이크",
+    "Le navigateur se connecte au port 443. NGINX présente son certificat, puis une clé commune est établie.": "브라우저가 443번 포트에 연결합니다. NGINX가 인증서를 제시하고, 이어서 양쪽이 공통 키를 정합니다.",
+    "style.css": "style.css",
+    "Cas d'un fichier statique": "정적 파일인 경우",
+    "Pour `/wp-content/…/style.css`, NGINX lit le fichier dans le volume et l'envoie directement. Les étapes suivantes ne concernent que les pages dynamiques.": "`/wp-content/…/style.css`를 요청하면 NGINX가 볼륨에서 파일을 읽어 바로 보냅니다. 이후의 단계는 동적 페이지에만 해당합니다.",
+    "FastCGI": "FastCGI",
+    "Cas d'une page dynamique": "동적 페이지인 경우",
+    "Pour un article, aucun fichier ne correspond. NGINX contacte `wordpress` sur le port 9000 et demande l'exécution d'`index.php`.": "글을 요청하면 해당하는 파일이 없습니다. NGINX는 9000번 포트로 `wordpress`에 연결해 `index.php`를 실행하도록 요청합니다.",
+    "index.php": "index.php",
+    "Lecture du code": "코드 읽기",
+    "PHP-FPM ouvre `index.php` dans le même volume, au même endroit, et l'exécute.": "PHP-FPM이 같은 볼륨의 같은 위치에서 `index.php`를 열어 실행합니다.",
+    "SQL": "SQL",
+    "Requête à la base": "데이터베이스 쿼리",
+    "WordPress se connecte à `mariadb`, sur le port 3306, et demande l'article et les paramètres du site.": "WordPress가 3306번 포트로 `mariadb`에 연결해 글과 사이트의 설정을 요청합니다.",
+    "données": "데이터",
+    "MariaDB lit ses fichiers dans `/var/lib/mysql`, donc dans le volume. Les données sont ainsi conservées lorsque le conteneur est recréé.": "MariaDB는 `/var/lib/mysql`, 즉 볼륨에서 파일을 읽습니다. 그래서 컨테이너를 다시 만들어도 데이터가 보존됩니다.",
+    "HTML": "HTML",
+    "HTTPS": "HTTPS",
+    "Envoi de la réponse": "응답 보내기",
+    "WordPress produit le HTML, PHP-FPM le renvoie à NGINX, qui le chiffre et l'envoie au navigateur.": "WordPress가 HTML을 만들면 PHP-FPM이 NGINX에 돌려주고, NGINX는 이를 암호화해 브라우저에 보냅니다.",
+    "Vérifie la configuration sans démarrer.": "시작하지 않고 설정만 검사합니다.",
+    "Accepte un certificat auto-signé, et affiche uniquement le code et les en-têtes.": "자체 서명 인증서를 허용하고, 상태 코드와 헤더만 표시합니다.",
+    "Ouvre une connexion TLS et affiche ses caractéristiques.": "TLS로 연결하고 연결 정보를 표시합니다.",
+    "L'adresse et le port à joindre.": "연결할 주소와 포트입니다.",
+    "Utilise uniquement TLS 1.3.": "TLS 1.3만 사용합니다.",
+    "Fournit une entrée vide, pour que la commande n'attende pas de saisie.": "빈 입력을 전달해 명령어가 입력을 기다리지 않게 합니다.",
+    "Utilise uniquement TLS 1.1.": "TLS 1.1만 사용합니다.",
+    "Définit les méthodes de chiffrement. `SECLEVEL=0` autorise les plus anciennes, nécessaires à ce test.": "암호화 방식을 지정합니다. `SECLEVEL=0`은 이 테스트에 필요한 오래된 방식까지 허용합니다.",
+    "Change la valeur d'un réglage.": "설정값을 바꿉니다.",
+    "LOGIN introuvable : créer srcs/.env à partir de srcs/.env.example": "LOGIN을 찾을 수 없습니다. srcs/.env.example로 srcs/.env를 만드세요",
+    "Exécute une règle du Makefile. Sans nom, la première.": "Makefile의 규칙을 실행합니다. 이름이 없으면 첫 번째 규칙을 실행합니다.",
+    "Configure Git.": "Git을 설정합니다.",
+    "Applique le paramètre à tous les projets.": "모든 프로젝트에 설정을 적용합니다.",
+    "Affiche uniquement les dernières lignes.": "마지막 줄만 표시합니다.",
+    "Remplace le script entrypoint par ce programme.": "entrypoint 스크립트 대신 이 프로그램을 실행합니다.",
+    "Liste les programmes qui écoutent sur un port.": "포트에서 수신 대기 중인 프로그램을 나열합니다.",
+    "Affiche uniquement les ports en écoute, avec le nom du programme.": "수신 대기 중인 포트만 프로그램 이름과 함께 표시합니다.",
+    "Exécute du code PHP.": "PHP 코드를 실행합니다.",
+    "Le code à exécuter.": "실행할 코드입니다.",
+    "Lit un certificat.": "인증서를 읽습니다.",
+    "N'affiche pas le certificat lui-même.": "인증서 자체는 출력하지 않습니다.",
+    "Affiche son titulaire.": "인증서의 소유자를 표시합니다.",
+    "Affiche ses dates de validité.": "유효 기간을 표시합니다.",
+    "Affiche une information précise, ici les noms de domaine couverts.": "특정 정보를 표시합니다. 여기서는 인증서가 유효한 도메인 이름입니다.",
+    "Masque les messages d'erreur.": "오류 메시지를 숨깁니다.",
+    "{n} sur {total} points vérifiés": "{total}개 중 {n}개 확인함",
+    "Tout décocher": "모두 체크 해제",
+    "Points vérifiés": "확인한 항목",
+    "Cadre et rendu": "기본 조건과 제출물",
+    "Tout le projet est réalisé dans une machine virtuelle.": "프로젝트 전체를 가상 머신에서 진행했습니다.",
+    "Les fichiers de configuration sont dans un dossier `srcs`.": "설정 파일이 `srcs` 디렉터리에 있습니다.",
+    "Un `Makefile` à la racine met en place toute l'application et construit les images via `docker-compose.yml`.": "최상위 디렉터리의 `Makefile`이 애플리케이션 전체를 구축하고 `docker-compose.yml`을 이용해 이미지를 빌드합니다.",
+    "Construit les images, puis lance les conteneurs.": "이미지를 빌드하고 컨테이너를 실행합니다.",
+    "`docker compose` est utilisé.": "`docker compose`를 사용합니다.",
+    "Les noms des dossiers et fichiers rendus sont corrects.": "제출한 디렉터리와 파일의 이름이 올바릅니다.",
+    "Liste les fichiers enregistrés dans le dépôt Git.": "Git 저장소에 저장된 파일을 나열합니다.",
+    "Images": "이미지",
+    "Un Dockerfile écrit par toi pour chaque service.": "서비스마다 직접 작성한 Dockerfile이 있습니다.",
+    "Chaque image porte le même nom que son service.": "이미지의 이름이 해당 서비스의 이름과 같습니다.",
+    "La colonne `IMAGE` contient `mariadb`, `nginx` et `wordpress`, suivis de leur tag.": "`IMAGE` 열에 `mariadb`, `nginx`, `wordpress`가 태그와 함께 나옵니다.",
+    "Chaque image part de l'avant-dernière version stable d'Alpine ou de Debian.": "모든 이미지가 Alpine 또는 Debian의 최신 안정 버전 바로 이전 버전에서 출발합니다.",
+    "Affiche la première ligne de chaque Dockerfile, qui indique l'image de départ.": "각 Dockerfile의 첫 줄을 표시합니다. 출발점이 되는 이미지가 적혀 있습니다.",
+    "Aucune image prête à l'emploi n'est téléchargée, à part Alpine ou Debian.": "Alpine과 Debian 말고는 바로 쓸 수 있는 이미지를 내려받지 않습니다.",
+    "Le tag `latest` n'apparaît nulle part.": "`latest` 태그가 어디에도 없습니다.",
+    "Le tag figure après les deux-points, dans la colonne `IMAGE`.": "태그는 `IMAGE` 열에서 콜론 뒤에 나옵니다.",
+    "Aucun mot de passe dans les Dockerfiles.": "Dockerfile에 비밀번호가 없습니다.",
+    "Recherche « passw » dans les Dockerfiles. Ne doit rien afficher.": "Dockerfile에서 ‘passw’를 찾습니다. 아무것도 나오지 않아야 합니다.",
+    "Conteneurs": "컨테이너",
+    "Un conteneur dédié par service.": "서비스마다 전용 컨테이너가 있습니다.",
+    "Liste les conteneurs en cours d'exécution : trois lignes sont attendues.": "실행 중인 컨테이너를 나열합니다. 세 줄이 나와야 합니다.",
+    "Un conteneur NGINX, en TLS 1.2 ou 1.3 uniquement.": "TLS 1.2 또는 1.3만 사용하는 NGINX 컨테이너가 있습니다.",
+    "Un conteneur WordPress avec php-fpm, installé et configuré, sans nginx.": "nginx 없이 WordPress와 php-fpm이 설치되고 설정된 컨테이너가 있습니다.",
+    "Un conteneur MariaDB seul, sans nginx.": "nginx 없이 MariaDB만 있는 컨테이너가 있습니다.",
+    "Les conteneurs redémarrent en cas de crash.": "컨테이너가 비정상 종료되면 다시 시작됩니다.",
+    "Affiche la restart policy de chaque conteneur. `no` ne convient pas.": "각 컨테이너의 재시작 정책을 표시합니다. `no`이면 안 됩니다.",
+    "Aucune commande de démarrage ni script entrypoint ne repose sur une boucle infinie (`tail -f`, `bash`, `sleep infinity`, `while true`).": "시작 명령어나 entrypoint 스크립트에 무한 루프(`tail -f`, `bash`, `sleep infinity`, `while true`)를 쓰지 않습니다.",
+    "Recherche ces commandes dans les fichiers du projet. Ne doit rien afficher.": "프로젝트 파일에서 이 명령어들을 찾습니다. 아무것도 나오지 않아야 합니다.",
+    "Volumes": "볼륨",
+    "Un volume pour la base de données WordPress.": "WordPress 데이터베이스용 볼륨이 있습니다.",
+    "Liste les volumes : `inception_mariadb_data` et `inception_wordpress_data` sont attendus.": "볼륨을 나열합니다. `inception_mariadb_data`와 `inception_wordpress_data`가 있어야 합니다.",
+    "Un second volume pour les fichiers du site.": "사이트 파일용 두 번째 볼륨이 있습니다.",
+    "Ces deux stockages sont des volumes nommés, pas des bind mounts.": "두 저장 공간이 바인드 마운트가 아니라 네임드 볼륨입니다.",
+    "Affiche les volumes montés. Le résultat doit contenir `\"Type\":\"volume\"`.": "마운트된 볼륨을 표시합니다. 결과에 `\"Type\":\"volume\"`이 있어야 합니다.",
+    "Leurs données arrivent dans `/home/login/data` sur l'hôte.": "데이터가 호스트의 `/home/login/data`에 저장됩니다.",
+    "Affiche les fichiers de la base, puis ceux du site.": "데이터베이스 파일과 사이트 파일을 차례로 표시합니다.",
+    "Réseau et accès": "네트워크와 접근",
+    "Un réseau Docker relie les conteneurs, et la ligne `network` figure dans `docker-compose.yml`.": "Docker 네트워크로 컨테이너를 연결했고, `docker-compose.yml`에 `network` 줄이 있습니다.",
+    "Liste les réseaux : `inception_inception` est attendu.": "네트워크를 나열합니다. `inception_inception`이 있어야 합니다.",
+    "Ni `network: host`, ni `--link`, ni `links:`.": "`network: host`, `--link`, `links:`를 쓰지 않습니다.",
+    "Recherche ces mots dans le fichier Compose. Ne doit rien afficher.": "Compose 파일에서 이 단어들을 찾습니다. 아무것도 나오지 않아야 합니다.",
+    "NGINX est le seul point d'entrée, par le port 443 seulement.": "NGINX가 유일한 진입점이며 443번 포트로만 접근할 수 있습니다.",
+    "Affiche les ports de chaque conteneur. Seule la ligne de NGINX contient une flèche, qui indique un port publié.": "각 컨테이너의 포트를 표시합니다. 게시된 포트를 뜻하는 화살표가 NGINX 줄에만 있어야 합니다.",
+    "Le domaine `login.42.fr`, avec ton login, pointe vers ton adresse IP locale.": "인트라 아이디를 넣은 `login.42.fr` 도메인이 로컬 IP 주소를 가리킵니다.",
+    "Affiche l'adresse associée au nom : `127.0.0.1`.": "이름에 대응하는 주소인 `127.0.0.1`을 표시합니다.",
+    "WordPress et identifiants": "WordPress와 계정 정보",
+    "La base WordPress contient deux utilisateurs, dont un administrateur.": "WordPress 데이터베이스에 관리자를 포함해 사용자가 두 명 있습니다.",
+    "Liste les comptes du site, avec leur rôle.": "사이트의 계정과 역할을 나열합니다.",
+    "Le nom de l'administrateur ne contient ni « admin » ni « administrator », avec ou sans majuscule.": "관리자의 이름에 대소문자와 관계없이 ‘admin’이나 ‘administrator’가 들어 있지 않습니다.",
+    "Des variables d'environnement sont utilisées, stockées dans un fichier `.env`.": "환경 변수를 사용하며 `.env` 파일에 저장합니다.",
+    "Affiche les variables du projet. Aucun mot de passe ne doit y figurer.": "프로젝트의 변수를 표시합니다. 비밀번호가 있으면 안 됩니다.",
+    "Aucun identifiant, mot de passe ou clé dans le dépôt Git, historique compris.": "Git 저장소에는 이전 기록까지 포함해 계정 정보, 비밀번호, 키가 없습니다.",
+    "Liste tous les fichiers enregistrés dans Git depuis le début du projet. Ni `.env`, ni `secrets/` ne doivent apparaître.": "프로젝트를 시작한 뒤로 Git에 저장된 모든 파일을 나열합니다. `.env`와 `secrets/`가 없어야 합니다.",
+    "Documentation": "문서",
+    "`README.md` à la racine, en anglais, avec la première ligne en italique imposée par le sujet.": "최상위 디렉터리에 영어로 쓴 `README.md`가 있고, 첫 줄은 서브젝트에서 정한 문구를 기울임꼴로 쓴 것입니다.",
+    "Sections Description, Instructions, Resources (dont l'usage de l'IA) et Project description.": "Description, Instructions, Resources(AI 사용 내용 포함), Project description 섹션이 있습니다.",
+    "Les quatre comparaisons : VM et Docker, secrets et variables, réseau Docker et réseau hôte, volumes et bind mounts.": "네 가지 비교가 있습니다. VM과 Docker, 시크릿과 환경 변수, Docker 네트워크와 호스트 네트워크, 볼륨과 바인드 마운트입니다.",
+    "`USER_DOC.md` à la racine : services, démarrage, accès, identifiants, vérification.": "최상위 디렉터리에 `USER_DOC.md`가 있습니다. 서비스, 시작 방법, 접속 방법, 계정 정보, 확인 방법을 다룹니다.",
+    "`DEV_DOC.md` à la racine : installation, construction, commandes, stockage des données.": "최상위 디렉터리에 `DEV_DOC.md`가 있습니다. 설치, 빌드, 명령어, 데이터 저장 위치를 다룹니다.",
+    "Télécharge une copie complète d'un dépôt.": "저장소 전체를 클론합니다. 즉, 복사해서 내려받습니다.",
+    "Liste les volumes.": "볼륨을 나열합니다.",
+    "Affiche les informations d'un volume.": "볼륨의 정보를 표시합니다.",
+    "Liste les réseaux.": "네트워크를 나열합니다.",
+    "Utilise uniquement TLS 1.2.": "TLS 1.2만 사용합니다.",
+    "Filtrer les termes": "용어 찾기",
+    "Lire l’explication : {terme}": "설명 읽기: {terme}",
+    "Lire l’explication": "설명 읽기",
+    "Guide du projet Inception de 42 : VirtualBox, Linux, Docker, puis mise en place de NGINX, WordPress et MariaDB, étape par étape.": "42의 Inception 프로젝트 가이드입니다. VirtualBox, Linux, Docker부터 NGINX, WordPress, MariaDB 구축까지 단계별로 설명합니다.",
+    "Guide Inception : réaliser le projet étape par étape": "Inception 가이드: 단계별로 완성하는 프로젝트",
+    "Réaliser le projet Inception": "Inception 프로젝트 완성하기",
+    "Ce guide couvre l’ensemble du projet, de la création de la machine virtuelle dans VirtualBox à la soutenance. Chaque notion est définie, appliquée au projet, puis vérifiée par une commande. Aucune expérience de Docker n’est requise.": "VirtualBox로 가상 머신을 만드는 것부터 평가까지 프로젝트 전체를 다룹니다. 모든 개념은 정의를 살펴보고, 프로젝트에 적용한 다음, 명령어로 확인합니다. Docker를 써 본 적이 없어도 괜찮습니다.",
+    "Commencer par l’introduction": "소개부터 시작하기",
+    "Vérifier un projet terminé": "완성한 프로젝트 점검하기",
+    "Architecture du projet. Sélectionne un élément pour afficher son rôle, ou suis une demande étape par étape.": "프로젝트 아키텍처입니다. 구성 요소를 선택해 역할을 확인하거나, 요청을 단계별로 따라가 보세요.",
+    "Utiliser le guide": "가이드 활용법",
+    "Les chapitres se lisent dans l’ordre : chacun s’appuie sur les notions des précédents. Les encadrés ont chacun une fonction précise.": "각 장은 앞 장의 개념을 바탕으로 하므로 순서대로 읽으세요. 상자마다 정해진 용도가 있습니다.",
+    "Une étape à réaliser sur ta machine.": "자신의 머신에서 직접 해 볼 단계입니다.",
+    "Une contrainte du sujet v1.5, avec la page correspondante.": "서브젝트 1.5 버전의 요구 사항과 해당 쪽수입니다.",
+    "Une solution parmi d’autres, que tu peux remplacer si tu sais justifier la tienne.": "여러 방법 중 하나입니다. 이유를 설명할 수 있다면 다른 방법으로 바꿔도 됩니다.",
+    "Une recommandation, non exigée par le sujet.": "서브젝트에서 요구하지는 않지만 권장하는 방법입니다.",
+    "Une explication complémentaire, utile en soutenance.": "평가에 도움이 되는 추가 설명입니다.",
+    "Un problème courant et sa solution.": "흔히 겪는 문제와 해결 방법입니다.",
+    "Une commande de vérification et son résultat attendu.": "확인할 때 쓰는 명령어와 나와야 하는 결과입니다.",
+    "Les {n} chapitres": "전체 {n}개 장",
+    "Guide indépendant, non affilié à 42. En cas de doute, le sujet et la grille d’évaluation font foi. Exemples testés en décembre 2026.": "42와 관계없는 독립적인 가이드입니다. 내용이 다르면 서브젝트와 평가표를 따르세요. 예제는 2026년 12월에 테스트했습니다."
+  },
+  "glossaire": {
+    "NGINX": {
+      "terme": "NGINX",
+      "definition": "웹 서버이자 프로젝트의 진입점입니다. 방문자의 요청을 받아 정적 파일은 직접 보내고, 나머지 요청은 WordPress에 전달합니다."
+    },
+    "WordPress": {
+      "terme": "WordPress",
+      "definition": "사이트의 콘텐츠를 관리하고 페이지를 생성하는 프로그램입니다."
+    },
+    "MariaDB": {
+      "terme": "MariaDB",
+      "definition": "사이트의 글, 계정, 설정을 저장하는 프로그램입니다."
+    },
+    "Conteneur": {
+      "terme": "컨테이너",
+      "definition": "프로그램이 자체 파일을 가지고 실행되는 격리된 환경입니다. 삭제한 뒤 똑같이 다시 만들 수 있습니다.",
+      "formes": [
+        "컨테이너"
+      ]
+    },
+    "Docker": {
+      "terme": "Docker",
+      "definition": "컨테이너를 만들고 관리하는 도구입니다.",
+      "formes": [
+        "Docker(?! (?:Engine|Compose|Hub|데몬|네트워크))"
+      ]
+    },
+    "Machine virtuelle": {
+      "terme": "가상 머신",
+      "definition": "소프트웨어로 구현한 완전한 컴퓨터입니다. 줄여서 VM이라고 합니다.",
+      "formes": [
+        "가상 머신"
+      ]
+    },
+    "Soutenance": {
+      "terme": "평가",
+      "definition": "다른 학생이 프로젝트를 평가하는 절차입니다. 시연을 보고, 파일을 함께 읽고, 질문합니다.",
+      "formes": [
+        "평가(?!표|판|하|되|한|합)"
+      ]
+    },
+    "Système d'exploitation": {
+      "terme": "운영체제",
+      "definition": "컴퓨터의 하드웨어를 관리하고 프로그램을 실행할 수 있게 하는 소프트웨어입니다. Windows, macOS, Linux 등이 있습니다.",
+      "formes": [
+        "운영체제"
+      ]
+    },
+    "Linux": {
+      "terme": "Linux",
+      "definition": "무료로 쓸 수 있는 오픈 소스 운영체제입니다. 웹사이트를 운영하는 머신 대부분이 사용합니다."
+    },
+    "VM": {
+      "terme": "VM",
+      "definition": "가상 머신(virtual machine)의 약자로, 소프트웨어로 구현한 완전한 컴퓨터입니다."
+    },
+    "Hyperviseur": {
+      "terme": "하이퍼바이저",
+      "definition": "VirtualBox처럼 가상 머신을 만들고 실행하는 소프트웨어입니다.",
+      "formes": [
+        "하이퍼바이저"
+      ]
+    },
+    "VirtualBox": {
+      "terme": "VirtualBox",
+      "definition": "가상 머신을 만들고 실행하는 무료 소프트웨어입니다. 이 가이드에서 사용하는 하이퍼바이저입니다."
+    },
+    "Distribution": {
+      "terme": "배포판",
+      "definition": "Linux에 여러 소프트웨어를 골라 묶은 것입니다. Debian과 Alpine이 배포판입니다.",
+      "formes": [
+        "배포판"
+      ]
+    },
+    "Debian": {
+      "terme": "Debian",
+      "definition": "안정성으로 잘 알려진 Linux 배포판입니다. 이 가이드에서는 가상 머신과 컨테이너에 사용합니다."
+    },
+    "Terminal": {
+      "terme": "터미널",
+      "definition": "명령어를 입력해 컴퓨터를 조작하는 프로그램입니다.",
+      "formes": [
+        "터미널"
+      ]
+    },
+    "Partition": {
+      "terme": "파티션",
+      "definition": "디스크를 나눈 한 구역입니다. 별도의 디스크처럼 사용합니다.",
+      "formes": [
+        "파티션"
+      ]
+    },
+    "Environnement de bureau": {
+      "terme": "데스크톱 환경",
+      "definition": "Linux에서 창, 메뉴, 아이콘을 제공하는 소프트웨어 모음입니다. GNOME, Xfce 등이 있습니다. 이 프로젝트에는 필요 없습니다.",
+      "formes": [
+        "데스크톱 환경"
+      ]
+    },
+    "GRUB": {
+      "terme": "GRUB",
+      "definition": "머신을 켤 때 Linux를 시작하는 프로그램입니다."
+    },
+    "SSH": {
+      "terme": "SSH",
+      "definition": "다른 컴퓨터에서 머신을 원격으로 조작하는 데 쓰는 프로토콜입니다. 내 컴퓨터와 가상 머신을 연결합니다.",
+      "formes": [
+        "SSH(?! 터널)"
+      ]
+    },
+    "Redirection de port": {
+      "terme": "포트 포워딩",
+      "definition": "한 머신의 포트로 들어온 연결을 다른 머신의 포트로 전달하는 규칙입니다.",
+      "formes": [
+        "포트 포워딩"
+      ]
+    },
+    "Prompt": {
+      "terme": "프롬프트",
+      "definition": "터미널이 명령어를 기다릴 때 표시하는 텍스트입니다. 예: `wil@inception:~$`",
+      "formes": [
+        "프롬프트"
+      ]
+    },
+    "Snapshot": {
+      "terme": "스냅샷",
+      "definition": "특정 시점의 가상 머신 상태 전체를 저장한 것입니다. 나중에 그 상태로 되돌릴 수 있습니다.",
+      "formes": [
+        "스냅샷"
+      ]
+    },
+    "Argument": {
+      "terme": "인수",
+      "definition": "명령어가 다루는 대상을 가리키는 부분입니다. `ls /home`에서는 `/home`이 인수입니다.",
+      "formes": [
+        "(?<![가-힣])인수"
+      ]
+    },
+    "Shell": {
+      "terme": "셸",
+      "definition": "터미널에 입력한 명령어를 읽고 실행하는 프로그램입니다. Debian의 기본 셸은 `bash`입니다.",
+      "formes": [
+        "(?<![가-힣])셸"
+      ]
+    },
+    "Chemin": {
+      "terme": "경로",
+      "definition": "파일이나 디렉터리의 위치입니다. 예: `/home/wil`",
+      "formes": []
+    },
+    "Root": {
+      "terme": "root",
+      "definition": "Linux 머신의 관리자 계정입니다. 모든 권한이 있습니다."
+    },
+    "sudo": {
+      "terme": "sudo",
+      "definition": "다른 명령어를 root 권한으로 실행하는 명령어입니다.",
+      "formes": []
+    },
+    "Paquet": {
+      "terme": "패키지",
+      "definition": "Debian이나 소프트웨어 제작사가 바로 설치할 수 있게 배포하는 프로그램입니다.",
+      "formes": [
+        "패키지(?! 저장소)"
+      ]
+    },
+    "Dépôt de paquets": {
+      "terme": "패키지 저장소",
+      "definition": "패키지를 내려받는 인터넷상의 장소입니다.",
+      "formes": [
+        "패키지 저장소"
+      ]
+    },
+    "Processus": {
+      "terme": "프로세스",
+      "definition": "실행 중인 프로그램입니다.",
+      "formes": [
+        "프로세스"
+      ]
+    },
+    "PID": {
+      "terme": "PID",
+      "definition": "프로세스를 식별하는 번호입니다.",
+      "formes": [
+        "PID(?! 1)"
+      ]
+    },
+    "Signal": {
+      "terme": "시그널",
+      "definition": "프로세스에 보내는 정해진 메시지입니다. SIGTERM은 종료를 요청하고, SIGKILL은 즉시 종료합니다.",
+      "formes": [
+        "시그널",
+        "SIGTERM",
+        "SIGKILL"
+      ]
+    },
+    "Premier plan": {
+      "terme": "포그라운드",
+      "definition": "프로그램이 끝날 때까지 터미널을 차지하는 실행 방식입니다.",
+      "formes": [
+        "포그라운드"
+      ]
+    },
+    "Arrière-plan": {
+      "terme": "백그라운드",
+      "definition": "프로그램이 터미널을 차지하지 않는 실행 방식입니다.",
+      "formes": [
+        "백그라운드"
+      ]
+    },
+    "Daemon": {
+      "terme": "데몬",
+      "definition": "백그라운드에서 계속 실행되는 프로그램(daemon)입니다. 머신이 켜질 때 함께 시작되는 경우가 많습니다.",
+      "formes": [
+        "(?<!Docker )데몬"
+      ]
+    },
+    "Logs": {
+      "terme": "로그",
+      "definition": "프로그램이 실행되면서 남기는 메시지입니다. 장애의 원인을 찾는 데 쓰입니다.",
+      "formes": [
+        "(?<![가-힣])로그(?!램|인|아웃)"
+      ]
+    },
+    "Code de sortie": {
+      "terme": "종료 코드",
+      "definition": "명령어가 끝날 때 돌려주는 숫자입니다. 0은 성공을 뜻합니다.",
+      "formes": [
+        "종료 코드"
+      ]
+    },
+    "Variable": {
+      "terme": "변수",
+      "definition": "값에 붙인 이름입니다. `$이름`으로 값을 읽습니다.",
+      "formes": [
+        "(?<!환경 )변수"
+      ]
+    },
+    "Variable d'environnement": {
+      "terme": "환경 변수",
+      "definition": "프로그램을 설정하기 위해 실행할 때 전달하는 변수입니다.",
+      "formes": [
+        "환경 변수"
+      ]
+    },
+    "Pipe": {
+      "terme": "파이프",
+      "definition": "한 명령어의 결과를 다음 명령어로 전달하는 기호 `|`입니다.",
+      "formes": [
+        "파이프"
+      ]
+    },
+    "Sortie standard": {
+      "terme": "표준 출력",
+      "definition": "프로그램이 결과를 내보내는 출력으로, 기본적으로 터미널에 표시됩니다. 영어로는 stdout이라고 합니다.",
+      "formes": [
+        "표준 출력"
+      ]
+    },
+    "Sortie d'erreur": {
+      "terme": "표준 에러",
+      "definition": "프로그램이 결과와 별도로 오류 메시지를 내보내는 출력입니다. 영어로는 stderr라고 합니다.",
+      "formes": [
+        "표준 에러"
+      ]
+    },
+    "Script": {
+      "terme": "스크립트",
+      "definition": "순서대로 실행할 명령어를 적어 둔 파일입니다.",
+      "formes": [
+        "(?<!entrypoint )스크립트"
+      ]
+    },
+    "Commentaire": {
+      "terme": "주석",
+      "definition": "파일을 읽는 사람을 위한 메모입니다. 실행할 때는 무시되며, 대개 `#`으로 시작합니다.",
+      "formes": []
+    },
+    "Client": {
+      "terme": "클라이언트",
+      "definition": "브라우저처럼 서버에 요청을 보내는 프로그램입니다.",
+      "formes": []
+    },
+    "Serveur": {
+      "terme": "서버",
+      "definition": "요청을 기다렸다가 응답하는 프로그램입니다.",
+      "formes": [
+        "(?<![가-힣])서버"
+      ]
+    },
+    "Requête": {
+      "terme": "요청",
+      "definition": "클라이언트가 페이지나 데이터를 달라고 서버에 보내는 메시지입니다.",
+      "formes": [
+        "(?<![가-힣])요청(?!하|한|합|해|했|받)"
+      ]
+    },
+    "Protocole": {
+      "terme": "프로토콜",
+      "definition": "두 프로그램이 통신하는 방법을 정한 규칙입니다.",
+      "formes": [
+        "프로토콜"
+      ]
+    },
+    "Adresse IP": {
+      "terme": "IP 주소",
+      "definition": "네트워크에서 머신을 식별하는 주소입니다. 예: `172.18.0.2`",
+      "formes": [
+        "IP 주소"
+      ]
+    },
+    "Localhost": {
+      "terme": "localhost",
+      "definition": "항상 자기 자신, 즉 현재 머신을 가리키는 주소 `127.0.0.1`의 이름입니다."
+    },
+    "Port": {
+      "terme": "포트",
+      "definition": "한 머신에서 서버를 식별하는 번호입니다. NGINX는 443번 포트를 사용합니다.",
+      "formes": [
+        "(?<![가-힣])포트(?! 포워딩|폴리오|를 게시| 게시)"
+      ]
+    },
+    "Écouter": {
+      "terme": "수신 대기",
+      "definition": "서버가 특정 포트에서 요청을 기다리는 것입니다. 영어로는 listen이라고 합니다.",
+      "formes": [
+        "수신 대기"
+      ]
+    },
+    "Nom de domaine": {
+      "terme": "도메인 이름",
+      "definition": "사람이 읽기 쉬운 이름으로, IP 주소로 변환됩니다. 이 프로젝트에서는 `wil.42.fr`입니다.",
+      "formes": [
+        "도메인 이름",
+        "(?<![가-힣])도메인"
+      ]
+    },
+    "DNS": {
+      "terme": "DNS",
+      "definition": "도메인 이름을 IP 주소로 변환하는 시스템입니다."
+    },
+    "HTTP": {
+      "terme": "HTTP",
+      "definition": "브라우저가 웹 서버에 페이지를 요청할 때 쓰는 프로토콜입니다."
+    },
+    "En-tête": {
+      "terme": "헤더",
+      "definition": "HTTP 응답에서 페이지 내용보다 먼저 전달되는 정보입니다.",
+      "formes": [
+        "헤더"
+      ]
+    },
+    "Fichier statique": {
+      "terme": "정적 파일",
+      "definition": "사진이나 스타일시트처럼 디스크에 있는 그대로 보내는 파일입니다.",
+      "formes": [
+        "정적 파일"
+      ]
+    },
+    "HTML": {
+      "terme": "HTML",
+      "definition": "웹 페이지의 내용을 기술하는 언어입니다."
+    },
+    "CSS": {
+      "terme": "CSS",
+      "definition": "웹 페이지의 모양을 기술하는 언어입니다."
+    },
+    "JavaScript": {
+      "terme": "JavaScript",
+      "definition": "웹 페이지를 상호 작용할 수 있게 만드는 언어입니다."
+    },
+    "Page dynamique": {
+      "terme": "동적 페이지",
+      "definition": "요청할 때마다 프로그램이 생성하는 페이지입니다.",
+      "formes": [
+        "동적 페이지"
+      ]
+    },
+    "PHP": {
+      "terme": "PHP",
+      "definition": "WordPress를 만든 프로그래밍 언어입니다. PHP 파일은 서버에서 실행되어 HTML 페이지를 만듭니다.",
+      "formes": [
+        "PHP(?!-FPM)"
+      ]
+    },
+    "Base de données": {
+      "terme": "데이터베이스",
+      "definition": "테이블로 정리한 정보의 모음입니다. MariaDB 같은 전문 프로그램이 관리합니다.",
+      "formes": [
+        "데이터베이스"
+      ]
+    },
+    "SQL": {
+      "terme": "SQL",
+      "definition": "데이터베이스를 조회하고 수정하는 언어입니다."
+    },
+    "HTTPS": {
+      "terme": "HTTPS",
+      "definition": "TLS로 암호화한 HTTP입니다. 기본 포트는 443번입니다."
+    },
+    "Chiffrer": {
+      "terme": "암호화",
+      "definition": "알맞은 키가 없으면 읽을 수 없도록 메시지를 변환하는 것입니다.",
+      "formes": [
+        "암호화"
+      ]
+    },
+    "TLS": {
+      "terme": "TLS",
+      "definition": "브라우저와 사이트 사이의 통신을 암호화하는 프로토콜입니다. 서브젝트에서는 1.2와 1.3 버전만 허용합니다.",
+      "formes": [
+        "TLS(?! 핸드셰이크)"
+      ]
+    },
+    "Noyau": {
+      "terme": "커널",
+      "definition": "운영체제의 핵심 부분입니다. 하드웨어를 제어하고, 메모리를 나누고, 프로세스를 실행합니다.",
+      "formes": [
+        "커널"
+      ]
+    },
+    "Namespace": {
+      "terme": "네임스페이스",
+      "definition": "프로세스가 볼 수 있는 범위를 제한하는 커널의 기능입니다.",
+      "formes": [
+        "네임스페이스"
+      ]
+    },
+    "cgroups": {
+      "terme": "cgroups",
+      "definition": "프로세스 그룹이 사용하는 메모리와 프로세서를 제한하는 커널의 기능입니다."
+    },
+    "Hôte": {
+      "terme": "호스트",
+      "definition": "Docker가 실행되는 머신입니다. 이 프로젝트에서는 가상 머신입니다.",
+      "formes": [
+        "(?<!SOCKS |[가-힣])호스트(?! 네트워크| 이름|네임| 키)"
+      ]
+    },
+    "Image": {
+      "terme": "이미지",
+      "definition": "컨테이너를 만드는 데 쓰는 읽기 전용 템플릿입니다. 프로그램과 그 프로그램에 필요한 파일이 들어 있습니다.",
+      "formes": [
+        "(?<!설치 |ISO |디스크 )이미지(?! 파일)"
+      ]
+    },
+    "Docker Engine": {
+      "terme": "Docker Engine",
+      "definition": "Docker 데몬과 `docker` 명령어를 묶어 부르는 이름입니다."
+    },
+    "Daemon Docker": {
+      "terme": "Docker 데몬",
+      "definition": "백그라운드에서 이미지와 컨테이너를 관리하는 프로그램입니다.",
+      "formes": [
+        "Docker 데몬"
+      ]
+    },
+    "Docker Compose": {
+      "terme": "Docker Compose",
+      "definition": "파일 하나에 기술한 여러 컨테이너를 관리하는 도구입니다.",
+      "formes": [
+        "Docker Compose",
+        "Compose"
+      ]
+    },
+    "Certificat": {
+      "terme": "인증서",
+      "definition": "사이트의 이름이 들어 있고 인증 기관이 서명한 파일입니다. 사이트의 신원을 확인하는 데 쓰입니다.",
+      "formes": [
+        "인증서"
+      ]
+    },
+    "Autorité de certification": {
+      "terme": "인증 기관",
+      "definition": "신청자가 실제로 사이트를 관리하는지 확인한 뒤 인증서에 서명하는 기관입니다. 영어로는 certificate authority, 줄여서 CA라고 합니다.",
+      "formes": [
+        "인증 기관"
+      ]
+    },
+    "Signature": {
+      "terme": "서명",
+      "definition": "파일에 덧붙이는 데이터입니다. 작성자를 확인하고 내용이 바뀌었는지 알아내는 데 쓰입니다.",
+      "formes": [
+        "(?<!자체 |[가-힣])서명"
+      ]
+    },
+    "Clé publique": {
+      "terme": "공개 키",
+      "definition": "누구나 내려받을 수 있는 키입니다. 서명을 확인할 수는 있지만 만들 수는 없습니다.",
+      "formes": [
+        "공개 키"
+      ]
+    },
+    "Socket Unix": {
+      "terme": "유닉스 소켓",
+      "definition": "같은 머신에 있는 두 프로그램이 네트워크 없이 통신할 때 쓰는 특수 파일입니다.",
+      "formes": [
+        "유닉스 소켓"
+      ]
+    },
+    "Docker Hub": {
+      "terme": "Docker Hub",
+      "definition": "공개 이미지 저장소입니다. 이 프로젝트에서는 Alpine과 Debian 이미지만 내려받을 수 있습니다."
+    },
+    "Tag": {
+      "terme": "태그",
+      "definition": "이미지 이름에서 버전을 나타내는 부분입니다. `debian:12-slim`에서는 `12-slim`이 태그입니다.",
+      "formes": [
+        "(?<![가-힣])태그"
+      ]
+    },
+    "Dockerfile": {
+      "terme": "Dockerfile",
+      "definition": "이미지를 빌드하는 명령을 적은 텍스트 파일입니다."
+    },
+    "Alpine": {
+      "terme": "Alpine",
+      "definition": "매우 가벼운 Linux 배포판입니다. Debian과 함께 서브젝트에서 허용하는 두 가지 베이스 중 하나입니다."
+    },
+    "Couche": {
+      "terme": "레이어",
+      "definition": "Dockerfile의 명령 하나가 만든 변경 사항입니다. 이미지는 레이어를 쌓아 만듭니다.",
+      "formes": [
+        "(?<![가-힣])레이어"
+      ]
+    },
+    "Cache": {
+      "terme": "캐시",
+      "definition": "이미 빌드한 레이어를 모아 둔 것입니다. 명령이 바뀌지 않았으면 Docker가 다시 사용합니다.",
+      "formes": [
+        "캐시"
+      ]
+    },
+    "Contexte": {
+      "terme": "빌드 컨텍스트",
+      "definition": "이미지를 빌드할 때 Docker에 전달하는 디렉터리입니다. `COPY`는 이 디렉터리 밖의 파일에 접근할 수 없습니다.",
+      "formes": [
+        "빌드 컨텍스트"
+      ]
+    },
+    "PID 1": {
+      "terme": "PID 1",
+      "definition": "컨테이너의 주 프로그램입니다. 시그널을 받으며, 이 프로그램이 끝나면 컨테이너도 중지됩니다."
+    },
+    "Zombie": {
+      "terme": "좀비 프로세스",
+      "definition": "이미 끝났지만 아직 종료 코드를 읽어 가지 않은 프로세스입니다.",
+      "formes": [
+        "좀비 프로세스",
+        "좀비"
+      ]
+    },
+    "Script entrypoint": {
+      "terme": "entrypoint 스크립트",
+      "definition": "컨테이너가 시작될 때마다 실행되어, 주 프로그램을 실행하기 전에 환경을 준비하는 스크립트입니다.",
+      "formes": [
+        "entrypoint 스크립트"
+      ]
+    },
+    "exec": {
+      "terme": "exec",
+      "definition": "현재 프로세스를 다른 프로그램으로 대체하는 셸 명령어입니다. PID는 바뀌지 않습니다.",
+      "formes": []
+    },
+    "YAML": {
+      "terme": "YAML",
+      "definition": "들여쓰기로 구조를 나타내는 설정 파일 형식입니다."
+    },
+    "Service": {
+      "terme": "서비스",
+      "definition": "Compose 파일에서 컨테이너 하나를 기술한 부분입니다. 다른 컨테이너는 서비스의 이름으로 연결합니다.",
+      "formes": [
+        "서비스"
+      ]
+    },
+    "Restart policy": {
+      "terme": "재시작 정책",
+      "definition": "중지된 컨테이너를 Docker가 어떤 경우에 다시 시작할지 정하는 설정입니다. 영어로는 restart policy라고 합니다.",
+      "formes": [
+        "재시작 정책"
+      ]
+    },
+    "Healthcheck": {
+      "terme": "헬스체크",
+      "definition": "프로그램이 정상적으로 동작하는지 확인하려고 Docker가 주기적으로 실행하는 명령어입니다. 영어로는 healthcheck라고 합니다.",
+      "formes": [
+        "헬스체크"
+      ]
+    },
+    "Volume": {
+      "terme": "볼륨",
+      "definition": "컨테이너와 분리된 저장 공간입니다. 컨테이너를 삭제해도 남아 있습니다.",
+      "formes": [
+        "(?<!네임드 )볼륨"
+      ]
+    },
+    "Volume nommé": {
+      "terme": "네임드 볼륨",
+      "definition": "Docker가 만들고 관리하며 이름으로 구별하는 볼륨입니다. 영어로는 named volume이라고 합니다.",
+      "formes": [
+        "네임드 볼륨"
+      ]
+    },
+    "Bind mount": {
+      "terme": "바인드 마운트",
+      "definition": "호스트의 디렉터리를 컨테이너에 직접 마운트하는 방식으로, 경로로 지정합니다. 서브젝트에서는 두 저장 공간에 이 방식을 쓰는 것을 금지합니다.",
+      "formes": [
+        "바인드 마운트"
+      ]
+    },
+    "UID": {
+      "terme": "UID",
+      "definition": "사용자를 식별하는 번호입니다. Linux는 파일마다 소유자의 UID를 저장합니다."
+    },
+    "Réseau Docker": {
+      "terme": "Docker 네트워크",
+      "definition": "머신 안에서 컨테이너끼리 연결하는 사설 네트워크입니다.",
+      "formes": [
+        "Docker 네트워크"
+      ]
+    },
+    "Publier un port": {
+      "terme": "포트 게시",
+      "definition": "외부에서 접근할 수 있도록 머신의 포트를 컨테이너의 포트로 연결하는 것입니다. 영어로는 publish라고 합니다.",
+      "formes": [
+        "포트 게시",
+        "포트를 게시",
+        "게시된 포트",
+        "게시한 포트"
+      ]
+    },
+    "Bridge": {
+      "terme": "bridge",
+      "definition": "Docker 네트워크의 기본 종류입니다. 머신 한 대 안으로 한정된 사설 네트워크입니다.",
+      "formes": []
+    },
+    "Secret": {
+      "terme": "시크릿",
+      "definition": "비밀번호처럼 민감한 정보입니다. `/run/secrets/`의 파일로 컨테이너에 전달됩니다.",
+      "formes": [
+        "시크릿"
+      ]
+    },
+    "Git": {
+      "terme": "Git",
+      "definition": "디렉터리의 버전 기록을 관리하는 도구입니다. 프로젝트를 제출할 때 사용합니다.",
+      "formes": [
+        "Git(?! 저장소)"
+      ]
+    },
+    "Commit": {
+      "terme": "커밋",
+      "definition": "Git에 저장한 파일의 한 버전입니다. 메시지가 함께 기록됩니다.",
+      "formes": [
+        "커밋"
+      ]
+    },
+    "Dépôt Git": {
+      "terme": "Git 저장소",
+      "definition": "Git으로 관리하는 디렉터리이며 모든 기록이 들어 있습니다.",
+      "formes": [
+        "Git 저장소"
+      ]
+    },
+    "PHP-FPM": {
+      "terme": "PHP-FPM",
+      "definition": "WordPress의 PHP 파일을 실행하는 프로그램입니다. 9000번 포트로 NGINX의 요청을 받습니다."
+    },
+    "FastCGI": {
+      "terme": "FastCGI",
+      "definition": "웹 서버가 페이지를 생성하는 프로그램에 요청을 전달할 때 쓰는 프로토콜입니다."
+    },
+    "Hash": {
+      "terme": "해시",
+      "definition": "파일의 내용으로 계산한 문자열입니다. 파일이 바뀌면 해시도 바뀝니다.",
+      "formes": [
+        "해시"
+      ]
+    },
+    "WP-CLI": {
+      "terme": "WP-CLI",
+      "definition": "명령줄에서 WordPress를 관리하는 공식 도구입니다."
+    },
+    "Fonction": {
+      "terme": "함수",
+      "definition": "이름을 붙여 스크립트에서 반복해 쓸 수 있게 묶은 명령어입니다.",
+      "formes": []
+    },
+    "Idempotent": {
+      "terme": "멱등",
+      "definition": "스크립트를 여러 번 실행해도 결과가 달라지지 않는 성질입니다.",
+      "formes": [
+        "멱등"
+      ]
+    },
+    "Tunnel SSH": {
+      "terme": "SSH 터널",
+      "definition": "다른 프로그램의 통신을 실어 나르는 SSH 연결입니다. Firefox가 가상 머신의 사이트에 접속할 때 사용합니다.",
+      "formes": [
+        "SSH 터널"
+      ]
+    },
+    "Reverse proxy": {
+      "terme": "리버스 프록시",
+      "definition": "다른 프로그램을 대신해 요청을 받고 그 프로그램에 전달하는 서버입니다.",
+      "formes": [
+        "리버스 프록시"
+      ]
+    },
+    "Clé privée": {
+      "terme": "개인 키",
+      "definition": "서버가 인증서의 주인임을 증명하는 데 쓰는 파일입니다. 외부에 공개하면 안 됩니다.",
+      "formes": [
+        "개인 키"
+      ]
+    },
+    "Auto-signé": {
+      "terme": "자체 서명",
+      "definition": "인증서를 만든 쪽이 직접 서명한 것을 말합니다. 통신은 암호화되지만 사이트의 신원을 보증하는 인증 기관이 없습니다.",
+      "formes": [
+        "자체 서명"
+      ]
+    },
+    "Handshake TLS": {
+      "terme": "TLS 핸드셰이크",
+      "definition": "암호화된 연결을 시작할 때 공통 키를 정하기 위해 처음 주고받는 통신입니다.",
+      "formes": [
+        "TLS 핸드셰이크"
+      ]
+    },
+    "Directive": {
+      "terme": "지시어",
+      "definition": "NGINX의 설정 항목입니다. 세미콜론으로 끝납니다.",
+      "formes": [
+        "지시어"
+      ]
+    },
+    "Makefile": {
+      "terme": "Makefile",
+      "definition": "`make`로 실행할 명령어를 이름별로 묶어 둔 파일입니다."
+    },
+    "Markdown": {
+      "terme": "Markdown",
+      "definition": "제목, 목록, 기울임꼴 같은 서식을 기호로 나타내는 텍스트 형식입니다."
+    }
+  }
+}

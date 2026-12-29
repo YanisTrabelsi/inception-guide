@@ -1,0 +1,301 @@
+---
+titre: Entender los contenedores e instalar Docker
+court: Contenedores
+resume: Qué es un contenedor, en qué se diferencia de una máquina virtual y cómo se instala Docker.
+---
+import VmConteneur from '../../../components/schemas/VmConteneur.astro';
+
+## Por qué usar contenedores
+
+MariaDB, WordPress y NGINX se podrían instalar directamente en la máquina virtual. Esa solución tiene tres inconvenientes:
+
+- los archivos de los tres programas se mezclan en los mismos directorios;
+- actualizar uno puede hacer que otro deje de funcionar;
+- reproducir la instalación en otra máquina obliga a repetir cada paso a mano.
+
+Un contenedor ejecuta un programa **con sus propios archivos**, aislado de los demás. Se puede eliminar y volver a crear de forma idéntica, en la misma máquina o en otra.
+
+## Contenedor y máquina virtual
+
+Ambos aíslan programas, pero de manera distinta. La diferencia principal está en el kernel.
+
+El **kernel** (o núcleo) es la parte central del sistema operativo. Controla el hardware, reparte la memoria e inicia los procesos. Todos los programas pasan por él.
+
+- Una **máquina virtual** tiene su propio kernel. VirtualBox simula un ordenador completo, que debe arrancar antes de poder usarse.
+- Un **contenedor** no tiene kernel. Es un proceso de la máquina que el kernel **aísla**: no ve ni los demás procesos ni los archivos de la máquina.
+
+<VmConteneur />
+
+| Criterio | Máquina virtual | Contenedor |
+| --- | --- | --- |
+| Kernel | El suyo | El de la máquina que lo aloja |
+| Arranque | Un sistema completo | Un programa |
+| Tamaño | A menudo varios GB | Aquí, de 160 a 470 MB |
+| Aislamiento | Fuerte | Más ligero |
+| Función en Inception | Alojar Docker | Alojar un solo programa |
+
+<Exigence page="7">
+Un contenedor no es una máquina virtual. El subject lo recuerda y espera que sepas explicar por qué.
+</Exigence>
+
+<Comprendre>
+Los dos se complementan en el proyecto. La máquina virtual proporciona un sistema Linux dedicado, en el que tienes permisos de administración. Los contenedores aíslan después los programas dentro de ese sistema.
+</Comprendre>
+
+<Approfondir titre="Los mecanismos de aislamiento del kernel">
+Un contenedor combina tres mecanismos del kernel de Linux:
+
+- los **namespaces** («espacios de nombres») limitan lo que el proceso **ve**: tiene su propia lista de procesos y su propia dirección IP;
+- los **cgroups** permiten limitar lo que **consume**: memoria, procesador;
+- un directorio raíz distinto, con sus propios archivos, sustituye al de la máquina.
+
+Un proceso de un contenedor sigue siendo visible desde la máquina. Allí tiene un PID diferente del que tiene en el contenedor.
+</Approfondir>
+
+## El host
+
+El proyecto se ejecuta en tres niveles:
+
+1. tu ordenador ejecuta VirtualBox, el hipervisor;
+2. VirtualBox ejecuta la máquina virtual;
+3. dentro de la máquina virtual, Docker ejecuta tres contenedores.
+
+La máquina en la que se ejecuta Docker se llama **el host** (o anfitrión). En el resto de la guía, «el host» es siempre **la máquina virtual**, y no tu ordenador.
+
+## Imagen y contenedor
+
+Son dos conceptos distintos:
+
+- una **imagen** es una plantilla de solo lectura. Contiene el programa y todos los archivos que necesita;
+- un **contenedor** es una instancia de esa imagen: un ejemplar creado en el momento de iniciarlo, en el que se ejecuta el programa.
+
+A partir de una misma imagen se pueden crear varios contenedores. Eliminar un contenedor no modifica la imagen.
+
+## Los componentes de Docker
+
+**Docker Engine** incluye dos programas:
+
+- el **daemon de Docker**, que se ejecuta en segundo plano y gestiona las imágenes y los contenedores;
+- el comando **`docker`**, que transmite las instrucciones al daemon.
+
+Es el modelo cliente-servidor del capítulo anterior, dentro de una misma máquina.
+
+**Docker Compose** se instala como complemento. Gestiona varios contenedores a partir de un solo archivo y es el tema del capítulo 8.
+
+## Instalar Docker
+
+Al principio, `apt-get` solo conoce los repositorios de Debian. Docker publica sus propios paquetes, más recientes, en otro repositorio. Para usarlo, `apt-get` necesita dos datos:
+
+- **la dirección del repositorio**, para saber de dónde descargar los paquetes;
+- **la clave de Docker**, para comprobar que esos paquetes los ha publicado realmente Docker.
+
+<Comprendre>
+Un paquete se instala con los permisos de root. Por tanto, un paquete falsificado podría modificar toda la máquina. Por eso `apt-get` rechaza un repositorio cuyo origen no puede comprobar. Debian ya incluye las claves de sus propios repositorios, pero no la de Docker.
+</Comprendre>
+
+La instalación consta de cuatro pasos, que se realizan en la terminal de la VM.
+
+### Paso 1: preparar la descarga
+
+La clave de Docker se descarga por HTTPS. Hacen falta dos paquetes:
+
+- `curl` realiza la descarga;
+- `ca-certificates` permite a `curl` comprobar la identidad del sitio al que se conecta.
+
+Al inicio de una conexión HTTPS, el sitio presenta un **certificado**: un archivo que contiene su nombre, emitido por una **autoridad de certificación** (*certificate authority*, o CA). Este organismo solo emite un certificado después de comprobar que quien lo solicita gestiona realmente ese sitio.
+
+`curl` solo acepta certificados emitidos por una autoridad que conoce. El paquete `ca-certificates` contiene la lista de esas autoridades. Sin ella, `curl` no puede comprobar que se está comunicando con el sitio de Docker y rechaza la descarga. `apt-get` usa la misma lista en el paso 4, porque el repositorio de Docker también funciona por HTTPS.
+
+<Faire>
+Instala estos dos paquetes:
+
+```sh
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl
+```
+</Faire>
+
+A menudo ya están presentes. En ese caso, `apt-get` lo indica y no los reinstala.
+
+### Paso 2: guardar la clave de Docker
+
+El repositorio proporciona la lista de sus paquetes. Para cada uno, la lista incluye un valor calculado a partir de su contenido: si se modifica un paquete, deja de coincidir con la lista y `apt-get` lo rechaza.
+
+Para garantizar el origen de esa lista, Docker la **firma**. Una firma digital se basa en dos claves, creadas a la vez:
+
+- una clave secreta, que solo tiene Docker, sirve para crear la **firma**;
+- una **clave pública**, que cualquiera puede descargar, sirve para comprobarla. No permite crear una firma.
+
+<Faire>
+Descarga la clave pública de Docker:
+
+```sh
+sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+```
+</Faire>
+
+Este comando se lee así:
+
+- `curl` descarga el archivo situado en la dirección indicada. Su nombre, `gpg`, es el de una herramienta que crea y comprueba firmas;
+- `-fsSL` interrumpe el comando si hay un error, oculta el progreso y, si el archivo ha cambiado de dirección, lo pide en la nueva;
+- `-o` guarda el resultado en el archivo `/etc/apt/keyrings/docker.asc`, en lugar de mostrarlo;
+- `sudo` es necesario porque ese directorio pertenece a root.
+
+El directorio `/etc/apt` contiene la configuración de `apt-get`. Debian reserva en él el subdirectorio `keyrings` («llaveros») para las claves que añade el administrador. La extensión `.asc` indica una clave en formato de texto.
+
+Por ahora, la clave solo está guardada. El paso siguiente indica a `apt-get` para qué repositorio debe usarla.
+
+<Verifier>
+```console
+$ grep PUBLIC /etc/apt/keyrings/docker.asc
+-----BEGIN PGP PUBLIC KEY BLOCK-----
+-----END PGP PUBLIC KEY BLOCK-----
+```
+
+Son la primera y la última línea del archivo. `PUBLIC KEY` indica una clave pública, y PGP es el nombre de su formato.
+</Verifier>
+
+### Paso 3: declarar el repositorio
+
+`apt-get` necesita ahora la dirección del repositorio. Debian reserva el directorio `/etc/apt/sources.list.d` para los repositorios añadidos, con un archivo por repositorio.
+
+<Faire>
+Crea el archivo del repositorio de Docker:
+
+```sh
+sudo nano /etc/apt/sources.list.d/docker.sources
+```
+
+Copia estas cinco líneas, guarda con **Ctrl + O** y Enter, y sal con **Ctrl + X**:
+
+```text
+Types: deb
+URIs: https://download.docker.com/linux/debian
+Suites: trixie
+Components: stable
+Signed-By: /etc/apt/keyrings/docker.asc
+```
+</Faire>
+
+Cada línea da un dato a `apt-get`:
+
+- `Types`: el contenido del repositorio. `deb` corresponde a paquetes listos para instalar, en el formato de Debian;
+- `URIs`: la dirección del repositorio;
+- `Suites`: el nombre de la versión de Debian. `trixie` es el de Debian 13;
+- `Components`: la categoría de paquetes que se usa. `stable` corresponde a las versiones estables de Docker;
+- `Signed-By`: la ubicación de la clave guardada en el paso 2. `apt-get` comprueba este repositorio con esa clave.
+
+<Verifier>
+```console
+$ grep CODENAME /etc/os-release
+VERSION_CODENAME=trixie
+```
+
+`/etc/os-release` describe el sistema instalado. Si aparece otro nombre, escríbelo en lugar de `trixie` en el archivo.
+</Verifier>
+
+### Paso 4: instalar los paquetes
+
+<Faire>
+Actualiza la lista de paquetes e instala Docker:
+
+```sh
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+</Faire>
+
+El primer comando es idéntico al del paso 1. Hay que repetirlo porque ahora `apt-get` debe leer también el repositorio de Docker. La clave interviene en ese momento:
+
+<Sequence
+  acteurs={['apt-get', 'Repositorio de Docker']}
+  etapes={[
+    { de: 0, vers: 1, texte: 'Pide la lista de paquetes', detail: "Es lo que hace `apt-get update`. La dirección procede de `docker.sources`." },
+    { de: 1, vers: 0, texte: 'La lista, firmada por Docker' },
+    { de: 0, texte: 'Comprueba la firma con `docker.asc`' },
+    { de: 0, vers: 1, texte: 'Pide los cinco paquetes', detail: "Es lo que hace `apt-get install`." },
+    { de: 1, vers: 0, texte: 'Los paquetes' },
+    { de: 0, texte: 'Compara cada paquete con la lista y los instala' },
+  ]}
+/>
+
+Docker Engine y Docker Compose se reparten en cinco paquetes:
+
+| Paquete | Contenido |
+| --- | --- |
+| `docker-ce` | El daemon de Docker. `ce` significa *Community Edition*, la versión gratuita. |
+| `docker-ce-cli` | El comando `docker`. |
+| `containerd.io` | El programa al que el daemon confía la ejecución de los contenedores. |
+| `docker-buildx-plugin` | La herramienta que construye las imágenes. |
+| `docker-compose-plugin` | El comando `docker compose`. |
+
+El daemon se inicia al final de la instalación y, después, cada vez que arranca la máquina.
+
+<Piege>
+En este paso pueden aparecer tres mensajes de error:
+
+- `The repository '…' is not signed.`: `apt-get` no encuentra la clave. Repite el paso 2 y revisa la línea `Signed-By`;
+- `The repository '…' does not have a Release file.`: la dirección o el nombre de la versión son incorrectos. Revisa las líneas `URIs` y `Suites`;
+- `Package 'docker-ce' has no installation candidate`: `apt-get` no conoce el repositorio de Docker. Repite el paso 3 y vuelve a ejecutar `sudo apt-get update`.
+</Piege>
+
+<Approfondir titre="Diferencias con el procedimiento oficial">
+La [documentación de Docker](https://docs.docker.com/engine/install/debian/) obtiene el mismo resultado con otros comandos:
+
+- `install -m 0755 -d /etc/apt/keyrings` crea el directorio de las claves. Debian ya lo incluye;
+- `chmod a+r` permite que todos los usuarios lean la clave: `a` significa *all* y `r` *read*. En efecto, `apt-get` la lee con una cuenta de permisos limitados, llamada `_apt`. Con la configuración por defecto de Debian, un archivo creado con `sudo` ya es legible para todos;
+- `tee` escribe el archivo `docker.sources` sin abrir un editor. Un comando inserta en él el nombre de la versión de Debian;
+- una sexta línea, `Architectures`, indica la familia del procesador: `amd64` o `arm64`. Si no está, `apt-get` usa la de la máquina.
+</Approfondir>
+
+### Usar Docker sin sudo
+
+Solo root y los miembros del grupo `docker` están autorizados a comunicarse con el daemon. Añade tu cuenta a ese grupo:
+
+```sh
+sudo usermod -aG docker "$USER"
+```
+
+Los grupos se leen al iniciar sesión. **Cierra la conexión SSH con `exit` y vuelve a conectarte** para que el cambio surta efecto.
+
+<Verifier>
+```console
+$ docker run --rm debian:12-slim echo "Docker funciona"
+Docker funciona
+$ docker compose version
+Docker Compose version v5.8.1
+```
+
+El primer comando ejecuta un contenedor de prueba a partir de una imagen de Debian llamada `debian:12-slim`. La versión de Debian de una imagen es independiente de la de la máquina. El capítulo siguiente detalla este comando. La primera vez, Docker muestra también el progreso de la descarga. El número de versión puede ser más reciente.
+</Verifier>
+
+<Piege>
+El mensaje `permission denied` seguido de `docker.sock` indica que la sesión todavía no ha tenido en cuenta el nuevo grupo. `docker.sock` es el archivo por el que el comando `docker` se comunica con el daemon. Cierra todas tus conexiones SSH y vuelve a conectarte.
+</Piege>
+
+<Piege>
+El comando `docker-compose`, con guion, corresponde a la primera versión de la herramienta, que ya no se mantiene. El subject utiliza `docker compose`, con un espacio.
+</Piege>
+
+<Approfondir titre="Los programas que intervienen en `docker run`">
+Al ejecutar `docker run` intervienen varios programas:
+
+1. el comando `docker` transforma la instrucción en una petición;
+2. el daemon, llamado `dockerd`, la recibe;
+3. `containerd` gestiona el ciclo de vida de los contenedores;
+4. `runc` prepara el aislamiento, inicia el programa y termina.
+
+El comando y el daemon se comunican por `/var/run/docker.sock`. Es un **socket Unix**: un archivo especial que permite a dos programas de la misma máquina comunicarse sin pasar por la red. Poder escribir en ese socket equivale a tener los permisos de root en la máquina, lo que explica que esté reservado a un grupo.
+</Approfondir>
+
+## Puntos clave
+
+- Un contenedor es un proceso aislado, con sus propios archivos. Comparte el kernel del host.
+- En este proyecto, el host es la máquina virtual.
+- Una imagen es una plantilla de solo lectura, un contenedor es una instancia de ella.
+- Para usar un repositorio de paquetes externo, `apt-get` necesita su dirección y una clave pública, que comprueba el origen de los paquetes.
+
+## Para saber más
+
+- [Docker: visión general](https://docs.docker.com/get-started/docker-overview/), en inglés
+- [Instalar Docker en Debian](https://docs.docker.com/engine/install/debian/), en inglés

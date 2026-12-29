@@ -1,0 +1,340 @@
+---
+titre: Fundamentos de la terminal de Linux
+court: Terminal de Linux
+resume: Moverse por los directorios, modificar un archivo, instalar un programa, gestionar los permisos y leer un script.
+---
+
+El proyecto se realiza en la terminal. Este capítulo presenta los comandos y los conceptos que se usan en el resto de la guía. Ejecuta cada ejemplo en la máquina virtual.
+
+## Escribir un comando
+
+Un **comando** se compone del nombre de un programa, seguido de parámetros separados por espacios:
+
+```console
+$ echo Hello
+Hello
+$ ls -l /home
+total 4
+drwx------ 4 wil wil 4096 Dec 28 22:08 wil
+```
+
+- `echo` y `ls` son programas. `echo` muestra un texto y `ls` lista el contenido de un directorio, es decir, de una carpeta. Las columnas que muestra `ls -l` se detallan [más adelante](#les-utilisateurs-et-les-droits).
+- `Hello` y `/home` son **argumentos**: los elementos sobre los que actúa el comando.
+- `-l` es una **opción**: modifica el comportamiento del comando. Una opción empieza por uno o dos guiones.
+
+Algunos atajos útiles:
+
+- **Tab** completa un nombre a medio escribir;
+- la **flecha hacia arriba** recupera los comandos anteriores;
+- **Ctrl + C** interrumpe el comando en curso.
+
+Muchos comandos no muestran nada cuando terminan bien.
+
+El programa que lee y ejecuta los comandos se llama **shell**. La terminal es solo la ventana en la que aparece. El shell de Debian se llama `bash`.
+
+## Orientarse en los directorios
+
+En Linux, todos los archivos están organizados en un único árbol. Empieza en `/`, llamado la **raíz**. La ubicación de un archivo en ese árbol es su **ruta** (*path*):
+
+```text
+/                      la raíz
+├── home/
+│   └── wil/           tu directorio personal
+├── etc/               la configuración del sistema
+└── var/               los datos de los programas
+```
+
+Así, la ruta de tu directorio personal es `/home/wil`. Hay tres notaciones habituales:
+
+| Notación | Significado |
+| --- | --- |
+| `~` | Tu directorio personal, aquí `/home/wil` |
+| `.` | El directorio actual |
+| `..` | El directorio padre |
+
+Una ruta que empieza por `/` parte de la raíz: es **absoluta** y sirve desde cualquier directorio. Las demás rutas son **relativas**: parten del directorio actual.
+
+```console
+$ pwd
+/home/wil
+$ mkdir -p test/notes
+$ cd test
+$ pwd
+/home/wil/test
+$ ls
+notes
+```
+
+`pwd` muestra el directorio actual, `mkdir` crea un directorio, `cd` cambia de directorio y `ls` lista su contenido.
+
+Un archivo cuyo nombre empieza por un punto, como `.env`, está **oculto**: `ls` no lo muestra, pero `ls -a` sí.
+
+## Crear y leer un archivo
+
+El símbolo `>` envía el resultado de un comando a un archivo:
+
+```console
+$ echo "Hola" > notes/a.txt
+$ cat notes/a.txt
+Hola
+$ echo "Otra línea" >> notes/a.txt
+$ cat notes/a.txt
+Hola
+Otra línea
+```
+
+`>` **reemplaza** el contenido del archivo. `>>` **añade** al final. `cat` muestra el contenido.
+
+Para modificar un archivo más largo, utiliza un editor de texto. La guía usa **nano**, disponible en la terminal:
+
+```sh
+nano notes/a.txt
+```
+
+Escribe o pega el texto y después:
+
+1. pulsa **Ctrl + O** para guardar, y Enter para confirmar el nombre del archivo;
+2. pulsa **Ctrl + X** para salir.
+
+Estos atajos se recuerdan en la parte inferior de la ventana, donde el símbolo `^` representa la tecla Ctrl.
+
+Los siguientes comandos copian, mueven y eliminan un archivo:
+
+```sh
+cp notes/a.txt notes/b.txt
+mv notes/b.txt notes/c.txt
+rm notes/c.txt
+```
+
+<Piege>
+`rm` elimina **definitivamente**: no hay papelera desde la que recuperar el archivo. `rm -r directorio` elimina un directorio y todo su contenido. Revisa el comando antes de confirmarlo.
+</Piege>
+
+## Los usuarios y los permisos
+
+Linux gestiona varios usuarios. Cada uno es dueño de sus archivos, y el acceso a los de los demás está limitado por permisos.
+
+El usuario **root** es el administrador de la máquina: tiene todos los permisos. Para reducir el riesgo de errores, esa cuenta no se usa directamente. `sudo` ejecuta un solo comando con sus permisos:
+
+```console
+$ ls /root
+ls: cannot open directory '/root': Permission denied
+$ sudo ls /root
+[sudo] password for wil:
+```
+
+`/root` es el directorio personal de root, inaccesible para los demás usuarios. Con `sudo`, el comando está autorizado. No muestra nada porque el directorio está vacío. La contraseña que se pide es la de **tu** cuenta. No aparece mientras la escribes.
+
+Cada archivo pertenece a un usuario y a un **grupo**, un conjunto de usuarios a los que se conceden los mismos permisos. `ls -l` los muestra, con los permisos al principio de la línea:
+
+```console
+$ ls -l notes/a.txt
+-rw-rw-r-- 1 wil wil 17 Dec 28 22:08 notes/a.txt
+```
+
+De izquierda a derecha: los permisos, el número de enlaces al archivo, el propietario, el grupo, el tamaño en bytes, la fecha de modificación y el nombre.
+
+El primer carácter indica el tipo: `-` para un archivo, `d` para un directorio. Los permisos se leen a continuación en grupos de tres letras:
+
+| Grupo | Se aplica a | En este ejemplo |
+| --- | --- | --- |
+| `rw-` | El propietario, `wil` | Lectura (`r`) y escritura (`w`). |
+| `rw-` | Los miembros del grupo `wil` | Lectura y escritura. |
+| `r--` | Todos los demás | Solo lectura. |
+
+La tercera letra, `x`, da permiso para **ejecutar** el archivo, es decir, para iniciarlo como un programa.
+
+`chmod` modifica los permisos, y `chown` el propietario. Con `chmod`, los permisos se suelen escribir con tres cifras: una para el propietario, otra para el grupo y otra para los demás. Cada una es una suma: 4 para la lectura, 2 para la escritura, 1 para la ejecución. Así, 6 corresponde a lectura y escritura.
+
+| Notación | Significado |
+| --- | --- |
+| `chmod 600 archivo` | Lectura y escritura para el propietario. Ningún permiso para los demás. |
+| `chmod 755 archivo` | Lectura y ejecución para todos. Escritura reservada al propietario. |
+| `chmod +x archivo` | Añade el permiso de ejecución. |
+
+## Instalar un programa
+
+En Debian, los programas se distribuyen en forma de **paquetes**, disponibles en Internet en **repositorios de paquetes**. El comando `apt-get` los descarga y los instala:
+
+```sh
+sudo apt-get update
+sudo apt-get install -y curl git make openssl
+```
+
+El primer comando actualiza la lista de paquetes disponibles. El segundo instala cuatro herramientas necesarias para el proyecto:
+
+- `curl` envía una solicitud a un sitio y muestra la respuesta;
+- `git` conserva el historial de versiones del proyecto;
+- `make` ejecuta comandos agrupados en un archivo;
+- `openssl` genera, entre otras cosas, contraseñas.
+
+<Faire>
+Ejecuta estos dos comandos.
+</Faire>
+
+## Los procesos
+
+Un **proceso** es un programa en ejecución. Un mismo programa iniciado dos veces da lugar a dos procesos.
+
+Cada proceso se identifica con un número, el **PID** (*process identifier*). El comando `ps` lista los procesos. En este ejemplo, `sleep 300` espera 300 segundos, y el `&` final lo inicia sin bloquear la terminal:
+
+```console
+$ sleep 300 &
+[1] 850
+$ ps -o pid,user,cmd
+    PID USER     CMD
+    835 wil      -bash
+    850 wil      sleep 300
+    852 wil      ps -o pid,user,cmd
+$ kill 850
+```
+
+La línea `[1] 850` indica el número del comando en esta terminal y después su PID. En la lista, `USER` es el usuario que inició el proceso y `CMD` el comando ejecutado. `-bash` es el shell de la terminal.
+
+`kill` envía una **señal** a un proceso, es decir, un mensaje predefinido. En el proyecto se usan dos señales:
+
+- **SIGTERM** pide al proceso que se detenga. El proceso puede terminar lo que está haciendo. Es la señal que `kill` envía por defecto;
+- **SIGKILL** detiene el proceso de inmediato. No se puede ignorar. Se envía con `kill -9`.
+
+### Primer plano y segundo plano
+
+Un programa iniciado **en primer plano** (*foreground*) ocupa la terminal hasta que termina.
+
+Un programa iniciado **en segundo plano** (*background*) se ejecuta sin ocupar la terminal. Un programa diseñado para funcionar así de forma permanente, a menudo desde el arranque de la máquina, se llama **daemon** (o demonio). Es el caso de los programas que hacen funcionar un sitio web.
+
+Un daemon no tiene una terminal donde mostrar sus mensajes. Los guarda en un registro: son los **logs**. Se consultan para encontrar la causa de un fallo.
+
+### El código de salida
+
+Cada comando devuelve un número al terminar: su **código de salida** (*exit code*). Cero indica que todo ha ido bien. Cualquier otro valor señala un error. `$?` contiene el código del último comando:
+
+```console
+$ ls /home
+wil
+$ echo $?
+0
+$ ls /missing
+ls: cannot access '/missing': No such file or directory
+$ echo $?
+2
+```
+
+## Variables y redirecciones
+
+### Las variables
+
+Una **variable** asocia un nombre a un valor. El nombre precedido de `$` da el valor:
+
+```console
+$ NAME=wil
+$ echo "Hola, $NAME"
+Hola, wil
+$ echo 'Hola, $NAME'
+Hola, $NAME
+```
+
+Entre comillas dobles, el shell sustituye la variable por su valor. Entre comillas simples, deja el texto tal cual. El signo `=` se escribe **sin espacios** alrededor.
+
+Una variable que se pasa a un programa al iniciarlo se llama **variable de entorno**. Permite configurar un programa sin modificar sus archivos.
+
+### Pipes y redirecciones
+
+El símbolo `|`, llamado **pipe** (en algunos manuales, «tubería»), pasa el resultado de un comando al siguiente:
+
+```console
+$ cat /etc/passwd | grep wil
+wil:x:1000:1000::/home/wil:/bin/bash
+```
+
+`/etc/passwd` es el archivo que lista las cuentas de la máquina, una por línea. `grep` conserva solo las líneas que contienen el texto indicado.
+
+Un programa dispone de dos salidas: la **salida estándar** (*stdout*) para sus resultados y la **salida de error** (*stderr*) para sus mensajes de error. Por defecto, ambas aparecen en la terminal. Varias notaciones permiten redirigirlas o encadenar comandos:
+
+| Notación | Efecto |
+| --- | --- |
+| `comando > archivo` | Escribe los resultados en un archivo. |
+| `comando < archivo` | Pasa el contenido de un archivo al comando. |
+| `comando <<FIN` | Pasa al comando las líneas siguientes, hasta la que contiene `FIN`. Puedes elegir otra palabra. |
+| `comando 2>&1` | Envía los errores al mismo lugar que los resultados. `1` es la salida estándar, `2` la salida de error. |
+| `comando > /dev/null` | Descarta los resultados. `/dev/null` es un archivo especial que elimina todo lo que recibe. |
+| `a && b` | Ejecuta `b` solo si `a` ha terminado bien. |
+
+## Leer un script
+
+Un **script** es un archivo que contiene comandos, ejecutados en orden. El proyecto incluye tres. El siguiente ejemplo presenta las principales instrucciones que utilizan:
+
+```bash
+#!/bin/sh
+set -eu
+
+nombre=$1
+archivo=/tmp/seen.txt
+
+if [ ! -f "$archivo" ]; then
+    echo "Primera vez, hola $nombre"
+    touch "$archivo"
+else
+    echo "Ya nos conocemos, $nombre"
+fi
+
+echo "Hoy es $(date +%d/%m)"
+```
+
+| Instrucción | Función |
+| --- | --- |
+| `#!/bin/sh` | Indica que el archivo lo ejecuta `/bin/sh`, un shell más sencillo que `bash`, presente en todos los sistemas Linux. |
+| `set -eu` | Detiene el script al primer error (`e`) o si una variable no está definida (`u`). |
+| `nombre=$1` | `$1` es el primer argumento que recibe el script. `$@` representa todos los argumentos. |
+| `if [ … ]; then` | Ejecuta lo que sigue si la condición es verdadera. `else` introduce el caso contrario y `fi` cierra el bloque. |
+| `! -f "$archivo"` | `-f` comprueba si el archivo existe y `!` invierte la comprobación. La condición es verdadera si el archivo no existe. |
+| `touch` | Crea un archivo vacío. `/tmp` es el directorio de los archivos temporales. |
+| `$(date +%d/%m)` | Ejecuta el comando entre paréntesis y lo sustituye por su resultado. Aquí, el día (`%d`) y el mes (`%m`). |
+
+Salvo la primera, una línea que empieza por `#` es un **comentario**: una nota para quien lee el archivo, que se ignora durante la ejecución. La mayoría de los archivos de configuración siguen la misma regla.
+
+<Faire>
+Crea este script con `nano ~/test/hello.sh`. Hazlo ejecutable y ejecútalo **dos veces**:
+
+```console
+$ cd ~/test
+$ chmod +x hello.sh
+$ ./hello.sh wil
+Primera vez, hola wil
+Hoy es 28/12
+$ ./hello.sh wil
+Ya nos conocemos, wil
+Hoy es 28/12
+```
+
+`./` indica el directorio actual. Sin `chmod +x`, aparece el mensaje `Permission denied`.
+</Faire>
+
+El archivo `/tmp/seen.txt` sirve de marca: su presencia indica que el script ya se ha ejecutado. Los scripts del proyecto usan este principio para realizar la instalación una sola vez.
+
+## Leer un mensaje de error
+
+El mensaje de error suele indicar la causa del problema.
+
+Como el sistema está instalado en inglés, sus mensajes aparecen en ese idioma, igual que los de Docker y los programas de los contenedores. Hay cuatro que se repiten con frecuencia:
+
+| Mensaje | Significado | Qué comprobar |
+| --- | --- | --- |
+| `command not found` | El comando no existe. | Revisar cómo está escrito, o instalar el paquete. |
+| `No such file or directory` | El archivo o el directorio no existe. | Mostrar el directorio actual con `pwd` y su contenido con `ls`. |
+| `Permission denied` | No tienes el permiso necesario. | Mostrar el propietario y los permisos con `ls -l`. |
+| `Is a directory` | Es un directorio. | Revisar la ruta: lleva a un directorio, no a un archivo. |
+
+La opción `--help`, como en `ls --help`, resume las opciones de un comando. `man ls` abre su manual completo, del que se sale con la tecla `q`.
+
+## Puntos clave
+
+- Un comando se compone de un programa, opciones y argumentos.
+- `sudo` ejecuta un comando con permisos de administrador.
+- Un proceso es un programa en ejecución, identificado por su PID.
+- Un daemon se ejecuta en segundo plano y guarda sus mensajes en logs.
+- El código de salida 0 indica que todo ha ido bien.
+
+## Para saber más
+
+- [The Linux command line for beginners](https://ubuntu.com/tutorials/command-line-for-beginners), un tutorial de Ubuntu, en inglés
+- [Referencia de Debian](https://www.debian.org/doc/manuals/debian-reference/index.es.html)

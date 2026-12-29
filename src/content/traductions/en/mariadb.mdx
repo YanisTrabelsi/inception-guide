@@ -1,0 +1,206 @@
+---
+titre: "First service: MariaDB"
+court: MariaDB
+resume: Writing MariaDB's Dockerfile, configuration, and entrypoint script, then checking that it works.
+---
+
+## Goal
+
+MariaDB stores the site's posts, accounts, and settings. By the end of this chapter, it runs in its container, with an empty database ready for WordPress.
+
+<Exigence page="6">
+One container holds MariaDB only, without NGINX.
+</Exigence>
+
+WordPress does not access the database files directly. It connects to port 3306, authenticates with an account and a password, then sends SQL queries. Only the `mariadbd` program reads and writes the files, which are in `/var/lib/mysql`. This is why the volume is mounted on that directory.
+
+You need to create four files in `srcs/requirements/mariadb/`:
+
+| File | Role |
+| --- | --- |
+| `.dockerignore` | Files left out of the build |
+| `Dockerfile` | Instructions for building the image |
+| `conf/50-server.cnf` | MariaDB configuration |
+| `tools/entrypoint.sh` | Entrypoint script, which initializes the database |
+
+## Step 1: the Dockerfile
+
+<Faire>
+Create `srcs/requirements/mariadb/.dockerignore`, explained in [chapter 7](/docker/#le-contexte-et-dockerignore):
+
+<Fichier
+  chemin="srcs/requirements/mariadb/.dockerignore"
+/>
+
+Then create `srcs/requirements/mariadb/Dockerfile`:
+
+<Fichier
+  chemin="srcs/requirements/mariadb/Dockerfile"
+  notes={[
+    ['1', "The image to start from: the slimmed-down version of Debian 12."],
+    ['3-4', "Updates the package list, then installs the `mariadb-server` package, which contains the server and its tools."],
+    ['5', "Deletes the package list, then the database that Debian creates automatically during the installation."],
+    ['6', "Creates the `/run/mysqld` directory, where MariaDB puts its socket, and gives it to the `mysql` user. `-o` sets the owner and `-g` sets the group."],
+    ['8', "Copies the configuration file to the directory MariaDB reads."],
+    ['9', "Copies the entrypoint script. `--chmod=755` makes it executable."],
+    ['11', "States which port is used, 3306. This instruction does not publish the port."],
+    ['13-14', "At startup, runs the script with `mariadbd` as its argument."],
+  ]}
+/>
+</Faire>
+
+<Piege>
+Deleting `/var/lib/mysql/*`, on line 5, is essential. When a volume is empty, Docker copies the contents of the matching directory in the image into it. The volume would then contain the database created by Debian, without the project's account or password.
+</Piege>
+
+## Step 2: the configuration
+
+<Faire>
+Create `srcs/requirements/mariadb/conf/50-server.cnf`:
+
+<Fichier
+  chemin="srcs/requirements/mariadb/conf/50-server.cnf"
+  notes={[
+    ['1', "Configuration section for the server, `mariadbd`."],
+    ['2', "The server runs as the `mysql` user, whose permissions are limited, and not as root."],
+    ['3', "The data directory."],
+    ['4', "The Unix socket, which lets commands run **inside the container** communicate with the server without going through the network."],
+    ['5-6', "Listens on port 3306, on all of the container's addresses. Debian's default value, `127.0.0.1`, blocks connections from WordPress."],
+    ['7-8', "The character encoding, that is, how characters are stored, and the sorting rule for text. `utf8mb4` supports every language, as well as emojis."],
+  ]}
+/>
+</Faire>
+
+<Comprendre>
+Listening on `0.0.0.0` does not make the database accessible from outside: the container is connected only to the Docker network, and its port is not published.
+</Comprendre>
+
+## Step 3: the entrypoint script
+
+On the first startup, the volume is empty: the script creates the database and the WordPress account. On later startups, the initialization **must not run again**.
+
+To tell the two cases apart, the script uses a marker file, like the one in [chapter 3](/linux/#lire-un-script).
+
+<Faire>
+Create `srcs/requirements/mariadb/tools/entrypoint.sh`:
+
+<Fichier
+  chemin="srcs/requirements/mariadb/tools/entrypoint.sh"
+  notes={[
+    ['1-2', "Run by `/bin/sh`. Stops at the first error, or if a variable is not defined."],
+    ['4-5', "Two variables: the data directory and the marker file, which is inside that directory and therefore in the volume."],
+    ['7', "If the marker **does not exist**, the database is initialized. Otherwise, the script goes straight to line 27."],
+    ['8-9', "Reads both passwords from `/run/secrets/`."],
+    ['11', "Gives the directory to the `mysql` user. Because it was created on the host, it first belongs to your account."],
+    ['12', "Creates MariaDB's internal files. `--skip-test-db` avoids creating a test database, and `> /dev/null` hides this command's messages."],
+    ['14', "Starts MariaDB in `--bootstrap` mode: it executes the statements it receives, then stops. `<<SQL` passes it every line up to `SQL`."],
+    ['15-21', "The SQL statements, explained in detail after this file."],
+    ['24', "Creates the marker file once the initialization has succeeded."],
+    ['27', "Replaces the script with `mariadbd`, which becomes PID 1."],
+  ]}
+/>
+</Faire>
+
+### The SQL statements
+
+| Statement | Role |
+| --- | --- |
+| `FLUSH PRIVILEGES` | Loads the list of accounts and their privileges. |
+| `CREATE DATABASE IF NOT EXISTS` | Creates the database, if it does not already exist. |
+| `CREATE USER IF NOT EXISTS` | Creates the WordPress account, if it does not already exist. |
+| `ALTER USER … IDENTIFIED BY` | Sets the account's password. |
+| `GRANT ALL PRIVILEGES ON … TO` | Gives the account full privileges, on this database only. |
+
+The names of the database and the account come from environment variables, and the passwords come from secrets.
+
+In the script, the database name is surrounded by `` \` ``. In SQL, backticks (`` ` ``) mark the beginning and end of a name. The backslash (`\`) stops the shell from interpreting them.
+
+### Account names and where they connect from
+
+In MariaDB, an account is defined by a name and by the address it connects **from**.
+
+| Account | Can connect from | Privileges |
+| --- | --- | --- |
+| `'root'@'localhost'` | The MariaDB container only | All |
+| `'wp_user'@'%'` | Any address, including the WordPress container | All, on the site's database only |
+
+`%` allows any address. It is needed because WordPress's IP address can change. The database is still protected, since it can only be reached from the Docker network.
+
+<Comprendre>
+MariaDB's `root` account is separate from the Linux root account. They share a name because both are administrators.
+</Comprendre>
+
+## Step 4: start and check
+
+<Faire>
+From the root of the project, build the image and start only this service:
+
+```sh
+docker compose -f srcs/docker-compose.yml build mariadb
+docker compose -f srcs/docker-compose.yml up -d --wait mariadb
+```
+
+With `--wait`, the command finishes only once the healthcheck has succeeded.
+</Faire>
+
+<Verifier>
+**The database exists.** This command connects with the WordPress account and lists the databases:
+
+```console
+$ docker exec mariadb sh -c 'mariadb -u"$MYSQL_USER" -p"$(cat /run/secrets/db_password)" -e "SHOW DATABASES"'
+Database
+information_schema
+wordpress
+```
+
+`sh -c '…'` starts a shell in the container. That shell replaces `$MYSQL_USER` and reads the secret, because these two values exist only in the container. `information_schema` is an internal database in which MariaDB describes the others.
+
+**The administrator account is protected.** Without a password, the connection is refused:
+
+```console
+$ docker exec mariadb mariadb -uroot
+ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: NO)
+```
+
+`ERROR 1045` is MariaDB's error code for denied access, and `using password: NO` means that no password was provided.
+
+**The port is not published.** With `telnet://`, `curl` simply opens a connection to the port, without using HTTP. From the machine, it fails:
+
+```console
+$ curl telnet://127.0.0.1:3306
+curl: (7) Failed to connect to 127.0.0.1 port 3306 after 0 ms: Could not connect to server
+```
+</Verifier>
+
+If any of these checks fails, look at `docker logs mariadb`. The last lines before it stopped usually give the cause.
+
+<Piege>
+Once the initialization has succeeded, the marker file exists and the script does not run it again. **Changing a password in `secrets/` therefore does not change it in the database.** As long as the site is empty, delete the data and run the initialization again:
+
+```sh
+docker compose -f srcs/docker-compose.yml down -v
+sudo rm -rf /home/wil/data/mariadb
+mkdir -p /home/wil/data/mariadb
+```
+</Piege>
+
+<Approfondir titre="Other ways to initialize the database">
+The `--bootstrap` mode executes the statements without opening a port. Another method is to start a temporary server in the background, wait for it to respond, send it the SQL statements, then stop it. It works, but it takes longer, and you must set a limit on how long the script waits.
+
+With the `--init-file` option, MariaDB executes an SQL file on **every** startup.
+</Approfondir>
+
+<Approfondir titre="The password in the healthcheck">
+`mariadb-admin ping` succeeds as soon as the server responds, even if the password is rejected. The password is provided anyway, to avoid `Access denied` lines in the logs.
+</Approfondir>
+
+## Key points
+
+- MariaDB listens on port 3306, which can only be reached from the Docker network.
+- The entrypoint script initializes the database only once, thanks to a marker file stored in the volume.
+- A MariaDB account is defined by a name and the address it connects from. It is separate from the site's accounts.
+
+## Further reading
+
+- [mariadb-install-db](https://mariadb.com/kb/en/mariadb-install-db/)
+- [CREATE USER](https://mariadb.com/kb/en/create-user/) and [GRANT](https://mariadb.com/kb/en/grant/)

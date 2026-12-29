@@ -1,21 +1,22 @@
 ---
-import { GLOSSAIRE } from '../data/glossaire';
-import { lien } from '../lib/chapitres';
+import { i18n } from '../lib/i18n';
+import { glossaireDe } from '../lib/glossaire';
 import { enLigne } from '../lib/texte';
 import { ancreDe } from '../lib/termes';
-const termes = [...GLOSSAIRE].sort((a, b) => a.terme.localeCompare(b.terme, 'fr'));
+const { t, lien, langue } = i18n(Astro.url);
+const termes = [...glossaireDe(langue)].sort((a, b) => a.terme.localeCompare(b.terme, langue));
 ---
 <filtre-glossaire>
   <label data-pagefind-ignore>
-    <span>Filtrer les termes</span>
+    <span>{t('Filtrer les termes')}</span>
     <input type="search" autocomplete="off" spellcheck="false" />
   </label>
   <p class="vide" role="status" data-pagefind-ignore></p>
   <dl>
-    {termes.map(({ terme, definition, lien: chemin }) => (
-      <div id={ancreDe(terme)}>
+    {termes.map(({ cle, terme, definition, lien: chemin }) => (
+      <div id={ancreDe(cle)}>
         <dt>{terme}</dt>
-        <dd><span set:html={enLigne(definition)} /> <a data-pagefind-ignore href={lien(chemin)} aria-label={`Lire l’explication : ${terme}`}>Lire l’explication</a></dd>
+        <dd><span set:html={enLigne(definition)} /> <a data-pagefind-ignore href={lien(chemin)} aria-label={t('Lire l’explication : {terme}', { terme })}>{t('Lire l’explication')}</a></dd>
       </div>
     ))}
   </dl>
@@ -35,6 +36,7 @@ const termes = [...GLOSSAIRE].sort((a, b) => a.terme.localeCompare(b.terme, 'fr'
   @media (max-width: 40rem) { dl div { grid-template-columns: minmax(0, 1fr); } }
 </style>
 <script>
+  import { tc } from '../lib/client';
   const plat = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   class FiltreGlossaire extends HTMLElement {
     connectedCallback() {
@@ -47,7 +49,7 @@ const termes = [...GLOSSAIRE].sort((a, b) => a.terme.localeCompare(b.terme, 'fr'
           el.hidden = !texte.includes(q);
           if (!el.hidden) visibles++;
         }
-        this.querySelector('.vide')!.textContent = visibles ? '' : 'Aucun terme ne correspond.';
+        this.querySelector('.vide')!.textContent = visibles ? '' : tc('Aucun terme ne correspond.');
       });
     }
   }

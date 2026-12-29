@@ -1,5 +1,7 @@
 ---
 import { enLigne } from '../../lib/texte';
+import { i18n } from '../../lib/i18n';
+const { t } = i18n(Astro.url);
 type Origine = 'exige' | 'exemple' | 'choix';
 const LIBELLES: Record<Origine, string> = { exige: 'Exigé', exemple: 'Exemple du sujet', choix: 'Choix' };
 const ENTREES: [number, string, string, Origine, string?][] = [
@@ -27,8 +29,8 @@ const ENTREES: [number, string, string, Origine, string?][] = [
   {ENTREES.map(([niveau, nom, role, origine, page]) => (
     <li style={`--n:${niveau}`}>
       <code>{nom}</code>
-      <span class="role" set:html={enLigne(role)} />
-      <span class:list={['origine', origine]}>{LIBELLES[origine]}{page && <small>{page}</small>}</span>
+      <span class="role" set:html={enLigne(t(role))} />
+      <span class:list={['origine', origine]}>{t(LIBELLES[origine])}{page && <small>{t('p. {page}', { page: page.slice(3) })}</small>}</span>
     </li>
   ))}
 </ul>

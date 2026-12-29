@@ -48,6 +48,7 @@ export const COMMANDES: Record<string, Fiche> = {
   getent: { role: "Interroge les bases de noms du système. Avec `hosts`, affiche l'adresse IP associée à un nom." },
   hostname: { role: 'Affiche le nom de la machine.', options: { '-I': 'Affiche ses adresses IP.' } },
   './bonjour.sh': { role: 'Exécute le script `bonjour.sh` du dossier courant.' },
+  './hello.sh': { role: 'Exécute le script `bonjour.sh` du dossier courant.' }, // nom du même script dans les traductions
   exit: { role: 'Quitte le shell.' },
   ssh: { role: "Ouvre une connexion à une autre machine. Le nom du compte se place avant `@`, l'adresse de la machine après.", options: { '-p': 'Le port à utiliser.', '-D': "Ouvre un tunnel, dont l'entrée est ce port de ton ordinateur." }, valeur: ['-p', '-D'] },
   bash: { role: 'Ouvre un shell.' },

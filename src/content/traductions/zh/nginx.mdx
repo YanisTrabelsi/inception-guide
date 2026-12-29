@@ -1,0 +1,295 @@
+---
+titre: 第三个服务：NGINX
+court: NGINX 与 HTTPS
+resume: 配置项目的入口。证书、TLS 1.2 与 1.3、静态文件，以及与 PHP-FPM 的连接。
+---
+import Infra from '../../../components/schemas/Infra.astro';
+
+## 目标
+
+NGINX 是整个项目的入口。完成本章后，就可以在浏览器中用 `https://wil.42.fr` 打开网站了。
+
+NGINX 负责三件事：
+
+1. **加密**与访客之间的通信；
+2. **发送静态文件**：图片、CSS、JavaScript；
+3. 把动态页面的请求**转交给 PHP-FPM**。
+
+<Exigence page="7">
+NGINX 容器是唯一入口，只能通过 443 端口访问，并使用 TLS 1.2 或 TLS 1.3 协议。
+</Exigence>
+
+有的服务器代替其他程序接收请求，再转交给它们，这样的服务器叫作**反向代理**（reverse proxy）。访客只与它通信。
+
+## 用 TLS 保护通信
+
+HTTPS 就是用 TLS 加密的 HTTP。TLS 提供三重保障：
+
+- **机密性**：第三方无法读取通信内容；
+- **完整性**：通信内容一旦被改动，就会被发现；
+- **身份认证**：访客可以验证服务器的身份。
+
+### 证书
+
+身份认证依靠**证书**。在[安装 Docker](/virtualisation/#étape-1-préparer-le-téléchargement) 时已经介绍过：证书是一个包含网站名称的文件，由证书颁发机构签名。
+
+每份证书都有对应的**私钥**，这是只有服务器才持有的文件。服务器用它证明证书确实属于自己，所以私钥必须保密。
+
+在互联网上，签发证书的是浏览器信任的机构。它们只为域名的所有者签名，所以 `wil.42.fr` 无法得到这样的证书。因此，项目使用**自签名**证书，也就是由创建者自己签名的证书。
+
+加密效果完全相同，但浏览器不认识签名者，会显示警告。这是预期中的现象，你要能解释它。
+
+### TLS 版本
+
+TLS 1.0 和 1.1 存在已知的弱点，已于 [2021 年正式弃用](https://www.rfc-editor.org/rfc/rfc8996)。目前使用的是 2008 年发布的 TLS 1.2 和 2018 年发布的 TLS 1.3，后者更快也更简单。
+
+<Choix>
+项目说明要求“仅限 TLS 1.2 或 TLS 1.3”，可以只用其中一个，也可以两个都用。本教程两个都接受。
+</Choix>
+
+<Approfondir titre="TLS 握手">
+在发出第一个 HTTP 请求之前，浏览器和 NGINX 要先建立一个共同的加密密钥，这个阶段叫作 **TLS 握手**（handshake）。TLS 1.3 的过程如下：
+
+<Sequence
+  acteurs={['浏览器', 'NGINX']}
+  etapes={[
+    { de: 0, vers: 1, texte: 'ClientHello', detail: '支持的版本，以及临时的、可公开的半份密钥。' },
+    { de: 1, texte: '选定版本，计算共同密钥' },
+    { de: 1, vers: 0, texte: 'ServerHello 和证书', detail: "先发送自己的半份密钥，再发送已经加密的证书，以及用私钥生成的签名。" },
+    { de: 0, texte: '验证证书和签名，计算出相同的密钥' },
+    { de: 0, vers: 1, texte: '第一个 HTTP 请求，已加密' },
+  ]}
+  legende="共同密钥从不在网络上传输，双方各自计算得出。这种方法叫作 Diffie-Hellman 密钥交换。"
+/>
+
+由此可见，服务器的私钥并不用来加密页面，而是用来给握手过程**签名**，证明服务器的身份。
+
+| 对比项 | TLS 1.2 | TLS 1.3 |
+| --- | --- | --- |
+| 第一个请求之前的往返次数 | 2 | 1 |
+| 每次新连接都使用临时密钥 | 取决于所选的算法 | 始终如此 |
+| 证书 | 以明文发送 | 加密后发送 |
+</Approfondir>
+
+## 把请求转交给 PHP-FPM
+
+遇到动态页面时，NGINX 用 FastCGI 协议连接 WordPress 容器的 9000 端口：
+
+<Sequence
+  acteurs={['浏览器', 'NGINX', 'PHP-FPM']}
+  etapes={[
+    { de: 0, vers: 1, texte: '请求 `/my-article/`' },
+    { de: 1, texte: "没有对应的文件：交给 WordPress 处理" },
+    { de: 1, vers: 2, texte: '执行 `/var/www/html/index.php`' },
+    { de: 2, texte: '执行文件，查询 MariaDB' },
+    { de: 2, vers: 1, texte: 'HTML 页面' },
+    { de: 1, vers: 0, texte: '200 响应，已加密' },
+  ]}
+/>
+
+NGINX 传过去的不是 PHP 文件的内容，而是它的**路径**，随后由 PHP-FPM 在自己的容器中打开这个文件。因此，网站在两个容器中必须位于同一位置：数据卷在两边都挂载到 `/var/www/html`。
+
+## 第 1 步：Dockerfile
+
+<Faire>
+像 WordPress 那样，复制 `.dockerignore`：
+
+```sh
+cp srcs/requirements/mariadb/.dockerignore srcs/requirements/nginx/
+```
+
+然后创建 `srcs/requirements/nginx/Dockerfile`：
+
+<Fichier
+  chemin="srcs/requirements/nginx/Dockerfile"
+  notes={[
+    ['1', "与另外两个服务相同的基础镜像。"],
+    ['3-4', "安装 NGINX、用来创建证书的 `openssl`，以及 `gettext-base`，后者提供 entrypoint 脚本要用的 `envsubst` 命令。"],
+    ['5', "删除 Debian 自带的默认首页。否则，当网站数据卷为空时，Docker 会把它复制进去。"],
+    ['7-8', "复制配置模板和 entrypoint 脚本。"],
+    ['10', "说明使用的端口。真正发布端口的是 Compose 中的 `ports`。"],
+    ['11', "更改 `docker stop` 发送的信号。收到 SIGQUIT 后，NGINX 会先处理完当前的请求再停止。"],
+    ['13-14', "启动时先运行脚本，再在前台运行 NGINX。"],
+  ]}
+/>
+</Faire>
+
+## 第 2 步：配置
+
+NGINX 的配置由层层嵌套的块组成，每个块用花括号括起来。块中的每一行是一条 **NGINX 指令**（directive），即以分号结尾的配置项。
+
+<Faire>
+创建 `srcs/requirements/nginx/conf/nginx.conf.template`：
+
+<Fichier
+  chemin="srcs/requirements/nginx/conf/nginx.conf.template"
+  notes={[
+    ['1-3', "处理请求的进程以 `www-data` 用户运行，与 PHP-FPM 相同。`auto` 让 NGINX 自行决定进程数量。第 3 行指定保存其 PID 的文件。"],
+    ['4', "把 `warn`（警告）及以上级别的错误送到 `docker logs`。"],
+    ['6-8', "必须有的块。每个进程最多接受 1024 个连接。"],
+    ['10-12', "HTTP 配置。`mime.types` 把每个扩展名对应到一种文件类型，并告知浏览器；没有它，CSS 就不会生效。第 12 行指定未知扩展名使用的类型。"],
+    ['13-14', "把每个请求记录到 `docker logs`，并隐藏 NGINX 的版本号。"],
+    ['16-18', "网站的配置：监听 443 端口，使用 TLS，响应你的域名。由于没有 `listen 80`，所以无法通过 HTTP 访问。"],
+    ['20-22', "证书、私钥，以及接受的 TLS 版本。"],
+    ['24-25', "网站目录，以及请求指向目录时使用的文件。"],
+    ['26', "与 PHP 一样，允许上传最大 32 MB 的文件。两处限制以较小的为准。"],
+    ['28-30', "**适用于所有地址**：先找对应的文件，再找对应的目录，都没有就把请求交给 WordPress。`$args` 是网址中 `?` 后面的参数。"],
+    ['32-33', "**适用于 PHP 文件**，即以 `.php` 结尾的地址。符号 `~` 表示后面是正则表达式（regex），这是一种描述文本的模式，其中 `$` 代表地址的末尾。先检查文件是否存在，不存在就返回 404 错误。"],
+    ['34-36', "把请求转交给 `wordpress` 服务的 9000 端口。`fastcgi_params` 是 NGINX 自带的参数列表，`SCRIPT_FILENAME` 是要执行的文件的路径。"],
+    ['39-41', "**适用于隐藏文件**，即名称以点开头的文件：拒绝访问。"],
+  ]}
+/>
+</Faire>
+
+`$uri` 代表所请求的地址，这类变量由 NGINX 在每次请求时替换。`${DOMAIN_NAME}` 则不同，它只在启动时由 **entrypoint 脚本**替换一次。因此，这个文件是一个模板，扩展名才是 `.template`。
+
+### 请求的处理方式
+
+| 请求 | NGINX 的处理方式 |
+| --- | --- |
+| `/wp-includes/css/style.css` | 文件存在：NGINX 直接发送。 |
+| `/my-article/` | 没有对应的文件：把请求交给 `/index.php`，也就是交给 PHP-FPM。 |
+| `/wp-login.php` | PHP 文件存在：由 PHP-FPM 执行。 |
+| `/absent.php` | 文件不存在：NGINX 返回 404 错误。 |
+
+<Piege>
+`ssl_protocols` 这一行必不可少。在 Debian 12 上，NGINX 自带的配置文件仍然允许 TLS 1.0 和 1.1。评审时，你也可以用这一行证明项目符合要求。
+</Piege>
+
+## 第 3 步：entrypoint 脚本
+
+如果证书不存在，脚本会创建它，然后用模板和域名生成配置文件。
+
+<Faire>
+创建 `srcs/requirements/nginx/tools/entrypoint.sh`：
+
+<Fichier
+  chemin="srcs/requirements/nginx/tools/entrypoint.sh"
+  notes={[
+    ['1-2', "与另外两个脚本一样，一旦出错就停止。"],
+    ['4', "如果 `DOMAIN_NAME` 为空或未定义，就显示这条消息并停止。"],
+    ['6', "存放证书的目录。"],
+    ['8-9', "如果证书不存在，就创建目录。"],
+    ['10', "用 `openssl` 创建有效期为 365 天的自签名证书。`-noenc` 表示私钥不设密码，这样 NGINX 启动时就不需要人工输入。"],
+    ['11', "创建一个 EC（椭圆曲线）类型的新私钥，这种私钥短，运算也快。`prime256v1` 是所用的曲线，浏览器都支持。"],
+    ['12-13', "私钥（`-keyout`）和证书（`-out`）的存放位置。"],
+    ['14-15', "网站的身份信息：国家（`C`）、组织（`O`）和名称（`CN`）。第 15 行再写一次名称，因为浏览器只检查这一处。"],
+    ['18-20', "`envsubst` 读取模板，替换 `${DOMAIN_NAME}`，再写出最终的配置文件。"],
+    ['22', "用 NGINX 替换脚本，使它成为 PID 1。"],
+  ]}
+/>
+</Faire>
+
+<Comprendre>
+参数 `'${DOMAIN_NAME}'` 告诉 `envsubst` 只替换这一个变量。如果不写，`$uri` 等 NGINX 自己的变量也会被替换成空值。
+</Comprendre>
+
+<Choix>
+证书在启动时创建，而不是在构建镜像时创建。这样，镜像中不含任何私钥，也可以用于任何域名。
+</Choix>
+
+## 第 4 步：启动并验证
+
+<Faire>
+```sh
+docker compose -f srcs/docker-compose.yml build nginx
+docker compose -f srcs/docker-compose.yml up -d nginx
+```
+
+保持 [SSH 隧道](/domaine/#ouvrir-le-site-depuis-ton-ordinateur)打开，然后在你电脑的 Firefox 中打开 `https://wil.42.fr`。
+</Faire>
+
+由于证书是自签名的，Firefox 会显示警告。点击两下就能打开网站：
+
+<Capture nom="firefox-avance" alt="Firefox 显示的安全警告" reperes={[
+  { zone: [415, 134, 103, 32], texte: "点击 **Advanced**（高级），按钮下方会显示详细说明。" },
+]} />
+
+<Capture nom="firefox-continuer" alt="点击 Advanced 后 Firefox 显示的说明" reperes={[
+  { zone: [19, 483, 228, 32], cote: 'droite', texte: "滚动到页面底部，点击 **Proceed to wil.42.fr (Risky)**（继续前往 wil.42.fr（有风险））。旧版本中，这个按钮叫作 “Accept the Risk and Continue”（接受风险并继续）。" },
+]} />
+
+网站的管理后台位于 `https://wil.42.fr/wp-admin`，登录后可以撰写文章、修改设置。两个账号的用户名写在 `srcs/.env` 里，密码在 `secrets/credentials.txt` 里。分别用两个账号登录，确认它们的权限不同。
+
+<Verifier>
+**配置有效**。
+
+```console
+$ docker exec nginx nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+```
+
+**网站只响应 HTTPS**。`-k` 选项表示接受自签名证书：
+
+```console
+$ curl -kI https://wil.42.fr
+HTTP/1.1 200 OK
+$ curl -I http://wil.42.fr
+curl: (7) Failed to connect to wil.42.fr port 80 after 0 ms: Could not connect to server
+```
+
+**接受 TLS 1.3**。`openssl s_client` 建立 TLS 连接，并显示连接的信息：
+
+```console
+$ openssl s_client -connect wil.42.fr:443 -tls1_3 < /dev/null 2>&1 | grep ^New
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+```
+
+`Cipher` 是双方选定的加密算法，你看到的可能不同。
+
+**拒绝 TLS 1.1**。NGINX 会返回一条警报：
+
+```console
+$ openssl s_client -connect wil.42.fr:443 -tls1_1 -cipher 'DEFAULT@SECLEVEL=0' < /dev/null 2>&1 | grep alert
+… tlsv1 alert protocol version … SSL alert number 70
+```
+
+70 号警报表示服务器不接受所请求的 TLS 版本。
+</Verifier>
+
+<Piege>
+`-cipher 'DEFAULT@SECLEVEL=0'` 选项不能省略。没有它，`openssl` 在连接服务器之前，自己就会拒绝 TLS 1.1，并显示 `no protocols available`。这样测试的就不是 NGINX 了。
+</Piege>
+
+<Piege>
+如果出现 **502** 或 **403** 错误，说明 NGINX 工作正常，但 WordPress 无法访问或仍在安装。等一分钟再试，如果仍然出错，参考[各个错误码的含义](/debug/#nginx-répond-par-une-erreur)。
+</Piege>
+
+## 完整架构
+
+下图详细展示了第 1 章介绍过的架构。“跟踪一个请求”会逐步说明从输入网址到显示页面的全过程。答辩时，你最好能把它讲清楚。
+
+<Infra legende="根据项目说明中的架构图绘制（第 8 页）。" />
+
+<Approfondir titre="安装后更换域名">
+域名出现在四个地方，必须保持一致：
+
+1. `/etc/hosts`，让域名指向虚拟机；
+2. NGINX 的配置；
+3. 证书；
+4. WordPress 保存在数据库中的网站地址。
+
+后三处都来自 `srcs/.env` 中的 `DOMAIN_NAME`。修改它并执行 `up -d` 后，NGINX 会使用新域名，但 WordPress 的数据库里仍然是旧地址。用下面的命令更新，其中 `home` 是首页地址，`siteurl` 是 WordPress 文件的地址：
+
+```sh
+docker exec -u www-data wordpress wp option update home "https://wil.42.fr"
+docker exec -u www-data wordpress wp option update siteurl "https://wil.42.fr"
+```
+</Approfondir>
+
+<Approfondir titre="反向代理与 FastCGI">
+严格来说，反向代理是用 `proxy_pass` 指令，把 HTTP 请求转发给另一个 HTTP 服务器。这里的 NGINX 使用 `fastcgi_pass`，会把请求转换成 FastCGI。实际上，这两种情况常常都叫作反向代理。
+</Approfondir>
+
+## 小结
+
+- NGINX 是项目的唯一入口：443 端口，使用 TLS 1.2 或 1.3。
+- 它发送静态文件，并把 PHP 请求转交给 PHP-FPM。
+- 证书是自签名的：通信内容已经加密，但没有机构为网站的身份担保，所以浏览器会显示警告。
+
+## 延伸阅读
+
+- [NGINX：配置 HTTPS](https://nginx.org/en/docs/http/configuring_https_servers.html)
+- [NGINX 与 FastCGI](https://nginx.org/en/docs/http/ngx_http_fastcgi_module.html)
+- [Mozilla 的 TLS 配置生成器](https://ssl-config.mozilla.org/)

@@ -1,0 +1,131 @@
+---
+titre: Automatizar el proyecto con un Makefile
+court: Makefile
+resume: Construir, iniciar, detener y limpiar el proyecto con el comando make.
+---
+
+## Para qué sirve el Makefile
+
+Poner en marcha el proyecto requiere varias operaciones: crear dos directorios, construir tres imágenes e iniciar tres contenedores.
+
+`make` ejecuta comandos agrupados bajo un nombre, en un archivo llamado **Makefile**. Así, basta con el comando `make` para construir e iniciar el proyecto.
+
+<Exigence page="5">
+En la raíz hay un Makefile. Debe poner en marcha toda la aplicación, es decir, construir las imágenes de Docker a través de `docker-compose.yml`.
+</Exigence>
+
+## Estructura de una regla
+
+Un Makefile se compone de **reglas**, todas con la misma estructura:
+
+```makefile
+up: build
+	docker compose up -d
+```
+
+- `up` es el **objetivo** (*target*): el nombre de la regla, que se ejecuta con `make up`;
+- `build` es una **dependencia**: otra regla, que se ejecuta antes que esta;
+- la línea con sangría contiene el comando que se debe ejecutar.
+
+<Piege>
+El comando debe ir precedido de una **tabulación** (tecla Tab) y no de espacios, al contrario que en YAML. Si no, `make` muestra el error `missing separator`. Compruébalo después de copiar el archivo.
+</Piege>
+
+## Escribir el Makefile
+
+<Faire>
+Crea `Makefile` en la raíz del proyecto, sin extensión:
+
+<Fichier
+  chemin="Makefile"
+  notes={[
+    ['1', "Define la variable `LOGIN`. `$(shell …)` ejecuta un comando, que aquí lee el login en `srcs/.env`. Así solo está escrito en un lugar."],
+    ['2-4', "Una comprobación. `ifeq` compara dos valores: si `LOGIN` está vacío, `make` se detiene con un mensaje de error. Sin ella, la regla que elimina los datos actuaría sobre un directorio equivocado."],
+    ['6-7', "Dos variables: el directorio de los datos y el principio de los comandos de Compose."],
+    ['8', "Evita que se añada a las imágenes información sobre su construcción, como la fecha. Sin esta línea, cada `make` volvería a crear las imágenes, aunque no hubiera cambios."],
+    ['10', "Sin argumentos, `make` ejecuta la primera regla, que llama a `up`."],
+    ['12-13', "Crea los dos directorios de datos. `$@` se sustituye por el nombre del objetivo."],
+    ['15-16', "Construye las tres imágenes."],
+    ['18-19', "Construye las imágenes, crea los directorios si faltan e inicia los contenedores."],
+    ['21-22', "Elimina los contenedores y la red. Los datos se conservan."],
+    ['24-25', "Elimina también las imágenes y los volúmenes. Los archivos de `/home/login/data` se conservan."],
+    ['27-28', "Elimina los datos definitivamente. `sudo` es necesario porque esos archivos pertenecen a otros usuarios."],
+    ['30', "Elimina todo y vuelve a iniciar el proyecto."],
+    ['32-36', "Dos reglas complementarias, que el subject no pide: `make logs` muestra los logs de forma continua, y `make ps`, el estado de los contenedores."],
+    ['38', "Indica que estos objetivos no son archivos. Sin esta línea, la presencia de un archivo llamado `build` impediría ejecutar `make build`."],
+  ]}
+/>
+</Faire>
+
+<Choix>
+El subject no impone ningún nombre de regla. `clean` (limpiar), `fclean` (*full clean*, limpiar todo) y `re` (volver a empezar) son los habituales en 42.
+</Choix>
+
+## Efecto de cada regla
+
+| Regla | Contenedores | Imágenes | Volúmenes | `/home/login/data` |
+| --- | --- | --- | --- | --- |
+| `make` | Creados | Construidas | Creados | Se conserva |
+| `make down` | Eliminados | Se conservan | Se conservan | Se conserva |
+| `make clean` | Eliminados | Eliminadas | Eliminados | Se conserva |
+| `make fclean` | Eliminados | Eliminadas | Eliminados | **Eliminado** |
+| `make re` | Creados de nuevo | Construidas de nuevo | Creados de nuevo | **Eliminado** y creado de nuevo |
+
+## Comprobar
+
+<Verifier>
+**El proyecto se reconstruye por completo.** `make fclean` elimina todos los datos del sitio:
+
+```console
+$ make fclean
+$ make
+$ docker compose -f srcs/docker-compose.yml ps --format 'table {{.Name}}\t{{.Image}}\t{{.Status}}'
+NAME        IMAGE                 STATUS
+mariadb     mariadb:inception     Up 2 minutes (healthy)
+nginx       nginx:inception       Up 2 minutes
+wordpress   wordpress:inception   Up 2 minutes
+```
+
+Una vez terminada la instalación, `https://wil.42.fr` muestra un sitio nuevo.
+
+**Una segunda ejecución no cambia nada.** Un segundo `make` termina rápidamente, y los contenedores siguen en ejecución.
+</Verifier>
+
+<Comprendre>
+Justo después de `make`, el sitio puede devolver durante unos segundos un error 403 y después un 502: NGINX está listo antes de que termine la instalación de WordPress. `make logs` permite seguir su progreso.
+</Comprendre>
+
+## Probar la persistencia y el reinicio
+
+El proyecto está completo. Estas tres pruebas comprueban que los datos se conservan y que los servicios se reinician.
+
+<Faire>
+1. **Conservación de los datos.** Publica un artículo y ejecuta `make down` y después `make`. El artículo debe seguir ahí.
+2. **Reinicio tras un fallo.** Detén el programa principal de NGINX y comprueba que el contenedor se ha reiniciado:
+
+   ```sh
+   sudo kill -9 $(docker inspect -f '{{.State.Pid}}' nginx)
+   docker ps
+   ```
+
+3. **Reinicio de la máquina.** Reinicia la máquina virtual con `sudo reboot` y espera un minuto. Vuelve a conectarte con `ssh -p 2222 -D 1080 wil@127.0.0.1` y abre el sitio sin ejecutar ningún otro comando.
+</Faire>
+
+<Approfondir titre="Dos comandos de limpieza que conviene evitar">
+`docker compose down --rmi local` **no** elimina las imágenes de este proyecto: `local` solo afecta a las imágenes sin un nombre definido, y el subject obliga a ponerles nombre. La opción que hay que usar es `--rmi all`.
+
+`docker system prune -a` elimina todos los elementos que no se usan en la máquina, incluidos los de otros proyectos. Un Makefile solo debe eliminar lo que ha creado.
+</Approfondir>
+
+<Approfondir titre="El símbolo `|` de la línea 18">
+En `up: build | …`, las dependencias situadas después de `|` solo tienen que **existir**: `make` no tiene en cuenta su fecha de modificación. Esta notación es adecuada para los directorios, cuya fecha cambia cada vez que se escribe en ellos.
+</Approfondir>
+
+## Puntos clave
+
+- Una regla se compone de un objetivo, dependencias y comandos precedidos de una tabulación.
+- `make` construye e inicia el proyecto, `make down` lo detiene y `make fclean` elimina todo, incluidos los datos.
+
+## Para saber más
+
+- [Manual de GNU Make](https://www.gnu.org/software/make/manual/make.html), en inglés

@@ -1,5 +1,6 @@
 ---
 import { enLigne } from '../lib/texte';
+import { i18n } from '../lib/i18n';
 
 /** Diagramme de séquence en HTML : lisible sur mobile et par un lecteur d'écran. */
 interface Etape {
@@ -11,6 +12,7 @@ interface Etape {
 }
 interface Props { acteurs: string[]; etapes: Etape[]; legende?: string }
 const { acteurs, etapes, legende } = Astro.props;
+const { t } = i18n(Astro.url);
 const n = acteurs.length;
 ---
 <figure class="schema sequence" style={`--n:${n}`}>
@@ -24,7 +26,7 @@ const n = acteurs.length;
         return (
           <li>
             <span class="sr">
-              {local ? `${acteurs[de]} : ` : `${acteurs[de]} vers ${acteurs[vers]} : `}
+              {local ? `${acteurs[de]} : ` : t('{de} vers {vers} : ', { de: acteurs[de], vers: acteurs[vers] })}
             </span>
             <div class:list={['fleche', local && 'local', !local && vers < de && 'retour']} style={`--g:${gauche};--e:${droite - gauche}`}>
               <span data-login set:html={enLigne(texte)} />
@@ -35,7 +37,7 @@ const n = acteurs.length;
       })
     }
   </ol>
-  <button class="bouton rejouer" type="button" hidden>Rejouer les échanges</button>
+  <button class="bouton rejouer" type="button" hidden>{t('Rejouer les échanges')}</button>
   {legende && <figcaption set:html={enLigne(legende)} />}
 </figure>
 

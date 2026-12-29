@@ -1,0 +1,217 @@
+---
+titre: 평가 준비하기
+court: 평가
+resume: 요구 사항 목록, 새 복사본으로 하는 테스트, 미리 연습할 수정 작업, 예상 질문을 정리했습니다.
+---
+import Checklist from '../../../components/Checklist.astro';
+import Question from '../../../components/Question.astro';
+
+평가에서는 프로젝트를 시연하고, 파일을 함께 살펴보고, 질문에 답합니다. 이 장에서 하나씩 점검해 보세요.
+
+## 요구 사항 목록
+
+서브젝트 1.5 버전의 요구 사항과 해당 쪽수입니다. 체크한 내용은 브라우저에 저장됩니다. 명령어는 프로젝트의 최상위 디렉터리에서 실행하세요.
+
+<Checklist />
+
+## 새 복사본으로 테스트하기
+
+평가할 때는 Git 저장소에서 프로젝트를 클론합니다. 이 테스트로 똑같은 상황을 재현해 볼 수 있습니다.
+
+<Faire>
+1. `make fclean`으로 프로젝트를 중지하고 데이터를 삭제하세요. 두 복사본은 이름과 포트가 같으므로 동시에 실행할 수 없습니다.
+2. 새 디렉터리에 저장소를 클론하세요. `<your-repo>` 자리에는 저장소의 주소를 넣습니다.
+
+   ```sh
+   git clone <your-repo> ~/final-test
+   cd ~/final-test
+   ```
+
+3. `DEV_DOC.md`를 보고 `srcs/.env`와 `secrets/`를 다시 만드세요.
+4. `make`를 실행하고 사이트를 여세요.
+</Faire>
+
+다음 명령어로 프로젝트의 각 부분을 보여 줄 수 있습니다.
+
+### 컨테이너
+
+```console
+$ docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+NAMES       IMAGE                 STATUS                   PORTS
+nginx       nginx:inception       Up 2 minutes             0.0.0.0:443->443/tcp, [::]:443->443/tcp
+wordpress   wordpress:inception   Up 2 minutes             9000/tcp
+mariadb     mariadb:inception     Up 2 minutes (healthy)   3306/tcp
+```
+
+`PORTS` 열의 화살표는 게시된 포트를 나타냅니다. `0.0.0.0`과 `[::]`는 IP 프로토콜의 두 버전에서 각각 머신의 모든 주소를 뜻합니다. `9000/tcp`처럼 화살표가 없는 포트는 게시되지 않은 것입니다.
+
+이 명령어 하나로 네 가지 요구 사항을 확인할 수 있습니다. 컨테이너가 세 개이고, 이미지의 이름이 서비스와 같고, `latest` 태그가 없고, 게시된 포트가 하나뿐입니다.
+
+### 볼륨
+
+```sh
+docker volume ls
+docker volume inspect -f '{{.Name}} -> {{.Options.device}}' inception_mariadb_data inception_wordpress_data
+sudo ls /home/wil/data/mariadb /home/wil/data/wordpress
+```
+
+첫 번째 명령어는 볼륨의 목록을, 두 번째는 볼륨의 위치를, 세 번째는 볼륨에 든 파일을 표시합니다.
+
+데이터가 보존된다는 것을 보여 주려면 댓글을 하나 게시하고 가상 머신을 다시 시작한 다음, 댓글이 그대로 있는지 확인하세요.
+
+### 네트워크
+
+```sh
+docker network ls
+docker exec nginx getent hosts wordpress
+```
+
+목록에 `inception_inception`이 있어야 합니다. 프로젝트의 이름 뒤에 네트워크의 이름이 붙은 것입니다. `bridge`, `host`, `none` 네트워크는 Docker가 만든 것입니다. 두 번째 명령어는 NGINX가 이름으로 WordPress를 찾는다는 것을 보여 줍니다.
+
+### TLS
+
+80번 포트에서 수신 대기 중인 프로그램이 없으므로 두 번째 명령어는 실패해야 합니다.
+
+```sh
+curl -kI https://wil.42.fr
+curl -I http://wil.42.fr
+openssl s_client -connect wil.42.fr:443 -tls1_2 < /dev/null 2>&1 | grep ^New
+openssl s_client -connect wil.42.fr:443 -tls1_3 < /dev/null 2>&1 | grep ^New
+```
+
+### 계정과 데이터베이스
+
+```sh
+docker exec -u www-data wordpress wp user list --fields=ID,user_login,roles
+docker exec mariadb sh -c 'mariadb -u"$MYSQL_USER" -p"$(cat /run/secrets/db_password)" "$MYSQL_DATABASE" -e "SELECT ID, user_login FROM wp_users"'
+```
+
+첫 번째 명령어는 WordPress에 묻고, 두 번째는 데이터베이스에서 계정 테이블인 `wp_users`를 직접 읽습니다. 두 계정으로 사이트에도 로그인해 보고, 페이지를 하나 수정해서 관리 기능이 동작한다는 것을 보여 주세요.
+
+## 평가 중에 요청받을 수 있는 수정
+
+<Exigence page="13">
+평가 중에 프로젝트를 조금 수정해 달라는 요청을 받을 수 있습니다. 동작을 약간 바꾸거나, 몇 줄을 작성하거나, 간단한 기능을 추가하는 정도입니다. 몇 분 안에 할 수 있는 작업이며, 자신의 결과물을 이해하고 있는지 확인하기 위한 것입니다.
+</Exigence>
+
+어떤 수정을 요청받을지는 서브젝트에 나와 있지 않습니다. 다음과 같은 작업이 나올 가능성이 높습니다.
+
+- TLS 1.3만 허용하기
+- `add_header` 지시어 뒤에 이름과 값을 적어 NGINX에 HTTP 헤더를 추가하고, `curl -kI`로 보여 주기
+- PHP-FPM의 내부 포트를 관련된 **두** 파일인 `www.conf`와 `nginx.conf.template`에서 모두 바꾸기
+- 사이트에 업로드할 수 있는 파일의 최대 크기를 NGINX(`client_max_body_size`)와 PHP(`www.conf`) **양쪽에서** 늘리기
+- `.env`에 변수를 추가하고 스크립트에 전달하기
+- 세 번째 WordPress 사용자 만들기
+- 재시작 정책을 바꾸고 그 효과를 보여 주기
+
+수정한 파일에 따라 이미지를 다시 빌드해야 할 때도 있고, 컨테이너만 다시 만들면 될 때도 있습니다.
+
+| 수정한 항목 | 필요한 작업 |
+| --- | --- |
+| Dockerfile, `conf/`, `tools/` | `make`로 이미지를 다시 빌드하고 컨테이너를 다시 만듭니다. |
+| `docker-compose.yml`, `.env` | 역시 `make`로 컨테이너를 다시 만듭니다. |
+| 볼륨에 있는 사이트 파일 | 필요 없습니다. |
+
+## 예상 질문
+
+공식 평가표에서 가져온 질문이 아닙니다. 가이드의 답을 보기 **전에** 먼저 스스로 답해 보세요. 어렵다면 해당 장을 다시 읽으세요.
+
+### Docker
+
+<Question q="컨테이너와 가상 머신의 차이는 무엇인가요?">
+가상 머신은 VirtualBox 같은 하이퍼바이저가 구현한 완전한 컴퓨터이며 자체 커널이 있습니다. 컨테이너는 호스트에서 실행되는 격리된 프로세스이며 자체 파일이 있습니다. 호스트의 커널을 함께 쓰기 때문에 더 빨리 시작되고 공간도 덜 차지하지만 격리 수준은 더 낮습니다. 커널의 네임스페이스는 컨테이너가 볼 수 있는 범위를, cgroups는 사용할 수 있는 자원을 제한합니다.
+</Question>
+
+<Question q="이미지와 컨테이너의 차이는 무엇인가요?">
+이미지는 레이어로 이루어진 읽기 전용 템플릿입니다. 컨테이너는 이미지의 인스턴스입니다. 컨테이너마다 자체 쓰기 레이어가 있고, 이 레이어는 컨테이너와 함께 삭제됩니다. 같은 이미지로 컨테이너를 여러 개 만들 수 있습니다.
+</Question>
+
+<Question q="`tail -f`는 왜 금지되나요?">
+프로그램 대신 `tail`이 PID 1이 되기 때문입니다. 그러면 Docker는 `tail`을 감시하므로, NGINX가 멈춰도 컨테이너는 계속 실행되고 재시작되지 않습니다. 종료 시그널도 NGINX에 전달되지 않습니다. 프로그램을 포그라운드에서 실행해야 합니다.
+</Question>
+
+<Question q="`docker stop`을 실행하면 어떤 일이 일어나나요?">
+Docker가 PID 1에 SIGTERM 또는 `STOPSIGNAL`로 지정한 시그널을 보냅니다. 10초를 기다려도 프로세스가 살아 있으면 SIGKILL을 보냅니다. 셸은 시그널을 프로그램에 전달하지 않으므로 프로그램 자신이 PID 1이어야 합니다.
+</Question>
+
+<Question q="스크립트 끝의 `exec &quot;$@&quot;`는 어떤 역할을 하나요?">
+`"$@"`는 `CMD`에서 전달받은 명령어입니다. `exec`는 스크립트의 프로세스를 이 명령어로 대체합니다. 그래서 프로그램이 PID 1을 이어받아 시그널을 직접 받습니다.
+</Question>
+
+<Question q="`CMD`와 `ENTRYPOINT`는 어떻게 다른가요?">
+`ENTRYPOINT`는 항상 실행되는 프로그램입니다. `CMD`는 그 프로그램의 기본 인수이며, `docker run 이미지` 뒤에 명령어를 붙이면 바꿀 수 있습니다. `ENTRYPOINT`가 없으면 `CMD`가 곧 실행할 명령어입니다.
+</Question>
+
+<Question q="`latest` 태그는 왜 금지되나요?">
+`latest`는 고정된 버전이 아닙니다. 한 달 간격으로 두 번 빌드하면 결과가 달라질 수 있습니다. 구체적인 태그를 쓰면 어떤 버전을 사용했는지 알 수 있습니다.
+</Question>
+
+### NGINX와 TLS
+
+<Question q="NGINX는 왜 WordPress와 HTTP로 통신하지 않나요?">
+WordPress는 서버가 아니라 PHP 파일의 모음입니다. 이 파일을 실행하는 프로그램인 PHP-FPM은 FastCGI를 사용합니다. 그래서 NGINX가 HTTP 요청을 FastCGI로 변환하고, `SCRIPT_FILENAME`에 스크립트의 경로를 넣어 전달합니다.
+</Question>
+
+<Question q="NGINX에 WordPress의 볼륨이 왜 필요한가요?">
+NGINX는 이 볼륨에서 사진, CSS, JavaScript를 읽고, `try_files`로 파일이 있는지 확인합니다. PHP 요청만 PHP-FPM에 전달합니다.
+</Question>
+
+<Question q="브라우저에 왜 경고가 표시되나요?">
+인증서가 자체 서명되었기 때문입니다. 이 서버가 정말 `login.42.fr`인지 보증해 주는, 브라우저가 신뢰하는 인증 기관이 없습니다. 통신은 암호화되지만 서버의 신원은 증명되지 않습니다.
+</Question>
+
+<Question q="TLS 핸드셰이크에서는 어떤 일이 일어나나요?">
+클라이언트가 지원하는 버전과 암호화 방식을 알립니다. 서버는 그중 하나를 고르고, 인증서를 보내고, 개인 키로 핸드셰이크에 서명합니다. 클라이언트와 서버는 같은 임시 키를 전송하지 않고 각자 계산한 뒤, 이 키로 통신을 암호화합니다.
+</Question>
+
+### 데이터와 네트워크
+
+<Question q="가상 머신에서 실행되는 사이트에 내 브라우저가 어떻게 접속하나요?">
+SSH 터널을 통해 접속합니다. Firefox는 내 컴퓨터의 1080번 포트로 요청을 보내고, SSH 연결이 이 요청을 실어 나릅니다. 그러면 SSH 서버가 가상 머신에서 `wil.42.fr`에 연결합니다. 이름은 가상 머신의 `/etc/hosts`로 변환되고, 연결은 NGINX의 443번 포트에 도착합니다.
+</Question>
+
+<Question q="컨테이너를 삭제해도 데이터가 어떻게 남아 있나요?">
+데이터가 컨테이너 안에 저장되지 않기 때문입니다. MariaDB가 데이터를 쓰는 `/var/lib/mysql`에는 네임드 볼륨이 마운트되어 있고, 그 파일은 `/home/login/data`에 있습니다. 새 컨테이너도 같은 볼륨을 사용하므로 데이터를 그대로 쓸 수 있습니다.
+</Question>
+
+<Question q="볼륨에 `o: bind`를 썼는데, 바인드 마운트 아닌가요?">
+Docker에게는 네임드 볼륨입니다. 이름이 있고, `docker volume ls`에 나오며, `docker inspect`에도 `"Type":"volume"`으로 표시됩니다. `bind` 옵션은 데이터를 `/home/login/data`에 저장하는 데 쓰는 기술을 가리킬 뿐입니다. 서브젝트에서 요구하는 것도 바로 네임드 볼륨을 쓰면서 데이터를 이 위치에 저장하는 것입니다.
+</Question>
+
+<Question q="WordPress는 MariaDB를 어떻게 찾나요?">
+서비스의 이름인 `mariadb`로 찾습니다. 컨테이너가 Docker 네트워크의 내부 DNS 서버에 물으면 MariaDB의 현재 IP 주소를 알려 줍니다.
+</Question>
+
+<Question q="MariaDB에는 왜 `ports` 섹션이 없나요?">
+MariaDB는 외부에서 접근할 수 없어야 하기 때문입니다. 같은 네트워크의 컨테이너끼리는 포트를 게시하지 않아도 통신할 수 있습니다. 포트를 게시하면 진입점이 하나 더 생기는데, 서브젝트에서는 이를 금지합니다.
+</Question>
+
+<Question q="`network: host`는 왜 금지되나요?">
+컨테이너가 호스트의 네트워크를 직접 사용하게 되기 때문입니다. 모든 포트에 접근할 수 있게 되고, 서비스끼리 이름으로 연결할 수 없으며, NGINX 말고도 진입점이 생깁니다.
+</Question>
+
+### 보안과 시작 과정
+
+<Question q="환경 변수 대신 시크릿을 쓰는 이유는 무엇인가요?">
+환경 변수는 `docker inspect`로 볼 수 있고, 실행한 모든 프로그램에 전달되며, 로그에 남을 수 있습니다. 시크릿은 파일이며, 필요한 컨테이너 안에서만 볼 수 있습니다.
+</Question>
+
+<Question q="MariaDB가 WordPress보다 늦게 준비되면 어떻게 되나요?">
+Compose로 실행할 때는 `depends_on`과 헬스체크가 WordPress의 시작을 늦춥니다. 그 밖의 상황에서 데이터베이스가 응답하지 않으면 스크립트가 오류로 종료되고, 데이터베이스가 응답할 때까지 재시작 정책에 따라 컨테이너가 다시 시작됩니다.
+</Question>
+
+<Question q="초기화 스크립트는 시작할 때마다 실행되는데 왜 데이터가 지워지지 않나요?">
+단계마다 이미 끝난 작업인지 확인하기 때문입니다. MariaDB는 표시용 파일로, WordPress는 파일이 있는지와 `wp core is-installed`로 확인합니다. 즉, 멱등한 스크립트입니다.
+</Question>
+
+<Question q="왜 하나의 컨테이너에 모두 넣지 않고 서비스마다 컨테이너를 따로 두나요?">
+Docker는 컨테이너마다 주 프로세스 하나만 감시합니다. 이렇게 나누면 서비스를 각각 따로 재시작하고, 업데이트하고, 격리할 수 있습니다. 또한 서비스마다 자기 파일과 시크릿에만 접근하도록 제한할 수 있습니다.
+</Question>
+
+## 마지막 점검
+
+- 저장소의 모든 파일을 다시 읽으세요. 각 줄이 왜 필요한지 설명할 수 있어야 합니다.
+- `srcs/.env`와 `secrets/`의 내용을 준비하세요. Git을 거치지 않고 다시 만들어야 합니다.
+- 평가에 쓸 컴퓨터에서 가상 머신이 시작되는지, SSH로 접속되는지, Firefox에 사이트가 나오는지 확인하세요.
+- `docker logs`에 반복되는 오류나 비밀번호가 없는지 확인하세요.
+- 답을 모르는 질문을 받으면 어떻게 확인할지 설명하세요.

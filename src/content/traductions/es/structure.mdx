@@ -1,0 +1,191 @@
+---
+titre: Preparar el directorio del proyecto
+court: Preparar el proyecto
+resume: Crear los directorios, el archivo .env, las contraseñas y el archivo docker-compose.yml de los tres servicios.
+---
+import Arborescence from '../../../components/schemas/Arborescence.astro';
+
+Aquí empieza la realización del proyecto. Este capítulo aplica los conceptos de los anteriores para preparar los directorios y la configuración.
+
+## Orden de realización
+
+Los servicios dependen unos de otros. Por eso se construyen en este orden:
+
+1. **Este capítulo**: los directorios, la configuración y el archivo Compose;
+2. [MariaDB](/mariadb/), que no depende de ningún otro servicio;
+3. [WordPress](/wordpress/), que depende de MariaDB;
+4. [el nombre de dominio](/domaine/), que asocia la dirección del sitio a la máquina;
+5. [NGINX](/nginx/), que depende de WordPress y da acceso al sitio;
+6. [el Makefile](/makefile/), que automatiza el conjunto.
+
+Todos los comandos se ejecutan en la terminal de la máquina virtual. Cada etapa termina con una comprobación. **Debe salir bien antes de pasar a la siguiente**.
+
+## Los archivos que hay que crear
+
+Este es el árbol del proyecto terminado. El subject lo presenta como un ejemplo (p. 9 y 10), pero algunos elementos se exigen en otras secciones. La última columna indica el origen de cada elemento.
+
+<Arborescence />
+
+Todos los servicios siguen la misma organización: un `Dockerfile`, un directorio `conf/` para la configuración y un directorio `tools/` para el script entrypoint.
+
+<Pratique>
+Conserva los nombres del subject, aunque se den como ejemplo: facilitan la lectura del proyecto durante la evaluación.
+</Pratique>
+
+## Paso 1: los directorios
+
+<Faire>
+```sh
+mkdir -p ~/inception
+cd ~/inception
+git init
+mkdir -p secrets srcs/requirements/{nginx,wordpress,mariadb}/{conf,tools}
+```
+
+Si ya tienes el repositorio de Git que proporciona 42, clónalo en lugar de ejecutar las tres primeras líneas, y ejecuta la última dentro de él.
+</Faire>
+
+`git init` puede mostrar líneas que empiezan por `hint:` («pista»), sobre el nombre de la rama. Una **rama** es una sucesión de commits. El proyecto solo utiliza una, y su nombre no tiene importancia.
+
+Las llaves agrupan varios nombres: `{conf,tools}` crea un directorio `conf` y otro `tools`.
+
+El directorio `~/inception` es la **raíz del proyecto**. En el resto de la guía, los comandos se ejecutan desde ese directorio y las rutas se indican a partir de él.
+
+## Paso 2: el archivo .gitignore
+
+Este archivo debe crearse antes que las contraseñas, para evitar guardarlas en Git.
+
+<Faire>
+Crea `.gitignore` en la raíz del proyecto:
+
+<Fichier
+  chemin=".gitignore"
+  notes={[
+    ['1', "La configuración propia de tu máquina."],
+    ['2', "El directorio de las contraseñas y todos los archivos que contiene."],
+  ]}
+/>
+</Faire>
+
+## Paso 3: el archivo .env
+
+<Faire>
+Crea `srcs/.env.example`:
+
+<Fichier
+  chemin="srcs/.env.example"
+  notes={[
+    ['1', "Tu login, que se usa en la ruta `/home/login/data`."],
+    ['2', "La dirección del sitio."],
+    ['5-6', "El nombre de la base de datos y el de la cuenta que la utilizará. Estos valores no son confidenciales."],
+    ['9-10', "La versión de WordPress que se instala y el título del sitio."],
+    ['11-12', "El nombre del administrador del sitio y su correo electrónico. El nombre no contiene «admin», tal como exige el subject."],
+    ['13-14', "El nombre y el correo de la segunda cuenta. Las direcciones pueden ser ficticias: el proyecto no envía correos."],
+  ]}
+/>
+
+Este archivo es una plantilla sin información confidencial, que se puede publicar. Cópialo con el nombre `.env` y escribe en él tu login, tu dominio y los nombres de las cuentas:
+
+```sh
+cp srcs/.env.example srcs/.env
+nano srcs/.env
+```
+</Faire>
+
+## Paso 4: las contraseñas
+
+<Faire>
+```sh
+openssl rand -hex 16 > secrets/db_password.txt
+openssl rand -hex 16 > secrets/db_root_password.txt
+printf 'WP_ADMIN_PASSWORD=%s\nWP_USER_PASSWORD=%s\n' \
+    "$(openssl rand -hex 12)" "$(openssl rand -hex 12)" > secrets/credentials.txt
+chmod 600 secrets/*
+```
+</Faire>
+
+| Archivo | Contenido |
+| --- | --- |
+| `db_password.txt` | La contraseña con la que WordPress se conecta a MariaDB |
+| `db_root_password.txt` | La contraseña del administrador de MariaDB |
+| `credentials.txt` | Las contraseñas de las dos cuentas del sitio, una por línea |
+
+`printf` escribe un texto en el que sustituye cada `%s` por un valor y cada `\n` por un salto de línea. `chmod 600` reserva el acceso a esos archivos a tu cuenta.
+
+<Choix>
+Estos tres nombres proceden del ejemplo del subject (p. 9), que no precisa el contenido de `credentials.txt`. Guardar en él las contraseñas de WordPress es una decisión de esta guía.
+</Choix>
+
+<Verifier>
+Git no debe ver ni `srcs/.env` ni los archivos de `secrets/`:
+
+```console
+$ git status --short -uall
+?? .gitignore
+?? srcs/.env.example
+```
+
+`??` señala los archivos que Git detecta, pero que todavía no sigue.
+</Verifier>
+
+## Paso 5: los directorios de datos
+
+Los datos de los volúmenes se guardan en `/home/login/data`. Estos directorios deben existir antes del primer arranque:
+
+<Faire>
+```sh
+mkdir -p /home/wil/data/mariadb /home/wil/data/wordpress
+```
+</Faire>
+
+## Paso 6: la descripción de los servicios
+
+El archivo `docker-compose.yml` reúne los elementos presentados en los capítulos 8 a 11: servicios, variables, secretos, volúmenes, red, healthcheck y política de reinicio.
+
+<Faire>
+Crea `srcs/docker-compose.yml`. Al hacer clic en una explicación se resaltan las líneas correspondientes.
+
+<Fichier
+  chemin="srcs/docker-compose.yml"
+  notes={[
+    ['1', "El nombre del proyecto. Compose lo añade al principio del nombre de la red y de los volúmenes, por ejemplo `inception_mariadb_data`."],
+    ['3-4', "El primer servicio. Los demás contenedores usan su nombre, `mariadb`, para conectarse a él."],
+    ['5-7', "El directorio que contiene el Dockerfile, el nombre y el tag de la imagen, y el nombre del contenedor."],
+    ['8-10', "Las variables que se pasan al contenedor. Sus valores proceden de `srcs/.env`."],
+    ['11-13', "Los dos secretos a los que accede este servicio."],
+    ['14-15', "El volumen, montado en el directorio donde MariaDB guarda sus datos."],
+    ['16-17', "La red común a los tres servicios."],
+    ['18-23', "El healthcheck, que se ejecuta cada 5 segundos. Sus parámetros se presentan en el capítulo 8. `--password` transmite la contraseña del administrador de MariaDB. El doble `$$` evita que Compose sustituya la variable: la lee el shell del contenedor."],
+    ['24', "La política de reinicio."],
+    ['26-29', "El segundo servicio, con la misma estructura."],
+    ['30-32', "Espera a que el healthcheck de MariaDB tenga éxito antes de arrancar."],
+    ['33-42', "La configuración del sitio: dirección, título y cuentas."],
+    ['43-45', "La contraseña de la base de datos y las de las cuentas del sitio. La del administrador de MariaDB no se transmite, porque WordPress no la usa."],
+    ['46-50', "El volumen de los archivos del sitio, la red y la política de reinicio."],
+    ['52-59', "El tercer servicio. Solo recibe una variable: el nombre de dominio."],
+    ['60-61', "El único puerto publicado del proyecto."],
+    ['62-63', "El mismo volumen que WordPress, en modo de solo lectura."],
+    ['68-70', "La declaración de la red, exigida por el subject."],
+    ['72-84', "La declaración de los dos volúmenes con nombre, con su ubicación en `/home/login/data`."],
+    ['86-92', "La ubicación de cada secreto en la máquina. `..` es el directorio padre, porque este archivo está en `srcs`."],
+  ]}
+/>
+</Faire>
+
+<Verifier>
+Comprueba la sintaxis del archivo. Si el comando no muestra **nada**, es correcta:
+
+```sh
+docker compose -f srcs/docker-compose.yml config --quiet
+```
+
+La opción `-f` indica la ubicación del archivo, porque el comando se ejecuta desde la raíz del proyecto.
+</Verifier>
+
+<Piege>
+`variable is not set` indica que una variable usada en `${…}` falta en `srcs/.env`. Un mensaje que contiene `mapping` (un grupo de parámetros) o `indentation` suele señalar un error de indentación.
+</Piege>
+
+## Siguiente etapa
+
+Los servicios están descritos, pero sus imágenes todavía no existen. El capítulo siguiente construye la de MariaDB.

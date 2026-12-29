@@ -1,0 +1,1322 @@
+{
+ "textes": {
+  "Guide Inception": "Inception Guide",
+  "Pour commencer": "Getting started",
+  "{partie}, chapitre {ordre} sur {total}. Environ {minutes} min de lecture.": "{partie}, chapter {ordre} of {total}. About {minutes} min read.",
+  "Sur cette page": "On this page",
+  "Chapitre précédent et suivant": "Previous and next chapter",
+  "Suivant": "Next",
+  "Lien vers cette section": "Link to this section",
+  "Tableau, défilable horizontalement": "Table, scrolls horizontally",
+  "Exigé par le sujet": "Required by the subject",
+  "Sujet, p. {page}": "Subject, p. {page}",
+  "Mode du schéma": "Diagram mode",
+  "Explorer": "Explore",
+  "Suivre une demande": "Follow a request",
+  "Le projet : le navigateur, puis NGINX, WordPress et MariaDB dans une machine virtuelle, avec deux espaces de stockage": "The project: the browser, then NGINX, WordPress, and MariaDB in a virtual machine, with two storage spaces",
+  "Machine virtuelle": "Virtual machine",
+  "Réseau privé": "Private network",
+  "Navigateur": "Browser",
+  "Fichiers": "Site",
+  "du site": "files",
+  "Articles": "Posts",
+  "comptes": "accounts",
+  "Il affiche le site à l'adresse `https://wil.42.fr` et ne communique qu'avec NGINX.": "It displays the site at `https://wil.42.fr` and communicates only with NGINX.",
+  "Un ordinateur simulé par VirtualBox. Il contient l'ensemble du projet.": "A computer simulated by VirtualBox. It contains the whole project.",
+  "Il relie les trois programmes. De l'extérieur, seul NGINX est accessible.": "It connects the three programs. From outside, only NGINX can be reached.",
+  "NGINX": "NGINX",
+  "Le seul point d'entrée. Il reçoit toutes les demandes. Il envoie directement les fichiers existants, comme une photo, et transmet les autres demandes à WordPress.": "The only entry point. It receives every request. It sends existing files, such as photos, directly, and passes the other requests to WordPress.",
+  "WordPress": "WordPress",
+  "Il gère le contenu du site et génère les pages à partir des informations enregistrées dans MariaDB.": "It manages the site's content and generates the pages from the information stored in MariaDB.",
+  "MariaDB": "MariaDB",
+  "Elle enregistre les articles, les comptes et les paramètres du site. Seul WordPress communique avec elle.": "It stores the site's posts, accounts, and settings. Only WordPress communicates with it.",
+  "Les fichiers du site": "The site's files",
+  "Un espace de stockage séparé des conteneurs. Il contient les fichiers de WordPress et les photos envoyées. WordPress y écrit, NGINX y lit.": "A storage space separate from the containers. It holds the WordPress files and the uploaded photos. WordPress writes to it, and NGINX reads from it.",
+  "Les données de MariaDB": "MariaDB's data",
+  "Un second espace de stockage. Les articles sont conservés même si le conteneur de MariaDB est supprimé.": "A second storage space. The posts are kept even if the MariaDB container is deleted.",
+  "Du navigateur à NGINX": "From the browser to NGINX",
+  "Le seul accès ouvert vers l'extérieur. Les nombres du schéma sont expliqués au chapitre 4.": "The only access open to the outside. Chapter 4 explains the numbers in the diagram.",
+  "De NGINX à WordPress": "From NGINX to WordPress",
+  "NGINX transmet la demande à WordPress, qui renvoie la page générée.": "NGINX passes the request to WordPress, which returns the generated page.",
+  "De WordPress à MariaDB": "From WordPress to MariaDB",
+  "WordPress demande à MariaDB le contenu nécessaire à la page.": "WordPress asks MariaDB for the content it needs for the page.",
+  "une page ?": "a page?",
+  "Étape {n} sur {total}": "Step {n} of {total}",
+  "Envoi de la demande": "Sending the request",
+  "Le visiteur saisit l'adresse du site. Le navigateur envoie la demande à NGINX, seul point d'entrée.": "The visitor types the site's address. The browser sends the request to NGINX, the only entry point.",
+  "Transmission à WordPress": "Passing it to WordPress",
+  "La page demandée doit être générée. NGINX transmet la demande à WordPress.": "The requested page has to be generated. NGINX passes the request to WordPress.",
+  "le texte ?": "the text?",
+  "Recherche du contenu": "Looking up the content",
+  "WordPress demande le texte de l'article à MariaDB.": "WordPress asks MariaDB for the text of the post.",
+  "le texte": "the text",
+  "Lecture des données": "Reading the data",
+  "MariaDB lit l'article dans son espace de stockage.": "MariaDB reads the post from its storage space.",
+  "la page": "the page",
+  "Envoi de la page": "Sending the page",
+  "WordPress génère la page, puis NGINX l'envoie au navigateur, qui l'affiche.": "WordPress generates the page, then NGINX sends it to the browser, which displays it.",
+  "Précédent": "Previous",
+  "Lecture": "Play",
+  "Clique sur un élément du schéma.": "Click an item in the diagram.",
+  "Erreur fréquente": "Common mistake",
+  "Choix d'implémentation": "Implementation choice",
+  "Pour comprendre": "Understanding why",
+  "Copié ✓": "Copied ✓",
+  "Échec": "Failed",
+  "Copier": "Copy",
+  "Lettres minuscules, chiffres et tirets.": "Lowercase letters, digits, and hyphens.",
+  "Aucun terme ne correspond.": "No matching term.",
+  "Capture d'écran agrandie": "Enlarged screenshot",
+  "Fermer": "Close",
+  "L'index de recherche est créé par « npm run build » : il n'existe pas en mode développement.": "The search index is created by “npm run build”: it does not exist in development mode.",
+  "Aucun résultat pour « {requete} ».": "No results for “{requete}”.",
+  "Pause": "Pause",
+  "Conteneur créé. Son programme n’est pas lancé.": "Container created. Its program has not been started.",
+  "Programme principal lancé : le conteneur est en cours d’exécution.": "Main program started: the container is running.",
+  "Création…": "Creating…",
+  "Conteneur créé, puis démarré par docker run.": "Container created, then started by docker run.",
+  "Conteneur arrêté. docker start permet de le relancer.": "Container stopped. You can start it again with docker start.",
+  "Le programme s’est arrêté en erreur, donc le conteneur aussi. Le redémarrage automatique est présenté au chapitre 8.": "The program exited with an error, so the container stopped too. Chapter 8 covers automatic restarts.",
+  "Conteneur et fichiers supprimés. L’image permet d’en créer un nouveau.": "Container and files deleted. You can create a new one from the image.",
+  "Aller au contenu": "Skip to content",
+  "Chapitres": "Chapters",
+  "Langue": "Language",
+  "Changer de thème": "Change theme",
+  "Ton login": "Your login",
+  "Remplace {login} dans tous les exemples.": "Replaces {login} in every example.",
+  "Découvrir Docker": "Discovering Docker",
+  "Données, réseau et secrets": "Data, network, and secrets",
+  "Construire les services": "Building the services",
+  "Terminer le projet": "Finishing the project",
+  "Rechercher": "Search",
+  "Rechercher dans le guide": "Search the guide",
+  "502, PID 1, volume nommé…": "502, PID 1, named volume…",
+  "Résultats": "Results",
+  "Agrandir la capture : {alt}": "Enlarge the screenshot: {alt}",
+  "{de} vers {vers} : ": "{de} to {vers}: ",
+  "Rejouer les échanges": "Replay the exchange",
+  "À faire": "To do",
+  "Bonne pratique": "Good practice",
+  "Détail des commandes": "Command details",
+  "Ouvre une connexion à une autre machine. Le nom du compte se place avant `@`, l'adresse de la machine après.": "Opens a connection to another machine. The account name goes before `@`, and the machine's address after it.",
+  "Le port à utiliser.": "The port to use.",
+  "Détail de la commande": "Command details",
+  "Affiche ton nom d'utilisateur.": "Prints your username.",
+  "Relire l’explication": "Read the explanation again",
+  "Ouvre un fichier dans un éditeur de texte. Ctrl + O enregistre, Ctrl + X quitte.": "Opens a file in a text editor. Ctrl + O saves, Ctrl + X quits.",
+  "Affiche un texte.": "Prints text.",
+  "Liste le contenu d'un dossier.": "Lists the contents of a directory.",
+  "Affiche les détails : droits, propriétaire, taille, date.": "Shows the details: permissions, owner, size, date.",
+  "Affiche le dossier courant.": "Prints the current directory.",
+  "Crée un dossier.": "Creates a directory.",
+  "Crée aussi les dossiers intermédiaires, sans erreur s'ils existent déjà.": "Also creates any missing parent directories, with no error if they already exist.",
+  "Change de dossier.": "Moves to another directory.",
+  "Affiche le contenu d'un fichier.": "Prints the contents of a file.",
+  "Ajoute le résultat à la fin du fichier.": "Appends the output to the end of the file.",
+  "Écrit le résultat dans le fichier, en remplaçant son contenu.": "Writes the output to the file, replacing its contents.",
+  "Copie un fichier.": "Copies a file.",
+  "Déplace ou renomme un fichier.": "Moves or renames a file.",
+  "Supprime définitivement un fichier.": "Permanently deletes a file.",
+  "Exécute la commande qui suit avec les droits d'administrateur.": "Runs the command that follows with administrator privileges.",
+  "Met à jour la liste des paquets disponibles.": "Updates the list of available packages.",
+  "Installe des paquets.": "Installs packages.",
+  "Répond oui à toutes les questions.": "Answers yes to every question.",
+  "Attend le nombre de secondes indiqué.": "Waits for the given number of seconds.",
+  "Liste des processus.": "Lists processes.",
+  "Choisit les colonnes à afficher.": "Chooses which columns to display.",
+  "Envoie un signal à un processus : par défaut, SIGTERM.": "Sends a signal to a process: SIGTERM by default.",
+  "Lance la commande sans bloquer le terminal.": "Runs the command without tying up the terminal.",
+  "Le code de sortie de la commande précédente.": "The exit code of the previous command.",
+  "Affiche uniquement les lignes qui contiennent un texte. `^` désigne le début de la ligne.": "Prints only the lines that contain some text. `^` stands for the start of the line.",
+  "Le pipe : transmet le résultat de la commande de gauche à celle de droite.": "The pipe: passes the output of the command on the left to the one on the right.",
+  "Change les droits d'un fichier.": "Changes the permissions of a file.",
+  "Exécute le script `bonjour.sh` du dossier courant.": "Runs the script `hello.sh` from the current directory.",
+  "Lance un programme Python.": "Runs a Python program.",
+  "Exécute un module fourni avec Python, ici un serveur web.": "Runs a module that comes with Python, here a web server.",
+  "Envoie une requête et affiche la réponse, sans navigateur.": "Sends a request and prints the response, without a browser.",
+  "Affiche uniquement le code et les en-têtes.": "Prints only the status code and the headers.",
+  "Trois machines virtuelles": "Three virtual machines",
+  "Programme": "Program",
+  "Système complet": "Complete system",
+  "avec son noyau": "with its own kernel",
+  "Système de ton ordinateur": "Your computer's system",
+  "Matériel": "Hardware",
+  "Trois conteneurs": "Three containers",
+  "Ses fichiers": "Its files",
+  "Un seul noyau Linux, partagé": "A single, shared Linux kernel",
+  "Matériel (vrai ou simulé)": "Hardware (real or simulated)",
+  "Les blocs colorés représentent les noyaux Linux. Chaque machine virtuelle possède le sien. Les conteneurs partagent celui de la machine sur laquelle ils s’exécutent.": "The colored blocks represent Linux kernels. Each virtual machine has its own. Containers share the kernel of the machine they run on.",
+  "Pour approfondir": "Going deeper",
+  "Vérifier": "Check",
+  "N'affiche pas la progression, suit les redirections et s'arrête en cas d'erreur.": "Hides the progress display, follows redirects, and stops if an error occurs.",
+  "Enregistre la réponse dans un fichier.": "Saves the response to a file.",
+  "Modifie un compte utilisateur.": "Modifies a user account.",
+  "Ajoute le compte à un groupe, sans le retirer des autres.": "Adds the account to a group, without removing it from its other groups.",
+  "Ton nom d'utilisateur.": "Your username.",
+  "Crée un conteneur à partir d'une image, et le lance.": "Creates a container from an image and starts it.",
+  "Supprime le conteneur dès qu'il s'arrête.": "Removes the container as soon as it stops.",
+  "Affiche la version de Docker Compose.": "Prints the version of Docker Compose.",
+  "Agir sur le conteneur": "Control the container",
+  "Simuler une panne": "Simulate a crash",
+  "Aucun conteneur. Commence par docker create ou docker run.": "No container. Start with docker create or docker run.",
+  "Image": "Image",
+  "L'image est présente sur le disque. Aucun conteneur n'existe.": "The image is on disk. No container exists.",
+  "Créé (created)": "Created",
+  "Le conteneur existe, avec ses propres fichiers. Son programme n'est pas lancé.": "The container exists, with its own files. Its program has not been started.",
+  "En cours d’exécution (running)": "Running",
+  "Le programme principal s'exécute.": "The main program is running.",
+  "`docker stop`, erreur ou fin du programme": "`docker stop`, an error, or the program finishing",
+  "Arrêté (exited)": "Exited",
+  "Le programme principal s'est terminé. Les fichiers du conteneur et ses logs sont conservés.": "The main program has finished. The container's files and logs are kept.",
+  "Supprimé": "Removed",
+  "Les fichiers du conteneur sont supprimés. L'image est conservée.": "The container's files are deleted. The image is kept.",
+  "`docker run` combine la création (`docker create`) et le démarrage (`docker start`).": "`docker run` combines creating (`docker create`) and starting (`docker start`).",
+  "Permet d'interagir avec le programme au clavier.": "Lets you interact with the program from the keyboard.",
+  "Ouvre un shell.": "Opens a shell.",
+  "Quitte le shell.": "Exits the shell.",
+  "Donne un nom au conteneur.": "Gives the container a name.",
+  "Liste les conteneurs en cours d'exécution.": "Lists running containers.",
+  "Affiche aussi les conteneurs arrêtés.": "Also shows stopped containers.",
+  "Choisit ce qui est affiché, avec un modèle entre `{{` et `}}`.": "Chooses what to display, using a template written between `{{` and `}}`.",
+  "Lance le conteneur en arrière-plan.": "Runs the container in the background.",
+  "Exécute une commande dans un conteneur en cours d'exécution.": "Runs a command in a running container.",
+  "Affiche les logs du conteneur.": "Prints the container's logs.",
+  "Arrête un conteneur.": "Stops a container.",
+  "Supprime un conteneur arrêté.": "Removes a stopped container.",
+  "Liste les images présentes sur la machine.": "Lists the images on the machine.",
+  "Conteneur": "Container",
+  "ses propres fichiers": "its own files",
+  "utilisent la même image, en lecture seule": "use the same image, read-only",
+  "configuration, aucun fichier": "configuration, no files",
+  "quelques Ko": "a few KB",
+  "couche la plus volumineuse": "largest layer",
+  "image de base": "base image",
+  "L’image se lit de bas en haut, dans l’ordre du Dockerfile. Chaque conteneur écrit dans une couche qui lui est propre, supprimée en même temps que lui. L’image n’est pas modifiée.": "Read the image from bottom to top, in the order of the Dockerfile. Each container writes to a layer of its own, which is deleted along with it. The image is not modified.",
+  "Façon de lancer NGINX": "How NGINX is started",
+  "Avec crochets": "With brackets",
+  "Sans crochets": "Without brackets",
+  "En arrière-plan": "In the background",
+  "terminé": "finished",
+  "ralenti": "slowed down",
+  "Arrêt en 0,13 s, code 0.": "Stopped in 0.13 s, code 0.",
+  "`docker stop` envoie le signal au PID 1, donc directement à NGINX. NGINX s'arrête correctement, avec le code de sortie 0. Durée mesurée : **0,13 s**.": "`docker stop` sends the signal to PID 1, so directly to NGINX. NGINX stops cleanly, with exit code 0. Measured time: **0.13 s**.",
+  "SIGTERM, sans effet": "SIGTERM, no effect",
+  "accéléré": "sped up",
+  "Arrêt forcé après 10 s, code 137.": "Forced to stop after 10 s, code 137.",
+  "Le PID 1 est un shell, qui ne transmet pas le signal à NGINX. Après 10 secondes, Docker envoie SIGKILL : code de sortie **137**.": "PID 1 is a shell, which does not pass the signal on to NGINX. After 10 seconds, Docker sends SIGKILL: exit code **137**.",
+  "arrière-plan": "background",
+  "PID 1 terminé : le conteneur s’arrête.": "PID 1 has finished: the container stops.",
+  "nginx (se termine immédiatement)": "nginx (exits immediately)",
+  "Par défaut, NGINX crée un processus en arrière-plan, puis le processus initial se termine. Le PID 1 n'existe plus, donc le conteneur s'arrête.": "By default, NGINX creates a process in the background, then the initial process exits. PID 1 no longer exists, so the container stops.",
+  "L'arrête d'abord s'il est en cours d'exécution.": "Stops it first if it is running.",
+  "Construit une image à partir du Dockerfile du dossier indiqué. `.` désigne le dossier courant.": "Builds an image from the Dockerfile in the given directory. `.` is the current directory.",
+  "Définit le nom et le tag de l'image.": "Sets the name and tag of the image.",
+  "Publie un port : à gauche celui de la machine, à droite celui du conteneur.": "Publishes a port: the machine's port on the left, the container's on the right.",
+  "Le programme NGINX.": "The NGINX program.",
+  "Arrête et supprime les conteneurs et le réseau.": "Stops and removes the containers and the network.",
+  "Crée et lance les conteneurs nécessaires. Un nom de service limite l'action à ce service.": "Creates and starts the necessary containers. Adding a service name limits the action to that service.",
+  "Lance les conteneurs en arrière-plan.": "Runs the containers in the background.",
+  "Construit d'abord les images.": "Builds the images first.",
+  "Affiche l'état des conteneurs du projet.": "Shows the state of the project's containers.",
+  "Vérifie le fichier et l'affiche après remplacement des variables.": "Checks the file and prints it with its variables replaced.",
+  "Envoie SIGKILL à la place.": "Sends SIGKILL instead.",
+  "Affiche les informations d'un conteneur.": "Prints information about a container.",
+  "Exécute la commande entre parenthèses et la remplace par son résultat.": "Runs the command in parentheses and replaces it with its output.",
+  "Commande à simuler": "Command to simulate",
+  "down -v, puis vider les dossiers": "down -v, then empty the directories",
+  "conservé": "kept",
+  "Fichiers hors volume": "Files outside the volume",
+  "Volume": "Volume",
+  "Le même conteneur redémarre. Aucune donnée n'est supprimée, même en dehors du volume.": "The same container restarts. No data is deleted, even outside the volume.",
+  "supprimé": "deleted",
+  "Les conteneurs et le réseau sont supprimés. Au prochain `up`, de nouveaux conteneurs utilisent les mêmes volumes : le site est conservé.": "The containers and the network are removed. On the next `up`, new containers use the same volumes: the site is kept.",
+  "Les volumes sont supprimés dans Docker. Avec l'option `device`, les fichiers restent toutefois sur l'hôte : le site est conservé au prochain `up`.": "The volumes are removed from Docker. With the `device` option, however, the files stay on the host: the site is still there on the next `up`.",
+  "Le contenu des deux dossiers de `/home/wil/data` est également supprimé. La base et le site sont perdus : le prochain démarrage effectue une nouvelle installation.": "The contents of the two directories in `/home/wil/data` are deleted as well. The database and the site are lost: the next startup performs a new installation.",
+  "Supprime un volume et son contenu.": "Removes a volume and its contents.",
+  "Crée un volume.": "Creates a volume.",
+  "Monte un volume : à gauche son nom, à droite le dossier du conteneur.": "Mounts a volume: its name on the left, the directory in the container on the right.",
+  "Lance un shell.": "Starts a shell.",
+  "Exécute les commandes indiquées entre guillemets simples.": "Runs the commands given in single quotes.",
+  "Affiche les numéros d'un utilisateur et de ses groupes.": "Prints the ID numbers of a user and of their groups.",
+  "Crée un réseau.": "Creates a network.",
+  "Connecte le conteneur à ce réseau.": "Connects the container to this network.",
+  "N'affiche pas la progression.": "Hides the progress display.",
+  "Interroge les bases de noms du système. Avec `hosts`, affiche l'adresse IP associée à un nom.": "Queries the system's name databases. With `hosts`, prints the IP address associated with a name.",
+  "Supprime un réseau.": "Removes a network.",
+  "Définit une variable d'environnement dans le conteneur.": "Sets an environment variable in the container.",
+  "Génère des caractères aléatoires.": "Generates random characters.",
+  "Utilise des chiffres et des lettres de `a` à `f`. Le nombre indique la longueur, en paires de caractères.": "Uses digits and letters from `a` to `f`. The number is the length, in pairs of characters.",
+  "Affiche les fichiers nouveaux ou modifiés.": "Shows new or modified files.",
+  "Ajoute des fichiers au prochain commit. `.` désigne tout le dossier.": "Adds files to the next commit. `.` means the whole directory.",
+  "Enregistre un commit.": "Saves a commit.",
+  "Le message qui le décrit.": "The message that describes it.",
+  "Envoie les commits au serveur.": "Sends the commits to the server.",
+  "Construit et lance le projet.": "Builds and starts the project.",
+  "Exigé": "Required",
+  "p. {page}": "p. {page}",
+  "Présente le projet, en anglais.": "Presents the project, in English.",
+  "Documentation pour un utilisateur ou un administrateur.": "Documentation for a user or an administrator.",
+  "Documentation pour un développeur.": "Documentation for a developer.",
+  "Exclut `.env` et `secrets/` du dépôt.": "Keeps `.env` and `secrets/` out of the repository.",
+  "Choix": "Choice",
+  "Mots de passe, ignorés par Git.": "Passwords, ignored by Git.",
+  "Exemple du sujet": "Subject example",
+  "Mot de passe du compte MariaDB utilisé par WordPress.": "Password of the MariaDB account used by WordPress.",
+  "Mot de passe root de MariaDB.": "MariaDB's root password.",
+  "Mots de passe des deux comptes WordPress. Le sujet ne précise pas son contenu.": "Passwords of the two WordPress accounts. The subject does not say what it should contain.",
+  "Tous les fichiers de configuration du projet.": "All the project's configuration files.",
+  "Décrit services, réseau, volumes et secrets.": "Describes the services, network, volumes, and secrets.",
+  "Valeurs non secrètes : domaine, noms, versions.": "Values that are not secret: domain, names, versions.",
+  "Modèle suivi par Git, pour recréer `.env` sur une autre machine.": "Template tracked by Git, used to recreate `.env` on another machine.",
+  "Un dossier par service.": "One directory per service.",
+  "Dockerfile, `conf/nginx.conf.template`, `tools/entrypoint.sh`.": "Dockerfile, `conf/nginx.conf.template`, `tools/entrypoint.sh`.",
+  "Dockerfile, `conf/www.conf`, `tools/entrypoint.sh`.": "Dockerfile, `conf/www.conf`, `tools/entrypoint.sh`.",
+  "Dockerfile, `conf/50-server.cnf`, `tools/entrypoint.sh`.": "Dockerfile, `conf/50-server.cnf`, `tools/entrypoint.sh`.",
+  "Présent dans l'exemple du sujet, sans précision. Non utilisé dans ce guide.": "Appears in the subject's example, without explanation. Not used in this guide.",
+  "Explications de {chemin}": "Explanations for {chemin}",
+  "Ligne {a}": "Line {a}",
+  "Lignes {a} à {b}": "Lines {a} to {b}",
+  "Indique où se trouve le fichier `docker-compose.yml`.": "Gives the location of the `docker-compose.yml` file.",
+  "N'affiche rien si tout est correct.": "Prints nothing if everything is correct.",
+  "Crée un dépôt Git dans le dossier courant.": "Creates a Git repository in the current directory.",
+  "Répète le mot une fois pour chaque élément entre accolades.": "Repeats the word once for each item in braces.",
+  "Écrit un texte en respectant un modèle.": "Writes text based on a template.",
+  "Tous les fichiers du dossier.": "All the files in the directory.",
+  "Affiche une liste courte.": "Prints a short list.",
+  "Affiche chaque nouveau fichier, et non seulement son dossier.": "Shows each new file, not just its directory.",
+  "Construit les images. Un nom de service limite l'action à ce service.": "Builds the images. Adding a service name limits the action to that service.",
+  "Attend la réussite des healthchecks.": "Waits for the healthchecks to succeed.",
+  "Client en ligne de commande de MariaDB.": "MariaDB's command-line client.",
+  "Le compte à utiliser.": "The account to use.",
+  "Son mot de passe, écrit sans espace après l'option.": "Its password, written with no space after the option.",
+  "Exécute cette instruction SQL, puis quitte.": "Executes this SQL statement, then exits.",
+  "Supprime aussi les volumes.": "Also removes the volumes.",
+  "Supprime un dossier et tout son contenu, sans demander confirmation.": "Deletes a directory and everything in it, without asking for confirmation.",
+  "Affiche les nouvelles lignes en continu, jusqu'à Ctrl + C.": "Keeps printing new lines as they arrive, until you press Ctrl + C.",
+  "Définit l'utilisateur qui exécute la commande.": "Sets the user that runs the command.",
+  "Liste les comptes.": "Lists the accounts.",
+  "Choisit les colonnes.": "Chooses the columns.",
+  "Compte les lignes au lieu de les afficher.": "Counts the lines instead of printing them.",
+  "Cherche le texte exact.": "Searches for the exact text.",
+  "Lit le texte à chercher dans un fichier.": "Reads the text to search for from a file.",
+  "Envoie la sortie d'erreur au même endroit que les résultats.": "Sends standard error to the same place as the results.",
+  "Écrit le texte reçu dans un fichier.": "Writes the text it receives to a file.",
+  "Ajoute à la fin du fichier, sans remplacer son contenu.": "Appends to the end of the file, without replacing its contents.",
+  "Ouvre un tunnel, dont l'entrée est ce port de ton ordinateur.": "Opens a tunnel whose entrance is this port on your computer.",
+  "variable absente, vérifier srcs/.env": "variable not set, check srcs/.env",
+  "Suivre une requête": "Follow a request",
+  "Architecture : navigateur, NGINX, WordPress avec PHP-FPM, MariaDB, deux volumes, un réseau Docker": "Architecture: browser, NGINX, WordPress with PHP-FPM, MariaDB, two volumes, a Docker network",
+  "Réseau Docker": "Docker network",
+  "volume": "volume",
+  "Base": "Database",
+  "Le client. Il contacte le site à l'adresse `https://wil.42.fr`, sur le port 443.": "The client. It contacts the site at `https://wil.42.fr`, on port 443.",
+  "Protocole": "Protocol",
+  "Configurer le nom de domaine": "Setting up the domain name",
+  "L'hôte, simulé par VirtualBox. Son noyau Linux est partagé par tous les conteneurs.": "The host, simulated by VirtualBox. Its Linux kernel is shared by all the containers.",
+  "Données": "Data",
+  "Comprendre les conteneurs": "Understanding containers",
+  "Un réseau privé. Les conteneurs y communiquent par leur nom, grâce au DNS de Docker. De l'extérieur, seuls les ports publiés sont accessibles.": "A private network. Containers communicate on it by name, using Docker's DNS. From outside, only published ports can be reached.",
+  "Type": "Type",
+  "Relier les conteneurs": "Connecting the containers",
+  "Conteneur NGINX": "NGINX container",
+  "Le seul point d'entrée. Il déchiffre les requêtes, envoie les fichiers statiques et transmet les requêtes PHP au conteneur WordPress.": "The only entry point. It decrypts requests, sends static files, and passes PHP requests to the WordPress container.",
+  "PID 1": "PID 1",
+  "Port publié": "Published port",
+  "fichiers du site, en lecture seule": "the site's files, read-only",
+  "Troisième service : NGINX": "Third service: NGINX",
+  "Conteneur WordPress": "WordPress container",
+  "PHP-FPM y exécute le code de WordPress. Il utilise FastCGI et non HTTP : un navigateur ne peut pas le contacter directement.": "PHP-FPM runs the WordPress code here. It uses FastCGI, not HTTP: a browser cannot contact it directly.",
+  "Port interne": "Internal port",
+  "fichiers du site": "the site's files",
+  "Deuxième service : WordPress": "Second service: WordPress",
+  "Conteneur MariaDB": "MariaDB container",
+  "La base de données : articles, comptes, paramètres. Seul WordPress s'y connecte, par le réseau Docker.": "The database: posts, accounts, settings. Only WordPress connects to it, through the Docker network.",
+  "base de données": "database",
+  "Premier service : MariaDB": "First service: MariaDB",
+  "Volume des fichiers du site": "Volume for the site's files",
+  "Un volume nommé, monté dans deux conteneurs. WordPress y écrit son code et les photos, NGINX y lit les fichiers statiques.": "A named volume, mounted in two containers. WordPress writes its code and the photos to it, and NGINX reads the static files from it.",
+  "Dans les conteneurs": "In the containers",
+  "Sur l'hôte": "On the host",
+  "Conserver les données": "Keeping data",
+  "Volume de la base de données": "Volume for the database",
+  "Un volume nommé, monté uniquement dans le conteneur de MariaDB. Il conserve les articles après la suppression du conteneur.": "A named volume, mounted only in the MariaDB container. It keeps the posts after the container is removed.",
+  "Dans le conteneur": "In the container",
+  "Port 443 : HTTPS": "Port 443: HTTPS",
+  "Le seul port publié. Les échanges y sont chiffrés avec TLS 1.2 ou 1.3, jusqu'à NGINX.": "The only published port. Traffic is encrypted with TLS 1.2 or 1.3, all the way to NGINX.",
+  "Port 9000 : FastCGI": "Port 9000: FastCGI",
+  "NGINX envoie à PHP-FPM le chemin du fichier à exécuter. PHP-FPM renvoie du HTML.": "NGINX sends PHP-FPM the path of the file to run. PHP-FPM returns HTML.",
+  "Port 3306 : SQL": "Port 3306: SQL",
+  "WordPress se connecte à MariaDB avec le compte et le mot de passe écrits dans `wp-config.php`.": "WordPress connects to MariaDB with the account and password written in `wp-config.php`.",
+  "Traduction du nom": "Translating the name",
+  "Le nom `wil.42.fr` doit être traduit en adresse IP. L'adresse est lue dans le fichier `/etc/hosts` de la machine virtuelle, car ce nom n'est pas déclaré sur Internet.": "The name `wil.42.fr` has to be translated into an IP address. The address is read from the virtual machine's `/etc/hosts` file, because this name is not registered on the Internet.",
+  "connexion": "connection",
+  "certificat": "certificate",
+  "clé commune": "shared key",
+  "Handshake TLS": "TLS handshake",
+  "Le navigateur se connecte au port 443. NGINX présente son certificat, puis une clé commune est établie.": "The browser connects to port 443. NGINX presents its certificate, then the two agree on a shared key.",
+  "style.css": "style.css",
+  "Cas d'un fichier statique": "If the request is for a static file",
+  "Pour `/wp-content/…/style.css`, NGINX lit le fichier dans le volume et l'envoie directement. Les étapes suivantes ne concernent que les pages dynamiques.": "For `/wp-content/…/style.css`, NGINX reads the file from the volume and sends it directly. The next steps apply only to dynamic pages.",
+  "FastCGI": "FastCGI",
+  "Cas d'une page dynamique": "If the request is for a dynamic page",
+  "Pour un article, aucun fichier ne correspond. NGINX contacte `wordpress` sur le port 9000 et demande l'exécution d'`index.php`.": "For a post, no file matches. NGINX contacts `wordpress` on port 9000 and asks it to run `index.php`.",
+  "index.php": "index.php",
+  "Lecture du code": "Reading the code",
+  "PHP-FPM ouvre `index.php` dans le même volume, au même endroit, et l'exécute.": "PHP-FPM opens `index.php` in the same volume, at the same location, and runs it.",
+  "SQL": "SQL",
+  "Requête à la base": "Querying the database",
+  "WordPress se connecte à `mariadb`, sur le port 3306, et demande l'article et les paramètres du site.": "WordPress connects to `mariadb`, on port 3306, and asks for the post and the site's settings.",
+  "données": "data",
+  "MariaDB lit ses fichiers dans `/var/lib/mysql`, donc dans le volume. Les données sont ainsi conservées lorsque le conteneur est recréé.": "MariaDB reads its files in `/var/lib/mysql`, and so in the volume. This is how the data is kept when the container is recreated.",
+  "HTML": "HTML",
+  "HTTPS": "HTTPS",
+  "Envoi de la réponse": "Sending the response",
+  "WordPress produit le HTML, PHP-FPM le renvoie à NGINX, qui le chiffre et l'envoie au navigateur.": "WordPress produces the HTML, and PHP-FPM returns it to NGINX, which encrypts it and sends it to the browser.",
+  "Vérifie la configuration sans démarrer.": "Checks the configuration without starting the server.",
+  "Accepte un certificat auto-signé, et affiche uniquement le code et les en-têtes.": "Accepts a self-signed certificate, and prints only the status code and the headers.",
+  "Ouvre une connexion TLS et affiche ses caractéristiques.": "Opens a TLS connection and prints its details.",
+  "L'adresse et le port à joindre.": "The address and port to connect to.",
+  "Utilise uniquement TLS 1.3.": "Uses only TLS 1.3.",
+  "Fournit une entrée vide, pour que la commande n'attende pas de saisie.": "Provides empty input, so that the command does not wait for you to type.",
+  "Utilise uniquement TLS 1.1.": "Uses only TLS 1.1.",
+  "Définit les méthodes de chiffrement. `SECLEVEL=0` autorise les plus anciennes, nécessaires à ce test.": "Sets the encryption methods. `SECLEVEL=0` allows the oldest ones, which this test needs.",
+  "Change la valeur d'un réglage.": "Changes the value of a setting.",
+  "LOGIN introuvable : créer srcs/.env à partir de srcs/.env.example": "LOGIN not found: create srcs/.env from srcs/.env.example",
+  "Exécute une règle du Makefile. Sans nom, la première.": "Runs a rule from the Makefile. Without a name, runs the first one.",
+  "Configure Git.": "Configures Git.",
+  "Applique le paramètre à tous les projets.": "Applies the setting to all projects.",
+  "Affiche uniquement les dernières lignes.": "Prints only the last lines.",
+  "Remplace le script entrypoint par ce programme.": "Replaces the entrypoint script with this program.",
+  "Liste les programmes qui écoutent sur un port.": "Lists the programs that are listening on a port.",
+  "Affiche uniquement les ports en écoute, avec le nom du programme.": "Shows only listening ports, with the name of the program.",
+  "Exécute du code PHP.": "Runs PHP code.",
+  "Le code à exécuter.": "The code to run.",
+  "Lit un certificat.": "Reads a certificate.",
+  "N'affiche pas le certificat lui-même.": "Does not print the certificate itself.",
+  "Affiche son titulaire.": "Prints its holder.",
+  "Affiche ses dates de validité.": "Prints its validity dates.",
+  "Affiche une information précise, ici les noms de domaine couverts.": "Prints one specific piece of information, here the domain names covered.",
+  "Masque les messages d'erreur.": "Hides error messages.",
+  "{n} sur {total} points vérifiés": "{n} of {total} points checked",
+  "Tout décocher": "Uncheck all",
+  "Points vérifiés": "Points checked",
+  "Cadre et rendu": "Setup and submission",
+  "Tout le projet est réalisé dans une machine virtuelle.": "The whole project is done in a virtual machine.",
+  "Les fichiers de configuration sont dans un dossier `srcs`.": "The configuration files are in a `srcs` directory.",
+  "Un `Makefile` à la racine met en place toute l'application et construit les images via `docker-compose.yml`.": "A `Makefile` at the root sets up the entire application and builds the images through `docker-compose.yml`.",
+  "Construit les images, puis lance les conteneurs.": "Builds the images, then starts the containers.",
+  "`docker compose` est utilisé.": "`docker compose` is used.",
+  "Les noms des dossiers et fichiers rendus sont corrects.": "The names of the submitted directories and files are correct.",
+  "Liste les fichiers enregistrés dans le dépôt Git.": "Lists the files saved in the Git repository.",
+  "Images": "Images",
+  "Un Dockerfile écrit par toi pour chaque service.": "One Dockerfile per service, written by you.",
+  "Chaque image porte le même nom que son service.": "Each image has the same name as its service.",
+  "La colonne `IMAGE` contient `mariadb`, `nginx` et `wordpress`, suivis de leur tag.": "The `IMAGE` column contains `mariadb`, `nginx`, and `wordpress`, followed by their tag.",
+  "Chaque image part de l'avant-dernière version stable d'Alpine ou de Debian.": "Each image is based on the penultimate stable version of Alpine or Debian.",
+  "Affiche la première ligne de chaque Dockerfile, qui indique l'image de départ.": "Prints the first line of each Dockerfile, which gives the image it starts from.",
+  "Aucune image prête à l'emploi n'est téléchargée, à part Alpine ou Debian.": "No ready-made image is downloaded, apart from Alpine or Debian.",
+  "Le tag `latest` n'apparaît nulle part.": "The `latest` tag does not appear anywhere.",
+  "Le tag figure après les deux-points, dans la colonne `IMAGE`.": "The tag comes after the colon, in the `IMAGE` column.",
+  "Aucun mot de passe dans les Dockerfiles.": "No passwords in the Dockerfiles.",
+  "Recherche « passw » dans les Dockerfiles. Ne doit rien afficher.": "Searches for “passw” in the Dockerfiles. Must print nothing.",
+  "Conteneurs": "Containers",
+  "Un conteneur dédié par service.": "One dedicated container per service.",
+  "Liste les conteneurs en cours d'exécution : trois lignes sont attendues.": "Lists running containers: you should see three lines.",
+  "Un conteneur NGINX, en TLS 1.2 ou 1.3 uniquement.": "An NGINX container, with TLS 1.2 or 1.3 only.",
+  "Un conteneur WordPress avec php-fpm, installé et configuré, sans nginx.": "A WordPress container with php-fpm, installed and configured, without nginx.",
+  "Un conteneur MariaDB seul, sans nginx.": "A container with MariaDB only, without nginx.",
+  "Les conteneurs redémarrent en cas de crash.": "The containers restart if they crash.",
+  "Affiche la restart policy de chaque conteneur. `no` ne convient pas.": "Prints the restart policy of each container. `no` is not acceptable.",
+  "Aucune commande de démarrage ni script entrypoint ne repose sur une boucle infinie (`tail -f`, `bash`, `sleep infinity`, `while true`).": "No startup command or entrypoint script relies on an infinite loop (`tail -f`, `bash`, `sleep infinity`, `while true`).",
+  "Recherche ces commandes dans les fichiers du projet. Ne doit rien afficher.": "Searches for these commands in the project's files. Must print nothing.",
+  "Volumes": "Volumes",
+  "Un volume pour la base de données WordPress.": "A volume for the WordPress database.",
+  "Liste les volumes : `inception_mariadb_data` et `inception_wordpress_data` sont attendus.": "Lists the volumes: you should see `inception_mariadb_data` and `inception_wordpress_data`.",
+  "Un second volume pour les fichiers du site.": "A second volume for the site's files.",
+  "Ces deux stockages sont des volumes nommés, pas des bind mounts.": "Both storage spaces are named volumes, not bind mounts.",
+  "Affiche les volumes montés. Le résultat doit contenir `\"Type\":\"volume\"`.": "Prints the mounted volumes. The result must contain `\"Type\":\"volume\"`.",
+  "Leurs données arrivent dans `/home/login/data` sur l'hôte.": "Their data is stored in `/home/login/data` on the host.",
+  "Affiche les fichiers de la base, puis ceux du site.": "Lists the database files, then the site's files.",
+  "Réseau et accès": "Network and access",
+  "Un réseau Docker relie les conteneurs, et la ligne `network` figure dans `docker-compose.yml`.": "A Docker network connects the containers, and the `network` line appears in `docker-compose.yml`.",
+  "Liste les réseaux : `inception_inception` est attendu.": "Lists the networks: you should see `inception_inception`.",
+  "Ni `network: host`, ni `--link`, ni `links:`.": "No `network: host`, `--link`, or `links:`.",
+  "Recherche ces mots dans le fichier Compose. Ne doit rien afficher.": "Searches for these words in the Compose file. Must print nothing.",
+  "NGINX est le seul point d'entrée, par le port 443 seulement.": "NGINX is the only entry point, through port 443 only.",
+  "Affiche les ports de chaque conteneur. Seule la ligne de NGINX contient une flèche, qui indique un port publié.": "Prints the ports of each container. Only the NGINX line contains an arrow, which marks a published port.",
+  "Le domaine `login.42.fr`, avec ton login, pointe vers ton adresse IP locale.": "The domain `login.42.fr`, with your login, points to your local IP address.",
+  "Affiche l'adresse associée au nom : `127.0.0.1`.": "Prints the address associated with the name: `127.0.0.1`.",
+  "WordPress et identifiants": "WordPress and credentials",
+  "La base WordPress contient deux utilisateurs, dont un administrateur.": "The WordPress database contains two users, one of whom is an administrator.",
+  "Liste les comptes du site, avec leur rôle.": "Lists the site's accounts, with their roles.",
+  "Le nom de l'administrateur ne contient ni « admin » ni « administrator », avec ou sans majuscule.": "The administrator's username does not contain “admin” or “administrator”, in upper or lower case.",
+  "Des variables d'environnement sont utilisées, stockées dans un fichier `.env`.": "Environment variables are used, and stored in an `.env` file.",
+  "Affiche les variables du projet. Aucun mot de passe ne doit y figurer.": "Prints the project's variables. No passwords should appear.",
+  "Aucun identifiant, mot de passe ou clé dans le dépôt Git, historique compris.": "No credentials, passwords, or keys in the Git repository, including its history.",
+  "Liste tous les fichiers enregistrés dans Git depuis le début du projet. Ni `.env`, ni `secrets/` ne doivent apparaître.": "Lists every file saved in Git since the start of the project. Neither `.env` nor `secrets/` should appear.",
+  "Documentation": "Documentation",
+  "`README.md` à la racine, en anglais, avec la première ligne en italique imposée par le sujet.": "`README.md` at the root, in English, with the first line in italics imposed by the subject.",
+  "Sections Description, Instructions, Resources (dont l'usage de l'IA) et Project description.": "Description, Instructions, Resources (including how AI was used), and Project description sections.",
+  "Les quatre comparaisons : VM et Docker, secrets et variables, réseau Docker et réseau hôte, volumes et bind mounts.": "The four comparisons: VMs and Docker, secrets and variables, Docker network and host network, volumes and bind mounts.",
+  "`USER_DOC.md` à la racine : services, démarrage, accès, identifiants, vérification.": "`USER_DOC.md` at the root: services, startup, access, credentials, checks.",
+  "`DEV_DOC.md` à la racine : installation, construction, commandes, stockage des données.": "`DEV_DOC.md` at the root: setup, build, commands, data storage.",
+  "Télécharge une copie complète d'un dépôt.": "Downloads a complete copy of a repository.",
+  "Liste les volumes.": "Lists the volumes.",
+  "Affiche les informations d'un volume.": "Prints information about a volume.",
+  "Liste les réseaux.": "Lists the networks.",
+  "Utilise uniquement TLS 1.2.": "Uses only TLS 1.2.",
+  "Filtrer les termes": "Filter terms",
+  "Lire l’explication : {terme}": "Read the explanation: {terme}",
+  "Lire l’explication": "Read the explanation",
+  "Guide du projet Inception de 42 : VirtualBox, Linux, Docker, puis mise en place de NGINX, WordPress et MariaDB, étape par étape.": "A guide to the 42 Inception project: VirtualBox, Linux, Docker, then setting up NGINX, WordPress, and MariaDB, step by step.",
+  "Guide Inception : réaliser le projet étape par étape": "Inception Guide: build the project step by step",
+  "Réaliser le projet Inception": "Build the Inception project",
+  "Ce guide couvre l’ensemble du projet, de la création de la machine virtuelle dans VirtualBox à la soutenance. Chaque notion est définie, appliquée au projet, puis vérifiée par une commande. Aucune expérience de Docker n’est requise.": "This guide covers the whole project, from creating the virtual machine in VirtualBox to the defense. Each concept is defined, applied to the project, then checked with a command. No Docker experience is required.",
+  "Commencer par l’introduction": "Start with the introduction",
+  "Vérifier un projet terminé": "Check a finished project",
+  "Architecture du projet. Sélectionne un élément pour afficher son rôle, ou suis une demande étape par étape.": "Project architecture. Select an item to see its role, or follow a request step by step.",
+  "Utiliser le guide": "Using the guide",
+  "Les chapitres se lisent dans l’ordre : chacun s’appuie sur les notions des précédents. Les encadrés ont chacun une fonction précise.": "Read the chapters in order: each one builds on the previous ones. Each type of callout has a specific purpose.",
+  "Une étape à réaliser sur ta machine.": "A step to carry out on your machine.",
+  "Une contrainte du sujet v1.5, avec la page correspondante.": "A requirement from version 1.5 of the subject, with the page it comes from.",
+  "Une solution parmi d’autres, que tu peux remplacer si tu sais justifier la tienne.": "One solution among others, which you can replace if you can justify yours.",
+  "Une recommandation, non exigée par le sujet.": "A recommendation, not required by the subject.",
+  "Une explication complémentaire, utile en soutenance.": "An additional explanation, useful for the defense.",
+  "Un problème courant et sa solution.": "A common problem and how to fix it.",
+  "Une commande de vérification et son résultat attendu.": "A command to check your work, with the expected result.",
+  "Les {n} chapitres": "The {n} chapters",
+  "Guide indépendant, non affilié à 42. En cas de doute, le sujet et la grille d’évaluation font foi. Exemples testés en décembre 2026.": "An independent guide, not affiliated with 42. If in doubt, the subject and the evaluation sheet take precedence. Examples tested in December 2026."
+ },
+ "glossaire": {
+  "NGINX": {
+   "terme": "NGINX",
+   "definition": "The web server and entry point of the project. It receives visitors' requests, sends static files, and passes the other requests to WordPress.",
+   "formes": [
+    "nginx"
+   ]
+  },
+  "WordPress": {
+   "terme": "WordPress",
+   "definition": "The program that manages the site's content and generates its pages.",
+   "formes": [
+    "wordpress"
+   ]
+  },
+  "MariaDB": {
+   "terme": "MariaDB",
+   "definition": "The program that stores the site's posts, accounts, and settings.",
+   "formes": [
+    "mariadb"
+   ]
+  },
+  "Conteneur": {
+   "terme": "Container",
+   "definition": "An isolated environment in which a program runs, with its own files. It can be deleted and recreated identically.",
+   "formes": [
+    "containers?"
+   ]
+  },
+  "Docker": {
+   "terme": "Docker",
+   "definition": "The tool that creates and manages containers.",
+   "formes": [
+    "docker"
+   ]
+  },
+  "Machine virtuelle": {
+   "terme": "Virtual machine",
+   "definition": "A complete computer simulated by software. VM for short.",
+   "formes": [
+    "virtual machines?"
+   ]
+  },
+  "Soutenance": {
+   "terme": "Defense",
+   "definition": "The evaluation of the project by another student: a demonstration, a review of the files, and questions.",
+   "formes": [
+    "defense"
+   ]
+  },
+  "Système d'exploitation": {
+   "terme": "Operating system",
+   "definition": "The software that manages a computer's hardware and lets you run programs on it. Windows, macOS, and Linux are examples.",
+   "formes": [
+    "operating systems?"
+   ]
+  },
+  "Linux": {
+   "terme": "Linux",
+   "definition": "A free and open source operating system, used by most of the machines that host websites.",
+   "formes": [
+    "linux"
+   ]
+  },
+  "VM": {
+   "terme": "VM",
+   "definition": "Short for virtual machine: a complete computer simulated by software.",
+   "formes": [
+    "VMs?"
+   ]
+  },
+  "Hyperviseur": {
+   "terme": "Hypervisor",
+   "definition": "Software that creates and runs virtual machines, such as VirtualBox.",
+   "formes": [
+    "hypervisors?"
+   ]
+  },
+  "VirtualBox": {
+   "terme": "VirtualBox",
+   "definition": "Free software that creates and runs virtual machines. It is the hypervisor used in this guide.",
+   "formes": [
+    "virtualbox"
+   ]
+  },
+  "Distribution": {
+   "terme": "Distribution",
+   "definition": "A variant of Linux, with its own selection of software. Debian and Alpine are distributions.",
+   "formes": [
+    "distributions?"
+   ]
+  },
+  "Debian": {
+   "terme": "Debian",
+   "definition": "A Linux distribution known for its stability, used in this guide for the virtual machine and the containers.",
+   "formes": [
+    "debian"
+   ]
+  },
+  "Terminal": {
+   "terme": "Terminal",
+   "definition": "The application that lets you control a computer by typing commands.",
+   "formes": [
+    "terminals?"
+   ]
+  },
+  "Partition": {
+   "terme": "Partition",
+   "definition": "A section of a disk, used as if it were a separate disk.",
+   "formes": [
+    "partitions?"
+   ]
+  },
+  "Environnement de bureau": {
+   "terme": "Desktop environment",
+   "definition": "The set of programs that provides the windows, menus, and icons of Linux. GNOME and Xfce are examples. The project does not need one.",
+   "formes": [
+    "desktop environments?"
+   ]
+  },
+  "GRUB": {
+   "terme": "GRUB",
+   "definition": "The program that starts Linux when the machine is turned on.",
+   "formes": [
+    "grub"
+   ]
+  },
+  "SSH": {
+   "terme": "SSH",
+   "definition": "A protocol for controlling a machine remotely, from another computer. It connects your computer to the virtual machine.",
+   "formes": [
+    "ssh"
+   ]
+  },
+  "Redirection de port": {
+   "terme": "Port forwarding",
+   "definition": "A rule that passes connections received on a port of one machine to a port of another.",
+   "formes": [
+    "port forwarding"
+   ]
+  },
+  "Prompt": {
+   "terme": "Prompt",
+   "definition": "The text the terminal displays when it is waiting for a command, such as `wil@inception:~$`.",
+   "formes": [
+    "prompt"
+   ]
+  },
+  "Snapshot": {
+   "terme": "Snapshot",
+   "definition": "A saved copy of the complete state of a virtual machine at a given moment, which you can go back to.",
+   "formes": [
+    "snapshots?"
+   ]
+  },
+  "Argument": {
+   "terme": "Argument",
+   "definition": "What a command acts on. In `ls /home`, the argument is `/home`.",
+   "formes": [
+    "arguments?"
+   ]
+  },
+  "Shell": {
+   "terme": "Shell",
+   "definition": "The program that reads and runs the commands typed in the terminal. Debian's shell is `bash`.",
+   "formes": [
+    "shells?"
+   ]
+  },
+  "Chemin": {
+   "terme": "Path",
+   "definition": "The location of a file or directory, such as `/home/wil`.",
+   "formes": []
+  },
+  "Root": {
+   "terme": "Root",
+   "definition": "The administrator of a Linux machine, who can do anything on it.",
+   "formes": [
+    "(?<!the )root(?! (?:directory|of))"
+   ]
+  },
+  "sudo": {
+   "terme": "sudo",
+   "definition": "A command that runs another one with root privileges.",
+   "formes": []
+  },
+  "Paquet": {
+   "terme": "Package",
+   "definition": "Software that is ready to install, distributed by Debian or by a software publisher.",
+   "formes": [
+    "packages?"
+   ]
+  },
+  "Dépôt de paquets": {
+   "terme": "Package repository",
+   "definition": "A location on the Internet from which packages are downloaded.",
+   "formes": [
+    "package repositor(?:y|ies)"
+   ]
+  },
+  "Processus": {
+   "terme": "Process",
+   "definition": "A running program.",
+   "formes": [
+    "process(?:es)?"
+   ]
+  },
+  "PID": {
+   "terme": "PID",
+   "definition": "The number that identifies a process.",
+   "formes": [
+    "PIDs?(?! 1)"
+   ]
+  },
+  "Signal": {
+   "terme": "Signal",
+   "definition": "A predefined message sent to a process. SIGTERM asks it to stop, and SIGKILL stops it immediately.",
+   "formes": [
+    "signals?",
+    "SIGTERM",
+    "SIGKILL"
+   ]
+  },
+  "Premier plan": {
+   "terme": "Foreground",
+   "definition": "A program in the foreground takes over the terminal until it exits.",
+   "formes": [
+    "in the foreground"
+   ]
+  },
+  "Arrière-plan": {
+   "terme": "Background",
+   "definition": "A program in the background runs without taking over the terminal.",
+   "formes": [
+    "in the background"
+   ]
+  },
+  "Daemon": {
+   "terme": "Daemon",
+   "definition": "A program that runs in the background all the time, often from the moment the machine boots.",
+   "formes": [
+    "daemons?"
+   ]
+  },
+  "Logs": {
+   "terme": "Logs",
+   "definition": "Messages recorded by a program as it runs. They help you find out why something went wrong.",
+   "formes": [
+    "logs?(?! in)"
+   ]
+  },
+  "Code de sortie": {
+   "terme": "Exit code",
+   "definition": "The number a command returns when it finishes. 0 means success.",
+   "formes": [
+    "exit codes?"
+   ]
+  },
+  "Variable": {
+   "terme": "Variable",
+   "definition": "A name given to a value. `$NAME` gives the value.",
+   "formes": [
+    "variables?"
+   ]
+  },
+  "Variable d'environnement": {
+   "terme": "Environment variable",
+   "definition": "A variable passed to a program when it starts, to configure it.",
+   "formes": [
+    "environment variables?"
+   ]
+  },
+  "Pipe": {
+   "terme": "Pipe",
+   "definition": "The `|` symbol, which passes the output of one command to the next.",
+   "formes": [
+    "pipes?"
+   ]
+  },
+  "Sortie standard": {
+   "terme": "Standard output",
+   "definition": "Where a program writes its results. By default, the terminal. Also called stdout.",
+   "formes": [
+    "standard output"
+   ]
+  },
+  "Sortie d'erreur": {
+   "terme": "Standard error",
+   "definition": "Where a program writes its error messages, separately from its results. Also called stderr.",
+   "formes": [
+    "standard error"
+   ]
+  },
+  "Script": {
+   "terme": "Script",
+   "definition": "A file that contains commands, run in order.",
+   "formes": [
+    "scripts?"
+   ]
+  },
+  "Commentaire": {
+   "terme": "Comment",
+   "definition": "A note for the reader of a file, ignored when the file is run. It often starts with `#`.",
+   "formes": []
+  },
+  "Client": {
+   "terme": "Client",
+   "definition": "A program that sends requests to a server, such as a browser.",
+   "formes": []
+  },
+  "Serveur": {
+   "terme": "Server",
+   "definition": "A program that waits for requests and answers them.",
+   "formes": [
+    "servers?"
+   ]
+  },
+  "Requête": {
+   "terme": "Request",
+   "definition": "What a client sends to a server to ask for something.",
+   "formes": [
+    "requests?(?! (?:the|it) )"
+   ]
+  },
+  "Protocole": {
+   "terme": "Protocol",
+   "definition": "A set of rules that define how two programs communicate.",
+   "formes": [
+    "protocols?"
+   ]
+  },
+  "Adresse IP": {
+   "terme": "IP address",
+   "definition": "An address that identifies a machine on a network, such as `172.18.0.2`.",
+   "formes": [
+    "IP address(?:es)?"
+   ]
+  },
+  "Localhost": {
+   "terme": "Localhost",
+   "definition": "The name of the address `127.0.0.1`, which always refers to the local machine.",
+   "formes": [
+    "localhost"
+   ]
+  },
+  "Port": {
+   "terme": "Port",
+   "definition": "A number that identifies a server on a machine. NGINX uses port 443.",
+   "formes": [
+    "ports?"
+   ]
+  },
+  "Écouter": {
+   "terme": "Listen",
+   "definition": "For a server, to wait for requests on a port.",
+   "formes": [
+    "listen(?:s|ing)?"
+   ]
+  },
+  "Nom de domaine": {
+   "terme": "Domain name",
+   "definition": "A readable name that is translated into an IP address. The project's is `wil.42.fr`.",
+   "formes": [
+    "domain names?"
+   ]
+  },
+  "DNS": {
+   "terme": "DNS",
+   "definition": "The system that translates a domain name into an IP address.",
+   "formes": [
+    "DNS"
+   ]
+  },
+  "HTTP": {
+   "terme": "HTTP",
+   "definition": "The protocol a browser uses to request a page from a web server.",
+   "formes": [
+    "HTTP"
+   ]
+  },
+  "En-tête": {
+   "terme": "Header",
+   "definition": "Information sent with an HTTP response, before the content of the page.",
+   "formes": [
+    "headers?"
+   ]
+  },
+  "Fichier statique": {
+   "terme": "Static file",
+   "definition": "A file that exists on disk and is sent unchanged, such as a photo or a style sheet.",
+   "formes": [
+    "static files?"
+   ]
+  },
+  "HTML": {
+   "terme": "HTML",
+   "definition": "The language that describes the content of a web page.",
+   "formes": [
+    "HTML"
+   ]
+  },
+  "CSS": {
+   "terme": "CSS",
+   "definition": "The language that describes the appearance of a web page.",
+   "formes": [
+    "CSS"
+   ]
+  },
+  "JavaScript": {
+   "terme": "JavaScript",
+   "definition": "The language that makes a web page interactive.",
+   "formes": [
+    "javascript"
+   ]
+  },
+  "Page dynamique": {
+   "terme": "Dynamic page",
+   "definition": "A page generated by a program on every request.",
+   "formes": [
+    "dynamic pages?"
+   ]
+  },
+  "PHP": {
+   "terme": "PHP",
+   "definition": "The programming language WordPress is written in. A PHP file runs on the server to produce an HTML page.",
+   "formes": [
+    "PHP(?!-FPM)"
+   ]
+  },
+  "Base de données": {
+   "terme": "Database",
+   "definition": "A set of information organized in tables, managed by a specialized program such as MariaDB.",
+   "formes": [
+    "databases?"
+   ]
+  },
+  "SQL": {
+   "terme": "SQL",
+   "definition": "The language used to query and modify a database.",
+   "formes": [
+    "SQL"
+   ]
+  },
+  "HTTPS": {
+   "terme": "HTTPS",
+   "definition": "HTTP encrypted with TLS. Port 443 by default.",
+   "formes": [
+    "HTTPS"
+   ]
+  },
+  "Chiffrer": {
+   "terme": "Encrypt",
+   "definition": "To transform a message so that it is unreadable without the matching key.",
+   "formes": [
+    "encrypt(?:s|ed|ing|ion)?"
+   ]
+  },
+  "TLS": {
+   "terme": "TLS",
+   "definition": "The protocol that encrypts traffic between a browser and a site. The subject allows only versions 1.2 and 1.3.",
+   "formes": [
+    "TLS"
+   ]
+  },
+  "Noyau": {
+   "terme": "Kernel",
+   "definition": "The core of the operating system. It controls the hardware, allocates memory, and starts processes.",
+   "formes": [
+    "kernels?"
+   ]
+  },
+  "Namespace": {
+   "terme": "Namespace",
+   "definition": "A kernel feature that limits what a process can see.",
+   "formes": [
+    "namespaces?"
+   ]
+  },
+  "cgroups": {
+   "terme": "cgroups",
+   "definition": "A kernel feature that limits how much memory and CPU a group of processes can use.",
+   "formes": [
+    "cgroups"
+   ]
+  },
+  "Hôte": {
+   "terme": "Host",
+   "definition": "The machine Docker runs on. In this project, the virtual machine.",
+   "formes": [
+    "(?<!SOCKS )host(?! network)"
+   ]
+  },
+  "Image": {
+   "terme": "Image",
+   "definition": "A read-only template from which containers are created. It contains a program and the files it needs.",
+   "formes": [
+    "(?<!installation )images?"
+   ]
+  },
+  "Docker Engine": {
+   "terme": "Docker Engine",
+   "definition": "The Docker daemon and the `docker` command, together.",
+   "formes": [
+    "docker engine"
+   ]
+  },
+  "Daemon Docker": {
+   "terme": "Docker daemon",
+   "definition": "The background program that manages images and containers.",
+   "formes": [
+    "docker daemon"
+   ]
+  },
+  "Docker Compose": {
+   "terme": "Docker Compose",
+   "definition": "A tool that manages several containers described in a single file.",
+   "formes": [
+    "docker compose",
+    "compose"
+   ]
+  },
+  "Certificat": {
+   "terme": "Certificate",
+   "definition": "A file that contains the name of a site, signed by a certificate authority. It is used to verify the identity of the site.",
+   "formes": [
+    "certificates?"
+   ]
+  },
+  "Autorité de certification": {
+   "terme": "Certificate authority",
+   "definition": "An organization that signs certificates, after checking that whoever asks for one really controls the site. CA for short.",
+   "formes": [
+    "certificate authorit(?:y|ies)"
+   ]
+  },
+  "Signature": {
+   "terme": "Signature",
+   "definition": "Data added to a file, used to verify who created it and to detect any change.",
+   "formes": [
+    "signatures?"
+   ]
+  },
+  "Clé publique": {
+   "terme": "Public key",
+   "definition": "A key that anyone can download. It verifies a signature, but cannot be used to create one.",
+   "formes": [
+    "public keys?"
+   ]
+  },
+  "Socket Unix": {
+   "terme": "Unix socket",
+   "definition": "A special file that lets two programs on the same machine communicate without a network.",
+   "formes": [
+    "unix sockets?"
+   ]
+  },
+  "Docker Hub": {
+   "terme": "Docker Hub",
+   "definition": "A public library of images. For this project, you may only download the Alpine and Debian images from it.",
+   "formes": [
+    "docker hub"
+   ]
+  },
+  "Tag": {
+   "terme": "Tag",
+   "definition": "The part of an image name that identifies its version, such as `12-slim` in `debian:12-slim`.",
+   "formes": [
+    "tags?"
+   ]
+  },
+  "Dockerfile": {
+   "terme": "Dockerfile",
+   "definition": "A text file that contains the instructions for building an image.",
+   "formes": [
+    "dockerfiles?"
+   ]
+  },
+  "Alpine": {
+   "terme": "Alpine",
+   "definition": "A very lightweight Linux distribution. With Debian, it is one of the two bases the subject allows.",
+   "formes": [
+    "alpine"
+   ]
+  },
+  "Couche": {
+   "terme": "Layer",
+   "definition": "The changes made by one Dockerfile instruction. An image is a stack of layers.",
+   "formes": [
+    "layers?"
+   ]
+  },
+  "Cache": {
+   "terme": "Cache",
+   "definition": "The layers that have already been built, which Docker reuses when the instructions have not changed.",
+   "formes": [
+    "the cache"
+   ]
+  },
+  "Contexte": {
+   "terme": "Build context",
+   "definition": "The directory passed to Docker to build an image. `COPY` cannot access files outside it.",
+   "formes": [
+    "build context"
+   ]
+  },
+  "PID 1": {
+   "terme": "PID 1",
+   "definition": "The main program of a container. It receives the signals, and the container stops when it exits.",
+   "formes": [
+    "PID 1"
+   ]
+  },
+  "Zombie": {
+   "terme": "Zombie",
+   "definition": "A process that has finished, but whose exit code has not been read yet.",
+   "formes": [
+    "zombies?"
+   ]
+  },
+  "Script entrypoint": {
+   "terme": "Entrypoint script",
+   "definition": "A script that runs every time a container starts, to prepare its environment before starting the main program.",
+   "formes": [
+    "entrypoint scripts?"
+   ]
+  },
+  "exec": {
+   "terme": "exec",
+   "definition": "A shell command that replaces the current process with another program, without changing its PID.",
+   "formes": []
+  },
+  "YAML": {
+   "terme": "YAML",
+   "definition": "A configuration file format in which indentation defines the structure.",
+   "formes": [
+    "YAML"
+   ]
+  },
+  "Service": {
+   "terme": "Service",
+   "definition": "The description of a container in a Compose file. Other containers use its name to reach it.",
+   "formes": [
+    "services?"
+   ]
+  },
+  "Restart policy": {
+   "terme": "Restart policy",
+   "definition": "A setting that defines when Docker restarts a stopped container.",
+   "formes": [
+    "restart polic(?:y|ies)"
+   ]
+  },
+  "Healthcheck": {
+   "terme": "Healthcheck",
+   "definition": "A command that Docker runs regularly to check that a program is working.",
+   "formes": [
+    "healthchecks?"
+   ]
+  },
+  "Volume": {
+   "terme": "Volume",
+   "definition": "A storage space that is independent of containers and is kept when they are removed.",
+   "formes": [
+    "volumes?"
+   ]
+  },
+  "Volume nommé": {
+   "terme": "Named volume",
+   "definition": "A volume created and managed by Docker, referred to by a name.",
+   "formes": [
+    "named volumes?"
+   ]
+  },
+  "Bind mount": {
+   "terme": "Bind mount",
+   "definition": "A directory on the machine mounted directly in a container, referred to by its path. The subject forbids it for the two storage spaces.",
+   "formes": [
+    "bind mounts?"
+   ]
+  },
+  "UID": {
+   "terme": "UID",
+   "definition": "The number that identifies a user. Linux records it as the owner of each file.",
+   "formes": [
+    "UID"
+   ]
+  },
+  "Réseau Docker": {
+   "terme": "Docker network",
+   "definition": "A private network, inside the machine, that connects containers.",
+   "formes": [
+    "docker networks?"
+   ]
+  },
+  "Publier un port": {
+   "terme": "Publish a port",
+   "definition": "To forward a port on the machine to a port in a container, so that it can be reached from outside.",
+   "formes": [
+    "publish(?:es|ing)? (?:a|its) port",
+    "published ports?"
+   ]
+  },
+  "Bridge": {
+   "terme": "Bridge",
+   "definition": "The default type of Docker network: a private network, limited to a single machine.",
+   "formes": []
+  },
+  "Secret": {
+   "terme": "Secret",
+   "definition": "Confidential information, such as a password, passed to a container as a file in `/run/secrets/`.",
+   "formes": [
+    "(?<!(?:stay|not) )secrets?"
+   ]
+  },
+  "Git": {
+   "terme": "Git",
+   "definition": "A tool that keeps the version history of a directory. You use it to submit the project.",
+   "formes": [
+    "git"
+   ]
+  },
+  "Commit": {
+   "terme": "Commit",
+   "definition": "A version of the files saved by Git, with a message.",
+   "formes": [
+    "commits?"
+   ]
+  },
+  "Dépôt Git": {
+   "terme": "Git repository",
+   "definition": "A directory tracked by Git, with its entire history.",
+   "formes": [
+    "(?:git )?repositor(?:y|ies)"
+   ]
+  },
+  "PHP-FPM": {
+   "terme": "PHP-FPM",
+   "definition": "The program that runs WordPress's PHP files. It receives requests from NGINX on port 9000.",
+   "formes": [
+    "php-fpm"
+   ]
+  },
+  "FastCGI": {
+   "terme": "FastCGI",
+   "definition": "The protocol a web server uses to pass a request to a program that generates the page.",
+   "formes": [
+    "fastcgi"
+   ]
+  },
+  "Hash": {
+   "terme": "Hash",
+   "definition": "A string of characters calculated from a file. If the file changes, the hash changes.",
+   "formes": [
+    "hash(?:es)?"
+   ]
+  },
+  "WP-CLI": {
+   "terme": "WP-CLI",
+   "definition": "The official command-line tool for managing WordPress.",
+   "formes": [
+    "wp-cli"
+   ]
+  },
+  "Fonction": {
+   "terme": "Function",
+   "definition": "A series of commands with a name, which can be reused in a script.",
+   "formes": []
+  },
+  "Idempotent": {
+   "terme": "Idempotent",
+   "definition": "Describes a script that can be run several times without changing the result.",
+   "formes": [
+    "idempotent"
+   ]
+  },
+  "Tunnel SSH": {
+   "terme": "SSH tunnel",
+   "definition": "An SSH connection that carries another program's traffic. Firefox uses it to reach the site on the virtual machine.",
+   "formes": [
+    "ssh tunnels?"
+   ]
+  },
+  "Reverse proxy": {
+   "terme": "Reverse proxy",
+   "definition": "A server that receives requests on behalf of other programs and passes them on.",
+   "formes": [
+    "reverse prox(?:y|ies)"
+   ]
+  },
+  "Clé privée": {
+   "terme": "Private key",
+   "definition": "A confidential file that a server uses to prove that its certificate belongs to it.",
+   "formes": [
+    "private keys?"
+   ]
+  },
+  "Auto-signé": {
+   "terme": "Self-signed",
+   "definition": "Describes a certificate signed by whoever created it. Traffic is encrypted, but no authority vouches for the identity of the site.",
+   "formes": [
+    "self-signed"
+   ]
+  },
+  "Handshake TLS": {
+   "terme": "TLS handshake",
+   "definition": "The first messages of an encrypted connection, in which the two sides agree on a shared key.",
+   "formes": [
+    "tls handshake"
+   ]
+  },
+  "Directive": {
+   "terme": "Directive",
+   "definition": "An NGINX configuration setting that ends with a semicolon.",
+   "formes": [
+    "directives?"
+   ]
+  },
+  "Makefile": {
+   "terme": "Makefile",
+   "definition": "A file that groups commands under names, which you run with `make`.",
+   "formes": [
+    "makefiles?"
+   ]
+  },
+  "Markdown": {
+   "terme": "Markdown",
+   "definition": "A format in which symbols are used to style text: headings, lists, italics.",
+   "formes": [
+    "markdown"
+   ]
+  }
+ }
+}

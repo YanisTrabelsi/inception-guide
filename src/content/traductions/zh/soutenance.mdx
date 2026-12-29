@@ -1,0 +1,217 @@
+---
+titre: 准备答辩
+court: 答辩
+resume: 要求清单、在全新副本上测试、需要会做的修改，以及可能遇到的问题。
+---
+import Checklist from '../../../components/Checklist.astro';
+import Question from '../../../components/Question.astro';
+
+答辩包括演示项目、查看文件和回答问题。本章帮助你逐项做好准备。
+
+## 要求清单
+
+这份清单列出了项目说明 1.5 版中的各项要求，并注明页码。勾选状态会保存在浏览器中。命令都在项目根目录中执行。
+
+<Checklist />
+
+## 测试全新副本
+
+评审时，会先从 Git 仓库克隆一份你的项目，再用这份副本检查。这项测试模拟同样的情形。
+
+<Faire>
+1. 用 `make fclean` 停止项目并删除数据。两份副本使用相同的名称和端口，不能同时运行。
+2. 把仓库克隆到一个新目录，用仓库地址替换 `<your-repo>`：
+
+   ```sh
+   git clone <your-repo> ~/final-test
+   cd ~/final-test
+   ```
+
+3. 按照 `DEV_DOC.md` 重新创建 `srcs/.env` 和 `secrets/`。
+4. 执行 `make`，然后打开网站。
+</Faire>
+
+下面的命令可以用来展示项目的各个部分。
+
+### 容器
+
+```console
+$ docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+NAMES       IMAGE                 STATUS                   PORTS
+nginx       nginx:inception       Up 2 minutes             0.0.0.0:443->443/tcp, [::]:443->443/tcp
+wordpress   wordpress:inception   Up 2 minutes             9000/tcp
+mariadb     mariadb:inception     Up 2 minutes (healthy)   3306/tcp
+```
+
+在 `PORTS` 列中，箭头表示发布的端口。`0.0.0.0` 和 `[::]` 代表机器的所有地址，分别对应 IP 协议的两个版本。没有箭头的端口（例如 `9000/tcp`）没有发布。
+
+这条命令可以验证四项要求：有三个容器、镜像与服务同名、没有 `latest` 这个 tag、只发布了一个端口。
+
+### 数据卷
+
+```sh
+docker volume ls
+docker volume inspect -f '{{.Name}} -> {{.Options.device}}' inception_mariadb_data inception_wordpress_data
+sudo ls /home/wil/data/mariadb /home/wil/data/wordpress
+```
+
+第一条命令列出数据卷，第二条显示它们的存放位置，第三条列出其中的文件。
+
+要演示数据持久化，可以发布一条评论，重启虚拟机，然后确认评论还在。
+
+### 网络
+
+```sh
+docker network ls
+docker exec nginx getent hosts wordpress
+```
+
+列表中应该有 `inception_inception`，前半部分是项目名，后半部分是网络名。`bridge`、`host` 和 `none` 这几个网络是 Docker 创建的。第二条命令证明 NGINX 可以用名称访问 WordPress。
+
+### TLS
+
+第二条命令应该失败，因为没有程序监听 80 端口。
+
+```sh
+curl -kI https://wil.42.fr
+curl -I http://wil.42.fr
+openssl s_client -connect wil.42.fr:443 -tls1_2 < /dev/null 2>&1 | grep ^New
+openssl s_client -connect wil.42.fr:443 -tls1_3 < /dev/null 2>&1 | grep ^New
+```
+
+### 账号与数据库
+
+```sh
+docker exec -u www-data wordpress wp user list --fields=ID,user_login,roles
+docker exec mariadb sh -c 'mariadb -u"$MYSQL_USER" -p"$(cat /run/secrets/db_password)" "$MYSQL_DATABASE" -e "SELECT ID, user_login FROM wp_users"'
+```
+
+第一条命令向 WordPress 查询，第二条直接读取数据库中存放账号的 `wp_users` 表。此外，分别用两个账号登录网站，并修改一个页面，证明管理后台工作正常。
+
+## 评审时的现场修改
+
+<Exigence page="13">
+评审时，可能会要求你对项目做一个小修改：稍微改变某个行为、写几行代码，或者增加一个简单的功能。它应该在几分钟内就能完成，目的是确认你理解自己的作品。
+</Exigence>
+
+项目说明没有指明是什么修改。下面的练习涵盖了最可能出现的情况：
+
+- 只接受 TLS 1.3；
+- 在 NGINX 中添加一个 HTTP 响应头，方法是使用 `add_header` 指令，后面写上名称和值，再用 `curl -kI` 展示结果；
+- 更改 PHP-FPM 的内部端口，要同时修改**两个**文件：`www.conf` 和 `nginx.conf.template`；
+- 调高网站上传文件的大小上限，NGINX（`client_max_body_size`）**和** PHP（`www.conf`）两边都要改；
+- 在 `.env` 中添加一个变量，并把它传给脚本；
+- 创建第三个 WordPress 用户；
+- 更改重启策略，并展示效果。
+
+根据修改的文件不同，有时需要重新构建镜像，有时只需重新创建容器：
+
+| 修改的内容 | 需要的操作 |
+| --- | --- |
+| Dockerfile、`conf/` 或 `tools/` | 用 `make` 重新构建镜像并重新创建容器 |
+| `docker-compose.yml` 或 `.env` | 重新创建容器，同样使用 `make` |
+| 数据卷中的网站文件 | 不需要任何操作 |
+
+## 可能遇到的问题
+
+这些问题并非来自官方评分表。先组织好自己的回答，**再**查看本教程的答案。如果答不上来，就重读相关章节。
+
+### Docker
+
+<Question q="容器和虚拟机有什么区别？">
+虚拟机是一台完整的计算机，由 VirtualBox 这样的虚拟机管理程序模拟出来，有自己的内核。容器是宿主机上一个隔离的进程，有自己的文件，但共用宿主机的内核。所以容器启动更快、占用空间更少，但隔离性较弱。内核的命名空间限制它能看到什么，cgroups 限制它能消耗多少资源。
+</Question>
+
+<Question q="镜像和容器有什么区别？">
+镜像是只读的模板，由多个层组成。容器是镜像的一个实例，另外还有一个可写层，会随容器一起删除。用同一个镜像可以创建多个容器。
+</Question>
+
+<Question q="为什么禁止使用 `tail -f`？">
+因为 PID 1 会变成 `tail`，而不是真正的程序。Docker 只监控 `tail`：即使 NGINX 停止，容器也照样运行，不会重启。停止信号也传不到 NGINX。应该让程序在前台运行。
+</Question>
+
+<Question q="执行 `docker stop` 时会发生什么？">
+Docker 向 PID 1 发送 SIGTERM，或者 `STOPSIGNAL` 指定的信号，然后等待 10 秒。如果进程仍在运行，就发送 SIGKILL。因此，PID 1 必须是程序本身。如果 PID 1 是 shell，它不会把信号传给程序。
+</Question>
+
+<Question q="脚本末尾的 `exec &quot;$@&quot;` 有什么用？">
+`"$@"` 是从 `CMD` 收到的命令。`exec` 用这条命令替换脚本所在的进程，这样程序就成为 PID 1，直接接收信号。
+</Question>
+
+<Question q="`CMD` 和 `ENTRYPOINT` 有什么区别？">
+`ENTRYPOINT` 是始终会执行的程序。`CMD` 为它提供默认参数，在 `docker run 镜像` 后面加上命令就可以替换这些参数。没有 `ENTRYPOINT` 时，`CMD` 本身就是要执行的命令。
+</Question>
+
+<Question q="为什么禁止使用 `latest` 这个 tag？">
+`latest` 不对应固定的版本，相隔一个月的两次构建，结果可能不同。明确的 tag 才能确定使用的是哪个版本。
+</Question>
+
+### NGINX 与 TLS
+
+<Question q="为什么 NGINX 不用 HTTP 与 WordPress 通信？">
+WordPress 不是服务器，只是一组 PHP 文件。执行这些文件的程序是 PHP-FPM，它使用 FastCGI。因此，NGINX 把 HTTP 请求转换成 FastCGI，并用 `SCRIPT_FILENAME` 传递脚本的路径。
+</Question>
+
+<Question q="为什么 NGINX 需要 WordPress 的数据卷？">
+NGINX 要从中读取图片、CSS 和 JavaScript，还要用 `try_files` 检查文件是否存在。只有 PHP 请求才会转交给 PHP-FPM。
+</Question>
+
+<Question q="为什么浏览器会显示警告？">
+因为证书是自签名的，没有任何受浏览器信任的机构担保这台服务器确实是 `login.42.fr`。通信内容已经加密，但服务器的身份没有得到证明。
+</Question>
+
+<Question q="TLS 握手时会发生什么？">
+客户端说明自己支持哪些 TLS 版本和加密算法。服务器从中选择，发送自己的证书，并用私钥给握手过程签名。双方各自计算出相同的临时密钥，密钥本身不经过网络传输，之后就用它加密通信。
+</Question>
+
+### 数据与网络
+
+<Question q="网站在虚拟机里运行，你的浏览器是怎么访问到它的？">
+通过 SSH 隧道。Firefox 把请求发送到电脑的 1080 端口，由 SSH 连接传输。SSH 服务器再从虚拟机中访问 `wil.42.fr`：域名通过 `/etc/hosts` 解析，连接到达 NGINX 的 443 端口。
+</Question>
+
+<Question q="容器删除后，数据为什么还在？">
+因为数据没有存放在容器里。MariaDB 写入的 `/var/lib/mysql` 上挂载了一个命名卷，它的文件位于 `/home/login/data`。新容器使用同一个数据卷，就能读到原来的数据。
+</Question>
+
+<Question q="你的数据卷用了 `o: bind`，这不就是绑定挂载吗？">
+在 Docker 看来，它是命名卷：它有名称，会出现在 `docker volume ls` 中，`docker inspect` 显示 `"Type":"volume"`。`bind` 选项只是把数据存放到 `/home/login/data` 所用的技术手段。这正是项目说明要求的结果，其中写明这些数据卷“仍然是命名卷”。
+</Question>
+
+<Question q="WordPress 怎么找到 MariaDB？">
+通过服务名 `mariadb`。容器查询 Docker 网络的内部 DNS 服务器，得到 MariaDB 当前的 IP 地址。
+</Question>
+
+<Question q="为什么 MariaDB 没有 `ports` 部分？">
+因为不能让外部访问 MariaDB。同一网络中的容器不需要发布端口就能通信。如果发布了端口，就多了一个入口，而这是项目说明禁止的。
+</Question>
+
+<Question q="为什么禁止使用 `network: host`？">
+因为容器会直接使用宿主机的网络。它的所有端口都能访问，服务之间无法再用名称通信，NGINX 也不再是唯一入口。
+</Question>
+
+### 安全与启动
+
+<Question q="为什么用 secret，而不用环境变量？">
+环境变量可以用 `docker inspect` 看到，会传给所有启动的程序，还可能出现在日志里。secret 是一个文件，只有需要它的容器才能看到。
+</Question>
+
+<Question q="如果 MariaDB 启动得比 WordPress 慢，会怎样？">
+通过 Compose 启动时，`depends_on` 和健康检查会推迟 WordPress 的启动。如果数据库在其他时候不可用，脚本会报错退出，重启策略会不断重新启动容器，直到数据库有响应。
+</Question>
+
+<Question q="初始化脚本每次启动都会执行，为什么不会清除数据？">
+因为每一步都会先检查是否已经完成：MariaDB 用标记文件判断，WordPress 则检查文件是否存在，并执行 `wp core is-installed`。这样的脚本是幂等的。
+</Question>
+
+<Question q="为什么每个服务一个容器，而不是全部放在一个容器里？">
+Docker 在每个容器中只监控一个主进程。分开之后，每个服务都可以单独重启、更新和隔离，并且只能接触自己的文件和 secret。
+</Question>
+
+## 最后检查
+
+- 重读仓库中的每个文件，确保每一行你都能说明理由。
+- 准备好 `srcs/.env` 和 `secrets/` 的内容，答辩时要重新创建它们，而且不能通过 Git 获取。
+- 在答辩要用的电脑上，确认虚拟机能启动、SSH 能连接、Firefox 能打开网站。
+- 确认 `docker logs` 中没有反复出现的错误，也没有密码。
+- 遇到不会的问题，就说明你会怎样去查证。

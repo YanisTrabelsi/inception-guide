@@ -1,4 +1,5 @@
 ---
+import { i18n } from '../lib/i18n';
 interface Props {
   genre: 'exigence' | 'choix' | 'pratique' | 'comprendre' | 'piege' | 'verifier' | 'faire';
   /** Page du sujet v1.5 (numérotation imprimée) */
@@ -14,9 +15,10 @@ const LIBELLES = {
   faire: 'À faire',
 };
 const { genre, page } = Astro.props;
+const { t } = i18n(Astro.url);
 ---
 <div role="note" class:list={['note', `note--${genre}`]}>
-  <p class="note__libelle">{LIBELLES[genre]}{page && <span>Sujet, p.&nbsp;{page}</span>}</p>
+  <p class="note__libelle">{t(LIBELLES[genre])}{page && <span>{t('Sujet, p. {page}', { page })}</span>}</p>
   <div class="note__corps"><slot /></div>
 </div>
 

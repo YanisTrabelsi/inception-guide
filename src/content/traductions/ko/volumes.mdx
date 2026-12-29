@@ -1,0 +1,169 @@
+---
+titre: 볼륨으로 데이터 보존하기
+court: 볼륨
+resume: 볼륨의 역할, 바인드 마운트와의 차이, /home/login/data에 데이터를 저장하는 방법을 다룹니다.
+---
+import Survie from '../../../components/schemas/Survie.astro';
+
+## 볼륨의 역할
+
+6장에서 본 것처럼 컨테이너 안에 쓴 파일은 컨테이너와 함께 삭제됩니다. 하지만 사이트의 글과 계정은 보존해야 합니다.
+
+**볼륨**은 컨테이너 **밖에** 있는 저장 공간입니다. 컨테이너를 삭제해도 그대로 남습니다.
+
+볼륨은 컨테이너의 디렉터리에 **마운트**합니다. 그러면 프로그램이 그 디렉터리에 쓰는 모든 내용이 볼륨에 저장됩니다.
+
+## 실습
+
+<Faire>
+`test` 볼륨을 만드세요. 첫 번째 컨테이너가 볼륨에 파일을 쓰고, 두 번째 컨테이너가 그 파일을 읽습니다.
+
+```console
+$ docker volume create test
+test
+$ docker run --rm -v test:/data debian:12-slim sh -c 'echo "보존된 파일" > /data/note.txt'
+$ docker run --rm -v test:/data debian:12-slim cat /data/note.txt
+보존된 파일
+```
+</Faire>
+
+`-v test:/data` 옵션은 `test` 볼륨을 `/data` 디렉터리에 마운트합니다. 첫 번째 컨테이너는 삭제되었지만 파일은 그대로 남아 있습니다.
+
+Compose 파일에서는 볼륨이 두 곳에 나옵니다. 하나는 볼륨을 선언하는 곳이고, 다른 하나는 서비스에서 볼륨을 사용하는 곳입니다.
+
+```yaml
+services:
+  mariadb:
+    volumes:
+      - mariadb_data:/var/lib/mysql    # 사용: 이름:컨테이너의 디렉터리
+
+volumes:
+  mariadb_data:                        # 선언
+```
+
+테스트용 볼륨을 삭제하세요.
+
+```sh
+docker volume rm test
+```
+
+<Exigence page="6">
+프로젝트에서는 볼륨 두 개를 사용합니다. 하나는 데이터베이스용, 다른 하나는 사이트 파일용입니다.
+</Exigence>
+
+## 네임드 볼륨과 바인드 마운트
+
+마운트에는 두 종류가 있으며, 콜론 앞의 왼쪽 부분으로 구분합니다.
+
+- `mariadb_data`처럼 **이름**을 쓰면 Docker가 만들고 관리하는 **네임드 볼륨**(named volume)입니다.
+- `/home/wil/data`처럼 **경로**를 쓰면 **바인드 마운트**(bind mount)입니다. Docker가 관리하지 않으며, 머신의 디렉터리를 컨테이너에 직접 마운트합니다.
+
+| 기준 | 네임드 볼륨 | 바인드 마운트 |
+| --- | --- | --- |
+| 지정하는 방법 | 이름 | 경로 |
+| 관리 주체 | Docker | 사용자 |
+| `docker volume ls`에 표시 | 예 | 아니요 |
+| 일반적인 용도 | 애플리케이션 데이터 | 개발하면서 수정하는 파일 |
+
+<Exigence page="6">
+두 저장 공간은 네임드 볼륨이어야 합니다. 여기에는 바인드 마운트를 사용할 수 없습니다.
+</Exigence>
+
+## 데이터의 위치
+
+기본적으로 Docker는 자체 시스템 디렉터리에 볼륨을 저장합니다. 서브젝트에서는 다른 위치를 요구합니다.
+
+<Exigence page="6">
+네임드 볼륨의 데이터는 호스트 머신의 `/home/login/data`에 저장해야 합니다.
+</Exigence>
+
+`login` 자리에는 인트라 아이디가 들어갑니다. 네임드 볼륨의 위치는 볼륨을 선언할 때 옵션으로 지정합니다.
+
+```yaml
+volumes:
+  mariadb_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/wil/data/mariadb
+```
+
+- `driver`는 볼륨을 관리하는 Docker의 구성 요소입니다. `local`은 볼륨을 이 머신에 저장한다는 뜻입니다.
+- `device`는 사용할 디렉터리입니다.
+- `o: bind`는 이 디렉터리를 볼륨의 위치에 연결합니다.
+- `type: none`은 디스크가 아니라 이미 있는 디렉터리라는 뜻입니다.
+
+<Comprendre>
+`o: bind` 옵션을 써도 볼륨이 바인드 마운트로 바뀌지는 않습니다. 이 옵션은 위치를 지정하는 데 쓰는 기술을 가리킬 뿐입니다. Docker에게는 네임드 볼륨입니다. 이름이 있고, `docker volume ls`에 나오며, `docker inspect`에서도 종류가 `volume`으로 표시됩니다. 평가에서 자주 나오는 질문입니다.
+</Comprendre>
+
+### 디렉터리가 미리 있어야 합니다
+
+Docker는 볼륨은 만들지만 `device`에 지정한 디렉터리는 만들지 않습니다. 디렉터리가 없으면 컨테이너가 시작되지 않습니다. 메시지의 끝부분에서 원인을 알 수 있습니다.
+
+```text
+failed to mount local volume: mount /home/wil/data/mariadb: … no such file or directory
+```
+
+12장에서는 이 디렉터리를 직접 만들고, 17장부터는 자동으로 만듭니다.
+
+## 명령어별로 삭제되는 것
+
+명령어를 선택하면 데이터에 어떤 영향을 주는지 표시됩니다.
+
+<Survie />
+
+<Piege>
+`docker compose down -v`는 볼륨을 삭제하지만, `device` 옵션을 쓰면 파일은 `/home/login/data`에 남습니다. 다음에 실행할 때 MariaDB는 이전 데이터와 이전 비밀번호를 그대로 사용합니다. 프로젝트를 초기화하려면 이 디렉터리도 비우세요.
+</Piege>
+
+## 컨테이너 두 개가 함께 쓰는 볼륨
+
+사이트 파일 볼륨은 **두 개**의 컨테이너에 마운트합니다. WordPress는 여기에 자신의 코드와 업로드된 파일을 쓰고, NGINX는 정적 파일을 읽어 방문자에게 보냅니다.
+
+NGINX는 이 볼륨에 쓸 필요가 없습니다. 그래서 `:ro`(read-only)를 붙여 읽기 전용으로 마운트합니다.
+
+```yaml
+    volumes:
+      - wordpress_data:/var/www/html:ro
+```
+
+공격자가 NGINX를 장악하더라도 사이트의 파일은 수정할 수 없습니다.
+
+## 파일의 소유자
+
+Linux는 파일의 소유자를 **사용자 번호**인 **UID**로 식별합니다. 컨테이너마다 사용자 목록이 따로 있으므로 같은 UID가 서로 다른 이름에 대응할 수 있습니다.
+
+```console
+$ docker exec mariadb id mysql
+uid=100(mysql) gid=101(mysql) groups=101(mysql)
+$ ls -l /home/wil/data
+drwxr-xr-x 6 dhcpcd   uuidd    4096 mariadb
+drwxr-xr-x 5 www-data www-data 4096 wordpress
+```
+
+프로젝트를 실행한 뒤에 볼 수 있는 결과입니다. `id`는 UID와 그룹 번호인 **GID**를 차례로 표시합니다. UID 100은 컨테이너에서는 `mysql`이지만, 가상 머신에서는 Debian의 한 프로그램이 사용하는 전용 계정인 `dhcpcd`입니다. 정상적인 동작입니다.
+
+이 디렉터리의 소유자는 이제 내 계정이 아니므로 삭제하려면 `sudo`가 필요합니다.
+
+<Approfondir titre="처음 시작할 때 볼륨이 비어 있는 경우">
+네임드 볼륨이 비어 있고 이미지의 마운트 디렉터리에 파일이 있으면 Docker가 **그 파일을 볼륨으로 복사**합니다. 바인드 마운트에서는 그 파일이 가려집니다.
+
+그래서 MariaDB와 NGINX 이미지를 빌드할 때 일부 디렉터리를 비워야 합니다. 자세한 내용은 해당 장에서 설명합니다.
+</Approfondir>
+
+<Approfondir titre="기존 볼륨의 위치 바꾸기">
+이미 만든 볼륨은 `device`를 수정해도 이전 위치를 유지합니다. 이때 Compose는 `Volume "…" exists but doesn't match configuration in compose file`이라고 표시합니다. `docker compose down -v`로 볼륨을 삭제하고 다시 실행하세요.
+</Approfondir>
+
+## 핵심 정리
+
+- 볼륨은 컨테이너와 독립된 저장 공간입니다.
+- 콜론 왼쪽이 이름이면 네임드 볼륨, 경로이면 바인드 마운트입니다.
+- `device`와 `o: bind` 옵션을 쓰면 네임드 볼륨의 데이터가 `/home/login/data`에 저장됩니다.
+
+## 더 읽을거리
+
+- [볼륨](https://docs.docker.com/engine/storage/volumes/)과 [바인드 마운트](https://docs.docker.com/engine/storage/bind-mounts/)
+- [`local` 드라이버의 옵션](https://docs.docker.com/reference/cli/docker/volume/create/)

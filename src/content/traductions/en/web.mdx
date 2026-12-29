@@ -1,0 +1,170 @@
+---
+titre: How a website works
+court: How the web works
+resume: "From typing an address to seeing the page: IP addresses, ports, domain names, HTTP, databases, and HTTPS."
+---
+
+This chapter follows a page from the moment it is requested to the moment it is displayed. The concepts defined here are used throughout the project.
+
+## Client and server
+
+Displaying a page involves two programs:
+
+- the **client** asks for something. Here, the client is the browser;
+- the **server** waits for clients to ask and answers them.
+
+What the client sends is called a **request**, and what the server sends back is a **response**.
+
+The word “server” can also mean the machine that runs this program. In this guide, it always means the program. NGINX and MariaDB are two servers installed in the same virtual machine.
+
+The client and the server must follow the same rules: how messages are formatted, in what order they are exchanged, how errors are reported. Such a set of rules is called a **protocol**.
+
+## Identifying the machine: the IP address
+
+A **network** connects machines so that they can exchange data. The Internet is a worldwide network. On a network, each machine is identified by an **IP address**, such as `172.18.0.2`.
+
+The address `127.0.0.1`, also called **localhost**, is special: it always refers to the machine on which the program using it is running.
+
+## Identifying the program: the port
+
+Several servers can run on the same machine. The IP address identifies the machine, and the **port** identifies the server to contact. A port is a number between 1 and 65535.
+
+A server that waits for requests on a port is said to **listen** on that port. The project uses three of them:
+
+| Port | Server |
+| --- | --- |
+| 443 | NGINX, for visitors |
+| 9000 | The program that runs WordPress |
+| 3306 | MariaDB |
+
+The address and the port are often written together, separated by a colon: `127.0.0.1:3306` means port 3306 on the local machine.
+
+## Replacing the IP address: the domain name
+
+A **domain name**, such as `wil.42.fr`, is a readable name used in place of an IP address. Before connecting, the computer has to translate this name into an IP address. On the Internet, the **DNS** (*Domain Name System*) handles this translation.
+
+## Requesting a page: HTTP
+
+The protocol of the web is called **HTTP**. Among other things, an HTTP request states which site and which page are wanted, for example `/my-post/` on `wil.42.fr`.
+
+The response starts with a three-digit **status code** that gives the result of the request:
+
+| Code | Meaning |
+| --- | --- |
+| 200 | Success: the page is returned. |
+| 301, 302 | The page is at another address. |
+| 403 | Access is forbidden. |
+| 404 | The page does not exist. |
+| 500 | The server ran into an error. |
+| 502, 504 | A server in the middle cannot reach the one that was supposed to answer. |
+
+Next come the **headers**, which give information about the response, and then the page itself.
+
+### Hands-on: a local server
+
+Python is a programming language that comes with Debian. It includes a simple web server, which is enough to observe a request and its response.
+
+<Faire>
+Create a directory that contains a page, then start the server on port 8000:
+
+```sh
+mkdir -p ~/test/web
+cd ~/test/web
+echo '<h1>Hello</h1>' > index.html
+python3 -m http.server 8000
+```
+
+`<h1>` and `</h1>` mark the start and end of a heading. `index.html` is the file that is sent when the address does not specify a page.
+
+The server runs in the foreground and takes over the terminal. Open a **second** terminal, also connected to the virtual machine, to send requests:
+
+```console
+$ curl http://localhost:8000
+<h1>Hello</h1>
+$ curl -I http://localhost:8000
+HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.13.5
+$ curl -I http://localhost:8000/absent.html
+HTTP/1.0 404 File not found
+```
+
+`curl` is a command-line web client: it prints the response as is, without rendering it. With `-I`, it prints only the status code and the headers. `HTTP/1.0` is the protocol version, and `Server` is the header that gives the server's name. Only the first lines are shown here.
+
+The first terminal prints one line per request: these are the server's logs. Stop the server with Ctrl + C.
+</Faire>
+
+If no program is listening on the requested port, the connection fails:
+
+```console
+$ curl http://localhost:8001
+curl: (7) Failed to connect to localhost port 8001 after 0 ms: Could not connect to server
+```
+
+This message means that the machine can be reached, but that no program is listening on that port.
+
+## Static files and dynamic pages
+
+The `index.html` file in the example exists on disk, and the server sends it unchanged. It is a **static file**. A site contains several kinds:
+
+- **HTML** describes the content of the page;
+- **CSS** describes its appearance: colors, sizes, positions;
+- **JavaScript** makes it interactive;
+- photos and logos.
+
+The content of a blog changes with every post or comment. Its pages are therefore generated by a program at the time of the request: these are **dynamic pages**.
+
+This is how WordPress works. It is written in **PHP**, a programming language. Browsers cannot read PHP files, so a program on the server has to run them to produce HTML.
+
+## Storing information: the database
+
+The text of the posts is stored in a **database**. Information is organized there in **tables**, which makes it fast to look up.
+
+Databases are queried in a language called **SQL**. This query, for example, asks for the title of every post:
+
+```sql
+SELECT post_title FROM wp_posts;
+```
+
+`SELECT` names the information to read, here the title, and `FROM` names the table that contains it. `wp_posts` is the table where WordPress stores its posts.
+
+MariaDB is a database server. WordPress is its client.
+
+## Encrypting traffic: HTTPS
+
+With HTTP, traffic travels in plain text, meaning that anyone can read it. Someone able to intercept it can see the pages and the passwords.
+
+With **HTTPS**, traffic is **encrypted**: it is unreadable without the matching key, a string of characters known to both programs. The **TLS** protocol handles the encryption, and the default port is 443.
+
+The [NGINX](/nginx/#protéger-les-échanges-avec-tls) chapter explains how TLS works in detail.
+
+## The full journey
+
+Here is what happens in the project when a visitor opens a post:
+
+<Sequence
+  acteurs={['Browser', 'NGINX', 'WordPress', 'MariaDB']}
+  etapes={[
+    { de: 0, texte: 'Translates `wil.42.fr` into an IP address' },
+    { de: 0, vers: 1, texte: 'HTTPS request, port 443' },
+    { de: 1, vers: 2, texte: 'Dynamic page: port 9000' },
+    { de: 2, vers: 3, texte: 'SQL query, port 3306' },
+    { de: 3, vers: 2, texte: 'The text of the post' },
+    { de: 2, vers: 1, texte: 'The page as HTML' },
+    { de: 1, vers: 0, texte: 'Response 200, encrypted' },
+  ]}
+/>
+
+For a static file, such as a photo, NGINX answers directly, without involving WordPress or MariaDB.
+
+## Key points
+
+- A client sends a request, and a server sends back a response.
+- The IP address identifies the machine, and the port identifies the server.
+- `127.0.0.1` always refers to the local machine.
+- A static file is sent as is, while a dynamic page is generated for each request.
+- HTTPS is HTTP encrypted with TLS.
+
+## Further reading
+
+- [How the web works](https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works), by Mozilla
+- [HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)

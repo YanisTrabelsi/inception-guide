@@ -1,0 +1,170 @@
+---
+titre: Cómo funciona un sitio web
+court: Funcionamiento de la web
+resume: Desde que se escribe una dirección hasta que aparece la página. Dirección IP, puerto, nombre de dominio, HTTP, base de datos y HTTPS.
+---
+
+Este capítulo presenta las etapas que van desde la solicitud de una página hasta su aparición en pantalla. Los conceptos que se definen aquí se usan en todo el proyecto.
+
+## Cliente y servidor
+
+Para mostrar una página intervienen dos programas:
+
+- el **cliente** envía una solicitud. Aquí, es el navegador;
+- el **servidor** espera las solicitudes y responde a ellas.
+
+La solicitud se llama **petición** (*request*), y el resultado devuelto, **respuesta**.
+
+La palabra «servidor» también designa la máquina que ejecuta ese programa. En esta guía se refiere siempre al programa. NGINX y MariaDB son dos servidores, instalados en la misma máquina virtual.
+
+El cliente y el servidor deben respetar unas reglas comunes: el formato de los mensajes, el orden de los intercambios, la forma de señalar los errores. Ese conjunto de reglas se llama **protocolo**.
+
+## Identificar la máquina: la dirección IP
+
+Una **red** conecta máquinas que pueden intercambiar datos. Internet es una de ellas, a escala mundial. En una red, cada máquina se identifica con una **dirección IP**, por ejemplo `172.18.0.2`.
+
+La dirección `127.0.0.1`, también llamada **localhost**, es especial: designa siempre la máquina en la que se ejecuta el programa que la usa.
+
+## Identificar el programa: el puerto
+
+En una misma máquina se pueden ejecutar varios servidores. La dirección IP identifica la máquina, y el **puerto** identifica el servidor al que conectarse. Es un número entre 1 y 65535.
+
+Un servidor que espera peticiones en un puerto **escucha** en ese puerto. El proyecto utiliza tres:
+
+| Puerto | Servidor |
+| --- | --- |
+| 443 | NGINX, para los visitantes |
+| 9000 | El programa que ejecuta WordPress |
+| 3306 | MariaDB |
+
+La dirección y el puerto se suelen escribir juntos, separados por dos puntos: `127.0.0.1:3306` es el puerto 3306 de la máquina local.
+
+## Sustituir la dirección IP: el nombre de dominio
+
+Un **nombre de dominio**, como `wil.42.fr`, sustituye la dirección IP por un nombre legible. Antes de conectarse, el ordenador debe traducir ese nombre a una dirección IP. En Internet, de esa traducción se encarga el **DNS** (*Domain Name System*).
+
+## Pedir una página: HTTP
+
+El protocolo de la web se llama **HTTP**. Una petición HTTP indica, entre otras cosas, el sitio y la página que se piden, por ejemplo `/mi-articulo/` en `wil.42.fr`.
+
+La respuesta empieza por un **código** de tres cifras, que indica el resultado de la petición:
+
+| Código | Significado |
+| --- | --- |
+| 200 | Correcto: se devuelve la página. |
+| 301, 302 | La página está en otra dirección. |
+| 403 | Acceso prohibido. |
+| 404 | La página no existe. |
+| 500 | El servidor ha encontrado un error. |
+| 502, 504 | Un servidor intermediario no consigue comunicarse con el que debía responder. |
+
+A continuación contiene las **cabeceras** (*headers*, también llamadas encabezados), que dan información sobre la respuesta, y por último la propia página.
+
+### En la práctica: un servidor local
+
+Python es un lenguaje de programación que se instala con Debian. Incluye un servidor web sencillo, suficiente para observar una petición y su respuesta.
+
+<Faire>
+Crea un directorio que contenga una página e inicia el servidor en el puerto 8000:
+
+```sh
+mkdir -p ~/test/web
+cd ~/test/web
+echo '<h1>Hola</h1>' > index.html
+python3 -m http.server 8000
+```
+
+`<h1>` y `</h1>` delimitan un título. `index.html` es el nombre del archivo que se envía cuando la dirección no indica ninguna página.
+
+El servidor se ejecuta en primer plano y ocupa la terminal. Abre una **segunda** terminal, conectada también a la máquina virtual, para enviar peticiones:
+
+```console
+$ curl http://localhost:8000
+<h1>Hola</h1>
+$ curl -I http://localhost:8000
+HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.13.5
+$ curl -I http://localhost:8000/absent.html
+HTTP/1.0 404 File not found
+```
+
+`curl` es un cliente web de línea de comandos: muestra la respuesta sin darle formato. Con `-I`, muestra solo el código y las cabeceras. `HTTP/1.0` es la versión del protocolo, y `Server` la cabecera que indica el nombre del servidor. Aquí solo se reproducen las primeras líneas.
+
+La primera terminal muestra una línea por petición: son los logs del servidor. Detenlo con Ctrl + C.
+</Faire>
+
+Si ningún programa escucha en el puerto indicado, la conexión falla:
+
+```console
+$ curl http://localhost:8001
+curl: (7) Failed to connect to localhost port 8001 after 0 ms: Could not connect to server
+```
+
+Este mensaje indica que se puede llegar a la máquina, pero que ningún programa escucha en ese puerto.
+
+## Archivos estáticos y páginas dinámicas
+
+El archivo `index.html` del ejemplo existe en el disco, y el servidor lo envía sin modificarlo. Es un **archivo estático**. Un sitio contiene varios tipos:
+
+- el **HTML** describe el contenido de la página;
+- el **CSS** describe su aspecto: colores, tamaños, posiciones;
+- el **JavaScript** la hace interactiva;
+- las fotos y los logotipos.
+
+El contenido de un blog cambia con cada artículo o comentario. Por eso, un programa genera sus páginas en el momento de la petición: son **páginas dinámicas**.
+
+WordPress funciona así. Está escrito en **PHP**, un lenguaje de programación. El navegador no sabe leer un archivo PHP: un programa debe ejecutarlo en el servidor para producir HTML.
+
+## Guardar la información: la base de datos
+
+El texto de los artículos se guarda en una **base de datos**. En ella, la información se organiza en **tablas**, lo que permite encontrarla rápidamente.
+
+Las consultas se escriben en **SQL**. Esta, por ejemplo, pide el título de todos los artículos:
+
+```sql
+SELECT post_title FROM wp_posts;
+```
+
+`SELECT` indica la información que se quiere leer, aquí el título, y `FROM` la tabla que la contiene. `wp_posts` es la tabla de los artículos de WordPress.
+
+MariaDB es un servidor de base de datos. WordPress es su cliente.
+
+## Cifrar los intercambios: HTTPS
+
+Con HTTP, los datos circulan en claro, es decir, de forma legible. Quien pueda interceptarlos puede leer las páginas y las contraseñas.
+
+Con **HTTPS**, los intercambios están **cifrados**: son ilegibles sin la clave correspondiente, una secuencia de caracteres que conocen los dos programas. Del cifrado se encarga el protocolo **TLS**, y el puerto por defecto es el 443.
+
+El capítulo sobre [NGINX](/nginx/#protéger-les-échanges-avec-tls) detalla el funcionamiento de TLS.
+
+## El recorrido completo
+
+Estos son los intercambios que se producen en el proyecto cuando un visitante abre un artículo:
+
+<Sequence
+  acteurs={['Navegador', 'NGINX', 'WordPress', 'MariaDB']}
+  etapes={[
+    { de: 0, texte: 'Traduce `wil.42.fr` a una dirección IP' },
+    { de: 0, vers: 1, texte: 'Petición HTTPS, puerto 443' },
+    { de: 1, vers: 2, texte: 'Página dinámica: puerto 9000' },
+    { de: 2, vers: 3, texte: 'Consulta SQL, puerto 3306' },
+    { de: 3, vers: 2, texte: "El texto del artículo" },
+    { de: 2, vers: 1, texte: 'La página en HTML' },
+    { de: 1, vers: 0, texte: 'Respuesta 200, cifrada' },
+  ]}
+/>
+
+Si se pide un archivo estático, como una foto, NGINX responde directamente, sin recurrir a WordPress ni a MariaDB.
+
+## Puntos clave
+
+- Un cliente envía una petición, un servidor devuelve una respuesta.
+- La dirección IP identifica la máquina, el puerto identifica el servidor.
+- `127.0.0.1` es siempre la máquina local.
+- Un archivo estático se envía tal cual, una página dinámica se genera en cada petición.
+- HTTPS es HTTP cifrado con TLS.
+
+## Para saber más
+
+- [Cómo funciona la web](https://developer.mozilla.org/es/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works), de Mozilla
+- [Códigos de estado de respuesta HTTP](https://developer.mozilla.org/es/docs/Web/HTTP/Reference/Status)

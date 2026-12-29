@@ -1,0 +1,169 @@
+---
+titre: Keeping data with volumes
+court: Volumes
+resume: What a volume is for, how it differs from a bind mount, and how to store the data in /home/login/data.
+---
+import Survie from '../../../components/schemas/Survie.astro';
+
+## What a volume is for
+
+As you saw in chapter 6, files written in a container are deleted along with it. The site's posts and accounts, however, must be kept.
+
+A **volume** is a storage space located **outside** the container. It still exists after the container is removed.
+
+The volume is **mounted** on a directory in the container: everything the program writes to that directory is stored in the volume.
+
+## Hands-on
+
+<Faire>
+Create a test volume named `test`. A first container writes a file to it, and a second one reads the file:
+
+```console
+$ docker volume create test
+test
+$ docker run --rm -v test:/data debian:12-slim sh -c 'echo "saved file" > /data/note.txt'
+$ docker run --rm -v test:/data debian:12-slim cat /data/note.txt
+saved file
+```
+</Faire>
+
+The `-v test:/data` option mounts the volume `test` on the directory `/data`. The first container has been removed, but the file is still available.
+
+In a Compose file, a volume appears in two places: where it is declared, and where a service uses it:
+
+```yaml
+services:
+  mariadb:
+    volumes:
+      - mariadb_data:/var/lib/mysql    # use: name:directory in the container
+
+volumes:
+  mariadb_data:                        # declaration
+```
+
+Remove the test volume:
+
+```sh
+docker volume rm test
+```
+
+<Exigence page="6">
+The project uses two volumes: one for the database, and one for the site's files.
+</Exigence>
+
+## Named volumes and bind mounts
+
+There are two types of mounts. You can tell them apart by the part on the left, before the colon:
+
+- a **name**, such as `mariadb_data`, refers to a **named volume**, created and managed by Docker;
+- a **path**, such as `/home/wil/data`, refers to a **bind mount**: a directory on the machine is mounted directly in the container, without being managed by Docker.
+
+| Criterion | Named volume | Bind mount |
+| --- | --- | --- |
+| Referred to by | A name | A path |
+| Managed by | Docker | The user |
+| Listed by `docker volume ls` | Yes | No |
+| Typical use | An application's data | Files edited during development |
+
+<Exigence page="6">
+Your two storage spaces must be named volumes. Bind mounts are not allowed for them.
+</Exigence>
+
+## Where the data is stored
+
+By default, Docker stores volumes in its own system directory. The subject requires a different location:
+
+<Exigence page="6">
+The data of the named volumes must be stored in `/home/login/data` on the host machine.
+</Exigence>
+
+You set the location of a named volume with options in its declaration:
+
+```yaml
+volumes:
+  mariadb_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/wil/data/mariadb
+```
+
+- `driver` is the Docker component that manages the volume. `local` means that the volume is stored on this machine;
+- `device` is the directory to use;
+- `o: bind` makes that directory available at the volume's location;
+- `type: none` specifies that it is an existing directory, not a disk.
+
+<Comprendre>
+The `o: bind` option does not turn the volume into a bind mount. It refers to the technique used to set the location. For Docker, this is a named volume: it has a name, it appears in `docker volume ls`, and `docker inspect` reports the type `volume`. This question comes up often in the defense.
+</Comprendre>
+
+### The directories must exist
+
+Docker creates the volume, but not the directory given in `device`. If it is missing, the container does not start. The end of the message gives the cause:
+
+```text
+failed to mount local volume: mount /home/wil/data/mariadb: … no such file or directory
+```
+
+You will create these directories by hand in chapter 12. From chapter 17 onward, they are created automatically.
+
+## What each command deletes
+
+Select a command to see its effect on the data:
+
+<Survie />
+
+<Piege>
+`docker compose down -v` removes the volumes, but with the `device` option, the files stay in `/home/login/data`. The next time it starts, MariaDB finds its old data and its old password. To reset the project, empty these directories as well.
+</Piege>
+
+## One volume for two containers
+
+The volume that holds the site's files is mounted in **two** containers. WordPress writes its code and the uploaded files to it. NGINX reads the static files from it to send them to visitors.
+
+NGINX does not need to write to it. The volume is therefore mounted read-only, with `:ro`:
+
+```yaml
+    volumes:
+      - wordpress_data:/var/www/html:ro
+```
+
+If an attacker takes control of NGINX, they cannot modify the site's files.
+
+## Who owns the files
+
+Linux identifies the owner of a file by a **user number**, the **UID**. Each container has its own list of users, so the same UID can correspond to two different names:
+
+```console
+$ docker exec mariadb id mysql
+uid=100(mysql) gid=101(mysql) groups=101(mysql)
+$ ls -l /home/wil/data
+drwxr-xr-x 6 dhcpcd   uuidd    4096 mariadb
+drwxr-xr-x 5 www-data www-data 4096 wordpress
+```
+
+You will see this result once the project is running. `id` prints the UID, then the **GID**, the group number. UID 100 is `mysql` in the container, and `dhcpcd` in the virtual machine, an account reserved for a Debian program. This is normal.
+
+These directories therefore no longer belong to your account: you need `sudo` to delete them.
+
+<Approfondir titre="An empty volume on first startup">
+If a named volume is empty and the image contains files in the mount directory, Docker **copies those files** into the volume. A bind mount hides them instead.
+
+For this reason, some directories must be emptied while building the MariaDB and NGINX images. The relevant chapters point this out.
+</Approfondir>
+
+<Approfondir titre="Changing the location of an existing volume">
+A volume that already exists keeps its old location, even if you change `device`. Compose then prints `Volume "…" exists but doesn't match configuration in compose file`. Remove the volume with `docker compose down -v`, then start the project again.
+</Approfondir>
+
+## Key points
+
+- A volume is a storage space that is independent of containers.
+- To the left of the colon, a name means a named volume, and a path means a bind mount.
+- The `device` and `o: bind` options store a named volume's data in `/home/login/data`.
+
+## Further reading
+
+- [Volumes](https://docs.docker.com/engine/storage/volumes/) and [bind mounts](https://docs.docker.com/engine/storage/bind-mounts/)
+- [Options for the `local` driver](https://docs.docker.com/reference/cli/docker/volume/create/)

@@ -1,0 +1,353 @@
+---
+titre: Creating the virtual machine
+court: Virtual machine
+resume: Installing Linux in VirtualBox, then connecting to it over SSH from your computer's terminal.
+---
+
+## Definition
+
+An **operating system** is the software that manages a computer's hardware and lets you run programs on it. Windows and macOS are operating systems. **Linux** is another one, free and open source: anyone can read and modify its code. Most of the machines that host websites run it. You will do this project on Linux.
+
+Here, Linux is installed in a virtual machine, or **VM** for short. It is a complete computer, with its own screen, disk, and memory, but simulated by software. It appears in a window, and your computer's own system is left unchanged.
+
+The software that performs this simulation is called a **hypervisor**. **VirtualBox** is a free one, and the one this guide uses.
+
+<Exigence page="5-6">
+The whole project must be done in a virtual machine.
+</Exigence>
+
+## Prerequisites
+
+**VirtualBox.** Download the latest version from the [official page](https://www.virtualbox.org/wiki/Downloads), then install it. If VirtualBox is already on your 42 workstation, skip this step.
+
+**The Debian installation image.** Linux comes in several variants, called **distributions**. Each one combines Linux with a selection of software. This guide uses **Debian**, known for its stability. You install it from an `.iso` file: a copy of an installation disc, stored as a file.
+
+Download the “netinst” (*network install*) image from [debian.org](https://www.debian.org/distrib/netinst). It contains only the installer. Everything else is downloaded during the installation, so you need Internet access.
+
+Which files to download depends on your computer's **processor**, the component that runs programs. There are two families: `amd64`, for Intel and AMD processors, and `arm64`, for Apple chips. On a Mac, Apple menu > “About This Mac” shows the processor or chip.
+
+| Your computer | VirtualBox version | Debian image |
+| --- | --- | --- |
+| Windows, with an Intel or AMD processor | Windows hosts | `amd64` |
+| Linux, with an Intel or AMD processor | Linux distributions | `amd64` |
+| Mac with an Intel processor | macOS / Intel hosts | `amd64` |
+| Mac with an Apple chip (M1 or later) | macOS / Apple Silicon hosts | `arm64` |
+
+In these names, *host* means the computer on which VirtualBox is installed.
+
+**Firefox.** You will use this free web browser to display the site from chapter 16 onward. If it is not installed on your computer, download it from [firefox.com](https://www.firefox.com/en-US/).
+
+<Piege>
+On a Mac with an Apple chip, VirtualBox only runs `arm64` systems. A machine created with the `amd64` file will not work.
+</Piege>
+
+<Choix>
+The subject requires a virtual machine, but does not specify a hypervisor or a distribution. This guide is based on VirtualBox, the most widely used at 42, and describes the machine's settings for that software only.
+</Choix>
+
+## Creating the machine
+
+Open VirtualBox. The first time you start it, choose the display mode, then create a machine. The screenshots in this chapter come from VirtualBox 7.2 on Linux: it looks slightly different on Windows and macOS. Click a screenshot to enlarge it.
+
+<Capture nom="virtualbox-accueil" alt="VirtualBox main window on first launch" reperes={[
+  { zone: [791, 405, 200, 25], texte: "**Basic Mode** hides the advanced options. You are only asked once." },
+  { zone: [48, 42, 40, 57], texte: "**New** opens the wizard that creates a machine." },
+]} />
+
+The wizard asks for the machine's settings. Their names vary slightly between versions:
+
+| Setting | Value | Role |
+| --- | --- | --- |
+| VM Name | inception | The name of the machine in VirtualBox. |
+| VM Folder | Suggested value | Where the machine's files are stored. Check that there is enough free space. |
+| ISO Image | The Debian file you downloaded | The machine boots from it to start the installation. |
+| OS Edition | Leave empty | Only applies to some systems, such as Windows. |
+| OS, OS Distribution, OS Version | Linux, Debian, 64-bit version | The system to install. VirtualBox applies suitable settings. These fields are usually filled in automatically. |
+| Proceed with Unattended Installation | **Unchecked** | Automatic installation, which answers the questions for you. The box is checked by default. This option is not available on a Mac with an Apple chip. |
+| Base Memory | 4096 MB, or 4 GB (2048 minimum) | The memory (RAM): the space where running programs keep their data. |
+| Number of CPUs | 2 | How many processors the machine has. Do not exceed half the number in your computer. |
+| Disk Size | 30 GB | The storage space for files. Only the space actually used is taken up on your computer. |
+| Use EFI | Suggested value | How the machine boots. It has no effect on the project. |
+
+<Capture nom="virtualbox-nom" alt="First page of the creation wizard: name, ISO file, and system" reperes={[
+  { zone: [243, 91, 550, 25], cote: 'bas', texte: "**VM Name**: the name of the machine." },
+  { zone: [772, 153, 21, 25], cote: 'gauche', texte: "**ISO Image**: click the arrow, then **Other…** to choose the Debian file you downloaded." },
+  { zone: [242, 309, 232, 21], texte: "**Proceed with Unattended Installation**: the box must be unchecked." },
+  { zone: [627, 397, 80, 25], texte: "**Next** goes to the next page." },
+]} />
+
+<Capture nom="virtualbox-materiel" alt="Second page of the creation wizard: memory, processors, and disk" reperes={[
+  { zone: [709, 109, 84, 24], cote: 'haut', texte: "**Base Memory**: the memory. Stay in the green part of the bar: beyond it, your computer may run out of memory." },
+  { zone: [752, 158, 41, 24], texte: "**Number of CPUs**: the number of processors." },
+  { zone: [714, 206, 79, 25], cote: 'bas', texte: "**Disk Size**: the size of the disk." },
+]} />
+
+Keep the suggested values for the other settings. The last page summarizes your choices: click **Finish** to confirm.
+
+<Piege>
+An unattended installation sets a password for Debian's administrator, whereas this guide assumes there is none. In older versions of VirtualBox, the option is called “Skip Unattended Installation”: that one must be **checked**.
+</Piege>
+
+## Setting up access from your computer
+
+In this guide, Debian is installed without windows or icons: the virtual machine's screen displays only text. You work from your computer, connected to the machine over **SSH**, a tool that lets you control a machine remotely through a secure connection.
+
+By default, your computer cannot reach the virtual machine. VirtualBox has to forward the connection, using **port forwarding**. A **port** is a number that identifies a program on a machine. The program that receives SSH connections uses port 22:
+
+<Sequence
+  acteurs={['Your computer', 'VirtualBox', 'Virtual machine']}
+  etapes={[
+    { de: 0, vers: 1, texte: 'SSH connection to port 2222' },
+    { de: 1, vers: 2, texte: 'Forwarded to port 22' },
+  ]}
+/>
+
+In the VirtualBox main window, select the machine, then open **Settings**:
+
+<Capture nom="virtualbox-expert" alt="Network section of the machine's settings, at the Expert level" reperes={[
+  { zone: [64, 31, 118, 32], cote: 'droite', texte: "Switch to the **Expert** level: the port forwarding button does not appear at the **Basic** level." },
+  { zone: [11, 272, 150, 36], cote: 'droite', texte: "Open the **Network** section." },
+  { zone: [374, 353, 100, 25], cote: 'droite', texte: "Click **Port Forwarding**." },
+]} />
+
+Then add this rule. *Host* is your computer and *guest* is the virtual machine:
+
+| Field | Value | Role |
+| --- | --- | --- |
+| Name | ssh | Any name you like. |
+| Protocol | TCP | How the data is transported. SSH uses TCP. The other choice, UDP, will not work. |
+| Host IP | 127.0.0.1 | The address of your computer. `127.0.0.1` always refers to the machine you are on, so other devices on the network cannot use this rule. |
+| Host Port | 2222 | The port on your computer. |
+| Guest IP | Leave empty | The address of the virtual machine. VirtualBox works it out. |
+| Guest Port | 22 | The port on the virtual machine, used by SSH. |
+
+<Capture nom="virtualbox-redirection" alt="Port forwarding rules window, with the ssh rule" reperes={[
+  { zone: [565, 35, 18, 18], cote: 'haut', texte: "This button adds a row. Double-click a cell to fill it in." },
+  { zone: [232, 54, 98, 27], cote: 'bas', texte: "**Host IP**: 127.0.0.1." },
+  { zone: [331, 54, 61, 27], cote: 'bas', texte: "**Host Port**: 2222." },
+  { zone: [491, 54, 67, 27], cote: 'bas', texte: "**Guest Port**: 22." },
+  { zone: [420, 274, 79, 25], cote: 'gauche', texte: "Click **OK** to confirm, then **OK** again in the settings window." },
+]} />
+
+## Installing Debian
+
+Start the machine from the VirtualBox main window:
+
+<Capture nom="virtualbox-demarrer" alt="VirtualBox main window with the inception machine" reperes={[
+  { zone: [50, 104, 212, 58], texte: "Select the machine in the list." },
+  { zone: [262, 44, 40, 56], cote: 'gauche', texte: "**Start** turns the machine on." },
+]} />
+
+A menu appears when the machine boots:
+
+<Capture nom="debian-menu" alt="Debian installation boot menu" reperes={[
+  { zone: [130, 97, 381, 11], texte: "Select **Graphical install**, the installation with windows and a mouse. Use the arrow keys, then press Enter." },
+]} />
+
+**Install** performs the same installation in text mode, using only the keyboard. The other entries offer advanced options, a high-contrast display, help, and an installation guided by speech.
+
+Press a key before the countdown ends. Otherwise, the speech-guided installation starts: if that happens, restart the machine. On a Mac with an Apple chip, the menu looks different and **Install** is selected at first.
+
+The installer then shows a series of screens. The **Continue** button moves to the next one. For any screen not listed in this table, keep the suggested value.
+
+| Screen | Answer | Explanation |
+| --- | --- | --- |
+| Language, location, keyboard | `English`, then your country (under `other` if it is not listed) and your own keyboard layout | With the system in English, its messages match the ones in this guide and are easy to search for. The country sets the time zone. The keyboard layout determines where letters and symbols are. If the installer also asks for a locale, keep `en_US.UTF-8`. |
+| Hostname | `inception` | The name of the machine on the network. |
+| Domain name | Leave empty | The name shared by the machines on the same network, used in companies. It has nothing to do with the address of your site. |
+| Root password | **Leave empty**, twice | The user named “root” is the administrator of Linux. If you set no password, Debian gives administrator privileges to your own account, which is what this guide assumes. |
+| Full name for the new user | Your name or your login | The name displayed for your account. |
+| Username for your account | **Your 42 login** | The name you log in with. The subject requires a data directory that contains this name. |
+| Password for the new user | Your choice | You are asked for it each time you log in, and for administration commands. |
+| Partition disks | “Guided - use entire disk”, then “All files in one partition” | A **partition** is a section of a disk. In guided mode, the installer creates the ones it needs. This is the simulated disk, not the one in your computer. |
+| “Finish partitioning and write changes to disk”, then “Write the changes to disks?” | **Yes** | The installer writes the partitions to the disk. The default answer is “No”. |
+| Scan extra installation media? | No | Extra discs that contain software. Here, the software is downloaded from the Internet. |
+| Debian archive mirror | Your country, then `deb.debian.org` | A **mirror** is a copy of the site that distributes Debian's software. |
+| HTTP proxy | Leave empty | A *proxy* is an intermediary between a network and the Internet. Some companies require one. |
+| Participate in the package usage survey? | Your choice | Anonymously sends Debian the list of software you use, known as “packages”. |
+| Software selection | See the details below | The software to add to the base system. |
+| GRUB boot loader | Yes, then the disk in the list, `/dev/sda` | **GRUB** is the program that starts Linux when the machine is turned on. `/dev/sda` is the name Linux gives to the first disk. If this screen does not appear, GRUB is installed automatically. |
+
+Three screens need special attention. The first one is about the root password:
+
+<Capture nom="debian-root" alt="Debian installer screen asking for the root password" reperes={[
+  { zone: [20, 216, 984, 23], cote: 'dedans', texte: "Leave this field empty." },
+  { zone: [20, 319, 984, 23], cote: 'dedans', texte: "Leave the confirmation empty too, then click **Continue**." },
+]} />
+
+The second one completes the partitioning. It lists the partitions to create: `ext4` is the format of the one that holds the system, and `swap` is an area of the disk used when the memory is full. An `ESP` partition, used at boot, may also appear. The disk name in parentheses may differ from the screenshot.
+
+<Capture nom="debian-disque" alt="Debian installer screen asking for confirmation before writing to the disk" reperes={[
+  { zone: [22, 242, 48, 21], texte: "Choose **Yes**, then click **Continue**. If you choose “No”, the installation goes back to the previous step." },
+]} />
+
+The third one lets you choose which software to install. A **desktop environment** provides windows, menus, and icons. The project does not need one, because you type every command from your computer. Without it, the installation is faster, and the machine uses less memory and disk space.
+
+Some boxes may already be checked. Go through each of them:
+
+| Box | State | Role |
+| --- | --- | --- |
+| Debian desktop environment | Unchecked | Installs the graphical display and common software. |
+| GNOME, Xfce, GNOME Flashback, KDE Plasma, Cinnamon, MATE, LXDE, LXQt | Unchecked | The available desktop environments. |
+| web server | Unchecked | A program that sends web pages. NGINX does this job, in a container. |
+| SSH server | **Checked** | The program that receives SSH connections. You need it to control the machine from your computer. |
+| standard system utilities | **Checked** | Common Linux tools, such as the manual pages. |
+| Choose a Debian Blend for installation | Unchecked | Selections of software for a specific purpose, such as education or medicine. |
+
+<Capture nom="debian-logiciels" alt="Debian installer screen listing the software to install" reperes={[
+  { zone: [25, 116, 224, 14], cote: 'droite', texte: "Uncheck “Debian desktop environment” and the eight lines below it." },
+  { zone: [25, 346, 100, 14], cote: 'droite', texte: "Check “SSH server”, which you need to connect from your computer." },
+  { zone: [25, 369, 198, 14], cote: 'droite', texte: "Check “standard system utilities”: common Linux tools." },
+]} />
+
+The installation takes a few minutes, then the machine restarts. The GRUB menu is displayed for a few seconds, then Debian boots. The machine is ready when this line appears:
+
+```text
+inception login:
+```
+
+*Login* here means the name of an account. You do not need to log in from this window: minimize it and leave the machine running.
+
+If your keyboard or mouse gets stuck in the machine's window, press the right Ctrl key, or the left Command key on a Mac. VirtualBox reserves this key for giving control back to your computer.
+
+<Piege>
+If the machine does not start and the message mentions `VT-x` or `AMD-V`, a processor feature is disabled on your computer. Virtual machines need it. Intel calls it VT-x, and AMD calls it AMD-V. Enable it in the BIOS (or UEFI), the configuration menu you can open when the computer powers on. This only concerns Intel and AMD processors.
+</Piege>
+
+<Piege>
+If the machine starts the installation again instead of booting Debian, it is still booting from the ISO file. Turn it off, [remove this file from the drive](#modifier-les-paramètres-de-la-machine), then start it again.
+</Piege>
+
+<Piege>
+If you set a root password during the installation, your account does not have administrator privileges. You then see the message `wil is not in the sudoers file`. That file lists the accounts allowed to use these privileges. If there is nothing on the machine yet, install it again. Otherwise, the [sudo page of the Debian wiki](https://wiki.debian.org/sudo) explains how to add these privileges.
+</Piege>
+
+## Connecting to the virtual machine
+
+The **terminal** is the application that lets you control a computer by typing commands. Open the one on your computer:
+
+| System | Application |
+| --- | --- |
+| Windows | **Terminal**, or **PowerShell** on older versions, from the Start menu |
+| Mac | **Terminal**, in Applications > Utilities |
+| Linux | **Terminal**, in the list of applications |
+
+<Faire>
+With the virtual machine running, type this command in your computer's terminal, then press Enter:
+
+```sh
+ssh -p 2222 wil@127.0.0.1
+```
+</Faire>
+
+`wil` is the account you created during the installation. `127.0.0.1` and `2222` are the address and port from the port forwarding rule.
+
+The first time you connect, SSH displays this message:
+
+```text
+The authenticity of host '[127.0.0.1]:2222 …' can't be established.
+ED25519 key fingerprint is: SHA256:…
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])?
+```
+
+Your computer does not know this machine yet. The *fingerprint* is a string of characters that identifies it. Answer `yes`: the fingerprint is saved, and you will not be asked again.
+
+Then type the password of your Debian account and press Enter. **Nothing is displayed as you type**, not even dots or asterisks: this is normal.
+
+Debian prints a welcome message, then a line like this one:
+
+```text
+wil@inception:~$
+```
+
+This line, called the **prompt**, means that the terminal is waiting for a command. It contains the name of the account (`wil`), the name of the machine (`inception`), and the directory you are in (`~`, your home directory). As long as it says `inception`, your commands run in the virtual machine, not on your computer.
+
+Type the following command:
+
+```console
+$ whoami
+wil
+```
+
+`whoami` (*who am I*) prints the name of the user who is logged in.
+
+In this guide, a `$` sign at the start of a line stands for the terminal prompt. **It is not part of the command**, so do not type it. Lines without a `$` show the output.
+
+The `exit` command closes the connection. The virtual machine keeps running: to go back to it, enter the `ssh` command again.
+
+<Piege>
+If the connection fails, the message tells you why:
+
+- `Connection refused`: the virtual machine is off, or the port forwarding rule is missing or incorrect. Start the machine and check [the rule](#préparer-laccès-depuis-ton-ordinateur).
+- `Connection reset` or `Connection closed`: Debian has not finished booting, or the SSH server is not installed. Wait until `inception login:` appears. If the message persists, log in from the machine's window and run `sudo apt-get install openssh-server`, which installs the SSH server.
+- `Permission denied`: the account name or the password is wrong. Check the name before the `@`, then try again.
+- `REMOTE HOST IDENTIFICATION HAS CHANGED`: the machine was reinstalled and its *fingerprint* has changed. Run `ssh-keygen -R "[127.0.0.1]:2222"` on your computer: this command deletes the old one.
+</Piege>
+
+## Shutting down and restarting the machine
+
+Run these two commands in the virtual machine. Both close the SSH connection:
+
+| Command | Effect |
+| --- | --- |
+| `sudo poweroff` | Shuts the machine down. |
+| `sudo reboot` | Restarts the machine. Wait a few moments before you reconnect. |
+
+`sudo` runs a command with administrator privileges, and asks for the password of your account.
+
+You can also turn the machine off by closing its window. If you do, choose **Send the shutdown signal**, which asks Debian to shut down normally. **Power off the machine** is like pulling the plug: any data being written may be lost.
+
+In the VirtualBox main window, the arrow to the right of **Start** also offers **Headless Start**: the machine starts without opening a window.
+
+## Changing the machine's settings
+
+You can change the settings you chose when you created the machine. [Shut the machine down](#éteindre-et-redémarrer-la-machine), select it in the VirtualBox list, then open **Settings**. Three sections matter for the project:
+
+| Section | Contents | Use in the project |
+| --- | --- | --- |
+| System | Memory and processors | Increase **Base Memory** or **Number of CPUs** if the machine is slow. |
+| Storage | Disk and ISO file | Remove the ISO file once Debian is installed. |
+| Network | How the machine connects to the network | Keep **NAT**, the default: the machine reaches the Internet through your computer. This section also contains the port forwarding rule used by SSH. |
+
+Leave the other sections, such as Display, Audio, or Shared Folders, as they are.
+
+If a setting does not appear, switch from the **Basic** level to the **Expert** level at the top of this window.
+
+To remove the ISO file, use the **Storage** section. A *controller* there represents a connector to which a disk is attached. The file `inception.vdi` is the machine's disk, where Debian is installed: do not remove it.
+
+<Capture nom="virtualbox-iso" alt="Storage section of the machine's settings, with the drive menu open" reperes={[
+  { zone: [11, 192, 150, 36], cote: 'droite', texte: "Open the **Storage** section." },
+  { zone: [226, 150, 255, 26], cote: 'droite', texte: "Select the Debian file." },
+  { zone: [799, 127, 22, 20], cote: 'haut', texte: "Click the disc icon. It opens the drive menu." },
+  { zone: [800, 202, 268, 23], cote: 'bas', texte: "Choose **Remove Disk From Virtual Drive**, then click **OK**." },
+]} />
+
+## Setting up your workspace
+
+<Faire>
+**Keep this guide open on your computer**, next to the terminal. The “Copy” button copies a command. To paste it into the terminal, use Ctrl + Shift + V on Windows and Linux, or Command + V on a Mac.
+</Faire>
+
+Some steps require a second terminal. In that case, open a new terminal window and enter the same `ssh` command: you can have several connections open at the same time.
+
+<Pratique>
+**Take a snapshot.** A snapshot saves the complete state of the machine at a given moment. If you make a mistake, you can go back to that state. The buttons are in the VirtualBox main window.
+</Pratique>
+
+<Capture nom="virtualbox-instantane" alt="Snapshots tab in the VirtualBox main window" reperes={[
+  { zone: [311, 104, 111, 35], cote: 'droite', texte: "Select the machine, then open the **Snapshots** tab, to the right of **Details**." },
+  { zone: [48, 44, 40, 56], texte: "**Take** saves the state of the machine. **Restore** lets you go back to it later." },
+]} />
+
+## Key points
+
+- A virtual machine is a computer simulated by a hypervisor, here VirtualBox. You do the whole project in it.
+- The user account is named after your 42 login and has administrator privileges.
+- The command `ssh -p 2222 wil@127.0.0.1`, entered in your computer's terminal, opens a connection to the virtual machine.
+- The `$` in the examples stands for the prompt. Do not type it.
+
+## Further reading
+
+- [Debian installation guide](https://www.debian.org/releases/stable/installmanual)
+- [VirtualBox manual](https://www.virtualbox.org/wiki/Documentation)

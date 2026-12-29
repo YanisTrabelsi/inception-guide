@@ -1,0 +1,145 @@
+---
+titre: 配置域名
+court: 域名
+resume: 把 login.42.fr 指向虚拟机，并配置 Firefox，从你的电脑打开网站。
+---
+
+## 在本机声明域名
+
+网站必须能用 `wil.42.fr` 这个地址访问，所以这个名称要能解析为 IP 地址。通常，这是 DNS 的工作。
+
+但互联网上并没有登记这个名称，而且只有 `42.fr` 域名的所有者才能添加它。因此，要**在虚拟机本地**声明它。
+
+<Exigence page="7">
+域名 `login.42.fr`（其中 login 换成你自己的）必须指向你的本机 IP 地址。项目说明举的例子是：如果你的 login 是 `wil`，那么 `wil.42.fr` 就指向 `wil` 的网站。
+</Exigence>
+
+## /etc/hosts 文件
+
+`/etc/hosts` 文件记录名称与 IP 地址的对应关系。Linux 会**先**查这个文件，再查询 DNS。
+
+<Sequence
+  acteurs={['程序', 'Linux', 'DNS 服务器']}
+  etapes={[
+    { de: 0, vers: 1, texte: '`wil.42.fr` 的地址是什么？' },
+    { de: 1, texte: '在 `/etc/hosts` 中找到这个名称' },
+    { de: 1, vers: 0, texte: '`127.0.0.1`', detail: "完全不需要查询 DNS 服务器。" },
+  ]}
+/>
+
+文件的每一行先写地址，再写名称。这里要用的地址是 `127.0.0.1`，因为 NGINX 把端口发布在虚拟机上，而访问它的程序也在同一台虚拟机上运行。
+
+<Faire>
+把域名添加到虚拟机的 `/etc/hosts` 文件中：
+
+```sh
+echo "127.0.0.1 wil.42.fr" | sudo tee -a /etc/hosts
+```
+</Faire>
+
+`tee -a` 把收到的文字追加到文件末尾。`/etc/hosts` 属于 root，所以要用 `sudo`。
+
+<Piege>
+`sudo echo "…" >> /etc/hosts` 会失败，并显示 `Permission denied`。这是因为 `sudo` 只对 `echo` 起作用，写入文件的则是 shell，它没有相应的权限。
+</Piege>
+
+<Verifier>
+```console
+$ getent hosts wil.42.fr
+127.0.0.1       wil.42.fr
+```
+
+名称已经能正确解析。网站还没有响应，因为没有程序监听 443 端口，下一章才会搭建 NGINX。
+</Verifier>
+
+<Piege>
+做这个测试时，不要用 `dig` 或 `nslookup`。这两个 DNS 诊断命令会直接查询 DNS 服务器，不读取 `/etc/hosts`。
+</Piege>
+
+## 从你的电脑打开网站
+
+虚拟机里没有浏览器，所以要用你电脑上的 Firefox 打开网站。但是，`wil.42.fr` 这个名称和 NGINX 的 443 端口都只存在于虚拟机里。
+
+SSH 连接还可以转发 Firefox 的网络流量，这就是 **SSH 隧道**。Firefox 把请求发送到隧道入口，入口就在你的电脑上。隧道另一端的 SSH 服务器则在虚拟机里代为执行这些请求：
+
+<Sequence
+  acteurs={['Firefox', 'SSH 服务器', 'NGINX']}
+  etapes={[
+    { de: 0, vers: 1, texte: '请求 `wil.42.fr`，443 端口', detail: "请求从你电脑的 1080 端口进入隧道。" },
+    { de: 1, texte: '在 `/etc/hosts` 中查到 `127.0.0.1`' },
+    { de: 1, vers: 2, texte: '连接 443 端口' },
+    { de: 2, vers: 1, texte: '页面' },
+    { de: 1, vers: 0, texte: '页面，经由隧道传回' },
+  ]}
+/>
+
+这种方法在 Windows、Mac 和 Linux 上完全相同，也不需要你电脑的管理员权限。
+
+### 打开隧道
+
+<Faire>
+用 `exit` 断开当前连接，然后在你电脑的终端中重新连接，加上 `-D` 选项：
+
+```sh
+ssh -p 2222 -D 1080 wil@127.0.0.1
+```
+</Faire>
+
+`-D 1080` 在你电脑的 1080 端口上打开隧道入口。终端的用法和以前一样。**只要这个连接不断开，隧道就一直有效**。以后都用这条命令来连接。
+
+第二个终端不需要 `-D` 选项。如果也加上，SSH 会显示 `Address already in use`，表示第一个终端已经占用了 1080 端口。连接本身仍然可以正常使用。
+
+### 配置 Firefox
+
+**代理**（proxy）是一个中介，程序把请求交给它代为处理。在这里，隧道就是 Firefox 的代理。打开 Firefox 右上角的 ☰ 菜单，点击 **Settings**（设置）：
+
+<Capture nom="firefox-proxy-menu" alt="在 Firefox 设置中搜索 proxy" reperes={[
+  { zone: [16, 14, 604, 33], cote: 'dedans', texte: "在搜索框中输入 `proxy`（中文版 Firefox 输入“代理”）。" },
+  { zone: [41, 266, 553, 50], cote: 'dedans', texte: "点击 **Advanced settings**（高级设置），再在下一页点击 **Configure proxy**（配置代理）。旧版本中只有一个 **Settings…**（设置…）按钮。" },
+]} />
+
+在打开的窗口中填写下面几项，其余留空：
+
+<Capture nom="firefox-proxy" alt="Firefox 的连接设置窗口，已填好 SSH 隧道" reperes={[
+  { zone: [12, 169, 218, 21], cote: 'droite', texte: "**Manual proxy configuration**（手动配置代理）：Firefox 使用在这个窗口中填写的地址。" },
+  { zone: [134, 335, 417, 36], cote: 'dedans', texte: "**SOCKS Host**（SOCKS 主机）：`127.0.0.1`，即你的电脑，隧道入口就在这里。SOCKS 是 Firefox 与隧道之间使用的协议。" },
+  { zone: [587, 335, 65, 36], cote: 'haut', texte: "**Port**（端口）：`1080`，即 `-D` 后面的数字。" },
+  { zone: [232, 381, 102, 21], cote: 'droite', texte: "**SOCKS v5**：要使用的协议版本。" },
+  { zone: [14, 709, 262, 21], cote: 'droite', texte: "勾选 **Proxy DNS when using SOCKS v5**（使用 SOCKS v5 时代理 DNS 查询）。这样就由虚拟机来解析域名，因为你的电脑不认识 `wil.42.fr`。" },
+  { zone: [577, 746, 79, 32], cote: 'haut', texte: "点击 **OK**（确定）。" },
+]} />
+
+<Verifier>
+在 Firefox 中打开 `https://www.debian.org`。如果页面能显示，说明隧道工作正常，因为这个页面是由虚拟机请求的。
+
+`https://wil.42.fr` 仍然会显示错误，因为下一章才搭建 NGINX。
+</Verifier>
+
+<Piege>
+这样设置后，在 Firefox 中打开的**所有**网站都会经过隧道。隧道关闭时，Firefox 会显示 “The proxy server is refusing connections”（代理服务器拒绝连接）。这时用 `-D` 选项重新连接，或者改选 **Use system proxy settings**（使用系统代理设置），这是 Firefox 原来的设置。其他浏览器不受影响。
+</Piege>
+
+<Piege>
+如果打开 `wil.42.fr` 时 Firefox 显示 “Server Not Found”（找不到服务器），说明它在你的电脑上解析域名。检查 SOCKS v5 的 DNS 选项是否已经勾选。
+</Piege>
+
+<Approfondir titre="为什么不用 VirtualBox 转发 443 端口">
+也可以添加一条端口转发规则，把你电脑的 443 端口连到虚拟机的 443 端口。但这样做有两个限制：
+
+- 必须把 `wil.42.fr` 添加到你电脑的 `hosts` 文件，这需要管理员权限；
+- 在 Linux 上，1024 以下的端口只有管理员才能使用，VirtualBox 无法使用 443 端口。
+
+换成其他端口（例如 8443）也不行：WordPress 写在页面里的网站地址**不带**端口号，网站会显示不正常。
+</Approfondir>
+
+## 小结
+
+- `/etc/hosts` 把名称对应到 IP 地址，只在一台机器上有效。
+- 系统先查它，再查 DNS。
+- 在虚拟机中，`wil.42.fr` 对应 `127.0.0.1`。
+- 你电脑上的 Firefox 通过 SSH 隧道访问网站，隧道用 `-D 1080` 选项打开，域名由虚拟机解析。
+
+## 延伸阅读
+
+- [hosts(5)](https://man7.org/linux/man-pages/man5/hosts.5.html)：这个文件的手册（英文）
+- [ssh(1)](https://man.openbsd.org/ssh.1)：SSH 的手册，其中有 `-D` 选项的说明（英文）

@@ -1,0 +1,169 @@
+---
+titre: Conservar los datos con volúmenes
+court: Volúmenes
+resume: Para qué sirve un volumen, en qué se diferencia de un bind mount y cómo guardar los datos en /home/login/data.
+---
+import Survie from '../../../components/schemas/Survie.astro';
+
+## Para qué sirve un volumen
+
+Los archivos escritos en un contenedor se eliminan con él, como se vio en el capítulo 6. Los artículos y las cuentas del sitio, en cambio, deben conservarse.
+
+Un **volumen** es un espacio de almacenamiento situado **fuera** del contenedor. Sigue existiendo cuando se elimina el contenedor.
+
+El volumen se **monta** en un directorio del contenedor: todo lo que el programa escribe en ese directorio queda guardado en el volumen.
+
+## En la práctica
+
+<Faire>
+Crea el volumen `test`. Un primer contenedor escribe en él un archivo y un segundo lo lee:
+
+```console
+$ docker volume create test
+test
+$ docker run --rm -v test:/data debian:12-slim sh -c 'echo "archivo conservado" > /data/note.txt'
+$ docker run --rm -v test:/data debian:12-slim cat /data/note.txt
+archivo conservado
+```
+</Faire>
+
+La opción `-v test:/data` monta el volumen `test` en el directorio `/data`. El primer contenedor se ha eliminado, pero el archivo sigue disponible.
+
+En un archivo Compose, un volumen aparece en dos lugares: su declaración y su uso en un servicio:
+
+```yaml
+services:
+  mariadb:
+    volumes:
+      - mariadb_data:/var/lib/mysql    # uso: nombre:directorio en el contenedor
+
+volumes:
+  mariadb_data:                        # declaración
+```
+
+Elimina el volumen de prueba:
+
+```sh
+docker volume rm test
+```
+
+<Exigence page="6">
+El proyecto utiliza dos volúmenes: uno para la base de datos y otro para los archivos del sitio.
+</Exigence>
+
+## Volumen con nombre y bind mount
+
+Hay dos tipos de montaje. Se distinguen por la parte izquierda, antes de los dos puntos:
+
+- un **nombre**, como `mariadb_data`, indica un **volumen con nombre** (*named volume*), creado y gestionado por Docker;
+- una **ruta**, como `/home/wil/data`, indica un **bind mount**: un directorio de la máquina se monta directamente en el contenedor, sin que Docker lo gestione.
+
+| Criterio | Volumen con nombre | Bind mount |
+| --- | --- | --- |
+| Se identifica por | Un nombre | Una ruta |
+| Lo gestiona | Docker | El usuario |
+| Visible con `docker volume ls` | Sí | No |
+| Uso habitual | Datos de una aplicación | Archivos que se modifican durante el desarrollo |
+
+<Exigence page="6">
+Tus dos espacios de almacenamiento deben ser volúmenes con nombre. Para ellos no se permiten los bind mounts.
+</Exigence>
+
+## Ubicación de los datos
+
+Por defecto, Docker guarda los volúmenes en su propio directorio de sistema. El subject impone otra ubicación:
+
+<Exigence page="6">
+Los datos de los volúmenes con nombre deben guardarse en `/home/login/data`, en la máquina host.
+</Exigence>
+
+La ubicación de un volumen con nombre se define mediante opciones en su declaración:
+
+```yaml
+volumes:
+  mariadb_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/wil/data/mariadb
+```
+
+- `driver` indica el componente de Docker que gestiona el volumen. `local` significa que el volumen se guarda en esta máquina;
+- `device` es el directorio que se utiliza;
+- `o: bind` hace accesible ese directorio en la ubicación del volumen;
+- `type: none` precisa que se trata de un directorio existente y no de un disco.
+
+<Comprendre>
+La opción `o: bind` no convierte el volumen en un bind mount. Designa la técnica utilizada para definir la ubicación. Para Docker, se trata de un volumen con nombre: tiene un nombre, aparece en `docker volume ls` y `docker inspect` indica el tipo `volume`. Es una pregunta frecuente en la evaluación.
+</Comprendre>
+
+### Los directorios deben existir
+
+Docker crea el volumen, pero no el directorio indicado en `device`. Si falta, el contenedor no arranca. El final del mensaje indica la causa:
+
+```text
+failed to mount local volume: mount /home/wil/data/mariadb: … no such file or directory
+```
+
+Estos directorios se crean a mano en el capítulo 12 y de forma automática a partir del capítulo 17.
+
+## Qué elimina cada comando
+
+Selecciona un comando para ver su efecto sobre los datos:
+
+<Survie />
+
+<Piege>
+`docker compose down -v` elimina los volúmenes, pero con la opción `device` los archivos permanecen en `/home/login/data`. En el siguiente arranque, MariaDB encuentra sus datos y su contraseña anteriores. Para reiniciar el proyecto desde cero, vacía también esos directorios.
+</Piege>
+
+## Un volumen para dos contenedores
+
+El volumen de los archivos del sitio se monta en **dos** contenedores. WordPress escribe en él su código y los archivos subidos. NGINX lee de él los archivos estáticos para enviarlos a los visitantes.
+
+NGINX no necesita escribir en él. Por eso, el volumen se monta en modo de solo lectura, con `:ro` (*read-only*):
+
+```yaml
+    volumes:
+      - wordpress_data:/var/www/html:ro
+```
+
+Si un atacante toma el control de NGINX, no puede modificar los archivos del sitio.
+
+## Propietario de los archivos
+
+Linux identifica al propietario de un archivo por su **número de usuario**, el **UID**. Cada contenedor tiene su propia lista de usuarios: por eso, un mismo UID puede corresponder a dos nombres distintos:
+
+```console
+$ docker exec mariadb id mysql
+uid=100(mysql) gid=101(mysql) groups=101(mysql)
+$ ls -l /home/wil/data
+drwxr-xr-x 6 dhcpcd   uuidd    4096 mariadb
+drwxr-xr-x 5 www-data www-data 4096 wordpress
+```
+
+Este resultado se observa cuando el proyecto ya está en marcha. `id` muestra el UID y después el **GID**, el número del grupo. El UID 100 corresponde a `mysql` en el contenedor, y a `dhcpcd` en la máquina virtual, una cuenta reservada a un programa de Debian. Es un comportamiento normal.
+
+Por eso, estos directorios ya no pertenecen a tu cuenta: para eliminarlos hace falta `sudo`.
+
+<Approfondir titre="Volumen vacío en el primer arranque">
+Si un volumen con nombre está vacío y la imagen contiene archivos en el directorio de montaje, Docker **copia esos archivos** en el volumen. Un bind mount los oculta.
+
+Por eso hay que vaciar algunos directorios durante la construcción de las imágenes de MariaDB y de NGINX. Los capítulos correspondientes lo indican.
+</Approfondir>
+
+<Approfondir titre="Cambiar la ubicación de un volumen existente">
+Un volumen ya creado conserva su ubicación anterior, aunque modifiques `device`. En ese caso, Compose muestra `Volume "…" exists but doesn't match configuration in compose file`. Elimina el volumen con `docker compose down -v` y vuelve a levantar los contenedores.
+</Approfondir>
+
+## Puntos clave
+
+- Un volumen es un espacio de almacenamiento independiente de los contenedores.
+- A la izquierda de los dos puntos, un nombre indica un volumen con nombre y una ruta indica un bind mount.
+- Las opciones `device` y `o: bind` guardan los datos de un volumen con nombre en `/home/login/data`.
+
+## Para saber más
+
+- [Volúmenes](https://docs.docker.com/engine/storage/volumes/) y [bind mounts](https://docs.docker.com/engine/storage/bind-mounts/), en inglés
+- [Opciones del driver `local`](https://docs.docker.com/reference/cli/docker/volume/create/), en inglés

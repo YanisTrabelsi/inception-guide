@@ -1,24 +1,33 @@
 ---
 /** Enveloppe le texte d'un chapitre : les termes déjà expliqués ailleurs y deviennent cliquables. */
 import { annoter, ancreDe } from '../lib/termes';
-import { lien, tousLesChapitres } from '../lib/chapitres';
+import { i18n } from '../lib/i18n';
+import { glossaireDe, sansEspaces } from '../lib/glossaire';
+import { tousLesChapitres } from '../lib/chapitres';
 import { enLigne } from '../lib/texte';
-interface Props { chapitre: string; ordre: number }
-const { chapitre, ordre } = Astro.props;
+interface Props {
+  chapitre: string;
+  ordre: number;
+  /** Ancres du texte traduit vers celles du français : un lien reste valable dans toutes les langues */
+  ancres: Map<string, string>;
+}
+const { chapitre, ordre, ancres } = Astro.props;
+const { t, lien, langue } = i18n(Astro.url);
 const rang = new Map((await tousLesChapitres()).map((c) => [c.id, c.data.ordre]));
+const renommer = (html: string) => html.replace(/(<h\d id="|class="ancre" href="#)([^"]+)/g, (tout, avant, id) => (ancres.has(id) ? avant + ancres.get(id) : tout));
 const page = (chemin: string) => chemin.split('/')[1];
-const { html, termes } = annoter(await Astro.slots.render('default'), (t) => {
+const { html, termes } = annoter(renommer(await Astro.slots.render('default')), glossaireDe(langue), sansEspaces(langue), (t) => {
   const r = rang.get(page(t.lien));
   if (r === undefined) throw new Error(`Glossaire : chapitre inconnu pour « ${t.terme} » (${t.lien})`);
   return page(t.lien) !== chapitre && r < ordre;
 });
 ---
 <Fragment set:html={html} />
-{termes.map((t) => (
-  <div popover class="definition" id={`def-${ancreDe(t.terme)}`} data-pagefind-ignore>
-    <p class="definition__terme">{t.terme}</p>
-    <p set:html={enLigne(t.definition)} />
-    <a href={lien(t.lien)}>Relire l’explication</a>
+{termes.map((d) => (
+  <div popover class="definition" id={`def-${ancreDe(d.cle)}`} data-pagefind-ignore>
+    <p class="definition__terme">{d.terme}</p>
+    <p set:html={enLigne(d.definition)} />
+    <a href={lien(d.lien)}>{t('Relire l’explication')}</a>
   </div>
 ))}
 <style is:global>

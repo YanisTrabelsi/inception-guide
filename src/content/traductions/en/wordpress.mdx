@@ -1,0 +1,216 @@
+---
+titre: "Second service: WordPress"
+court: WordPress and PHP-FPM
+resume: Installing WordPress and PHP-FPM automatically, connecting the site to MariaDB, and creating the two required accounts.
+---
+
+## Goal
+
+WordPress generates the site's pages on every request. By the end of this chapter, it is installed and connected to MariaDB. You cannot open the site in a browser yet: that takes NGINX, which you will set up in chapter 16.
+
+## What PHP-FPM does
+
+WordPress is a set of PHP files. A program has to run them to produce HTML: this is the role of **PHP-FPM**.
+
+PHP-FPM runs all the time and keeps several processes ready. For each request, one of them runs the PHP file and returns the resulting HTML.
+
+PHP-FPM is not a web server and does not support HTTP. It uses the **FastCGI** protocol, through which a web server can pass requests to it. A browser therefore cannot contact it directly: NGINX sits in between.
+
+<Exigence page="6">
+One container holds WordPress and php-fpm, installed and configured, without NGINX.
+</Exigence>
+
+When you open the site, you must therefore see WordPress itself, not its installation screen.
+
+### Files and database
+
+A WordPress site is made up of two parts:
+
+- **files**: the code, the themes, which define what the site looks like, and uploaded files such as photos;
+- a **database**: the posts, accounts, and settings.
+
+The site needs both to work, which is why the subject requires two volumes.
+
+## Step 1: the Dockerfile
+
+<Faire>
+Create `srcs/requirements/wordpress/.dockerignore`, identical to MariaDB's:
+
+```sh
+cp srcs/requirements/mariadb/.dockerignore srcs/requirements/wordpress/
+```
+
+Then create `srcs/requirements/wordpress/Dockerfile`:
+
+<Fichier
+  chemin="srcs/requirements/wordpress/Dockerfile"
+  notes={[
+    ['1', "The same starting image as MariaDB."],
+    ['3-4', "The version of WP-CLI to download and its **hash**: a string of characters calculated from the file. Any change to the file changes its hash."],
+    ['6-8', "`curl` downloads files. `ca-certificates` contains the list of certificate authorities that `curl` uses to verify the identity of the site it contacts."],
+    ['9-10', "PHP-FPM and the PHP modules WordPress uses: `mysql` to connect to MariaDB, `curl` to contact other sites, `gd` for images, `intl` and `mbstring` for languages and accented characters, `xml` and `zip` to read those formats."],
+    ['11-12', "Deletes the package list, then creates a directory that PHP-FPM needs in order to start."],
+    ['14-17', "Downloads **WP-CLI**, checks its hash with `sha512sum`, then makes it executable. The `.phar` extension denotes a PHP program packed into a single file. If the hash does not match, the build stops."],
+    ['19-20', "Copies the configuration and the entrypoint script."],
+    ['22', "The directory for WP-CLI's temporary files."],
+    ['23-24', "The working directory, on which the volume is mounted, then the port used, for information only."],
+    ['26-27', "At startup, runs the script, then PHP-FPM. `-F` keeps it in the foreground."],
+  ]}
+/>
+</Faire>
+
+**WP-CLI** is the official command-line tool for managing WordPress. With it, a script can perform the installation without going through the browser.
+
+<Comprendre>
+The subject forbids ready-made **Docker images**, such as `wordpress:php8.2-fpm`. You are still allowed to download WordPress and its tools and install them in your own image.
+</Comprendre>
+
+## Step 2: the PHP-FPM configuration
+
+<Faire>
+Create `srcs/requirements/wordpress/conf/www.conf`:
+
+<Fichier
+  chemin="srcs/requirements/wordpress/conf/www.conf"
+  notes={[
+    ['1-2', "Sends errors to the container's standard error, which you can read with `docker logs`."],
+    ['4', "The configuration of a **pool**, that is, a group of processes, named `www`."],
+    ['5-6', "The processes run as the `www-data` user, which Debian provides for web servers."],
+    ['8', "Listens on port 9000, on all of the container's addresses, so that NGINX can connect to it."],
+    ['10-14', "Starts 2 processes, and creates up to 5 depending on the number of requests. `spare` refers to idle processes: between 1 and 3."],
+    ['16', "Also sends the messages of the PHP processes to the logs."],
+    ['18-19', "Allows file uploads of up to 32 MB. PHP's default limit is 2 MB. The first line applies to a single file, and the second to the whole request."],
+  ]}
+/>
+</Faire>
+
+<Piege>
+With `listen = 127.0.0.1:9000`, PHP-FPM starts without an error, but accepts connections only from its own container. NGINX cannot reach it and returns a **502** error.
+</Piege>
+
+## Step 3: the entrypoint script
+
+The script goes through the steps of the WordPress installation using `wp` commands. As with MariaDB, each step first checks whether it has already been done.
+
+<Faire>
+Create `srcs/requirements/wordpress/tools/entrypoint.sh`:
+
+<Fichier
+  chemin="srcs/requirements/wordpress/tools/entrypoint.sh"
+  notes={[
+    ['4', "The site's directory."],
+    ['6-8', "A **function**: a series of commands with a name. `wp` runs WP-CLI as the `www-data` user, using `runuser`. This user becomes the owner of the files that are created."],
+    ['10-12', "A second function. `credential NAME` uses `sed`, a text-processing tool, to find the line `NAME=…` in the password file, and returns its value."],
+    ['14', "Gives the site's directory to `www-data`."],
+    ['16-18', "**Download.** If the WordPress files are missing, downloads them. `en_US` is the American English version."],
+    ['20-26', "**Database connection.** If `wp-config.php` does not exist, creates it with the database's address, name, account, and password."],
+    ['28-36', "**Installation.** If WordPress is not installed, creates its tables and the administrator account. `--skip-email` avoids sending a confirmation email."],
+    ['38-42', "**Second account.** Creates it if it does not exist, with the `author` role. `> /dev/null 2>&1` hides the output of the test."],
+    ['44', "Replaces the script with PHP-FPM, which becomes PID 1."],
+  ]}
+/>
+</Faire>
+
+A script is **idempotent** when you can run it several times without changing the result. The restart policy relies on this property: if the database does not respond, the script exits with an error, Docker restarts the container, and the installation resumes at the step where it was interrupted.
+
+### The wp-config.php file
+
+`wp-config.php` is WordPress's configuration file. The script creates it, and it includes these lines:
+
+```php
+define( 'DB_NAME', 'wordpress' );
+define( 'DB_USER', 'wp_user' );
+define( 'DB_PASSWORD', '…' );
+define( 'DB_HOST', 'mariadb:3306' );
+```
+
+`DB_HOST` contains the address of the database: `mariadb`, the name of the service. With `localhost`, WordPress would look for the database in its own container.
+
+The database password appears there in plain text: this is how WordPress is designed. The file is in `/home/login/data/wordpress`, outside the Git repository, and must not be added to it.
+
+## The site's two accounts
+
+<Exigence page="7">
+The WordPress database contains two users, one of whom is the administrator. The administrator's username cannot contain “admin” or “administrator”, in upper or lower case. The subject gives `admin`, `administrator`, `Administrator`, and `admin-123` as examples.
+</Exigence>
+
+`admin` is the first name that automated attacks try. With a different one, an attacker has to guess the username as well as the password.
+
+| Example account | Role | Permissions |
+| --- | --- | --- |
+| `wil_boss` | Administrator | Full access |
+| `redacteur` | Author | Writing and publishing their own posts |
+
+<Choix>
+The subject does not specify the role of the second account. The Author role makes the difference visible: this account does not have access to the Settings menu.
+</Choix>
+
+<Piege>
+These accounts are for logging in to **the site**. They are separate from `wp_user`, the **MariaDB** account that WordPress uses to access the database.
+</Piege>
+
+## Step 4: start and check
+
+<Faire>
+```sh
+docker compose -f srcs/docker-compose.yml build wordpress
+docker compose -f srcs/docker-compose.yml up -d wordpress
+docker logs -f wordpress
+```
+
+The last command follows the logs as they are written. Wait for the line `ready to handle connections`, then quit with Ctrl + C.
+</Faire>
+
+<Verifier>
+**The installation is complete.** The logs contain the following lines:
+
+```text
+Downloading WordPress 7.2 (en_US)...
+Success: WordPress downloaded.
+Success: Generated 'wp-config.php' file.
+Success: WordPress installed successfully.
+Success: Created user 2.
+NOTICE: fpm is running, pid 1
+NOTICE: ready to handle connections
+```
+
+`Success` confirms each step of the installation. The `NOTICE` lines come from PHP-FPM: it is PID 1 and is waiting for requests.
+
+**Both accounts exist.** The `-u` option sets the user that runs the command:
+
+```console
+$ docker exec -u www-data wordpress wp user list --fields=ID,user_login,roles
+ID	user_login	roles
+2	redacteur	author
+1	wil_boss	administrator
+```
+
+**The logs do not contain the database password.** This command counts the lines in which it appears. The result must be 0:
+
+```console
+$ docker logs wordpress 2>&1 | grep -c -F -f secrets/db_password.txt
+0
+```
+</Verifier>
+
+If the container keeps restarting, look at `docker logs wordpress`. `Error: Database connection error` means that WordPress cannot connect to MariaDB. Check that MariaDB is running, then follow the [connection tests](/debug/#wordpress-ne-joint-pas-mariadb).
+
+<Approfondir titre="WP-CLI's --prompt option and passwords">
+With `--prompt=dbpass`, WP-CLI reads the password from its input instead of receiving it as an argument. However, it then prints the full command, **including the password**, and this text ends up in `docker logs`. Check the logs whenever you have worked with a secret.
+</Approfondir>
+
+<Approfondir titre="Downloading WordPress during the build">
+In this guide, WordPress is downloaded on the first startup, which therefore requires Internet access. You can also download it while building the image, then copy it to the volume if the volume is empty. The first startup is then faster.
+</Approfondir>
+
+## Key points
+
+- WordPress is written in PHP. PHP-FPM runs its files and listens on port 9000.
+- PHP-FPM uses FastCGI, not HTTP: a web server has to pass requests to it.
+- The entrypoint script installs WordPress with WP-CLI. Each step checks whether it has already been done.
+
+## Further reading
+
+- [WP-CLI commands](https://developer.wordpress.org/cli/commands/)
+- [PHP-FPM configuration](https://www.php.net/manual/en/install.fpm.configuration.php)
+- [Roles and capabilities in WordPress](https://wordpress.org/documentation/article/roles-and-capabilities/)

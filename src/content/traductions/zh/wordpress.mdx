@@ -1,0 +1,216 @@
+---
+titre: 第二个服务：WordPress
+court: WordPress 与 PHP-FPM
+resume: 自动安装 WordPress 和 PHP-FPM，把网站连接到 MariaDB，并创建要求的两个账号。
+---
+
+## 目标
+
+WordPress 每次收到请求，都会生成对应的页面。完成本章后，它就已经安装好，并连上了 MariaDB。这时还不能用浏览器访问网站，因为还缺少 NGINX，它要到第 16 章才搭建。
+
+## PHP-FPM 的作用
+
+WordPress 是一组 PHP 文件，必须由一个程序执行它们，才能生成 HTML。这个程序就是 **PHP-FPM**。
+
+PHP-FPM 一直在运行，并保持多个进程随时待命。每来一个请求，就由其中一个进程执行所请求的 PHP 文件，并返回生成的 HTML。
+
+PHP-FPM 不是 Web 服务器，也不支持 HTTP。它使用 **FastCGI** 协议，Web 服务器通过这种协议把请求转交给它。因此，浏览器无法直接访问 PHP-FPM，要由 NGINX 充当中介。
+
+<Exigence page="6">
+一个容器包含已经安装并配置好的 WordPress 和 php-fpm，不含 NGINX。
+</Exigence>
+
+因此，打开网站时应该直接看到 WordPress 站点，而不是安装界面。
+
+### 文件与数据库
+
+WordPress 网站由两部分组成：
+
+- **文件**：程序代码、决定网站外观的主题，以及图片等上传的文件；
+- **数据库**：文章、账号和设置。
+
+两者缺一不可，所以项目说明要求使用两个数据卷。
+
+## 第 1 步：Dockerfile
+
+<Faire>
+创建 `srcs/requirements/wordpress/.dockerignore`，内容与 MariaDB 的相同：
+
+```sh
+cp srcs/requirements/mariadb/.dockerignore srcs/requirements/wordpress/
+```
+
+然后创建 `srcs/requirements/wordpress/Dockerfile`：
+
+<Fichier
+  chemin="srcs/requirements/wordpress/Dockerfile"
+  notes={[
+    ['1', "与 MariaDB 相同的基础镜像。"],
+    ['3-4', "要下载的 WP-CLI 版本，以及它的**哈希值**（hash）：根据文件内容计算出的一串字符。文件只要有改动，哈希值就会变。"],
+    ['6-8', "`curl` 用来下载文件。`ca-certificates` 提供证书颁发机构的名单，`curl` 用它来验证所连接网站的身份。"],
+    ['9-10', "PHP-FPM，以及 WordPress 用到的 PHP 模块：`mysql` 用来连接 MariaDB，`curl` 用来访问其他网站，`gd` 处理图片，`intl` 和 `mbstring` 处理多种语言和多字节字符（如中文），`xml` 和 `zip` 用来读取这两种格式。"],
+    ['11-12', "删除软件包列表，然后创建 PHP-FPM 启动时需要的目录。"],
+    ['14-17', "下载 **WP-CLI**，用 `sha512sum` 核对哈希值，再赋予它执行权限。扩展名 `.phar` 表示把整个 PHP 程序打包成了一个文件。哈希值不一致时，构建会中止。"],
+    ['19-20', "复制配置文件和 entrypoint 脚本。"],
+    ['22', "WP-CLI 存放临时文件的目录。"],
+    ['23-24', "工作目录，数据卷就挂载在这里；然后说明使用的端口，仅供参考。"],
+    ['26-27', "启动时先运行脚本，再运行 PHP-FPM。`-F` 让它保持在前台。"],
+  ]}
+/>
+</Faire>
+
+**WP-CLI** 是 WordPress 官方的命令行管理工具。有了它，就可以在脚本中完成安装，不需要打开浏览器。
+
+<Comprendre>
+项目说明禁止的是现成的 **Docker 镜像**，例如 `wordpress:php8.2-fpm`。下载 WordPress 及其工具，安装到自己的镜像里，是允许的。
+</Comprendre>
+
+## 第 2 步：配置 PHP-FPM
+
+<Faire>
+创建 `srcs/requirements/wordpress/conf/www.conf`：
+
+<Fichier
+  chemin="srcs/requirements/wordpress/conf/www.conf"
+  notes={[
+    ['1-2', "把错误送到容器的标准错误输出，用 `docker logs` 就能查看。"],
+    ['4', "名为 `www` 的**进程池**（pool）的配置，进程池就是一组进程。"],
+    ['5-6', "进程以 `www-data` 用户运行，这是 Debian 为 Web 服务器准备的用户。"],
+    ['8', "监听 9000 端口，使用容器的所有地址，这样 NGINX 才能连接。"],
+    ['10-14', "启动时创建 2 个进程，再根据请求数量增加，最多 5 个。`spare` 指空闲待命的进程，保持在 1 到 3 个。"],
+    ['16', "把 PHP 进程的消息也写入日志。"],
+    ['18-19', "允许上传最大 32 MB 的文件，而 PHP 的默认上限是 2 MB。第一行限制单个文件，第二行限制整个请求。"],
+  ]}
+/>
+</Faire>
+
+<Piege>
+如果写成 `listen = 127.0.0.1:9000`，PHP-FPM 可以正常启动，但只接受来自本容器的连接。NGINX 无法访问它，会返回 **502** 错误。
+</Piege>
+
+## 第 3 步：entrypoint 脚本
+
+脚本用 `wp` 命令完成 WordPress 的各个安装步骤。与 MariaDB 一样，每一步都会先检查是否已经完成。
+
+<Faire>
+创建 `srcs/requirements/wordpress/tools/entrypoint.sh`：
+
+<Fichier
+  chemin="srcs/requirements/wordpress/tools/entrypoint.sh"
+  notes={[
+    ['4', "网站目录。"],
+    ['6-8', "一个**函数**：给一组命令取个名字。`wp` 借助 `runuser`，以 `www-data` 用户的身份执行 WP-CLI，这样创建出来的文件就属于该用户。"],
+    ['10-12', "第二个函数。`credential 名称` 用文本处理工具 `sed`，在密码文件中找到 `名称=…` 这一行，并返回它的值。"],
+    ['14', "把网站目录交给 `www-data`。"],
+    ['16-18', "**下载**：如果没有 WordPress 的文件，就下载。`zh_CN` 表示简体中文版。"],
+    ['20-26', "**连接数据库**：如果 `wp-config.php` 不存在，就用数据库的地址、名称、账号和密码创建它。"],
+    ['28-36', "**安装**：如果 WordPress 还没有安装，就创建数据表和管理员账号。`--skip-email` 表示不发送确认邮件。"],
+    ['38-42', "**第二个账号**：如果不存在，就创建它，角色为 `author`（作者）。`> /dev/null 2>&1` 不显示检查的结果。"],
+    ['44', "用 PHP-FPM 替换脚本，使它成为 PID 1。"],
+  ]}
+/>
+</Faire>
+
+如果一个脚本执行多次，得到的结果都一样，就称它是**幂等**的（idempotent）。有了重启策略，这个特性就必不可少：数据库没有响应时，脚本报错退出，Docker 重新启动容器，安装会从中断的那一步继续。
+
+### wp-config.php 文件
+
+`wp-config.php` 是 WordPress 的配置文件，由脚本创建，其中包括这几行：
+
+```php
+define( 'DB_NAME', 'wordpress' );
+define( 'DB_USER', 'wp_user' );
+define( 'DB_PASSWORD', '…' );
+define( 'DB_HOST', 'mariadb:3306' );
+```
+
+`DB_HOST` 是数据库的地址，其中 `mariadb` 是服务名。如果写成 `localhost`，WordPress 就会在自己的容器里寻找数据库。
+
+数据库密码以明文写在这个文件里，WordPress 本来就是这样设计的。文件位于 `/home/login/data/wordpress`，不在 Git 仓库中，也绝不能把它加进去。
+
+## 网站的两个账号
+
+<Exigence page="7">
+WordPress 的数据库中要有两个用户，其中一个是管理员。管理员的用户名不得包含 “admin” 或 “administrator”，不论大小写。项目说明举的例子有 `admin`、`administrator`、`Administrator` 和 `admin-123`。
+</Exigence>
+
+自动化攻击最先尝试的用户名就是 `admin`。换一个名字，攻击者除了密码，还得猜用户名。
+
+| 示例账号 | 角色 | 权限 |
+| --- | --- | --- |
+| `wil_boss` | 管理员 | 完全访问 |
+| `redacteur` | 作者 | 撰写并发布自己的文章 |
+
+<Choix>
+项目说明没有规定第二个账号的角色。选择“作者”，能清楚地看出两者的差别：作者看不到设置菜单。
+</Choix>
+
+<Piege>
+这两个账号用来登录**网站**。`wp_user` 则是 WordPress 访问数据库时使用的 **MariaDB** 账号，不要混淆。
+</Piege>
+
+## 第 4 步：启动并验证
+
+<Faire>
+```sh
+docker compose -f srcs/docker-compose.yml build wordpress
+docker compose -f srcs/docker-compose.yml up -d wordpress
+docker logs -f wordpress
+```
+
+最后一条命令会持续显示日志。等到出现 `ready to handle connections`，再按 Ctrl + C 退出。
+</Faire>
+
+<Verifier>
+**安装已经完成**。日志中有下面这些行：
+
+```text
+Downloading WordPress 7.2 (zh_CN)...
+Success: WordPress downloaded.
+Success: Generated 'wp-config.php' file.
+Success: WordPress installed successfully.
+Success: Created user 2.
+NOTICE: fpm is running, pid 1
+NOTICE: ready to handle connections
+```
+
+每个 `Success` 表示一个安装步骤成功。`NOTICE` 开头的行来自 PHP-FPM：它是 PID 1，正在等待请求。
+
+**两个账号都存在**。`-u` 选项指定用哪个用户执行命令：
+
+```console
+$ docker exec -u www-data wordpress wp user list --fields=ID,user_login,roles
+ID	user_login	roles
+2	redacteur	author
+1	wil_boss	administrator
+```
+
+**日志中没有数据库密码**。这条命令统计日志里有多少行出现了密码，结果必须是 0：
+
+```console
+$ docker logs wordpress 2>&1 | grep -c -F -f secrets/db_password.txt
+0
+```
+</Verifier>
+
+如果容器不断重启，查看 `docker logs wordpress`。`Error: Database connection error` 表示 WordPress 连不上 MariaDB。先确认 MariaDB 正常运行，再依次做[连接测试](/debug/#wordpress-ne-joint-pas-mariadb)。
+
+<Approfondir titre="WP-CLI 的 --prompt 选项与密码">
+使用 `--prompt=dbpass` 时，WP-CLI 从输入中读取密码，而不是通过参数接收。但它随后会显示完整的命令，**连密码也一起显示**，这些内容会出现在 `docker logs` 中。凡是涉及 secret 的操作，事后都要检查日志。
+</Approfondir>
+
+<Approfondir titre="在构建时下载 WordPress">
+在本教程中，WordPress 是首次启动时下载的，所以那时需要联网。也可以在构建镜像时下载，启动后如果数据卷是空的，再复制进去。这样首次启动会更快。
+</Approfondir>
+
+## 小结
+
+- WordPress 用 PHP 编写。PHP-FPM 负责执行它的文件，并监听 9000 端口。
+- PHP-FPM 使用 FastCGI 而不是 HTTP，必须由 Web 服务器把请求转交给它。
+- entrypoint 脚本用 WP-CLI 安装 WordPress，每一步都会先检查是否已经完成。
+
+## 延伸阅读
+
+- [WP-CLI 命令](https://developer.wordpress.org/cli/commands/)
+- [PHP-FPM 配置](https://www.php.net/manual/zh/install.fpm.configuration.php)
+- [WordPress 的角色与权限](https://wordpress.org/documentation/article/roles-and-capabilities/)

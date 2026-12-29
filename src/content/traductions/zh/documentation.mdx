@@ -1,0 +1,137 @@
+---
+titre: 编写项目文档
+court: 项目文档
+resume: README.md、USER_DOC.md 和 DEV_DOC.md 应包含的内容，以及如何用 Git 提交项目。
+---
+
+项目说明要求在项目根目录中放置三份文档。扩展名 `.md` 表示 **Markdown** 格式，它用符号来设置文字的样式：行首的 `#` 表示标题，短横线表示列表，在词的两边加星号表示斜体。
+
+## README.md
+
+这个文件用来介绍项目。
+
+<Exigence page="11">
+位于项目根目录，用**英文**撰写，至少包含：
+
+- 第一行为斜体，文字内容已有规定；
+- Description 部分：项目目标和概述；
+- Instructions 部分：如何安装和运行；
+- Resources 部分：参考资料，以及 AI 的使用说明，写明用于哪些任务、涉及哪些部分；
+- Project description 部分：如何使用 Docker、包含哪些源文件、主要的设计选择，以及四组比较。
+</Exigence>
+
+可以从下面的结构开始写。第一行必须原样照抄，只把 login 换成你的。`<!--` 和 `-->` 之间是提示，要换成你自己的内容。
+
+```markdown
+*This activity has been created as part of the 42 curriculum by wil.*
+
+# Inception
+
+## Description
+<!-- Goal of the activity, services, one-paragraph overview -->
+
+## Instructions
+<!-- Prerequisites, .env and secrets, make, URL to open -->
+
+## Project description
+<!-- How Docker is used, what the repository contains, main design choices -->
+
+### Virtual Machines vs Docker
+### Secrets vs Environment Variables
+### Docker Network vs Host Network
+### Docker Volumes vs Bind Mounts
+
+## Resources
+<!-- Documentation and articles actually used -->
+
+### Use of AI
+<!-- Which tasks, which parts of the project, how the output was checked -->
+```
+
+四组比较的内容可以在这些部分找到：
+
+- [虚拟机与容器](/virtualisation/#conteneur-et-machine-virtuelle)；
+- [secret 与环境变量](/secrets/#les-secrets-de-docker)；
+- [Docker 网络与宿主机网络](/reseaux/#ce-qui-est-interdit)；
+- [数据卷与绑定挂载](/volumes/#volume-nommé-et-bind-mount)。
+
+请用自己的话来写，并把每一组比较与**你的**项目中的某个选择联系起来。
+
+<Piege>
+关于 AI 的部分必须写具体。只写 “AI was used to help” 是不够的，项目说明要求写明用于哪些任务、涉及哪些部分。如果你使用了本教程，请在 Resources 部分注明。
+</Piege>
+
+## USER_DOC.md
+
+这个文件写给**使用**网站的人。
+
+<Exigence page="12">
+用清楚、简单的语言，向用户或管理员说明如何：
+
+- 了解项目提供哪些服务；
+- 启动和停止项目；
+- 访问网站和管理后台；
+- 找到并管理登录信息，即账号名和密码；
+- 检查各项服务是否正常。
+</Exigence>
+
+不懂 Docker 的人也要能看明白。可以包含以下内容：
+
+- `make` 和 `make down` 命令；
+- 两个网址：`https://wil.42.fr` 和 `https://wil.42.fr/wp-admin`；
+- 带 `-D` 选项的 `ssh` 命令和 Firefox 的设置，打开这两个网址时需要它们；
+- 存放密码的文件名，但不要写出密码本身；
+- 浏览器为什么会显示警告；
+- 检查服务状态的命令，例如 `docker ps`。
+
+## DEV_DOC.md
+
+这个文件写给**修改**项目的人。
+
+<Exigence page="12">
+说明开发者如何：
+
+- 从零开始准备环境：前提条件、配置文件、secret；
+- 用 Makefile 和 Docker Compose 构建并启动项目；
+- 使用管理容器和数据卷的常用命令；
+- 了解数据存放在哪里、如何持久保存。
+</Exigence>
+
+[准备项目目录](/structure/)一章的第 3、4 步，加上项目中用到的 Compose 命令，就是这份文档的基本内容。要写明的前提条件有：配置了端口转发的 VirtualBox、装有 SSH 服务器的 Debian，以及 Docker。
+
+## 提交项目
+
+<Faire>
+推送**之前**，先检查 commit 的内容：
+
+```sh
+git add .
+git status --short
+```
+
+列表中不能有 `srcs/.env` 和 `secrets/`。确认无误后，保存 commit 并推送：
+
+```sh
+git commit -m "Add Inception project"
+git push
+```
+
+要使用 `git push`，这个目录必须是用 `git clone` 从 42 提供的仓库克隆来的。
+</Faire>
+
+<Piege>
+第一次 commit 时，Git 可能会显示 `Please tell me who you are`。每个 commit 都要记录姓名和邮箱，只需设置一次：
+
+```sh
+git config --global user.name "wil"
+git config --global user.email "wil@example.com"
+```
+</Piege>
+
+<Verifier>
+**文档完整**。把仓库克隆到一个空目录，只按照 `DEV_DOC.md` 的说明操作。项目应该能正常运行，不需要任何额外步骤。答辩一章会[详细说明这项测试](/soutenance/#tester-une-copie-neuve)。
+</Verifier>
+
+## 不要公开项目说明
+
+项目说明的使用条款（见封面页）规定，其内容仅供个人使用，禁止公开传播。因此，不能把这份 PDF 放进公开的仓库。

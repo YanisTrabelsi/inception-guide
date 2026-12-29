@@ -1,0 +1,169 @@
+---
+titre: 用数据卷保存数据
+court: 数据卷
+resume: 数据卷的作用、它与绑定挂载的区别，以及如何把数据存放到 /home/login/data。
+---
+import Survie from '../../../components/schemas/Survie.astro';
+
+## 数据卷的作用
+
+第 6 章讲过，写在容器里的文件会随容器一起删除。而网站的文章和账号必须保存下来。
+
+**数据卷**（volume）是位于容器**之外**的存储空间，容器删除后它依然存在。
+
+数据卷要**挂载**到容器的某个目录上：程序写入这个目录的所有内容，都会保存到数据卷里。
+
+## 动手实践
+
+<Faire>
+创建数据卷 `test`。第一个容器在里面写入一个文件，第二个容器读取它：
+
+```console
+$ docker volume create test
+test
+$ docker run --rm -v test:/data debian:12-slim sh -c 'echo "文件还在" > /data/note.txt'
+$ docker run --rm -v test:/data debian:12-slim cat /data/note.txt
+文件还在
+```
+</Faire>
+
+`-v test:/data` 选项把数据卷 `test` 挂载到 `/data` 目录。第一个容器已经删除，但文件仍然可以读取。
+
+在 Compose 文件中，数据卷要写在两个地方：一处是声明，另一处是在服务中使用：
+
+```yaml
+services:
+  mariadb:
+    volumes:
+      - mariadb_data:/var/lib/mysql    # 使用：名称:容器中的目录
+
+volumes:
+  mariadb_data:                        # 声明
+```
+
+删除测试用的数据卷：
+
+```sh
+docker volume rm test
+```
+
+<Exigence page="6">
+项目使用两个数据卷：一个存放数据库，一个存放网站文件。
+</Exigence>
+
+## 命名卷与绑定挂载
+
+挂载有两种类型，区别在于冒号左边的部分：
+
+- 如果是**名称**，例如 `mariadb_data`，就是**命名卷**（named volume），由 Docker 创建和管理；
+- 如果是**路径**，例如 `/home/wil/data`，就是**绑定挂载**（bind mount）：机器上的一个目录直接挂载到容器中，Docker 不负责管理它。
+
+| 对比项 | 命名卷 | 绑定挂载 |
+| --- | --- | --- |
+| 如何指定 | 名称 | 路径 |
+| 由谁管理 | Docker | 用户 |
+| 出现在 `docker volume ls` 中 | 是 | 否 |
+| 常见用途 | 应用程序的数据 | 开发时需要频繁修改的文件 |
+
+<Exigence page="6">
+两处存储都必须使用命名卷，不允许使用绑定挂载。
+</Exigence>
+
+## 数据存放位置
+
+默认情况下，Docker 把数据卷存放在它自己的系统目录里。项目说明要求放在另一个位置：
+
+<Exigence page="6">
+命名卷的数据必须存放在宿主机的 `/home/login/data` 中。
+</Exigence>
+
+命名卷的存放位置，通过声明中的选项来设置：
+
+```yaml
+volumes:
+  mariadb_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/wil/data/mariadb
+```
+
+- `driver` 是 Docker 中负责管理数据卷的组件，`local` 表示数据卷存放在本机；
+- `device` 是要使用的目录；
+- `o: bind` 让数据卷直接使用这个目录；
+- `type: none` 说明它是一个已有的目录，而不是磁盘。
+
+<Comprendre>
+`o: bind` 选项并不会把数据卷变成绑定挂载，它只是设置存放位置所用的技术手段。在 Docker 看来，它仍然是命名卷：它有名称，会出现在 `docker volume ls` 中，`docker inspect` 显示的类型也是 `volume`。答辩时常常会问到这个问题。
+</Comprendre>
+
+### 目录必须事先存在
+
+Docker 会创建数据卷，但不会创建 `device` 指定的目录。目录不存在时，容器无法启动，消息末尾会说明原因：
+
+```text
+failed to mount local volume: mount /home/wil/data/mariadb: … no such file or directory
+```
+
+第 12 章会手动创建这些目录，从第 17 章开始则自动创建。
+
+## 每条命令会删除什么
+
+选择一条命令，查看它对数据的影响：
+
+<Survie />
+
+<Piege>
+`docker compose down -v` 会删除数据卷，但用了 `device` 选项后，文件仍然留在 `/home/login/data` 里。下次启动时，MariaDB 会读到旧数据，旧密码也依然有效。要彻底重置项目，还必须清空这些目录。
+</Piege>
+
+## 两个容器共用一个数据卷
+
+存放网站文件的数据卷挂载在**两个**容器中。WordPress 把自己的代码和上传的文件写进去，NGINX 则从中读取静态文件，发送给访客。
+
+NGINX 不需要写入，所以用 `:ro`（read-only，只读）把数据卷以只读方式挂载：
+
+```yaml
+    volumes:
+      - wordpress_data:/var/www/html:ro
+```
+
+这样，即使攻击者控制了 NGINX，也无法修改网站文件。
+
+## 文件的所有者
+
+Linux 用**用户编号**（即 **UID**）来识别文件的所有者。每个容器都有自己的用户列表，所以同一个 UID 可能对应两个不同的用户名：
+
+```console
+$ docker exec mariadb id mysql
+uid=100(mysql) gid=101(mysql) groups=101(mysql)
+$ ls -l /home/wil/data
+drwxr-xr-x 6 dhcpcd   uuidd    4096 mariadb
+drwxr-xr-x 5 www-data www-data 4096 wordpress
+```
+
+项目启动之后才能看到这样的结果。`id` 先显示 UID，再显示 **GID**，也就是用户组的编号。UID 100 在容器中对应 `mysql`，在虚拟机中却对应 `dhcpcd`，后者是 Debian 某个程序专用的账号。这是正常现象。
+
+由此可见，这些目录已经不属于你的账号，删除它们要用 `sudo`。
+
+<Approfondir titre="首次启动时的空数据卷">
+如果命名卷是空的，而镜像在挂载目录中已有文件，Docker 会把**这些文件复制**到数据卷里。绑定挂载则会把它们遮住。
+
+因此，构建 MariaDB 和 NGINX 镜像时，必须清空某些目录。相关章节会具体说明。
+</Approfondir>
+
+<Approfondir titre="更改已有数据卷的位置">
+数据卷创建之后，即使修改 `device`，也仍然使用原来的位置。Compose 会显示 `Volume "…" exists but doesn't match configuration in compose file`。先用 `docker compose down -v` 删除数据卷，再重新启动。
+</Approfondir>
+
+## 小结
+
+- 数据卷是独立于容器的存储空间。
+- 冒号左边如果是名称，就是命名卷；如果是路径，就是绑定挂载。
+- `device` 和 `o: bind` 选项让命名卷的数据存放在 `/home/login/data` 中。
+
+## 延伸阅读
+
+- [数据卷](https://docs.docker.com/engine/storage/volumes/)和[绑定挂载](https://docs.docker.com/engine/storage/bind-mounts/)
+- [`local` 驱动的选项](https://docs.docker.com/reference/cli/docker/volume/create/)

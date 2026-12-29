@@ -39,6 +39,7 @@ jobs:
           npm run build
           npm run links
           npm run termes
+          npm run traductions
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request'
         with:

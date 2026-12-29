@@ -1,0 +1,191 @@
+---
+titre: 准备项目目录
+court: 准备项目
+resume: 创建目录结构、.env 文件、密码，以及描述三个服务的 docker-compose.yml 文件。
+---
+import Arborescence from '../../../components/schemas/Arborescence.astro';
+
+从这里开始正式搭建项目。本章运用前面各章的知识，准备好目录和配置。
+
+## 搭建顺序
+
+各个服务之间有依赖关系，所以按下面的顺序搭建：
+
+1. **本章**：目录、配置和 Compose 文件；
+2. [MariaDB](/mariadb/)，不依赖任何其他服务；
+3. [WordPress](/wordpress/)，依赖 MariaDB；
+4. [域名](/domaine/)，让网站地址指向虚拟机；
+5. [NGINX](/nginx/)，依赖 WordPress，让网站可以访问；
+6. [Makefile](/makefile/)，把整个过程自动化。
+
+所有命令都在虚拟机的终端中执行。每个阶段都以一次验证结束，**验证通过后才能进入下一阶段**。
+
+## 要创建的文件
+
+下面是项目完成后的目录结构。项目说明只把它作为示例给出（第 9、10 页），但其中有些内容在其他部分是硬性要求。最后一列注明了每一项的依据。
+
+<Arborescence />
+
+每个服务的结构都相同：一个 `Dockerfile`，一个存放配置的 `conf/` 目录，一个存放 entrypoint 脚本的 `tools/` 目录。
+
+<Pratique>
+即使项目说明中的名称只是示例，也建议照用，评审时别人更容易看懂你的项目。
+</Pratique>
+
+## 第 1 步：创建目录
+
+<Faire>
+```sh
+mkdir -p ~/inception
+cd ~/inception
+git init
+mkdir -p secrets srcs/requirements/{nginx,wordpress,mariadb}/{conf,tools}
+```
+
+如果你已经有 42 提供的 Git 仓库，就用克隆代替前三行，然后在仓库目录里执行最后一行。
+</Faire>
+
+`git init` 可能会显示以 `hint:` 开头的几行提示，内容与分支名称有关。**分支**（branch）是一连串的 commit。项目只用一个分支，叫什么名字都可以。
+
+花括号可以把多个名称写在一起：`{conf,tools}` 会创建 `conf` 和 `tools` 两个目录。
+
+`~/inception` 目录就是**项目根目录**。后文的命令都在这里执行，路径也都从这里算起。
+
+## 第 2 步：.gitignore 文件
+
+这个文件必须在生成密码之前创建，以免把密码存入 Git。
+
+<Faire>
+在项目根目录中创建 `.gitignore`：
+
+<Fichier
+  chemin=".gitignore"
+  notes={[
+    ['1', "你这台机器专用的配置。"],
+    ['2', "存放密码的目录，以及其中的所有文件。"],
+  ]}
+/>
+</Faire>
+
+## 第 3 步：.env 文件
+
+<Faire>
+创建 `srcs/.env.example`：
+
+<Fichier
+  chemin="srcs/.env.example"
+  notes={[
+    ['1', "你的 login，会用在 `/home/login/data` 这个路径中。"],
+    ['2', "网站地址。"],
+    ['5-6', "数据库的名称，以及使用它的账号名。这些值不需要保密。"],
+    ['9-10', "要安装的 WordPress 版本和网站标题。"],
+    ['11-12', "网站管理员的用户名和邮箱。按照项目说明的要求，用户名中不含 “admin”。"],
+    ['13-14', "第二个账号的用户名和邮箱。邮箱可以是虚构的，因为项目不会发送邮件。"],
+  ]}
+/>
+
+这个文件只是模板，不含机密信息，可以公开。把它复制为 `.env`，再填入你的 login、域名和各个账号名：
+
+```sh
+cp srcs/.env.example srcs/.env
+nano srcs/.env
+```
+</Faire>
+
+## 第 4 步：生成密码
+
+<Faire>
+```sh
+openssl rand -hex 16 > secrets/db_password.txt
+openssl rand -hex 16 > secrets/db_root_password.txt
+printf 'WP_ADMIN_PASSWORD=%s\nWP_USER_PASSWORD=%s\n' \
+    "$(openssl rand -hex 12)" "$(openssl rand -hex 12)" > secrets/credentials.txt
+chmod 600 secrets/*
+```
+</Faire>
+
+| 文件 | 内容 |
+| --- | --- |
+| `db_password.txt` | WordPress 连接 MariaDB 时使用的密码 |
+| `db_root_password.txt` | MariaDB 管理员的密码 |
+| `credentials.txt` | 两个网站账号的密码，每行一个 |
+
+`printf` 输出一段文字，把每个 `%s` 依次替换成一个值，把 `\n` 替换成换行。`chmod 600` 让这些文件只有你的账号能够访问。
+
+<Choix>
+这三个文件名来自项目说明中的示例（第 9 页），但其中没有说明 `credentials.txt` 应该写什么。用它存放 WordPress 的密码，是本教程的选择。
+</Choix>
+
+<Verifier>
+Git 不应该看到 `srcs/.env`，也不应该看到 `secrets/` 里的文件：
+
+```console
+$ git status --short -uall
+?? .gitignore
+?? srcs/.env.example
+```
+
+`??` 表示 Git 发现了这个文件，但还没有跟踪它。
+</Verifier>
+
+## 第 5 步：数据目录
+
+数据卷中的数据存放在 `/home/login/data`。这些目录必须在首次启动之前建好：
+
+<Faire>
+```sh
+mkdir -p /home/wil/data/mariadb /home/wil/data/wordpress
+```
+</Faire>
+
+## 第 6 步：描述各个服务
+
+`docker-compose.yml` 文件把第 8 到 11 章的内容整合在一起：服务、变量、secret、数据卷、网络、健康检查和重启策略。
+
+<Faire>
+创建 `srcs/docker-compose.yml`。点击某条说明，对应的行会高亮显示。
+
+<Fichier
+  chemin="srcs/docker-compose.yml"
+  notes={[
+    ['1', "项目名称。Compose 会把它加在网络名和数据卷名的前面，例如 `inception_mariadb_data`。"],
+    ['3-4', "第一个服务。其他容器通过它的名称 `mariadb` 来访问它。"],
+    ['5-7', "Dockerfile 所在的目录、镜像的名称和 tag，以及容器名。"],
+    ['8-10', "传给容器的变量，值来自 `srcs/.env`。"],
+    ['11-13', "这个服务可以访问的两个 secret。"],
+    ['14-15', "数据卷，挂载到 MariaDB 存放数据的目录上。"],
+    ['16-17', "三个服务共用的网络。"],
+    ['18-23', "健康检查，每 5 秒执行一次，各项设置见第 8 章。`--password` 传入 MariaDB 管理员的密码。两个美元符号 `$$` 防止 Compose 替换这个变量，留给容器中的 shell 来处理。"],
+    ['24', "重启策略。"],
+    ['26-29', "第二个服务，结构相同。"],
+    ['30-32', "等 MariaDB 的健康检查通过后再启动。"],
+    ['33-42', "网站的配置：地址、标题和账号。"],
+    ['43-45', "数据库密码和网站账号的密码。这里没有传入 MariaDB 管理员的密码，因为 WordPress 用不到。"],
+    ['46-50', "存放网站文件的数据卷、网络和重启策略。"],
+    ['52-59', "第三个服务。它只接收一个变量，即域名。"],
+    ['60-61', "整个项目中唯一发布的端口。"],
+    ['62-63', "与 WordPress 相同的数据卷，以只读方式挂载。"],
+    ['68-70', "声明网络，这是项目说明的要求。"],
+    ['72-84', "声明两个命名卷，并指定它们在 `/home/login/data` 中的位置。"],
+    ['86-92', "每个 secret 在机器上的位置。`..` 表示上一级目录，因为这个文件在 `srcs` 里。"],
+  ]}
+/>
+</Faire>
+
+<Verifier>
+检查文件的语法。如果命令**什么都不显示**，说明文件正确：
+
+```sh
+docker compose -f srcs/docker-compose.yml config --quiet
+```
+
+由于命令在项目根目录中执行，所以要用 `-f` 选项指定文件的位置。
+</Verifier>
+
+<Piege>
+`variable is not set` 表示 `${…}` 中用到的某个变量没有写在 `srcs/.env` 里。如果消息中有 `mapping`（一组配置项）或 `indentation`（缩进），通常是缩进出了错。
+</Piege>
+
+## 下一步
+
+服务已经描述好了，但镜像还不存在。下一章就来构建 MariaDB 的镜像。

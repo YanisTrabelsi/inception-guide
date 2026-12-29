@@ -1,0 +1,217 @@
+---
+titre: Preparar la evaluación
+court: Evaluación
+resume: Lista de requisitos, prueba con una copia nueva, modificaciones que debes saber hacer y preguntas probables.
+---
+import Checklist from '../../../components/Checklist.astro';
+import Question from '../../../components/Question.astro';
+
+La evaluación incluye una demostración del proyecto, una lectura de los archivos y preguntas. Este capítulo permite comprobar cada uno de estos puntos.
+
+## Lista de requisitos
+
+Esta lista recoge los requisitos del subject v1.5, con la página correspondiente. Las casillas marcadas se guardan en el navegador. Los comandos se ejecutan desde la raíz del proyecto.
+
+<Checklist />
+
+## Probar una copia nueva
+
+Durante la evaluación, el proyecto se clona desde el repositorio de Git. Esta prueba reproduce la misma situación.
+
+<Faire>
+1. Detén el proyecto y elimina sus datos con `make fclean`. Las dos copias usan los mismos nombres y el mismo puerto: no pueden funcionar a la vez.
+2. Clona el repositorio en un directorio nuevo. Sustituye `<your-repo>` por su dirección:
+
+   ```sh
+   git clone <your-repo> ~/final-test
+   cd ~/final-test
+   ```
+
+3. Vuelve a crear `srcs/.env` y `secrets/` a partir de `DEV_DOC.md`.
+4. Ejecuta `make` y abre el sitio.
+</Faire>
+
+Los siguientes comandos permiten presentar cada parte del proyecto.
+
+### Los contenedores
+
+```console
+$ docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+NAMES       IMAGE                 STATUS                   PORTS
+nginx       nginx:inception       Up 2 minutes             0.0.0.0:443->443/tcp, [::]:443->443/tcp
+wordpress   wordpress:inception   Up 2 minutes             9000/tcp
+mariadb     mariadb:inception     Up 2 minutes (healthy)   3306/tcp
+```
+
+En la columna `PORTS`, la flecha indica un puerto publicado. `0.0.0.0` y `[::]` representan todas las direcciones de la máquina, en las dos versiones del protocolo IP. Un puerto sin flecha, como `9000/tcp`, no está publicado.
+
+Este comando comprueba cuatro requisitos: tres contenedores, imágenes con el nombre de su servicio, ningún tag `latest` y un solo puerto publicado.
+
+### Los volúmenes
+
+```sh
+docker volume ls
+docker volume inspect -f '{{.Name}} -> {{.Options.device}}' inception_mariadb_data inception_wordpress_data
+sudo ls /home/wil/data/mariadb /home/wil/data/wordpress
+```
+
+El primer comando lista los volúmenes, el segundo muestra su ubicación y el tercero, los archivos que contienen.
+
+Para demostrar la persistencia, publica un comentario, reinicia la máquina virtual y comprueba que el comentario sigue ahí.
+
+### La red
+
+```sh
+docker network ls
+docker exec nginx getent hosts wordpress
+```
+
+La lista debe contener `inception_inception`: el nombre del proyecto seguido del nombre de la red. Las redes `bridge`, `host` y `none` las crea Docker. El segundo comando demuestra que NGINX encuentra a WordPress por su nombre.
+
+### TLS
+
+El segundo comando debe fallar, porque ningún programa escucha en el puerto 80.
+
+```sh
+curl -kI https://wil.42.fr
+curl -I http://wil.42.fr
+openssl s_client -connect wil.42.fr:443 -tls1_2 < /dev/null 2>&1 | grep ^New
+openssl s_client -connect wil.42.fr:443 -tls1_3 < /dev/null 2>&1 | grep ^New
+```
+
+### Las cuentas y la base de datos
+
+```sh
+docker exec -u www-data wordpress wp user list --fields=ID,user_login,roles
+docker exec mariadb sh -c 'mariadb -u"$MYSQL_USER" -p"$(cat /run/secrets/db_password)" "$MYSQL_DATABASE" -e "SELECT ID, user_login FROM wp_users"'
+```
+
+El primer comando pregunta a WordPress; el segundo lee directamente `wp_users`, la tabla de las cuentas, en la base de datos. Inicia sesión también en el sitio con las dos cuentas y modifica una página para demostrar que la administración funciona.
+
+## La modificación que se pide durante la evaluación
+
+<Exigence page="13">
+Durante la evaluación se puede pedir una pequeña modificación del proyecto: un cambio de comportamiento menor, escribir unas líneas o añadir una función sencilla. Debe poder hacerse en pocos minutos y sirve para comprobar que entiendes tu trabajo.
+</Exigence>
+
+El subject no precisa cuál es la modificación. Estos ejercicios cubren los casos más probables:
+
+- aceptar solo TLS 1.3;
+- añadir una cabecera HTTP en NGINX, con la directiva `add_header` seguida de un nombre y un valor, y mostrarla con `curl -kI`;
+- cambiar el puerto interno de PHP-FPM en los **dos** archivos afectados, `www.conf` y `nginx.conf.template`;
+- aumentar el tamaño máximo de los archivos que se suben al sitio, tanto en NGINX (`client_max_body_size`) **como** en PHP (`www.conf`);
+- añadir una variable en `.env` y pasarla a un script;
+- crear un tercer usuario de WordPress;
+- cambiar la política de reinicio y mostrar su efecto.
+
+Según el archivo modificado, hay que reconstruir la imagen o solo volver a crear el contenedor:
+
+| Elemento modificado | Acción necesaria |
+| --- | --- |
+| Un Dockerfile, `conf/` o `tools/` | Reconstruir la imagen y volver a crear el contenedor, con `make` |
+| `docker-compose.yml` o `.env` | Volver a crear el contenedor, también con `make` |
+| Un archivo del sitio, en el volumen | Ninguna |
+
+## Preguntas probables
+
+Estas preguntas no proceden de una hoja de evaluación oficial. Formula tu respuesta **antes** de mostrar la de la guía. Si tienes dificultades, vuelve a leer el capítulo correspondiente.
+
+### Docker
+
+<Question q="¿Qué diferencia hay entre un contenedor y una máquina virtual?">
+Una máquina virtual es un ordenador completo, simulado por un hipervisor como VirtualBox, con su propio kernel. Un contenedor es un proceso del host, aislado, con sus propios archivos. Comparte el kernel del host: arranca más rápido y ocupa menos espacio, pero su aislamiento es más débil. Los namespaces del kernel limitan lo que ve, y los cgroups, lo que consume.
+</Question>
+
+<Question q="¿Qué diferencia hay entre una imagen y un contenedor?">
+La imagen es una plantilla de solo lectura, formada por capas. El contenedor es una instancia de esa imagen, con una capa de escritura que se elimina con él. A partir de la misma imagen se pueden crear varios contenedores.
+</Question>
+
+<Question q="¿Por qué está prohibido `tail -f`?">
+`tail` pasa a ser el PID 1 en lugar del programa. Docker vigila entonces `tail`: si NGINX se detiene, el contenedor sigue activo y no se reinicia. La señal de parada tampoco llega a NGINX. El programa debe iniciarse en primer plano.
+</Question>
+
+<Question q="¿Qué ocurre al ejecutar `docker stop`?">
+Docker envía SIGTERM al PID 1, o la señal definida con `STOPSIGNAL`. Espera 10 segundos y, si el proceso sigue activo, envía SIGKILL. Por eso el programa debe ser el PID 1: un shell no le transmitiría la señal.
+</Question>
+
+<Question q="¿Para qué sirve `exec &quot;$@&quot;` al final de tu script?">
+`"$@"` es el comando recibido de `CMD`. `exec` sustituye el proceso del script por ese comando. El programa conserva el PID 1 y recibe las señales directamente.
+</Question>
+
+<Question q="¿Qué diferencia hay entre `CMD` y `ENTRYPOINT`?">
+`ENTRYPOINT` es el programa que se ejecuta siempre. `CMD` proporciona sus argumentos por defecto, que se pueden sustituir añadiendo un comando después de `docker run imagen`. Sin `ENTRYPOINT`, `CMD` es el propio comando.
+</Question>
+
+<Question q="¿Por qué está prohibido el tag `latest`?">
+`latest` no corresponde a una versión fija. Dos construcciones realizadas con un mes de diferencia pueden dar resultados distintos. Un tag preciso identifica la versión utilizada.
+</Question>
+
+### NGINX y TLS
+
+<Question q="¿Por qué NGINX no se comunica por HTTP con WordPress?">
+WordPress no es un servidor: se compone de archivos PHP. El programa que los ejecuta, PHP-FPM, usa FastCGI. Por eso, NGINX convierte la petición HTTP a FastCGI y transmite la ruta del script en `SCRIPT_FILENAME`.
+</Question>
+
+<Question q="¿Por qué NGINX necesita el volumen de WordPress?">
+NGINX lee en él las fotos, el CSS y el JavaScript, y comprueba con `try_files` si un archivo existe. Solo las peticiones PHP se transmiten a PHP-FPM.
+</Question>
+
+<Question q="¿Por qué tu navegador muestra una advertencia?">
+El certificado es autofirmado: ninguna autoridad reconocida por el navegador garantiza que este servidor sea realmente `login.42.fr`. Los intercambios están cifrados, pero la identidad del servidor no está demostrada.
+</Question>
+
+<Question q="¿Qué ocurre durante el handshake TLS?">
+El cliente anuncia las versiones y los métodos de cifrado que acepta. El servidor elige, envía su certificado y firma el intercambio con su clave privada. El cliente y el servidor calculan la misma clave temporal sin transmitirla y después la usan para cifrar los intercambios.
+</Question>
+
+### Datos y red
+
+<Question q="¿Cómo accede tu navegador al sitio, que se ejecuta en la máquina virtual?">
+Por un túnel SSH. Firefox envía sus solicitudes al puerto 1080 del ordenador, y la conexión SSH las transporta. Después, el servidor SSH se conecta a `wil.42.fr` desde la máquina virtual: allí `/etc/hosts` traduce el nombre, y la conexión llega al puerto 443 de NGINX.
+</Question>
+
+<Question q="¿Cómo sobreviven los datos a la eliminación de un contenedor?">
+Los datos no se guardan en el contenedor. MariaDB escribe en `/var/lib/mysql`, donde está montado un volumen con nombre cuyos archivos se encuentran en `/home/login/data`. Un contenedor nuevo usa el mismo volumen y recupera los datos.
+</Question>
+
+<Question q="Tu volumen usa `o: bind`. ¿No es un bind mount?">
+Para Docker, es un volumen con nombre: tiene un nombre, aparece en `docker volume ls` y `docker inspect` indica `"Type":"volume"`. La opción `bind` designa la técnica que se usa para guardar sus datos en `/home/login/data`. El subject pide ese resultado, con volúmenes que «sigan siendo volúmenes con nombre».
+</Question>
+
+<Question q="¿Cómo encuentra WordPress a MariaDB?">
+Por el nombre del servicio, `mariadb`. El contenedor pregunta al servidor DNS interno de la red de Docker, que devuelve la dirección IP actual de MariaDB.
+</Question>
+
+<Question q="¿Por qué MariaDB no tiene una sección `ports`?">
+MariaDB no debe ser accesible desde el exterior. Los contenedores de una misma red se comunican sin publicar puertos. Publicar uno crearía un segundo punto de entrada, algo que el subject prohíbe.
+</Question>
+
+<Question q="¿Por qué está prohibido `network: host`?">
+El contenedor usaría directamente la red del host. Todos sus puertos serían accesibles, los servicios ya no podrían comunicarse por su nombre y NGINX dejaría de ser el único punto de entrada.
+</Question>
+
+### Seguridad y arranque
+
+<Question q="¿Por qué un secreto en lugar de una variable de entorno?">
+Una variable se puede ver con `docker inspect`, se transmite a todos los programas iniciados y puede aparecer en los logs. Un secreto es un archivo, visible solo en los contenedores que lo necesitan.
+</Question>
+
+<Question q="¿Qué ocurre si MariaDB es más lenta que WordPress?">
+Cuando se inician con Compose, `depends_on` y el healthcheck retrasan el arranque de WordPress. Si la base de datos no está disponible en otro momento, el script termina con un error y la política de reinicio vuelve a iniciar el contenedor hasta que la base de datos responde.
+</Question>
+
+<Question q="Tu script de inicialización se ejecuta en cada arranque. ¿Por qué no borra nada?">
+Cada paso comprueba si ya se ha realizado: un archivo de marca para MariaDB, y la presencia de los archivos y `wp core is-installed` para WordPress. El script es idempotente.
+</Question>
+
+<Question q="¿Por qué un contenedor por servicio, en lugar de uno solo para todo?">
+Docker vigila un solo proceso principal por contenedor. Esta separación permite reiniciar, actualizar y aislar cada servicio de forma independiente, y limitar cada uno a sus propios archivos y secretos.
+</Question>
+
+## Últimas comprobaciones
+
+- Vuelve a leer cada archivo del repositorio. Debes poder justificar cada línea.
+- Prepara el contenido de `srcs/.env` y de `secrets/`, que hay que volver a crear sin pasar por Git.
+- Comprueba, en el ordenador que usarás en la evaluación, que la máquina virtual arranca, que la conexión SSH funciona y que Firefox muestra el sitio.
+- Comprueba que `docker logs` no contenga errores recurrentes ni contraseñas.
+- Si no sabes una respuesta, explica cómo comprobarías la información.

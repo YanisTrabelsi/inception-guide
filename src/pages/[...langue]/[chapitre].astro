@@ -1,61 +1,71 @@
 ---
 import { render } from 'astro:content';
-import Coque from '../layouts/Coque.astro';
-import { lien, tousLesChapitres, type Chapitre } from '../lib/chapitres';
-import Titre2 from '../components/mdx/Titre2.astro';
-import Titre3 from '../components/mdx/Titre3.astro';
-import Lien from '../components/mdx/Lien.astro';
-import Bloc from '../components/mdx/Bloc.astro';
-import Tableau from '../components/mdx/Tableau.astro';
-import * as Notes from '../components/notes';
-import Fichier from '../components/Fichier.astro';
-import Sequence from '../components/Sequence.astro';
-import Capture from '../components/Capture.astro';
-import Approfondir from '../components/Approfondir.astro';
-import Termes from '../components/Termes.astro';
+import Coque from '../../layouts/Coque.astro';
+import { tousLesChapitres, type Chapitre } from '../../lib/chapitres';
+import { i18n, LANGUES, type Langue } from '../../lib/i18n';
+import Titre2 from '../../components/mdx/Titre2.astro';
+import Titre3 from '../../components/mdx/Titre3.astro';
+import Lien from '../../components/mdx/Lien.astro';
+import Bloc from '../../components/mdx/Bloc.astro';
+import Tableau from '../../components/mdx/Tableau.astro';
+import * as Notes from '../../components/notes';
+import Fichier from '../../components/Fichier.astro';
+import Sequence from '../../components/Sequence.astro';
+import Capture from '../../components/Capture.astro';
+import Approfondir from '../../components/Approfondir.astro';
+import Termes from '../../components/Termes.astro';
 
 export async function getStaticPaths() {
-  const tous = await tousLesChapitres();
-  return tous.map((chapitre, i) => ({
-    params: { chapitre: chapitre.id },
-    props: { chapitre, precedent: tous[i - 1], suivant: tous[i + 1], total: tous.length },
+  const pages = await Promise.all((Object.keys(LANGUES) as Langue[]).map(async (langue) => {
+    const tous = await tousLesChapitres(langue);
+    return tous.map((chapitre, i) => ({
+      params: { langue: langue === 'fr' ? undefined : langue, chapitre: chapitre.id },
+      props: { chapitre, precedent: tous[i - 1], suivant: tous[i + 1], total: tous.length },
+    }));
   }));
+  return pages.flat();
 }
 
 interface Props { chapitre: Chapitre; precedent?: Chapitre; suivant?: Chapitre; total: number }
 const { chapitre, precedent, suivant, total } = Astro.props;
-const { Content, headings } = await render(chapitre);
+const { t, lien } = i18n(Astro.url);
+const { Content, headings: titres } = await render(chapitre.texte);
+// Les ancres françaises servent dans toutes les langues : les titres se correspondent un à un
+const { headings } = await render(chapitre.source);
+if (titres.length !== headings.length || titres.some((h, i) => h.depth !== headings[i].depth))
+  throw new Error(`${chapitre.texte.id} : les titres ne correspondent pas à ceux du chapitre français`);
+const ancres = new Map(titres.map((h, i) => [h.slug, headings[i].slug]));
 const { titre, resume, ordre, partie } = chapitre.data;
-const sommaire = headings.filter((h) => h.depth === 2 || h.depth === 3);
-const minutes = Math.max(1, Math.round((chapitre.body ?? '').split(/\s+/).length / 200));
+const sommaire = titres.map((h, i) => ({ ...h, slug: headings[i].slug })).filter((h) => h.depth === 2 || h.depth === 3);
+const minutes = Math.max(1, Math.round((chapitre.source.body ?? '').split(/\s+/).length / 200));
 
 const components = {
   h2: Titre2, h3: Titre3, a: Lien, pre: Bloc, table: Tableau, Fichier, Sequence, Capture, Approfondir, ...Notes,
 };
 ---
 
-<Coque titre={`${titre} | Guide Inception`} description={resume} actif={chapitre.id} ordre={ordre}>
+<Coque titre={`${titre} | ${t('Guide Inception')}`} description={resume} actif={chapitre.id} ordre={ordre}>
   <div class="page">
     <main id="contenu" tabindex="-1">
       <article data-pagefind-body>
         <header>
-          <p class="fil" data-pagefind-ignore>{partie}, chapitre {ordre} sur {total}. Environ {minutes} min de lecture.</p>
+          <p class="fil" data-pagefind-ignore>{t('{partie}, chapitre {ordre} sur {total}. Environ {minutes} min de lecture.', { partie: t(partie), ordre, total, minutes })}</p>
           <h1>{titre}</h1>
           <p class="resume">{resume}</p>
         </header>
         <details class="sommaire-mobile" data-pagefind-ignore>
-          <summary>Sur cette page</summary>
+          <summary>{t('Sur cette page')}</summary>
           <ul>{sommaire.filter((h) => h.depth === 2).map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
         </details>
-        <div class="prose"><Termes chapitre={chapitre.id} ordre={ordre}><Content components={components} /></Termes></div>
+        <div class="prose"><Termes chapitre={chapitre.id} ordre={ordre} ancres={ancres}><Content components={components} /></Termes></div>
       </article>
-      <nav class="suite" aria-label="Chapitre précédent et suivant">
-        {precedent && <a class="prec" href={lien(`/${precedent.id}/`)} rel="prev"><span>Précédent</span>{precedent.data.titre}</a>}
-        {suivant && <a class="suiv" href={lien(`/${suivant.id}/`)} rel="next"><span>Suivant</span>{suivant.data.titre}</a>}
+      <nav class="suite" aria-label={t('Chapitre précédent et suivant')}>
+        {precedent && <a class="prec" href={lien(`/${precedent.id}/`)} rel="prev"><span>{t('Précédent')}</span>{precedent.data.titre}</a>}
+        {suivant && <a class="suiv" href={lien(`/${suivant.id}/`)} rel="next"><span>{t('Suivant')}</span>{suivant.data.titre}</a>}
       </nav>
     </main>
-    <nav class="sommaire" aria-label="Sur cette page">
-      <p>Sur cette page</p>
+    <nav class="sommaire" aria-label={t('Sur cette page')}>
+      <p>{t('Sur cette page')}</p>
       <ul>
         <li class="repere" aria-hidden="true"></li>
         {sommaire.map((h) => <li class:list={{ sous: h.depth === 3 }}><a href={`#${h.slug}`}>{h.text}</a></li>)}

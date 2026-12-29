@@ -217,3 +217,9 @@ details[open]::details-content { block-size: auto; opacity: 1; }
   .entete, .lateral, .sommaire, .copier, .progression, .suite { display: none !important; }
   .coque { display: block !important; }
 }
+
+/* Chinois et coréen : lettres latines dans la police du site, le reste dans celle du système */
+:root:lang(zh) { --sans: 'Atkinson Hyperlegible Next Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', system-ui, sans-serif; --mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, Menlo, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', monospace; }
+:root:lang(ko) { --sans: 'Atkinson Hyperlegible Next Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', 'Noto Sans KR', system-ui, sans-serif; --mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, Menlo, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', monospace; }
+:lang(ko) :is(p, li, h1, h2, h3, td, dd, summary, figcaption) { word-break: keep-all; }
+:is(:lang(zh), :lang(ko)) em { font-style: normal; font-weight: 600; }

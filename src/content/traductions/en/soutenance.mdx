@@ -1,0 +1,217 @@
+---
+titre: Preparing for the defense
+court: Defense
+resume: List of requirements, testing a fresh copy, changes you should be able to make, and likely questions.
+---
+import Checklist from '../../../components/Checklist.astro';
+import Question from '../../../components/Question.astro';
+
+The defense includes a demonstration of the project, a review of the files, and questions. This chapter helps you check that you are ready for each part.
+
+## List of requirements
+
+This list covers the requirements of version 1.5 of the subject, with the page each one comes from. The boxes you check are saved in your browser. Run the commands from the root of the project.
+
+<Checklist />
+
+## Testing a fresh copy
+
+During the evaluation, the project is cloned from the Git repository. This test reproduces the same situation.
+
+<Faire>
+1. Stop the project and delete its data with `make fclean`. The two copies use the same names and the same port, so they cannot run at the same time.
+2. Clone the repository into a new directory, replacing `<your-repo>` with the address of your repository:
+
+   ```sh
+   git clone <your-repo> ~/final-test
+   cd ~/final-test
+   ```
+
+3. Recreate `srcs/.env` and `secrets/` by following `DEV_DOC.md`.
+4. Run `make`, then open the site.
+</Faire>
+
+Use the following commands to present each part of the project.
+
+### Containers
+
+```console
+$ docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+NAMES       IMAGE                 STATUS                   PORTS
+nginx       nginx:inception       Up 2 minutes             0.0.0.0:443->443/tcp, [::]:443->443/tcp
+wordpress   wordpress:inception   Up 2 minutes             9000/tcp
+mariadb     mariadb:inception     Up 2 minutes (healthy)   3306/tcp
+```
+
+In the `PORTS` column, the arrow marks a published port. `0.0.0.0` and `[::]` stand for all of the machine's addresses, in the two versions of the IP protocol. A port without an arrow, such as `9000/tcp`, is not published.
+
+This command checks four requirements: three containers, images named after their service, no `latest` tag, and a single published port.
+
+### Volumes
+
+```sh
+docker volume ls
+docker volume inspect -f '{{.Name}} -> {{.Options.device}}' inception_mariadb_data inception_wordpress_data
+sudo ls /home/wil/data/mariadb /home/wil/data/wordpress
+```
+
+The first command lists the volumes, the second shows where they are stored, and the third lists the files they contain.
+
+To demonstrate persistence, post a comment, restart the virtual machine, then check that the comment is still there.
+
+### Network
+
+```sh
+docker network ls
+docker exec nginx getent hosts wordpress
+```
+
+The list must contain `inception_inception`: the name of the project, then the name of the network. The `bridge`, `host`, and `none` networks are created by Docker. The second command shows that NGINX can reach WordPress by its name.
+
+### TLS
+
+The second command must fail, because no program is listening on port 80.
+
+```sh
+curl -kI https://wil.42.fr
+curl -I http://wil.42.fr
+openssl s_client -connect wil.42.fr:443 -tls1_2 < /dev/null 2>&1 | grep ^New
+openssl s_client -connect wil.42.fr:443 -tls1_3 < /dev/null 2>&1 | grep ^New
+```
+
+### Accounts and database
+
+```sh
+docker exec -u www-data wordpress wp user list --fields=ID,user_login,roles
+docker exec mariadb sh -c 'mariadb -u"$MYSQL_USER" -p"$(cat /run/secrets/db_password)" "$MYSQL_DATABASE" -e "SELECT ID, user_login FROM wp_users"'
+```
+
+The first command asks WordPress, while the second reads `wp_users`, the accounts table, directly from the database. Also log in to the site with both accounts, and edit a page to show that the administration area works.
+
+## The change requested during the evaluation
+
+<Exigence page="13">
+During the evaluation, you may be asked to make a small change to the project: a minor change in behavior, a few lines to write, or a simple feature to add. It must be doable in a few minutes, and is meant to check that you understand your work.
+</Exigence>
+
+The subject does not say what the change will be. These exercises cover the most likely cases:
+
+- accept only TLS 1.3;
+- add an HTTP header in NGINX, using the `add_header` directive followed by a name and a value, and show it with `curl -kI`;
+- change PHP-FPM's internal port, in **both** of the files involved, `www.conf` and `nginx.conf.template`;
+- increase the maximum size of files uploaded to the site, in NGINX (`client_max_body_size`) **and** in PHP (`www.conf`);
+- add a variable to `.env` and pass it to a script;
+- create a third WordPress user;
+- change the restart policy and demonstrate its effect.
+
+Depending on which file you change, you need to rebuild the image or only recreate the container:
+
+| What you changed | What to do |
+| --- | --- |
+| A Dockerfile, `conf/`, or `tools/` | Rebuild the image and recreate the container, with `make` |
+| `docker-compose.yml` or `.env` | Recreate the container, also with `make` |
+| One of the site's files, in the volume | Nothing |
+
+## Likely questions
+
+These questions do not come from an official evaluation sheet. Work out your answer **before** displaying the one in the guide. If you struggle with one, go back to the relevant chapter.
+
+### Docker
+
+<Question q="What is the difference between a container and a virtual machine?">
+A virtual machine is a complete computer, simulated by a hypervisor such as VirtualBox, with its own kernel. A container is an isolated process on the host, with its own files. It shares the host's kernel, so it starts faster and takes up less space, but its isolation is weaker. The kernel's namespaces limit what it can see, and cgroups limit what it uses.
+</Question>
+
+<Question q="What is the difference between an image and a container?">
+An image is a read-only template made of layers. A container is an instance of that image, with a writable layer that is deleted along with it. You can create several containers from the same image.
+</Question>
+
+<Question q="Why is `tail -f` forbidden?">
+`tail` becomes PID 1 instead of the program. Docker then monitors `tail`: if NGINX stops, the container stays up and does not restart. The stop signal is not passed on to NGINX either. The program must run in the foreground.
+</Question>
+
+<Question q="What happens when you run `docker stop`?">
+Docker sends SIGTERM to PID 1, or the signal set by `STOPSIGNAL`. It waits 10 seconds, then sends SIGKILL if the process is still running. The program must therefore be PID 1: a shell would not pass the signal on to it.
+</Question>
+
+<Question q="What is `exec &quot;$@&quot;` for, at the end of your script?">
+`"$@"` is the command received from `CMD`. `exec` replaces the script's process with this command. The program keeps PID 1 and receives signals directly.
+</Question>
+
+<Question q="What is the difference between `CMD` and `ENTRYPOINT`?">
+`ENTRYPOINT` is the program that always runs. `CMD` provides its default arguments, which you can replace by adding a command after `docker run image`. Without an `ENTRYPOINT`, `CMD` is the command itself.
+</Question>
+
+<Question q="Why is the `latest` tag forbidden?">
+`latest` does not refer to a fixed version. Two builds made a month apart can give different results. A specific tag identifies the version being used.
+</Question>
+
+### NGINX and TLS
+
+<Question q="Why does NGINX not communicate with WordPress over HTTP?">
+WordPress is not a server: it consists of PHP files. PHP-FPM, the program that runs them, uses FastCGI. NGINX therefore converts the HTTP request to FastCGI and passes the path of the script in `SCRIPT_FILENAME`.
+</Question>
+
+<Question q="Why does NGINX need the WordPress volume?">
+NGINX reads the photos, CSS, and JavaScript from it, and uses `try_files` to check whether a file exists. Only PHP requests are passed to PHP-FPM.
+</Question>
+
+<Question q="Why does your browser display a warning?">
+The certificate is self-signed: no authority recognized by the browser guarantees that this server really is `login.42.fr`. The traffic is encrypted, but the server's identity is not proven.
+</Question>
+
+<Question q="What happens during the TLS handshake?">
+The client announces the versions and ciphers it accepts. The server chooses, sends its certificate, and signs the exchange with its private key. The client and the server compute the same temporary key without ever sending it, then use it to encrypt the traffic.
+</Question>
+
+### Data and network
+
+<Question q="How does your browser reach the site, which runs in the virtual machine?">
+Through an SSH tunnel. Firefox sends its requests to port 1080 on the computer, and the SSH connection carries them. The SSH server then contacts `wil.42.fr` from the virtual machine: `/etc/hosts` translates the name there, and the connection reaches NGINX on port 443.
+</Question>
+
+<Question q="How does the data survive when a container is removed?">
+The data is not stored in the container. MariaDB writes to `/var/lib/mysql`, on which a named volume is mounted, and the volume's files are in `/home/login/data`. A new container uses the same volume and finds the data there.
+</Question>
+
+<Question q="Your volume uses `o: bind`. Isn't that a bind mount?">
+For Docker, it is a named volume: it has a name, it appears in `docker volume ls`, and `docker inspect` reports `"Type":"volume"`. The `bind` option refers to the technique used to store its data in `/home/login/data`. This is what the subject asks for: data in that location, with volumes that are still named volumes.
+</Question>
+
+<Question q="How does WordPress find MariaDB?">
+By the name of the service, `mariadb`. The container queries the internal DNS server of the Docker network, which returns MariaDB's current IP address.
+</Question>
+
+<Question q="Why does MariaDB not have a `ports` section?">
+MariaDB must not be accessible from outside. Containers on the same network can communicate without publishing a port. Publishing one would create a second entry point, which the subject forbids.
+</Question>
+
+<Question q="Why is `network: host` forbidden?">
+The container would use the host's network directly. All its ports would be reachable, the services could no longer reach each other by name, and NGINX would no longer be the only entry point.
+</Question>
+
+### Security and startup
+
+<Question q="Why use a secret instead of an environment variable?">
+A variable can be seen with `docker inspect`, is passed to every program that is started, and may end up in the logs. A secret is a file, visible only in the containers that need it.
+</Question>
+
+<Question q="What happens if MariaDB is slower to start than WordPress?">
+When Compose starts the project, `depends_on` and the healthcheck delay WordPress's startup. If the database is unavailable at any other time, the script exits with an error and the restart policy restarts the container until the database responds.
+</Question>
+
+<Question q="Your initialization script runs again on every startup. Why does it not erase anything?">
+Each step checks whether it has already been done: with a marker file for MariaDB, and by looking for the files and running `wp core is-installed` for WordPress. The script is idempotent.
+</Question>
+
+<Question q="Why one container per service, instead of a single one for everything?">
+Docker monitors a single main process per container. Separating the services means that you can restart, update, and isolate each one independently, and restrict each one to its own files and secrets.
+</Question>
+
+## Final checks
+
+- Read through every file in the repository. You must be able to justify every line.
+- Have the contents of `srcs/.env` and `secrets/` ready, since you must recreate them without using Git.
+- On the computer you will use for the defense, check that the virtual machine starts, that the SSH connection works, and that Firefox displays the site.
+- Check that `docker logs` contains no recurring errors and no passwords.
+- If you do not know an answer, say how you would find it.

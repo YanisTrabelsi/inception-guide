@@ -1,0 +1,183 @@
+---
+titre: 用网络连接容器
+court: 网络
+resume: 容器之间如何用名称通信、如何发布端口，以及项目说明规定的限制。
+---
+
+## Docker 网络的作用
+
+每个容器都有自己的 IP 地址和端口，所以多个容器可以同时监听 80 端口而不冲突。
+
+WordPress 要能与 MariaDB 通信，NGINX 要能与 WordPress 通信。为此，需要把这些容器接入同一个 **Docker 网络**，也就是机器内部的专用网络。接入同一网络的容器可以互相通信。
+
+## 动手实践
+
+<Faire>
+创建一个网络，再用第 7 章的镜像启动一个容器，接入这个网络：
+
+```console
+$ docker network create test
+$ docker run -d --name site --network test my-site:1
+```
+
+从接入同一网络的另一个容器中，请求第一个容器的页面：
+
+```console
+$ docker run --rm --network test my-site:1 curl -s http://site
+<h1>Version 2</h1>
+```
+</Faire>
+
+在地址 `http://site` 中，`site` 就是**容器的名称**。
+
+## 用名称通信
+
+容器的 IP 地址在启动时分配，可能会改变，所以不能把它写进配置文件。
+
+Docker 为每个新建的网络提供一个内部 DNS 服务器。它把容器名解析为 IP 地址，供该网络中的所有容器使用。
+
+```console
+$ docker run --rm --network test my-site:1 getent hosts site
+172.18.0.2      site
+```
+
+`getent hosts` 显示某个名称对应的 IP 地址。在项目中，WordPress 也是这样联系 MariaDB 的：
+
+<Sequence
+  acteurs={['WordPress', 'Docker 的 DNS', 'MariaDB']}
+  etapes={[
+    { de: 0, vers: 1, texte: '`mariadb` 的地址是什么？' },
+    { de: 1, texte: '在网络中的容器里查找' },
+    { de: 1, vers: 0, texte: '`172.18.0.2`' },
+    { de: 0, vers: 2, texte: '连接 `172.18.0.2`，3306 端口' },
+  ]}
+  legende="使用 Docker Compose 时，要用的名称就是服务名。"
+/>
+
+没有接入这个网络的容器无法解析这个名称：
+
+```console
+$ docker run --rm my-site:1 curl http://site
+curl: (6) Could not resolve host: site
+```
+
+## 容器中的 127.0.0.1
+
+在容器中，`127.0.0.1` 指的是**这个容器本身**，而不是虚拟机或其他容器。由此产生两种常见错误：
+
+- 把 WordPress 的数据库地址配置成 `localhost`：它会在自己的容器里寻找数据库。正确的地址是 `mariadb`；
+- MariaDB 只监听 `127.0.0.1`：它会拒绝其他容器的连接。它必须监听自己的所有地址，写作 `0.0.0.0`。
+
+## 发布端口
+
+同一网络中的容器可以通过任意端口互相通信。但从外部访问时，只能访问已经发布的端口。
+
+**发布端口**，就是把机器上的一个端口映射到容器的一个端口，因此也叫端口映射。第 7 章的 `-p 8080:80` 选项就是做这件事的。
+
+这里的“机器”指虚拟机。第 2 章为 SSH 设置的 VirtualBox 端口转发也是同样的原理，只是它发生在你的电脑和虚拟机之间。
+
+| Compose 中的写法 | 从其他容器访问 | 从外部访问 |
+| --- | --- | --- |
+| 不写 | 可以 | 不可以 |
+| `expose: 3306` | 可以 | 不可以 |
+| `ports: "443:443"` | 可以 | **可以** |
+
+`expose` 只是说明使用了哪个端口，与 Dockerfile 中的 `EXPOSE` 一样。
+
+`site` 容器启动时没有使用 `-p`，因此无法从虚拟机访问：
+
+```console
+$ curl http://localhost:80
+curl: (7) Failed to connect to localhost port 80 after 0 ms: Could not connect to server
+```
+
+消息说明连接失败，因为虚拟机的这个端口上没有程序在监听。
+
+WordPress 和 MariaDB 就应该是这种状态：同一网络中的容器可以访问，外部无法访问。
+
+<Faire>
+删除测试用的容器和网络：
+
+```sh
+docker rm -f site
+docker network rm test
+```
+</Faire>
+
+## 项目的要求
+
+<Exigence page="6-7">
+用一个 Docker 网络连接各个容器，并且 `docker-compose.yml` 中必须有 `network` 这一行。NGINX 是唯一入口，只能通过 443 端口访问。
+</Exigence>
+
+在 Compose 中，网络的声明方式与数据卷相同：在文件末尾声明一次，再写到每个使用它的服务里。
+
+```yaml
+services:
+  wordpress:
+    networks:
+      - inception
+
+networks:
+  inception:
+    driver: bridge
+```
+
+`bridge`（桥接）是默认的网络类型：一个只限于单台机器的专用网络。
+
+只有一个入口，需要防护的地方就更少。如果 MariaDB 发布了端口，攻击者就可以从外部不断尝试密码。
+
+<Comprendre>
+即使不声明网络，Compose 也会自动创建一个，服务之间照样可以通信。但项目说明要求必须明确声明。
+</Comprendre>
+
+### 禁止使用的写法
+
+<Exigence page="7">
+禁止使用 `network: host`、`--link` 和 `links:`。
+</Exigence>
+
+- **`network: host`** 会取消隔离，让容器直接使用机器的网络。这样一来，从外部可以访问它的所有端口，NGINX 也就不再是唯一入口。
+- **`links`** 是连接两个容器的旧方法，已经由网络取代。
+
+| 对比项 | Docker 网络 | 宿主机网络 |
+| --- | --- | --- |
+| IP 地址 | 每个容器一个 | 使用机器的地址 |
+| 端口 | 对外关闭，除非发布 | 全部开放 |
+| 用名称通信 | 可以 | 不可以 |
+| 隔离 | 有 | 没有 |
+
+<Approfondir titre="从虚拟机直接访问容器">
+虚拟机自己也接入了 Docker 网络，以便在容器和外部之间转发数据。因此，在虚拟机的终端中，即使没有发布端口，也能直接访问 `172.18.0.2:3306`。但从外部仍然无法访问这个端口。
+
+要确认端口没有发布，应该测试 `127.0.0.1:3306`，而不是容器的地址。
+</Approfondir>
+
+<Approfondir titre="把服务分到两个网络">
+一个网络就能满足项目说明的要求。使用两个网络可以加强隔离：一个连接 NGINX 和 WordPress，另一个连接 WordPress 和 MariaDB。这样，NGINX 就无法再访问数据库。
+
+```yaml
+services:
+  nginx:
+    networks: [frontend]
+  wordpress:
+    networks: [frontend, backend]
+  mariadb:
+    networks: [backend]
+
+networks:
+  frontend:
+  backend:
+```
+</Approfondir>
+
+## 小结
+
+- 同一网络中的两个容器用名称互相通信。
+- 在容器中，`127.0.0.1` 指容器本身。
+- 只有发布的端口才能从外部访问。在项目中，只发布 443 端口。
+
+## 延伸阅读
+
+- [Docker 网络](https://docs.docker.com/engine/network/)
+- [Compose 中的网络](https://docs.docker.com/compose/how-tos/networking/)

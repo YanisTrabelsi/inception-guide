@@ -1,1 +1,5 @@
-<div class="tableau" tabindex="0" role="group" aria-label="Tableau, défilable horizontalement"><table><slot /></table></div>
+---
+import { i18n } from '../../lib/i18n';
+const { t } = i18n(Astro.url);
+---
+<div class="tableau" tabindex="0" role="group" aria-label={t('Tableau, défilable horizontalement')}><table><slot /></table></div>

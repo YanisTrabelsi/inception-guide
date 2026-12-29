@@ -1,0 +1,193 @@
+---
+titre: Docker 첫걸음
+court: 첫걸음
+resume: 컨테이너를 실행하고, 그 안에서 셸을 열고, 로그를 확인하고, 중지하고, 삭제합니다.
+---
+import CycleDeVie from '../../../components/schemas/CycleDeVie.astro';
+
+이 장에서는 이미 만들어진 이미지로 Docker의 기본 명령어를 익힙니다. 모든 명령어는 가상 머신의 터미널에서 실행합니다.
+
+## 컨테이너 실행하기
+
+```console
+$ docker run --rm debian:12-slim echo "컨테이너에서 인사드립니다"
+컨테이너에서 인사드립니다
+```
+
+명령어를 나누어 보면 다음과 같습니다.
+
+- `docker run`은 컨테이너를 만들고 실행합니다.
+- `--rm`은 컨테이너가 중지되면 바로 삭제합니다.
+- `debian:12-slim`은 사용할 이미지입니다.
+- `echo "컨테이너에서…"`는 **컨테이너 안에서** 실행할 명령어입니다.
+
+즉, Docker는 컨테이너를 만들고, 명령어를 실행하고, 컨테이너를 삭제했습니다.
+
+### 이미지의 출처
+
+처음 실행하면 Docker가 `Unable to find image 'debian:12-slim' locally`라고 표시합니다. 머신에 이미지가 없다는 뜻이며, Docker는 공개 이미지 저장소인 **Docker Hub**에서 이미지를 내려받습니다.
+
+이미지 이름은 콜론을 기준으로 두 부분으로 나뉩니다.
+
+- `debian`은 이름입니다.
+- `12-slim`은 버전을 나타내는 **태그**입니다. 여기서는 Debian 12의 경량 버전입니다.
+
+태그를 쓰지 않으면 Docker는 `latest`를 사용합니다. ‘최신’을 뜻하는 이 태그는 고정된 버전이 아닙니다. 이 태그가 가리키는 이미지는 언제든지 바뀔 수 있습니다.
+
+<Exigence page="7">
+프로젝트에서 `latest` 태그는 사용할 수 없습니다.
+</Exigence>
+
+## 컨테이너에서 셸 열기
+
+`-it` 옵션을 쓰면 실행한 프로그램과 상호 작용할 수 있습니다. 여기서는 `bash` 셸입니다.
+
+```console
+$ docker run --rm -it debian:12-slim bash
+root@7c1f0a2b9d3e:/# cat /etc/debian_version
+12.15
+root@7c1f0a2b9d3e:/# ls /home
+root@7c1f0a2b9d3e:/# exit
+```
+
+프롬프트에는 사용자 `root`와 컨테이너의 **ID**가 나옵니다. ID는 Docker가 붙이는 문자열입니다. 사용자가 root이면 `$` 대신 `#` 기호가 표시됩니다. `/etc/debian_version` 파일에는 Debian의 버전 번호가 들어 있습니다. VM과 다른 점을 두 가지 확인할 수 있습니다.
+
+- Debian 버전이 다릅니다. 컨테이너에는 **자체 파일**이 있기 때문입니다.
+- `/home`이 비어 있습니다. 컨테이너에서는 VM의 디렉터리에 접근할 수 없습니다.
+
+`exit`를 입력하면 셸이 종료됩니다.
+
+### 변경 사항은 보존되지 않습니다
+
+<Faire>
+컨테이너에서 파일을 만들고 빠져나온 다음, 새 컨테이너에서 그 파일을 읽어 보세요.
+
+```console
+$ docker run --rm -it debian:12-slim bash
+root@7c1f0a2b9d3e:/# echo "important" > /note.txt
+root@7c1f0a2b9d3e:/# exit
+$ docker run --rm debian:12-slim cat /note.txt
+cat: /note.txt: No such file or directory
+```
+</Faire>
+
+파일이 없다는 메시지입니다. 두 번째 컨테이너는 이미지로부터 만들어졌고, 이미지에는 이 파일이 없습니다. 컨테이너 안에 쓴 파일은 컨테이너와 함께 삭제됩니다. 데이터를 보존하는 방법은 9장에서 설명합니다.
+
+## 컨테이너의 수명 주기
+
+다음 명령어는 `--rm` 없이 이름을 붙여 컨테이너를 실행합니다.
+
+```console
+$ docker run --name short debian:12-slim echo "완료"
+완료
+$ docker ps
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+$ docker ps -a --format 'table {{.Names}}\t{{.Status}}'
+NAMES     STATUS
+short     Exited (0) 5 seconds ago
+```
+
+`docker ps`는 실행 중인 컨테이너를 나열하는데, 지금은 하나도 없습니다. `-a` 옵션을 붙이면 중지된 컨테이너도 나옵니다. `Exited (0)`은 종료 코드 0으로, 즉 오류 없이 종료되었다는 뜻입니다.
+
+| 열 | 내용 |
+| --- | --- |
+| `CONTAINER ID` | 컨테이너의 ID |
+| `IMAGE` | 컨테이너를 만드는 데 사용한 이미지 |
+| `COMMAND` | 주 프로그램 |
+| `CREATED` | 만든 뒤 지난 시간 |
+| `STATUS` | 상태 |
+| `PORTS` | 사용하는 포트 |
+| `NAMES` | 이름 |
+
+`--format` 옵션으로 표시할 열을 고를 수 있습니다. 각 열은 `{{`와 `}}` 사이에 쓰고, `\t`는 열 사이에 탭을 넣습니다.
+
+컨테이너가 중지된 이유는 `echo`가 끝났기 때문입니다. Docker에서 가장 중요한 규칙입니다.
+
+> 컨테이너는 주 프로그램이 실행되는 동안에만 실행됩니다.
+
+### 컨테이너를 백그라운드에서 실행하기
+
+`sleep 300`은 300초 동안 기다린 뒤 끝납니다. `-d` 옵션은 컨테이너를 백그라운드에서 실행하므로 터미널을 계속 쓸 수 있습니다.
+
+```console
+$ docker run -d --name long debian:12-slim sleep 300
+$ docker ps --format 'table {{.Names}}\t{{.Status}}'
+NAMES     STATUS
+long      Up 3 seconds
+```
+
+`docker run -d`는 컨테이너의 전체 ID인 긴 문자열도 출력합니다. 컨테이너를 지정할 때는 `--name`으로 정한 이름만 쓰면 됩니다.
+
+`Up`은 컨테이너가 실행 중이라는 뜻입니다. 실행 중인 컨테이너에는 다음과 같은 명령어를 사용할 수 있습니다.
+
+```console
+$ docker exec long cat /etc/debian_version
+12.15
+$ docker logs short
+완료
+$ docker stop long
+long
+$ docker rm short long
+short
+long
+```
+
+- `docker exec`는 **실행 중인 컨테이너 안에서** 명령어를 실행합니다.
+- `docker logs`는 프로그램이 출력한 메시지를 표시합니다. 컨테이너가 중지된 뒤에도 볼 수 있습니다.
+- `docker stop`은 컨테이너를 중지합니다.
+- `docker rm`은 컨테이너를 삭제합니다.
+
+여기서 `docker stop`은 10초가 걸립니다. 제대로 만든 컨테이너라면 거의 즉시 중지됩니다. 그 이유는 다음 장에서 설명합니다.
+
+### 컨테이너의 상태
+
+다음 그림은 컨테이너가 가질 수 있는 상태와, 한 상태에서 다른 상태로 바꾸는 명령어를 보여 줍니다.
+
+<CycleDeVie />
+
+## 머신에 있는 이미지
+
+```console
+$ docker images
+IMAGE            ID             DISK USAGE   CONTENT SIZE   EXTRA
+debian:12-slim   8fc23199a669        138MB         30.5MB
+```
+
+- `IMAGE`와 `ID`는 이미지의 이름과 ID입니다.
+- `DISK USAGE`는 디스크에서 차지하는 공간입니다.
+- `CONTENT SIZE`는 내려받은 데이터의 크기입니다. 이 데이터는 압축되어 있습니다.
+- `EXTRA`에는 이미지를 사용하는 컨테이너가 있으면 `U`가 표시됩니다.
+
+크기는 조금 다를 수 있습니다.
+
+컨테이너를 삭제해도 이미지는 디스크에 남으므로 다시 내려받을 필요가 없습니다. 이미지는 `docker rmi`로 삭제합니다.
+
+## 알아 두어야 할 명령어
+
+| 명령어 | 효과 |
+| --- | --- |
+| `docker run 이미지 명령어` | 컨테이너를 만들고 실행합니다. |
+| `docker ps` | 실행 중인 컨테이너를 나열합니다. `-a`를 붙이면 모든 컨테이너를 나열합니다. |
+| `docker logs 이름` | 컨테이너의 로그를 표시합니다. |
+| `docker exec 이름 명령어` | 실행 중인 컨테이너 안에서 명령어를 실행합니다. |
+| `docker stop 이름` | 컨테이너를 중지합니다. |
+| `docker rm 이름` | 중지된 컨테이너를 삭제합니다. |
+| `docker images` | 이미지를 나열합니다. |
+
+<Verifier>
+다음 장으로 넘어가기 전에 아래 질문에 답할 수 있어야 합니다.
+
+1. `docker run`과 `docker exec`의 차이는 무엇인가요?
+2. `short` 컨테이너는 왜 아무 조작 없이 중지되었나요?
+3. 두 번째 컨테이너에는 왜 `/note.txt`가 없나요?
+</Verifier>
+
+## 핵심 정리
+
+- `docker run`은 실행할 때마다 **새** 컨테이너를 만듭니다. `docker exec`는 이미 있는 컨테이너에서 동작합니다.
+- 주 프로그램이 끝나면 컨테이너가 중지됩니다.
+- 컨테이너 안에 쓴 파일은 컨테이너와 함께 삭제됩니다.
+
+## 더 읽을거리
+
+- [docker run 레퍼런스](https://docs.docker.com/reference/cli/docker/container/run/)

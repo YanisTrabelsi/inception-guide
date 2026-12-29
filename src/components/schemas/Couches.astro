@@ -1,4 +1,6 @@
 ---
+import { i18n } from '../../lib/i18n';
+const { t } = i18n(Astro.url);
 const couches = [
   ['CMD, ENTRYPOINT, EXPOSE, ENV', 'configuration, aucun fichier', 'meta'],
   ['COPY tools/entrypoint.sh', 'quelques Ko', ''],
@@ -9,14 +11,14 @@ const couches = [
 ---
 <figure class="schema couches">
   <div class="conteneurs">
-    <div><b>Conteneur A</b><span>ses propres fichiers</span></div>
-    <div><b>Conteneur B</b><span>ses propres fichiers</span></div>
+    <div><b>{t('Conteneur')} A</b><span>{t('ses propres fichiers')}</span></div>
+    <div><b>{t('Conteneur')} B</b><span>{t('ses propres fichiers')}</span></div>
   </div>
-  <p class="lien">utilisent la même image, en lecture seule</p>
+  <p class="lien">{t('utilisent la même image, en lecture seule')}</p>
   <ol>
-    {couches.map(([nom, note, genre]) => <li class={genre}><code>{nom}</code><span>{note}</span></li>)}
+    {couches.map(([nom, note, genre]) => <li class={genre}><code>{nom}</code><span>{t(note)}</span></li>)}
   </ol>
-  <figcaption>L’image se lit de bas en haut, dans l’ordre du Dockerfile. Chaque conteneur écrit dans une couche qui lui est propre, supprimée en même temps que lui. L’image n’est pas modifiée.</figcaption>
+  <figcaption>{t('L’image se lit de bas en haut, dans l’ordre du Dockerfile. Chaque conteneur écrit dans une couche qui lui est propre, supprimée en même temps que lui. L’image n’est pas modifiée.')}</figcaption>
 </figure>
 <style>
   .couches { margin: 2rem 0; font-size: 0.9375rem; line-height: 1.4; }

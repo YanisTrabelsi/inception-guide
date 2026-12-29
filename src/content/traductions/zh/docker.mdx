@@ -1,0 +1,260 @@
+---
+titre: 用 Dockerfile 构建镜像
+court: Dockerfile
+resume: Dockerfile 指令、镜像层与缓存、主程序（PID 1）和 entrypoint 脚本。
+---
+import Couches from '../../../components/schemas/Couches.astro';
+import Pid1 from '../../../components/schemas/Pid1.astro';
+
+上一章使用的是现成的镜像。在项目中，你必须自己构建镜像。
+
+## 编写 Dockerfile
+
+**Dockerfile** 是一个文本文件，写有构建镜像的指令，Docker 会按顺序执行它们。
+
+<Exigence page="6">
+每个服务都要由你编写一个 Dockerfile，也就是三个程序各一个。禁止下载现成的镜像，只有基础镜像例外：Debian 的镜像，以及另一个 Linux 发行版 Alpine 的镜像。
+</Exigence>
+
+下面的示例构建一个包含 NGINX 和一个网页的镜像。
+
+<Faire>
+创建一个目录，在里面放一个页面：
+
+```sh
+mkdir -p ~/test/site
+cd ~/test/site
+echo '<h1>My first container</h1>' > index.html
+```
+
+然后用 `nano Dockerfile` 创建文件。文件名必须正好是 `Dockerfile`，没有扩展名：
+
+```dockerfile
+FROM debian:12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends nginx curl
+COPY index.html /var/www/html/index.html
+CMD ["nginx", "-g", "daemon off;"]
+```
+</Faire>
+
+每一行是一条指令：
+
+1. **FROM** 指定从哪个镜像开始，这里是精简版的 Debian 12；
+2. **RUN** 执行一条命令，这里是安装 NGINX 和 `curl`；
+3. **COPY** 把页面复制到 `/var/www/html`，在 Debian 中，NGINX 从这个目录读取文件；
+4. **CMD** 指定容器启动时运行的程序，这里是 NGINX。`daemon off;` 选项的含义见[后文](#rester-au-premier-plan)。
+
+构建镜像，启动一个容器，然后请求页面：
+
+```console
+$ docker build -t my-site:1 .
+$ docker run -d --name site -p 8080:80 my-site:1
+$ curl http://localhost:8080
+<h1>My first container</h1>
+```
+
+- `docker build` 读取 Dockerfile，`-t` 给镜像指定名称和 tag。末尾的点表示 Dockerfile 所在的目录，这里就是当前目录。
+- `-p 8080:80` 把虚拟机的 8080 端口映射到容器的 80 端口，也就是 NGINX 默认监听的端口。
+
+目前还不能在你电脑的浏览器中打开这个页面，第 15 章会配置访问方式。
+
+## 构建与启动
+
+各条指令并不在同一时刻执行：
+
+- `RUN` 和 `COPY` 在**构建镜像时**执行，只执行一次；
+- `CMD` 在容器**每次启动时**执行。
+
+因此，用 `RUN` 启动的程序，在镜像构建完成后就不再运行了，保留下来的只有它写入的文件。
+
+| 指令 | 执行时机 | 作用 |
+| --- | --- | --- |
+| `FROM` | 构建 | 指定基础镜像。 |
+| `RUN` | 构建 | 执行命令并保存结果。 |
+| `COPY` | 构建 | 把文件复制到镜像中。 |
+| `ARG` | 构建 | 定义只在构建期间可用的变量。 |
+| `ENV` | 两者 | 定义环境变量。 |
+| `WORKDIR` | 两者 | 指定工作目录，命令在这个目录中执行。 |
+| `EXPOSE` | 都不是 | 仅说明程序使用哪个端口。**它不会打开任何端口。** |
+| `ENTRYPOINT` | 启动 | 指定最先启动的程序。 |
+| `CMD` | 启动 | 指定默认命令。 |
+
+### 选择基础镜像
+
+<Exigence page="6">
+容器必须基于 Alpine 或 Debian 的倒数第二个稳定版构建，两者任选其一。
+</Exigence>
+
+**稳定版**是已经完成、推荐日常使用的版本，与仍在开发的版本相对。倒数第二个稳定版以提交项目的日期为准。2026 年 12 月底的情况如下：
+
+| 发行版 | 最新稳定版 | 倒数第二个稳定版 | Dockerfile 的第一行 |
+| --- | --- | --- | --- |
+| Debian | 13 | **12** | `FROM debian:12-slim` |
+| Alpine | 3.25 | **3.24** | `FROM alpine:3.24` |
+
+请到 [debian.org/releases](https://www.debian.org/releases/index.zh-cn.html) 和 [alpinelinux.org/releases](https://alpinelinux.org/releases/) 核对。Alpine 每年发布两个版本，所以在你做项目期间，要求的版本可能会变。
+
+<Choix>
+**Alpine** 是非常轻量的发行版，但它的命令和路径与 Debian 不同。本教程使用 Debian，与虚拟机保持一致。后缀 `slim` 表示版本相同，只是去掉了很少用到的文件。
+</Choix>
+
+## 镜像层与缓存
+
+<Faire>
+修改 `index.html`，然后再构建一次镜像：
+
+```sh
+echo '<h1>Version 2</h1>' > index.html
+docker build -t my-site:1 .
+```
+</Faire>
+
+第二次构建几乎瞬间完成。在安装 NGINX 的那一步前面，Docker 显示 `CACHED`，说明这一步没有重新执行。
+
+每条会改动文件的指令，都会在镜像上叠加一个**镜像层**（layer）。Docker 会把这些层保存下来，这就是**缓存**。指令没有变化时，直接复用对应的层；一旦某条指令变了，它的层以及**后面所有的层**都要重新构建。
+
+<Couches />
+
+由此得出两点结论：
+
+- 很少变动的指令（如安装软件包）要放在经常变动的指令（如复制文件）**前面**；
+- 在后面的层中删除文件，并不会让镜像变小，因为前面的层里仍然保留着它。
+
+因此，安装和清理要写在同一条 `RUN` 里：
+
+```dockerfile
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends nginx \
+    && rm -rf /var/lib/apt/lists/*
+```
+
+行末的反斜杠 `\` 表示命令在下一行继续。`--no-install-recommends` 不安装可选的软件包，最后一行删除已经用不到的软件包列表。
+
+### 构建上下文与 .dockerignore
+
+`docker build … .` 末尾的点指定了**构建上下文**（build context），即构建时传给 Docker 的目录。`COPY` 无法访问这个目录以外的文件。
+
+`.dockerignore` 文件列出要从构建上下文中排除的文件。在项目中，三个镜像可以使用同样的内容：
+
+<Fichier
+  chemin="srcs/requirements/nginx/.dockerignore"
+/>
+
+`.git` 是项目的历史记录，`.env` 是项目的配置。`*.md` 指所有以 `.md` 结尾的文件，也就是要提交的文档所用的格式。镜像不需要其中任何一个，而且 `.env` 里可能有机密信息。
+
+## 主程序，即 PID 1
+
+主程序运行多久，容器就运行多久。主程序是容器中启动的第一个进程，所以它的 PID 总是 1，称为 **PID 1**。
+
+### 保持在前台运行
+
+Dockerfile 中的命令是 `nginx -g "daemon off;"`。去掉 `-g` 选项，容器就会停止：
+
+```console
+$ docker run -d --name failed my-site:1 nginx
+$ docker ps -a --format 'table {{.Names}}\t{{.Status}}'
+NAMES     STATUS
+failed    Exited (0) 2 seconds ago
+site      Up 5 minutes
+```
+
+`failed` 容器立即停止了，而且没有报错。默认情况下，NGINX 以守护进程的方式运行：最初的进程在后台创建另一个进程，然后自己结束。在 Docker 看来，主程序已经结束，所以容器停止。
+
+`daemon off;` 让 NGINX 保持在前台。项目中的每个程序都有类似的选项：
+
+| 程序 | 前台运行的命令 |
+| --- | --- |
+| NGINX | `nginx -g "daemon off;"` |
+| PHP-FPM（执行 WordPress） | `php-fpm8.2 -F` |
+| MariaDB | `mariadbd`（默认就在前台运行） |
+
+### 接收停止信号
+
+`docker stop` 只向 PID 1 发送 SIGTERM。如果进程在 10 秒内没有停止，Docker 会发送 SIGKILL 立即终止它。
+
+因此，PID 1 必须是**程序本身**。`CMD` 的写法决定了哪个进程成为 PID 1。下图比较了三种写法。在进程列表中，`master process` 是 NGINX 的主进程，`worker process` 是它创建出来处理请求的工作进程之一。
+
+<Pid1 />
+
+应该使用带方括号的写法 `["nginx", "-g", "daemon off;"]`，它会直接启动 NGINX。不带方括号时，Docker 先启动一个 shell，于是 shell 成了 PID 1。
+
+### 为什么禁止无限循环
+
+<Exigence page="7">
+不得用无限循环的命令来启动容器，启动脚本中也不允许。项目说明举的例子有：`tail -f`、`bash`、`sleep infinity`、`while true`。
+</Exigence>
+
+这些命令都不会自己结束：
+
+| 命令 | 效果 |
+| --- | --- |
+| `tail -f` | 显示文件末尾，然后一直等待新内容 |
+| `bash` | 等待用户输入命令 |
+| `sleep infinity` | 无限期等待 |
+| `while true` | 不停重复执行脚本中的命令 |
+
+一种常见的错误做法，是用永不结束的命令让容器保持运行。例如先在后台启动 NGINX，再执行会一直等待的 `tail -f /dev/null`。
+
+这样容器确实一直在运行，但它的主程序是 `tail`。如果 NGINX 停止，Docker 不会发现；停止信号也传不到 NGINX。
+
+正确的做法是让程序在前台运行。
+
+<Approfondir titre="为什么 PID 1 会忽略 SIGTERM">
+普通进程收到 SIGTERM 后，如果自己没有处理它，就会被内核终止。PID 1 是例外：它没有处理这个信号时，内核会直接忽略信号。上一章中 `sleep 300` 用了十秒才停止，原因就在这里。
+
+PID 1 还有另一项职责。进程结束后，创建它的进程应当读取它的退出码。在读取之前，已经结束的进程会一直留在进程列表中，称为**僵尸进程**（zombie）。如果创建者已经不在了，这些进程就归 PID 1 管理。NGINX、PHP-FPM 和 MariaDB 都能正确管理自己的进程。
+</Approfondir>
+
+## entrypoint 脚本
+
+项目中的三个程序在启动前都需要做些准备：创建数据库、下载 WordPress、写入配置文件。这些工作由 **entrypoint 脚本**完成，容器每次启动时都会执行它。
+
+它用 `ENTRYPOINT` 指定，与 `CMD` 配合使用：
+
+```dockerfile
+ENTRYPOINT ["entrypoint.sh"]
+CMD ["nginx", "-g", "daemon off;"]
+```
+
+两条指令同时存在时，Docker 执行 `ENTRYPOINT`，并把 `CMD` 的内容作为参数传给它。脚本完成准备工作后，以这一行结束：
+
+```bash
+exec "$@"
+```
+
+- `"$@"` 代表收到的全部参数，这里是 `nginx -g "daemon off;"`；
+- `exec` 用这条命令**替换**脚本所在的进程，而不是创建新进程。
+
+这样，NGINX 就继承了脚本的 PID，也就是 PID 1。
+
+<Piege>
+如果没有 `exec`，PID 1 仍然是脚本，NGINX 则运行在另一个进程里，再也收不到停止信号。
+</Piege>
+
+<Approfondir titre="`COPY` 与 `ADD`，以及镜像中的密码">
+`ADD` 指令与 `COPY` 相似，但还能下载文件，并自动解压归档文件（把多个文件打包成一个的文件）。Docker 文档建议，不需要这些功能时使用 `COPY`。
+
+Dockerfile 中绝不能出现密码，用 `ARG` 或 `ENV` 也不行：`docker history --no-trunc` 会完整显示构建指令，从中就能读到密码。第 11 章会介绍正确的做法。
+</Approfondir>
+
+## 清理
+
+<Faire>
+删除这两个容器。镜像和 `~/test/site` 目录要保留，下一章还会用到。
+
+```sh
+docker rm -f site failed
+```
+</Faire>
+
+## 小结
+
+- Dockerfile 描述镜像，`docker build` 构建镜像，`docker run` 用镜像启动容器。
+- `RUN` 在构建时执行，`CMD` 在每次启动时执行。
+- 主程序必须保持在前台运行，并且是 PID 1。
+- entrypoint 脚本先准备好容器，再用 `exec "$@"` 启动程序。
+
+## 延伸阅读
+
+- [Dockerfile 参考文档](https://docs.docker.com/reference/dockerfile/)
+- [构建镜像的最佳实践](https://docs.docker.com/build/building/best-practices/)

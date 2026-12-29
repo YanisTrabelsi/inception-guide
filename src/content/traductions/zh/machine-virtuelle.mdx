@@ -1,0 +1,353 @@
+---
+titre: 创建虚拟机
+court: 虚拟机
+resume: 在 VirtualBox 中安装 Linux，然后从你电脑的终端通过 SSH 连接它。
+---
+
+## 什么是虚拟机
+
+**操作系统**是管理计算机硬件、让程序得以运行的软件。Windows 和 macOS 都是操作系统。**Linux** 也是，它是免费的自由软件，任何人都可以查看和修改它的代码。大多数托管网站的机器都运行 Linux，本项目也在 Linux 下完成。
+
+这里要把 Linux 安装到一台虚拟机（virtual machine，缩写为 **VM**）里。虚拟机是一台完整的计算机，有自己的屏幕、磁盘和内存，只不过全部由软件模拟。它显示在一个窗口中，不会改动你电脑本身的系统。
+
+实现这种模拟的软件叫作**虚拟机管理程序**（hypervisor）。**VirtualBox** 就是其中一种，可以免费使用，也是本教程选用的软件。
+
+<Exigence page="5-6">
+整个项目必须在虚拟机中完成。
+</Exigence>
+
+## 准备工作
+
+**VirtualBox**：从[官方页面](https://www.virtualbox.org/wiki/Downloads)下载最新版本并安装。如果 42 的电脑上已经装好 VirtualBox，跳过这一步。
+
+**Debian 安装镜像**：Linux 有多个版本，称为**发行版**，每个发行版都由 Linux 和一批精选软件组成。本教程使用以稳定著称的 **Debian**。安装它需要一个 `.iso` 文件，也就是包含整张安装光盘内容的一个文件。
+
+在 [debian.org](https://www.debian.org/distrib/netinst.zh-cn.html) 下载 “netinst”（network install，网络安装）镜像。它只包含安装程序，其余内容在安装过程中下载，所以安装时需要联网。
+
+这两个文件要选哪个版本，取决于你电脑的**处理器**，也就是执行程序的部件。处理器分为两类：`amd64` 是 Intel 和 AMD 处理器，`arm64` 是 Apple 芯片。在 Mac 上，点击苹果菜单 >“关于本机”，就能看到处理器或芯片型号。
+
+| 你的电脑 | VirtualBox 版本 | Debian 镜像 |
+| --- | --- | --- |
+| Windows，Intel 或 AMD 处理器 | Windows hosts | `amd64` |
+| Linux，Intel 或 AMD 处理器 | Linux distributions | `amd64` |
+| Mac，Intel 处理器 | macOS / Intel hosts | `amd64` |
+| Mac，Apple 芯片（M1 或更新） | macOS / Apple Silicon hosts | `arm64` |
+
+这些名称中的 host 指安装 VirtualBox 的那台电脑。
+
+**Firefox**：从第 16 章开始，用这个免费浏览器打开网站。如果你的电脑上还没有，可以在 [firefox.com](https://www.firefox.com/zh-CN/) 下载。
+
+<Piege>
+在搭载 Apple 芯片的 Mac 上，VirtualBox 只能运行 `arm64` 系统。用 `amd64` 文件创建的虚拟机无法工作。
+</Piege>
+
+<Choix>
+项目说明要求使用虚拟机，但没有指定虚拟机软件和发行版。本教程以 42 最常用的 VirtualBox 为准，虚拟机的各项设置也只针对这款软件说明。
+</Choix>
+
+## 创建虚拟机
+
+打开 VirtualBox。第一次启动时，先选择界面模式，再新建虚拟机。本章截图来自 Linux 上的 VirtualBox 7.2，在 Windows 和 macOS 上外观略有不同。点击截图可以放大。
+
+<Capture nom="virtualbox-accueil" alt="首次启动时的 VirtualBox 主窗口" reperes={[
+  { zone: [791, 405, 200, 25], texte: "**Basic Mode**（基本模式）会隐藏高级选项。这个问题只会问一次。" },
+  { zone: [48, 42, 40, 57], texte: "**New**（新建）打开创建向导。" },
+]} />
+
+向导会询问虚拟机的各项设置。即使你的电脑系统是中文，选项名称也可能显示为英文，而且不同版本略有差别：
+
+| 设置项 | 值 | 作用 |
+| --- | --- | --- |
+| VM Name | inception | 虚拟机在 VirtualBox 中的名称。 |
+| VM Folder | 保留默认值 | 虚拟机文件的存放位置。请确认剩余空间足够。 |
+| ISO Image | 下载好的 Debian 文件 | 虚拟机从它启动，进入安装程序。 |
+| OS Edition | 留空 | 只与 Windows 等少数系统有关。 |
+| OS, OS Distribution, OS Version | Linux，Debian，64 位版本 | 要安装的系统。VirtualBox 会据此采用合适的设置，这几项通常会自动填好。 |
+| Proceed with Unattended Installation | **不勾选** | 自动安装，即由程序替你回答安装问题。默认是勾选的。搭载 Apple 芯片的 Mac 上没有这个选项。 |
+| Base Memory | 4096 MB，即 4 GB（至少 2048 MB） | 内存（RAM）：正在运行的程序存放数据的地方。 |
+| Number of CPUs | 2 | 虚拟机的处理器数量。不要超过你电脑处理器数量的一半。 |
+| Disk Size | 30 GB | 存放文件的空间。你的电脑上只会占用实际用掉的部分。 |
+| Use EFI | 保留默认值 | 虚拟机的启动方式，对项目没有影响。 |
+
+<Capture nom="virtualbox-nom" alt="创建向导第一页：名称、ISO 文件和操作系统" reperes={[
+  { zone: [243, 91, 550, 25], cote: 'bas', texte: "**VM Name**：虚拟机名称。" },
+  { zone: [772, 153, 21, 25], cote: 'gauche', texte: "**ISO Image**：点击箭头，再点击 **Other…**，选择下载好的 Debian 文件。" },
+  { zone: [242, 309, 232, 21], texte: "**Proceed with Unattended Installation**：这个框必须为空。" },
+  { zone: [627, 397, 80, 25], texte: "**Next** 进入下一页。" },
+]} />
+
+<Capture nom="virtualbox-materiel" alt="创建向导第二页：内存、处理器和磁盘" reperes={[
+  { zone: [709, 109, 84, 24], cote: 'haut', texte: "**Base Memory**：内存。滑块要留在绿色范围内，超出后你的电脑可能内存不足。" },
+  { zone: [752, 158, 41, 24], texte: "**Number of CPUs**：处理器数量。" },
+  { zone: [714, 206, 79, 25], cote: 'bas', texte: "**Disk Size**：磁盘大小。" },
+]} />
+
+其他设置保留默认值。最后一页会汇总你的选择，点击 **Finish** 确认。
+
+<Piege>
+自动安装会给 Debian 的管理员设置密码，而本教程假定管理员没有密码。在较早的 VirtualBox 版本中，这个选项叫作 “Skip Unattended Installation”（跳过自动安装），含义正好相反，必须**勾选**。
+</Piege>
+
+## 准备从你的电脑连接虚拟机
+
+本教程安装的 Debian 没有窗口和图标，虚拟机屏幕上只有文字。实际操作都在你自己的电脑上完成，通过 **SSH** 连接虚拟机。SSH 是一种工具，可以通过受保护的连接远程控制另一台机器。
+
+默认情况下，你的电脑无法直接连到虚拟机，需要由 VirtualBox 转发连接，这叫作**端口转发**（port forwarding）。**端口**是一个数字，用来标识机器上的某个程序。接收 SSH 连接的程序使用 22 端口：
+
+<Sequence
+  acteurs={['你的电脑', 'VirtualBox', '虚拟机']}
+  etapes={[
+    { de: 0, vers: 1, texte: 'SSH 连接到 2222 端口' },
+    { de: 1, vers: 2, texte: '转发到 22 端口' },
+  ]}
+/>
+
+在 VirtualBox 主窗口中选中虚拟机，然后打开 **Settings**（设置）：
+
+<Capture nom="virtualbox-expert" alt="Expert 级别下，虚拟机设置的 Network 部分" reperes={[
+  { zone: [64, 31, 118, 32], cote: 'droite', texte: "切换到 **Expert**（专家）级别：在 **Basic**（基本）级别下看不到端口转发按钮。" },
+  { zone: [11, 272, 150, 36], cote: 'droite', texte: "打开 **Network**（网络）部分。" },
+  { zone: [374, 353, 100, 25], cote: 'droite', texte: "点击 **Port Forwarding**（端口转发）。" },
+]} />
+
+然后添加下面这条规则。host 指你的电脑，guest 指虚拟机：
+
+| 字段 | 值 | 作用 |
+| --- | --- | --- |
+| Name | ssh | 规则名称，可以自己取。 |
+| Protocol | TCP | 数据的传输方式，SSH 使用 TCP。另一个选项 UDP 不适用。 |
+| Host IP | 127.0.0.1 | 你电脑的地址。`127.0.0.1` 始终指当前所在的这台机器，因此网络中的其他设备无法使用这条规则。 |
+| Host Port | 2222 | 你电脑上的端口。 |
+| Guest IP | 留空 | 虚拟机的地址，由 VirtualBox 自动确定。 |
+| Guest Port | 22 | 虚拟机上的端口，即 SSH 使用的端口。 |
+
+<Capture nom="virtualbox-redirection" alt="端口转发规则窗口，其中包含 ssh 规则" reperes={[
+  { zone: [565, 35, 18, 18], cote: 'haut', texte: "这个按钮添加一行。双击单元格即可填写。" },
+  { zone: [232, 54, 98, 27], cote: 'bas', texte: "**Host IP**：127.0.0.1。" },
+  { zone: [331, 54, 61, 27], cote: 'bas', texte: "**Host Port**：2222。" },
+  { zone: [491, 54, 67, 27], cote: 'bas', texte: "**Guest Port**：22。" },
+  { zone: [420, 274, 79, 25], cote: 'gauche', texte: "点击 **OK** 确认，回到设置窗口后再点一次 **OK**。" },
+]} />
+
+## 安装 Debian
+
+在 VirtualBox 主窗口中启动虚拟机：
+
+<Capture nom="virtualbox-demarrer" alt="VirtualBox 主窗口，列表中有名为 inception 的虚拟机" reperes={[
+  { zone: [50, 104, 212, 58], texte: "在列表中选中虚拟机。" },
+  { zone: [262, 44, 40, 56], cote: 'gauche', texte: "**Start**（启动）让虚拟机开机。" },
+]} />
+
+开机后会显示一个菜单：
+
+<Capture nom="debian-menu" alt="Debian 安装程序的启动菜单" reperes={[
+  { zone: [130, 97, 381, 11], texte: "选择 **Graphical install**，即带窗口、可以用鼠标的安装方式。用键盘方向键选中，再按回车。" },
+]} />
+
+**Install** 安装的内容相同，只是采用纯文本界面，只能用键盘操作。其余几行分别是高级选项、高对比度显示、帮助和语音引导安装。
+
+请在倒计时结束前按任意键，否则会启动语音引导安装；遇到这种情况，重启虚拟机即可。在搭载 Apple 芯片的 Mac 上，菜单外观不同，默认选中的是 **Install** 这一行。
+
+接下来，安装程序会依次显示一系列界面，点击 **Continue** 进入下一个。表中没有列出的界面，保留默认值即可。
+
+| 界面 | 选择 | 说明 |
+| --- | --- | --- |
+| Select a language, Select your location, Configure the keyboard | 语言选 `English`，地区选你所在的国家或地区，键盘选你实际使用的布局（中国大陆的键盘选 `American English`） | 语言决定系统消息的语言。选英文，看到的消息就和本教程一致，遇到问题也更容易搜索。地区决定时间，键盘布局决定字母和符号的位置。如果还要求选择 locale，选 `en_US.UTF-8`。 |
+| Hostname | `inception` | 虚拟机在网络中的名称。 |
+| Domain name | 留空 | 同一网络中多台机器共用的名称，企业环境才会用到。它和网站地址无关。 |
+| Root password | **留空**，两次都是 | root 又称超级用户，是 Linux 的管理员。不设密码时，Debian 会把管理员权限授予你自己的账号，本教程以此为前提。 |
+| Full name for the new user | 你的姓名或 login | 账号的显示名称。 |
+| Username for your account | **你在 42 的 login** | 登录时使用的用户名。项目说明规定，数据目录的路径中必须包含它。 |
+| Choose a password for the new user | 自己设定 | 每次登录和执行管理命令时都要输入。 |
+| Partition disks | “Guided - use entire disk”（向导，使用整个磁盘），然后选 “All files in one partition”（所有文件放在同一个分区） | **分区**是磁盘的一部分。在向导模式下，安装程序会自动创建所需的分区。这里操作的是模拟出来的磁盘，不是你电脑的磁盘。 |
+| “Finish partitioning and write changes to disk”，然后是 “Write the changes to disks?” | **Yes** | 安装程序把分区写入磁盘。默认选中的是 “No”。 |
+| Scan extra installation media? | No | 额外的软件安装盘。这里的软件直接从网上下载。 |
+| Debian archive mirror | 你所在的国家或地区，然后选 `deb.debian.org` | **镜像站**是 Debian 软件发布网站的副本。 |
+| HTTP proxy information | 留空 | proxy（代理）是内部网络与互联网之间的中介，有些企业要求必须使用。 |
+| Participate in the package usage survey? | 随意 | 是否向 Debian 匿名发送你所用软件（称为“软件包”）的清单，用于统计。 |
+| Software selection | 见下文 | 在基本系统之外额外安装的软件。 |
+| Install the GRUB boot loader | Yes，然后选列表中的磁盘 `/dev/sda` | **GRUB** 是开机时启动 Linux 的程序。`/dev/sda` 是 Linux 给第一块磁盘取的名字。如果没有出现这个界面，说明 GRUB 已自动安装。 |
+
+有三个界面需要特别注意。第一个是 root 密码：
+
+<Capture nom="debian-root" alt="Debian 安装程序要求设置 root 密码的界面" reperes={[
+  { zone: [20, 216, 984, 23], cote: 'dedans', texte: "这一栏留空。" },
+  { zone: [20, 319, 984, 23], cote: 'dedans', texte: "确认密码也留空，然后点击 **Continue**。" },
+]} />
+
+第二个是分区的最后一步。它会列出将要创建的分区：`ext4` 是系统所在分区的格式；`swap` 是磁盘上的一块备用空间，内存用满时启用。有时还会出现启动时使用的 `ESP` 分区。括号里的磁盘名称可能与截图不同。
+
+<Capture nom="debian-disque" alt="Debian 安装程序要求确认写入磁盘的界面" reperes={[
+  { zone: [22, 242, 48, 21], texte: "选择 **Yes**，然后点击 **Continue**。如果选 “No”，安装会退回上一步。" },
+]} />
+
+第三个是选择要安装的软件。**桌面环境**提供窗口、菜单和图标。所有命令都在你自己的电脑上输入，所以项目用不到它。不装桌面环境，安装更快，占用的内存和磁盘空间也更少。
+
+有些选项可能已经勾上，请逐项检查：
+
+| 选项 | 状态 | 作用 |
+| --- | --- | --- |
+| Debian desktop environment | 不勾选 | 安装图形界面和一些常用软件。 |
+| GNOME, Xfce, GNOME Flashback, KDE Plasma, Cinnamon, MATE, LXDE, LXQt | 不勾选 | 可供选择的各种桌面环境。 |
+| web server | 不勾选 | 发送网页的程序。这项工作由容器中的 NGINX 完成。 |
+| SSH server | **勾选** | 接收 SSH 连接的程序。要从你的电脑控制虚拟机，必须安装它。 |
+| standard system utilities | **勾选** | 常用的 Linux 工具，例如命令手册。 |
+| Choose a Debian Blend for installation | 不勾选 | 面向教育、医疗等特定用途的软件组合。 |
+
+<Capture nom="debian-logiciels" alt="Debian 安装程序的软件选择界面" reperes={[
+  { zone: [25, 116, 224, 14], cote: 'droite', texte: "取消勾选 “Debian desktop environment” 以及它下面的八行。" },
+  { zone: [25, 346, 100, 14], cote: 'droite', texte: "勾选 “SSH server”，从你的电脑连接虚拟机时需要它。" },
+  { zone: [25, 369, 198, 14], cote: 'droite', texte: "勾选 “standard system utilities”，即常用的 Linux 工具。" },
+]} />
+
+安装需要几分钟，完成后虚拟机会重启。GRUB 菜单显示几秒后，Debian 开始启动。看到下面这一行，说明虚拟机已经就绪：
+
+```text
+inception login:
+```
+
+这里的 login 指账号名。你不需要在这个窗口里登录，把它最小化，让虚拟机保持开机即可。
+
+如果键盘或鼠标被锁定在虚拟机窗口里，按右侧的 Ctrl 键；在 Mac 上按左侧的 Command 键。VirtualBox 专门用这个键把控制权交还给你的电脑。
+
+<Piege>
+如果虚拟机无法启动，并且错误消息中提到 `VT-x` 或 `AMD-V`，说明你电脑处理器的一项功能没有开启。虚拟机依赖这项功能，Intel 称它为 VT-x，AMD 称它为 AMD-V。请在 BIOS（或 UEFI）里启用它，那是电脑开机时可以进入的配置菜单。这种情况只会出现在 Intel 和 AMD 处理器上。
+</Piege>
+
+<Piege>
+如果虚拟机没有进入 Debian，而是再次启动安装程序，说明它仍然从 ISO 文件启动。先关机，[从光驱中移除这个文件](#modifier-les-paramètres-de-la-machine)，再重新开机。
+</Piege>
+
+<Piege>
+如果安装时设置了 root 密码，你的账号就没有管理员权限，执行管理命令时会显示 `wil is not in the sudoers file.`。sudoers 文件列出了有权使用管理员权限的账号。如果虚拟机里还没有内容，重新安装即可；否则请参考 [Debian wiki 的 sudo 页面](https://wiki.debian.org/sudo)，按其中的步骤添加权限。
+</Piege>
+
+## 连接虚拟机
+
+**终端**是一个应用程序，让你用文字命令控制计算机。先打开你自己电脑上的终端：
+
+| 系统 | 应用程序 |
+| --- | --- |
+| Windows | 开始菜单中的**终端**，较早的版本中是 **PowerShell** |
+| Mac | “应用程序”>“实用工具”文件夹中的**终端** |
+| Linux | 应用程序列表中的**终端**（Terminal） |
+
+<Faire>
+确认虚拟机已开机，然后在你电脑的终端里输入下面的命令，按回车：
+
+```sh
+ssh -p 2222 wil@127.0.0.1
+```
+</Faire>
+
+`wil` 是安装时创建的账号，`127.0.0.1` 和 `2222` 是端口转发规则中的地址和端口。
+
+第一次连接时，SSH 会显示这段消息：
+
+```text
+The authenticity of host '[127.0.0.1]:2222 …' can't be established.
+ED25519 key fingerprint is: SHA256:…
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])?
+```
+
+它的意思是，你的电脑还不认识这台机器。fingerprint（指纹）是用来识别这台机器的一串字符。回答 `yes` 后，指纹会被保存下来，以后不再询问。
+
+接着输入 Debian 账号的密码，按回车确认。**输入密码时屏幕上不会显示任何内容**，既没有字母也没有星号，这是正常现象。
+
+Debian 会显示一段欢迎文字，然后是这样一行：
+
+```text
+wil@inception:~$
+```
+
+这一行叫作**提示符**（prompt），表示终端正在等待命令。它包含账号名（`wil`）、机器名（`inception`）和你当前所在的目录（`~`，即你的主目录）。只要提示符里显示的是 `inception`，命令就在虚拟机中执行，而不是在你的电脑上。
+
+输入下面的命令：
+
+```console
+$ whoami
+wil
+```
+
+`whoami`（即 who am I，“我是谁”）显示当前登录的用户名。
+
+在本教程中，行首的 `$` 代表终端的提示符。**它不是命令的一部分**，不要输入。没有 `$` 的行是命令的输出。
+
+`exit` 命令用来断开连接。虚拟机仍然保持开机，想再次连接时，重新输入那条 `ssh` 命令即可。
+
+<Piege>
+如果连接失败，消息会说明原因：
+
+- `Connection refused`：虚拟机没有开机，或者端口转发规则缺失、填写有误。启动虚拟机，并检查[这条规则](#préparer-laccès-depuis-ton-ordinateur)。
+- `Connection reset` 或 `Connection closed`：Debian 还没有启动完，或者没有安装 SSH 服务器。等到出现 `inception login:` 再试。如果消息仍然存在，直接在虚拟机窗口中登录，执行 `sudo apt-get install openssh-server` 来安装 SSH 服务器。
+- `Permission denied`：账号名或密码不对。检查 `@` 前面的名字，再试一次。
+- `REMOTE HOST IDENTIFICATION HAS CHANGED`：虚拟机重装过，指纹变了。在你的电脑上执行 `ssh-keygen -R "[127.0.0.1]:2222"`，删除旧指纹。
+</Piege>
+
+## 关闭和重启虚拟机
+
+下面两条命令在虚拟机中执行，执行后 SSH 连接会断开：
+
+| 命令 | 效果 |
+| --- | --- |
+| `sudo poweroff` | 关闭虚拟机。 |
+| `sudo reboot` | 重启虚拟机。稍等片刻再重新连接。 |
+
+`sudo` 以管理员权限执行命令，会要求输入你账号的密码。
+
+直接关闭虚拟机窗口也可以关机。此时请选择 **Send the shutdown signal**（发送关机信号），让 Debian 正常关机。**Power off the machine**（切断电源）相当于直接拔掉电源，正在写入的数据可能会丢失。
+
+在 VirtualBox 主窗口中，**Start** 右侧的箭头还提供 **Headless Start**（无界面启动）：虚拟机照常启动，但不打开窗口。
+
+## 修改虚拟机设置
+
+创建时选择的设置以后可以修改。先[关闭虚拟机](#éteindre-et-redémarrer-la-machine)，在 VirtualBox 列表中选中它，再打开 **Settings**（设置）。与项目有关的是这三个部分：
+
+| 部分 | 内容 | 在项目中的用途 |
+| --- | --- | --- |
+| System（系统） | 内存和处理器 | 虚拟机运行缓慢时，调高 **Base Memory** 或 **Number of CPUs**。 |
+| Storage（存储） | 磁盘和 ISO 文件 | 装好 Debian 后，移除 ISO 文件。 |
+| Network（网络） | 虚拟机的网络连接方式 | 保留默认的 **NAT**：虚拟机借助你的电脑上网。SSH 使用的端口转发也在这里设置。 |
+
+显示（Display）、声音（Audio）、共享文件夹（Shared Folders）等其他部分保持原样。
+
+如果找不到某个设置，在窗口顶部从 **Basic** 级别切换到 **Expert** 级别。
+
+移除 ISO 文件要用到 **Storage** 部分。其中的 controller（控制器）代表一个接口，磁盘就连接在上面。`inception.vdi` 是虚拟机的磁盘，Debian 就装在里面，不要移除它。
+
+<Capture nom="virtualbox-iso" alt="虚拟机设置的 Storage 部分，光驱菜单已展开" reperes={[
+  { zone: [11, 192, 150, 36], cote: 'droite', texte: "打开 **Storage** 部分。" },
+  { zone: [226, 150, 255, 26], cote: 'droite', texte: "选中 Debian 文件。" },
+  { zone: [799, 127, 22, 20], cote: 'haut', texte: "点击光盘图标，打开光驱菜单。" },
+  { zone: [800, 202, 268, 23], cote: 'bas', texte: "选择 **Remove Disk From Virtual Drive**（从虚拟光驱中移除光盘），再点击 **OK** 确认。" },
+]} />
+
+## 准备工作环境
+
+<Faire>
+**在你的电脑上打开本教程**，和终端并排放置。“复制”按钮可以复制命令。粘贴到终端时，Windows 和 Linux 用 Ctrl + Shift + V，Mac 用 Command + V。
+</Faire>
+
+有些步骤需要第二个终端。这时再打开一个终端窗口，输入同样的 `ssh` 命令即可，多个连接可以同时存在。
+
+<Pratique>
+**创建一个快照**。快照（snapshot）会保存虚拟机在某一时刻的完整状态。操作出错时，可以用它恢复到当时的状态。相关按钮在 VirtualBox 主窗口中。
+</Pratique>
+
+<Capture nom="virtualbox-instantane" alt="VirtualBox 主窗口中的快照标签页" reperes={[
+  { zone: [311, 104, 111, 35], cote: 'droite', texte: "选中虚拟机，然后打开 **Details** 右侧的 **Snapshots**（快照）标签页。" },
+  { zone: [48, 44, 40, 56], texte: "**Take** 保存虚拟机的当前状态，之后可以用 **Restore** 恢复。" },
+]} />
+
+## 小结
+
+- 虚拟机是由虚拟机管理程序模拟出来的计算机，这里使用 VirtualBox。整个项目都在虚拟机中完成。
+- 用户账号使用你在 42 的 login，并拥有管理员权限。
+- 在你电脑的终端中执行 `ssh -p 2222 wil@127.0.0.1`，即可连接虚拟机。
+- 示例中的 `$` 代表提示符，不要输入。
+
+## 延伸阅读
+
+- [Debian 安装手册](https://www.debian.org/releases/stable/installmanual.zh-cn.html)
+- [VirtualBox 手册](https://www.virtualbox.org/wiki/Documentation)（英文）

@@ -1,0 +1,301 @@
+---
+titre: Understanding containers and installing Docker
+court: Containers
+resume: What a container is, how it differs from a virtual machine, and how to install Docker.
+---
+import VmConteneur from '../../../components/schemas/VmConteneur.astro';
+
+## Why use containers
+
+You could install MariaDB, WordPress, and NGINX directly in the virtual machine. That approach has three drawbacks:
+
+- the files of the three programs are mixed together in the same directories;
+- updating one program can break another;
+- to reproduce the installation on another machine, you have to redo every step by hand.
+
+A container runs a program **with its own files**, isolated from the others. It can be deleted and recreated identically, on the same machine or on another one.
+
+## Containers and virtual machines
+
+Both isolate programs, but in different ways. The main difference is the kernel.
+
+The **kernel** is the core of the operating system. It controls the hardware, allocates memory, and starts processes. Every program goes through it.
+
+- A **virtual machine** has its own kernel. VirtualBox simulates a complete computer, which has to boot before you can use it.
+- A **container** has no kernel. It is a process on the machine that the kernel **isolates**: it can see neither the machine's other processes nor its files.
+
+<VmConteneur />
+
+| Criterion | Virtual machine | Container |
+| --- | --- | --- |
+| Kernel | Its own | The kernel of the machine that hosts it |
+| Startup | A complete system | A program |
+| Size | Often several GB | Here, 160 to 470 MB |
+| Isolation | Strong | Lighter |
+| Role in Inception | Hosts Docker | Hosts a single program |
+
+<Exigence page="7">
+A container is not a virtual machine. The subject points this out, and expects you to be able to explain why.
+</Exigence>
+
+<Comprendre>
+The two complement each other in this project. The virtual machine provides a dedicated Linux system on which you have administrator privileges. Containers then isolate the programs inside that system.
+</Comprendre>
+
+<Approfondir titre="How the kernel isolates a container">
+A container combines three features of the Linux kernel:
+
+- **namespaces** limit what the process can **see**: it has its own process list and its own IP address;
+- **cgroups** can limit what it **uses**: memory and CPU;
+- a separate root directory, with its own files, replaces the machine's.
+
+A process in a container is still visible from the machine, where its PID is different from the one it has inside the container.
+</Approfondir>
+
+## The host
+
+The project runs on three levels:
+
+1. your computer runs VirtualBox, the hypervisor;
+2. VirtualBox runs the virtual machine;
+3. inside the virtual machine, Docker runs three containers.
+
+The machine that Docker runs on is called **the host**. In this guide, “the host” therefore always means **the virtual machine**, not your computer.
+
+## Images and containers
+
+These are two separate concepts:
+
+- an **image** is a read-only template. It contains the program and all the files it needs;
+- a **container** is an instance of that image: a copy created at launch, in which the program runs.
+
+You can create several containers from the same image. Deleting a container does not change the image.
+
+## The components of Docker
+
+**Docker Engine** consists of two programs:
+
+- the **Docker daemon**, which runs in the background and manages images and containers;
+- the **`docker`** command, which passes your instructions to the daemon.
+
+This is the client-server model from the previous chapter, within a single machine.
+
+**Docker Compose** is an add-on. It manages several containers from a single file, and is covered in chapter 8.
+
+## Installing Docker
+
+At first, `apt-get` only knows about Debian's own repositories. Docker publishes its own, more recent packages in a separate repository. To use it, `apt-get` needs two pieces of information:
+
+- **the address of the repository**, so that it knows where to download the packages;
+- **Docker's key**, so that it can check that Docker really published these packages.
+
+<Comprendre>
+Packages are installed with root privileges, so a tampered package could alter the entire machine. For this reason, `apt-get` rejects any repository whose origin it cannot verify. Debian already includes the keys for its own repositories, but not Docker's.
+</Comprendre>
+
+The installation has four steps, all done in the VM's terminal.
+
+### Step 1: prepare the download
+
+Docker's key is downloaded over HTTPS. This takes two packages:
+
+- `curl` performs the download;
+- `ca-certificates` lets `curl` verify the identity of the site it contacts.
+
+At the start of an HTTPS connection, the site presents a **certificate**: a file that contains its name, issued by a **certificate authority** (CA). This organization issues a certificate only after checking that whoever asks for it really controls the site.
+
+`curl` accepts only certificates issued by an authority it knows. The `ca-certificates` package contains the list of these authorities. Without it, `curl` cannot verify that it is talking to Docker's site, and refuses to download anything. `apt-get` uses the same list in step 4, because Docker's repository is also served over HTTPS.
+
+<Faire>
+Install both packages:
+
+```sh
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl
+```
+</Faire>
+
+They are often already there. If so, `apt-get` tells you and does not reinstall them.
+
+### Step 2: save Docker's key
+
+The repository provides a list of its packages. For each one, the list includes a value calculated from the package's contents: if a package is modified, it no longer matches the list, and `apt-get` rejects it.
+
+To guarantee where this list comes from, Docker **signs** it. A digital signature relies on two keys, created together:
+
+- a secret key, which only Docker has, is used to create the **signature**;
+- a **public key**, which anyone can download, is used to verify it. It cannot be used to create a signature.
+
+<Faire>
+Download Docker's public key:
+
+```sh
+sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+```
+</Faire>
+
+Here is what each part of the command does:
+
+- `curl` downloads the file at the given address. The file is called `gpg`, after a tool that creates and verifies signatures;
+- `-fsSL` stops the command if an error occurs, hides the progress display, and, if the file has moved, requests it from its new address;
+- `-o` saves the result to the file `/etc/apt/keyrings/docker.asc` instead of printing it;
+- `sudo` is needed because this directory belongs to root.
+
+The `/etc/apt` directory contains the configuration of `apt-get`. Debian sets aside its `keyrings` subdirectory for keys added by the administrator. The `.asc` extension denotes a key in text format.
+
+At this point, the key is only saved. The next step tells `apt-get` which repository to use it for.
+
+<Verifier>
+```console
+$ grep PUBLIC /etc/apt/keyrings/docker.asc
+-----BEGIN PGP PUBLIC KEY BLOCK-----
+-----END PGP PUBLIC KEY BLOCK-----
+```
+
+These are the first and last lines of the file. `PUBLIC KEY` shows that it is a public key, and PGP is the name of its format.
+</Verifier>
+
+### Step 3: declare the repository
+
+`apt-get` now needs the address of the repository. Debian keeps added repositories in the `/etc/apt/sources.list.d` directory, with one file per repository.
+
+<Faire>
+Create the file for Docker's repository:
+
+```sh
+sudo nano /etc/apt/sources.list.d/docker.sources
+```
+
+Copy these five lines, save with **Ctrl + O** then Enter, and quit with **Ctrl + X**:
+
+```text
+Types: deb
+URIs: https://download.docker.com/linux/debian
+Suites: trixie
+Components: stable
+Signed-By: /etc/apt/keyrings/docker.asc
+```
+</Faire>
+
+Each line gives `apt-get` one piece of information:
+
+- `Types`: what the repository contains. `deb` means packages that are ready to install, in Debian's format;
+- `URIs`: the address of the repository;
+- `Suites`: the name of the Debian version. `trixie` is Debian 13;
+- `Components`: the category of packages to use. `stable` means the stable versions of Docker;
+- `Signed-By`: where to find the key you saved in step 2. `apt-get` uses this key to verify the repository.
+
+<Verifier>
+```console
+$ grep CODENAME /etc/os-release
+VERSION_CODENAME=trixie
+```
+
+`/etc/os-release` describes the installed system. If you see a different name, write it in the file instead of `trixie`.
+</Verifier>
+
+### Step 4: install the packages
+
+<Faire>
+Update the package list, then install Docker:
+
+```sh
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+</Faire>
+
+The first command is the same as in step 1. You need to run it again because `apt-get` must now read Docker's repository as well. This is where the key comes in:
+
+<Sequence
+  acteurs={['apt-get', "Docker's repository"]}
+  etapes={[
+    { de: 0, vers: 1, texte: 'Requests the package list', detail: "This is what `apt-get update` does. The address comes from `docker.sources`." },
+    { de: 1, vers: 0, texte: 'The list, signed by Docker' },
+    { de: 0, texte: 'Verifies the signature with `docker.asc`' },
+    { de: 0, vers: 1, texte: 'Requests the five packages', detail: "This is what `apt-get install` does." },
+    { de: 1, vers: 0, texte: 'The packages' },
+    { de: 0, texte: 'Checks each package against the list, then installs them' },
+  ]}
+/>
+
+Docker Engine and Docker Compose are split into five packages:
+
+| Package | Contents |
+| --- | --- |
+| `docker-ce` | The Docker daemon. `ce` stands for *Community Edition*, the free version. |
+| `docker-ce-cli` | The `docker` command. |
+| `containerd.io` | The program the daemon relies on to run containers. |
+| `docker-buildx-plugin` | The tool that builds images. |
+| `docker-compose-plugin` | The `docker compose` command. |
+
+The daemon starts at the end of the installation, and then every time the machine boots.
+
+<Piege>
+Three error messages can appear at this step:
+
+- `The repository '…' is not signed.`: `apt-get` cannot find the key. Go back to step 2, then check the `Signed-By` line;
+- `The repository '…' does not have a Release file.`: the address or the version name is wrong. Check the `URIs` and `Suites` lines;
+- `Package 'docker-ce' has no installation candidate`: `apt-get` does not know about Docker's repository. Go back to step 3, then run `sudo apt-get update` again.
+</Piege>
+
+<Approfondir titre="How this differs from the official procedure">
+[Docker's documentation](https://docs.docker.com/engine/install/debian/) gets the same result with different commands:
+
+- `install -m 0755 -d /etc/apt/keyrings` creates the directory for the keys. Debian already provides it;
+- `chmod a+r` lets every user read the key: `a` stands for *all* and `r` for *read*. This matters because `apt-get` reads the key from an account with limited permissions, named `_apt`. With Debian's default settings, a file created with `sudo` can already be read by everyone;
+- `tee` writes the `docker.sources` file without opening an editor. A command inserts the name of the Debian version;
+- a sixth line, `Architectures`, specifies the processor family: `amd64` or `arm64`. Without it, `apt-get` uses the machine's own.
+</Approfondir>
+
+### Using Docker without sudo
+
+Only root and members of the `docker` group are allowed to communicate with the daemon. Add your account to this group:
+
+```sh
+sudo usermod -aG docker "$USER"
+```
+
+Groups are read when you log in. **Close the SSH connection with `exit`, then reconnect** for the change to take effect.
+
+<Verifier>
+```console
+$ docker run --rm debian:12-slim echo "Docker works"
+Docker works
+$ docker compose version
+Docker Compose version v5.8.1
+```
+
+The first command runs a test container from a Debian image named `debian:12-slim`. The Debian version in an image does not depend on the one on your machine. The next chapter explains this command in detail. The first time, Docker also displays the download progress. Your version number may be more recent.
+</Verifier>
+
+<Piege>
+If you see `permission denied` followed by `docker.sock`, your session has not picked up the new group yet. `docker.sock` is the file through which the `docker` command communicates with the daemon. Close all your SSH connections, then reconnect.
+</Piege>
+
+<Piege>
+The `docker-compose` command, with a hyphen, is the first version of the tool, which is no longer maintained. The subject uses `docker compose`, with a space.
+</Piege>
+
+<Approfondir titre="The programs behind `docker run`">
+Several programs are involved when you run `docker run`:
+
+1. the `docker` command turns your instruction into a request;
+2. the daemon, named `dockerd`, receives it;
+3. `containerd` manages the life cycle of containers;
+4. `runc` sets up the isolation, starts the program, then exits.
+
+The command and the daemon communicate through `/var/run/docker.sock`. This is a **Unix socket**: a special file that lets two programs on the same machine communicate without going through the network. Write access to this socket is equivalent to root privileges on the machine, which is why it is restricted to a group.
+</Approfondir>
+
+## Key points
+
+- A container is an isolated process with its own files. It shares the host's kernel.
+- In this project, the host is the virtual machine.
+- An image is a read-only template, and a container is an instance of it.
+- To use an external package repository, `apt-get` needs its address and a public key, which verifies where the packages come from.
+
+## Further reading
+
+- [Docker overview](https://docs.docker.com/get-started/docker-overview/)
+- [Install Docker Engine on Debian](https://docs.docker.com/engine/install/debian/)
