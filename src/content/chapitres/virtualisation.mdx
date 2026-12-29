@@ -104,9 +104,9 @@ La clé de Docker se télécharge en HTTPS. Deux paquets sont nécessaires :
 - `curl` effectue le téléchargement ;
 - `ca-certificates` permet à `curl` de vérifier l'identité du site contacté.
 
-Au début d'une connexion HTTPS, le site présente un **certificat** : un fichier qui contient son nom, signé par une **autorité de certification** (*certificate authority*, ou CA). Cet organisme ne délivre un certificat qu'après avoir contrôlé que le demandeur gère bien ce site.
+Au début d'une connexion HTTPS, le site présente un **certificat** : un fichier qui contient son nom, délivré par une **autorité de certification** (*certificate authority*, ou CA). Cet organisme ne délivre un certificat qu'après avoir contrôlé que le demandeur gère bien ce site.
 
-`curl` n'accepte que les certificats signés par une autorité qu'il connaît. Le paquet `ca-certificates` contient la liste de ces autorités. Sans elle, `curl` ne peut pas vérifier qu'il communique avec le site de Docker, et refuse le téléchargement.
+`curl` n'accepte que les certificats délivrés par une autorité qu'il connaît. Le paquet `ca-certificates` contient la liste de ces autorités. Sans elle, `curl` ne peut pas vérifier qu'il communique avec le site de Docker, et refuse le téléchargement. `apt-get` utilise la même liste à l'étape 4, car le dépôt de Docker est aussi en HTTPS.
 
 <Faire>
 Installe ces deux paquets :
@@ -121,7 +121,9 @@ Ils sont souvent déjà présents. Dans ce cas, `apt-get` le signale et ne les r
 
 ### Étape 2 : enregistrer la clé de Docker
 
-Docker **signe** la liste de ses paquets. Une signature numérique repose sur deux clés, créées ensemble :
+Le dépôt fournit la liste de ses paquets. Elle contient, pour chacun, une valeur calculée à partir de son contenu : si un paquet est modifié, il ne correspond plus à la liste, et `apt-get` le refuse.
+
+Pour garantir l'origine de cette liste, Docker la **signe**. Une signature numérique repose sur deux clés, créées ensemble :
 
 - une clé secrète, que seul Docker possède, sert à créer la **signature** ;
 - une **clé publique**, que tout le monde peut télécharger, sert à la vérifier. Elle ne permet pas de créer une signature.
@@ -137,7 +139,7 @@ sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyring
 Cette commande se lit ainsi :
 
 - `curl` télécharge le fichier situé à l'adresse indiquée. Son nom, `gpg`, est celui d'un outil qui crée et vérifie des signatures ;
-- `-fsSL` interrompt la commande en cas d'erreur, masque la progression et suit les redirections du site ;
+- `-fsSL` interrompt la commande en cas d'erreur, masque la progression et, si le fichier a changé d'adresse, le demande à la nouvelle ;
 - `-o` enregistre le résultat dans le fichier `/etc/apt/keyrings/docker.asc`, au lieu de l'afficher ;
 - `sudo` est nécessaire, car ce dossier appartient à root.
 
@@ -266,7 +268,7 @@ $ docker compose version
 Docker Compose version v5.8.1
 ```
 
-La première commande lance un conteneur de test, à partir d'une image de Debian nommée `debian:12-slim`. Le chapitre suivant la détaille. Au premier lancement, Docker affiche aussi la progression du téléchargement. Le numéro de version peut être plus récent.
+La première commande lance un conteneur de test, à partir d'une image de Debian nommée `debian:12-slim`. La version de Debian d'une image est indépendante de celle de la machine. Le chapitre suivant détaille cette commande. Au premier lancement, Docker affiche aussi la progression du téléchargement. Le numéro de version peut être plus récent.
 </Verifier>
 
 <Piege>
