@@ -17,6 +17,10 @@ interface Props {
 const { titre, description, actif, ordre } = Astro.props;
 const { t, lien, langue } = i18n(Astro.url);
 const parties = await parParties(langue);
+// Menu : une seule partie ouverte, celle du chapitre lu. Le glossaire se consulte à tout moment, il reste à part.
+const etapes = parties.map(({ nom, chapitres }) => ({ nom, chapitres: chapitres.filter((c) => c.id !== 'glossaire') }));
+const glossaire = parties.flatMap((p) => p.chapitres).find((c) => c.id === 'glossaire')!;
+const ouverte = actif ? etapes.find((e) => e.chapitres.some((c) => c.id === actif))?.nom : etapes[0].nom;
 // Place du chapitre dans le guide entier ; le script y ajoute la position dans la page
 const place = actif ? await situer(actif) : undefined;
 const accueil = lien('/');
@@ -107,17 +111,16 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
 
     <div class="coque">
       <nav class="lateral" id="lateral" aria-label={t('Chapitres')}>
-        <form class="login">
-          <label for="login">{t('Ton login')}</label>
-          <input id="login" name="login" placeholder="wil" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="16" aria-describedby="login-aide" />
-          <p id="login-aide"><Fragment set:html={t('Remplace {login} dans tous les exemples.', { login: '<code data-fixe>wil</code>' })} /></p>
-        </form>
         {
-          parties.map((partie) => (
-            <section>
-              <h2>{t(partie.nom)}</h2>
+          etapes.map(({ nom, chapitres }) => (
+            <details name="parties" open={nom === ouverte}>
+              <summary class:list={{ ici: chapitres.some((c) => c.id === actif) }}>
+                <h2>{t(nom)}</h2>
+                <span class="rangs">{chapitres[0].data.ordre}–{chapitres.at(-1)!.data.ordre}</span>
+                <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m4 2 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+              </summary>
               <ol>
-                {partie.chapitres.map((c) => (
+                {chapitres.map((c) => (
                   <li>
                     <a href={lien(`/${c.id}/`)} aria-current={c.id === actif ? 'page' : undefined}>
                       <span class="num">{c.data.ordre}</span>
@@ -126,9 +129,17 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
                   </li>
                 ))}
               </ol>
-            </section>
+            </details>
           ))
         }
+        <ol class="annexe" start={glossaire.data.ordre}>
+          <li><a href={lien('/glossaire/')} aria-current={actif === 'glossaire' ? 'page' : undefined}>{glossaire.data.court}</a></li>
+        </ol>
+        <form class="login">
+          <label for="login">{t('Ton login')}</label>
+          <input id="login" name="login" placeholder="wil" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="16" aria-describedby="login-aide" />
+          <p id="login-aide"><Fragment set:html={t('Remplace {login} dans tous les exemples.', { login: '<code data-fixe>wil</code>' })} /></p>
+        </form>
       </nav>
       <script is:inline>
         // Avant le premier affichage : le menu garde sa position, chapitre actif visible
@@ -138,7 +149,7 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
           try { menu.scrollTop = +sessionStorage.getItem('lateral'); } catch {}
           if (!lien) return;
           const haut = lien.offsetTop - menu.scrollTop;
-          if (haut < 110 || haut > menu.clientHeight - 60) menu.scrollTop = lien.offsetTop - menu.clientHeight / 2;
+          if (haut < 50 || haut > menu.clientHeight - 150) menu.scrollTop = lien.offsetTop - menu.clientHeight / 2;
         })();
       </script>
       <div class="voile" hidden></div>
@@ -194,14 +205,26 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
   .coque { display: grid; grid-template-columns: var(--lateral) minmax(0, 1fr); }
   .lateral {
     position: sticky; top: var(--entete); height: calc(100dvh - var(--entete));
-    overflow-y: auto; overscroll-behavior: contain;
-    padding: 1.25rem 0.9rem 3rem; background: var(--fond-lateral); border-right: 1px solid var(--filet);
+    overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column;
+    padding: 1rem 0.9rem 0; background: var(--fond-lateral); border-right: 1px solid var(--filet);
     font-size: 0.96875rem; line-height: 1.4; view-transition-name: lateral;
   }
-  .lateral section { margin-top: 1.6rem; }
-  .login + section { margin-top: 0.9rem; }
-  .lateral h2 { margin: 0 0 0.35rem; padding-inline: 0.6rem; font-size: 0.875rem; font-weight: 680; color: var(--encre); }
+  .lateral > * { flex: none; }
   .lateral ol { list-style: none; margin: 0; padding: 0; }
+  .lateral details + details { margin-top: 0.15rem; }
+  .lateral summary {
+    display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.6rem; border-radius: 5px;
+    list-style: none; cursor: pointer; color: var(--encre); transition: background-color 0.15s;
+  }
+  .lateral summary::-webkit-details-marker { display: none; }
+  .lateral summary:hover { background: var(--fond-survol); }
+  .lateral h2 { flex: 1; margin: 0; font-size: 0.96875rem; line-height: 1.35; font-weight: 640; color: inherit; }
+  .lateral summary.ici { color: var(--accent); }
+  .rangs { font-size: 0.8125rem; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--encre-3); }
+  .lateral summary svg { flex: none; color: var(--encre-3); transition: transform 0.2s var(--courbe); }
+  .lateral details[open] summary svg { transform: rotate(90deg); }
+  .lateral details ol { margin: 0.15rem 0 0.75rem 0.6rem; padding-left: 0.5rem; border-left: 1px solid var(--filet-fort); }
+  .lateral .annexe { margin: 0.75rem 0 1.25rem; padding-top: 0.75rem; border-top: 1px solid var(--filet); }
   .lateral a {
     display: flex; gap: 0.6rem; padding: 0.38rem 0.6rem; border-radius: 5px;
     color: var(--encre-2); text-decoration: none; transition: background-color 0.15s, color 0.15s;
@@ -211,7 +234,11 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
   .num { flex: none; width: 1.25rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--encre-3); font-weight: 400; }
   a[aria-current] .num { color: inherit; }
 
-  .login { position: sticky; top: -1.25rem; z-index: 1; margin: -1.25rem 0 0; background: var(--fond-lateral); padding: 1.25rem 0.6rem 0.6rem; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.35rem 0.7rem; }
+  .login {
+    position: sticky; bottom: 0; z-index: 1; margin: auto -0.9rem 0; padding: 0.8rem 1.5rem 1rem;
+    display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.35rem 0.7rem;
+    background: var(--fond-lateral); border-top: 1px solid var(--filet);
+  }
   .login label { font-size: 0.875rem; font-weight: 680; }
   .login input {
     min-width: 0; width: 100%; padding: 0.3rem 0.55rem; font: 0.9375rem/1.4 var(--mono);
