@@ -1,6 +1,6 @@
 ---
-import { analyser } from '../../lib/commandes';
-import { enLigne } from '../../lib/texte';
+import { ANALYSES } from '../../lib/commandes';
+import Details from '../Details.astro';
 import { i18n } from '../../lib/i18n';
 const { t } = i18n(Astro.url);
 const { class: classe, style, ...reste } = Astro.props;
@@ -9,28 +9,9 @@ const html = await Astro.slots.render('default');
 const decoder = (s: string) =>
   s.replace(/<[^>]+>/g, '').replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
-const { lectures, inconnus } = ['sh', 'console'].includes(langage) ? analyser(decoder(html), langage) : { lectures: [], inconnus: [] };
-// Un débutant doit pouvoir lire chaque commande : on refuse de publier celle qui n'est pas expliquée
-if (inconnus.length) throw new Error(`Commande sans explication dans src/data/commandes.ts : ${inconnus.join(', ')}\n${decoder(html)}`);
 ---
 <div class="code code--nu" data-langage={langage}>
   <pre class={classe} tabindex="0"><Fragment set:html={html} /></pre>
   <button class="copier" type="button">{t('Copier')}</button>
 </div>
-{lectures.length > 0 && (
-  <details class="lecture" data-pagefind-ignore>
-    <summary>{lectures.length > 1 ? t('Détail des commandes') : t('Détail de la commande')}</summary>
-    <dl>{lectures.map((l) => <div><dt><code>{l.code}</code></dt><dd set:html={enLigne(t(l.role))} /></div>)}</dl>
-  </details>
-)}
-<style is:global>
-  .prose .code + .lecture { margin-block: 0.45rem 1.6rem; }
-  .prose :is(.note__corps, .approfondir) .code + .lecture { margin-block: 0.35rem 0; }
-  .lecture summary { width: fit-content; cursor: pointer; font-size: 0.9375rem; color: var(--accent); text-decoration: underline dotted; text-underline-offset: 0.25em; list-style: none; padding: 0.15rem 0; }
-  .lecture summary::-webkit-details-marker { display: none; }
-  .lecture dl { margin: 0.5rem 0 0; font-size: 0.96875rem; line-height: 1.5; border-top: 1px solid var(--filet); }
-  .lecture dl div { display: grid; grid-template-columns: minmax(6rem, 13rem) minmax(0, 1fr); gap: 0 1.25rem; padding: 0.5rem 0; border-bottom: 1px solid var(--filet); }
-  .lecture dt { overflow-wrap: anywhere; }
-  .lecture dd { margin: 0; }
-  @media (max-width: 40rem) { .lecture dl div { grid-template-columns: minmax(0, 1fr); } }
-</style>
+{ANALYSES.includes(langage) && <Details source={decoder(html)} langage={langage} />}

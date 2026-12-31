@@ -19,7 +19,7 @@ Bonjour depuis un conteneur
 La commande se décompose ainsi :
 
 - `docker run` crée un conteneur et le lance ;
-- `--rm` le supprime dès qu'il s'arrête ;
+- `--rm` (*remove*) le supprime dès qu'il s'arrête ;
 - `debian:12-slim` est l'image utilisée ;
 - `echo "Bonjour…"` est la commande exécutée **dans le conteneur**.
 
@@ -42,7 +42,7 @@ Le tag `latest` est interdit dans le projet.
 
 ## Ouvrir un shell dans un conteneur
 
-Les options `-it` permettent d'interagir avec le programme lancé, ici le shell `bash` :
+Pour utiliser un shell dans un conteneur, deux options sont nécessaires. `-i` (*interactive*) transmet au programme ce que tu écris au clavier. `-t` (*tty*, autre nom du terminal) lui donne un terminal. Elles s'écrivent ensemble, `-it` :
 
 ```console
 $ docker run --rm -it debian:12-slim bash

@@ -105,7 +105,7 @@ Les écrans se photographient dans des machines temporaires, sans rien installer
 Deux contrôles automatiques, exécutés aussi avant chaque publication :
 
 - **Aucun mot technique avant son explication.** `src/data/glossaire.ts` indique où chaque terme est expliqué. `npm run termes` échoue si un chapitre l'emploie plus tôt. Dans les chapitres suivants, le terme devient cliquable et affiche sa définition.
-- **Aucune commande sans explication.** Sous chaque bloc `sh` ou `console`, le site explique chaque commande, option et symbole à partir de `src/data/commandes.ts`. S'il manque une entrée, la construction s'arrête et dit laquelle.
+- **Aucune commande sans explication.** Sous chaque bloc ou fichier qui contient des commandes (terminal, script, Dockerfile, Makefile, healthcheck), le site explique chaque commande, option et symbole à partir de `src/data/commandes.ts`. Une option abrégée y est accompagnée du mot anglais entier (`-i`, *interactive*), et des options réunies (`-it`) sont séparées. S'il manque une entrée, la construction s'arrête et dit laquelle.
 
 Pour ajouter un terme ou une commande, complète ces fichiers.
 

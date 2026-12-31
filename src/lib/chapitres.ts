@@ -23,6 +23,18 @@ export async function tousLesChapitres(langue: Langue = 'fr'): Promise<Chapitre[
   }));
 }
 
+/** Nombre de mots de la source française : la progression est ainsi la même dans toutes les langues. */
+export const longueur = (c: Chapitre) => (c.source.body ?? '').split(/\s+/).length;
+
+/** Part du guide, entre 0 et 1, située avant un chapitre, et part de ce chapitre. */
+export async function situer(id: string) {
+  const chapitres = await tousLesChapitres();
+  const mots = chapitres.map(longueur);
+  const total = mots.reduce((a, b) => a + b, 0);
+  const rang = chapitres.findIndex((c) => c.id === id);
+  return { debut: mots.slice(0, rang).reduce((a, b) => a + b, 0) / total, part: mots[rang] / total };
+}
+
 export async function parParties(langue: Langue = 'fr') {
   const chapitres = await tousLesChapitres(langue);
   return PARTIES.map((nom) => ({ nom, chapitres: chapitres.filter((c) => c.data.partie === nom) }));

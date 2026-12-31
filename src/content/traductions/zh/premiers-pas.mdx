@@ -17,7 +17,7 @@ $ docker run --rm debian:12-slim echo "来自容器的问候"
 这条命令由几部分组成：
 
 - `docker run` 创建一个容器并启动它；
-- `--rm` 让容器停止后自动删除；
+- `--rm`（remove）让容器停止后自动删除；
 - `debian:12-slim` 是所用的镜像；
 - `echo "来自…"` 是**在容器内**执行的命令。
 
@@ -40,7 +40,7 @@ $ docker run --rm debian:12-slim echo "来自容器的问候"
 
 ## 在容器中打开 shell
 
-加上 `-it` 选项，就可以与启动的程序交互，这里启动的是 `bash`：
+要在容器中使用 shell，需要两个选项。`-i`（interactive）把你用键盘输入的内容传给程序。`-t`（tty，终端的另一种叫法）给程序分配一个终端。两个选项合写成 `-it`：
 
 ```console
 $ docker run --rm -it debian:12-slim bash

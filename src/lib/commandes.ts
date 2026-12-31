@@ -1,12 +1,36 @@
-import { COMMANDES, SYMBOLES } from '../data/commandes.ts';
+import { COMMANDES, SYMBOLES, type Role } from '../data/commandes.ts';
 
-/** Décode un bloc de commandes : renvoie chaque commande, option et symbole avec son explication. */
-export interface Lecture { code: string; role: string }
+/** Décode un bloc de commandes : renvoie chaque commande avec ses options, puis les symboles, avec leur explication. */
+export interface Element {
+  code: string;
+  role: string;
+  /** Mot anglais abrégé par l'option */
+  mot?: string;
+  /** Options écrites ensemble (`-it`) : leur écriture séparée (`-i -t`) */
+  reunit?: string;
+}
+export interface Lecture extends Element { options: Element[] }
 export interface Analyse { lectures: Lecture[]; inconnus: string[] }
+
+/** Commandes contenues dans les fichiers du projet. */
+const EXTRAIRE: Record<string, (s: string) => string> = {
+  // RUN, et les instructions COPY et CMD qui ont une option
+  dockerfile: (s) => s.replace(/\\\n\s*/g, ' ').split('\n').flatMap((l) => {
+    if (l.startsWith('RUN ')) return l.slice(4);
+    if (l.startsWith('COPY --')) return l;
+    return /^CMD .*"-/.test(l) ? (JSON.parse(l.slice(4)) as string[]).map((m) => (m.includes(' ') ? `'${m}'` : m)).join(' ') : [];
+  }).join('\n'),
+  makefile: (s) => s.split('\n').flatMap((l) => l.match(/^\t(.*)|\$\(shell (.*)\)$/)?.slice(1).find(Boolean) ?? []).join('\n')
+    .replaceAll('$(COMPOSE)', s.match(/^COMPOSE\s*:=\s*(.*)$/m)?.[1] ?? '').replace(/\$\(([A-Z_]+)\)/g, '$$$1'),
+  yaml: (s) => [...s.matchAll(/^\s+test: ([a-z].*)$/gm)].map((m) => m[1].replaceAll('$$', '$')).join('\n'),
+  // Ni la ligne « #! » ni le nom d'une fonction ne sont des commandes
+  bash: (s) => s.replace(/^#!.*$|^\w+\(\) \{$|^\}$/gm, ''),
+};
+export const ANALYSES = ['sh', 'console', ...Object.keys(EXTRAIRE)];
 
 /** Texte des commandes seules : sans commentaires, sans sorties affichées, sans contenu de heredoc. */
 export function commandesDe(source: string, langage: string): string {
-  let lignes = source.split('\n');
+  let lignes = (EXTRAIRE[langage]?.(source) ?? source).split('\n');
   if (langage === 'console') {
     const gardees: string[] = [];
     for (const l of lignes) {
@@ -75,14 +99,16 @@ function substitutions(texte: string): string[] {
   return res;
 }
 
+const element = (code: string, role: Role): Element => (typeof role === 'string' ? { code, role } : { code, role: role[1], mot: role[0] });
+
 export function analyser(source: string, langage: string): Analyse {
-  const lectures = new Map<string, string>();
+  const lectures = new Map<string, Lecture>();
   const inconnus = new Set<string>();
   const texte = commandesDe(source, langage);
 
   const lire = (commande: string) => {
     let m = mots(commande.replace(/\d?>&\d|&>/g, ' ').replace(/\d?>>?\s*\S+|<<?-?\s*\S+/g, ' '));
-    while (m.length && /^(do|then|else|if|!|\w+=.*|for|done|fi|in)$/.test(m[0])) {
+    while (m.length && /^(do|then|else|if|!|\w+=.*|for|done|fi|in)$/s.test(m[0])) {
       if (m[0] === 'for') { m = []; break; }
       m = m.slice(1);
     }
@@ -90,7 +116,7 @@ export function analyser(source: string, langage: string): Analyse {
     let nom = m[0], reste = m.slice(1);
     let fiche = COMMANDES[nom];
     if (!fiche) { inconnus.add(nom); return; }
-    const noter = () => { if (!lectures.has(nom)) lectures.set(nom, fiche.role); };
+    const options: Element[] = [];
     // Sous-commandes (docker compose up) : on descend tant qu'une fiche plus précise existe
     for (;;) {
       const restant: string[] = [];
@@ -98,8 +124,13 @@ export function analyser(source: string, langage: string): Analyse {
       for (let i = 0; i < reste.length; i++) {
         const w = reste[i];
         if (!sous && w.startsWith('-') && fiche.sous) {
-          const opt = `${nom} ${w}`;
-          if (fiche.options?.[w]) { lectures.set(opt, fiche.options[w]); if (fiche.valeur?.includes(w)) i++; continue; }
+          // Option placée avant la sous-commande : déjà expliquée si une commande précédente la contient
+          if (fiche.options?.[w]) {
+            const code = `${nom} ${w}`;
+            if (![...lectures.values()].some((l) => l.options.some((o) => o.code === code))) options.push(element(code, fiche.options[w]));
+            if (fiche.valeur?.includes(w)) i++;
+            continue;
+          }
         }
         if (!sous && fiche.sous && COMMANDES[`${nom} ${w}`]) { sous = `${nom} ${w}`; restant.push(...reste.slice(i + 1)); break; }
         restant.push(w);
@@ -108,21 +139,33 @@ export function analyser(source: string, langage: string): Analyse {
       if (!sous) { reste = restant; break; }
       nom = sous; fiche = COMMANDES[nom]; reste = restant;
     }
-    noter();
+    const lecture = lectures.get(nom) ?? { code: nom, role: fiche.role, options: [] };
+    lectures.set(nom, lecture);
+    const noter = (e: Element) => { if (!lecture.options.some((o) => o.code === e.code)) lecture.options.push(e); };
+    options.forEach(noter);
     let positions = 0;
     for (let i = 0; i < reste.length; i++) {
       const w = reste[i];
       const cle = w.replace(/=.*$/s, '');
+      if (w === '--' && fiche.options?.[w]) { noter(element(w, fiche.options[w])); continue; }
       if (/^-{1,2}[\w]/.test(w)) {
+        const lettres = /^-[a-zA-Z]{2,}$/.test(w) && !fiche.options?.[w] ? [...w.slice(1)].map((c) => `-${c}`) : [];
+        if (lettres.length && lettres.every((l) => fiche.options?.[l])) {
+          // « -it » : chaque lettre est une option
+          noter({ code: w, role: 'Équivaut à {options} : ces options peuvent s\'écrire ensemble.', reunit: lettres.join(' ') });
+          for (const l of lettres) noter(element(l, fiche.options![l]));
+          continue;
+        }
         // « -uroot » ou « -p"…" » : la valeur est collée à l'option
         const courte = w[1] !== '-' && !fiche.options?.[cle] && fiche.options?.[w.slice(0, 2)] ? w.slice(0, 2) : '';
         const role = fiche.options?.[courte || cle];
-        if (role) lectures.set(courte || cle, role);
+        if (role) noter(element(courte || cle, role));
         else inconnus.add(`${nom} ${cle}`);
-        if (fiche.valeur?.includes(cle) && !w.includes('=')) i++;
         if (fiche.script?.includes(cle)) { traiter((reste[i + 1] ?? '').replace(/^["']|["']$/g, '')); return; }
+        if (fiche.valeur?.includes(cle) && !w.includes('=')) i++;
         continue;
       }
+      if (fiche.mots?.[w]) noter(element(w, fiche.mots[w]));
       if (fiche.puis !== undefined && positions >= fiche.puis) { traiter(reste.slice(i).join(' ')); return; }
       positions++;
     }
@@ -134,6 +177,6 @@ export function analyser(source: string, langage: string): Analyse {
     }
   };
   traiter(texte);
-  for (const [motif, code, role] of SYMBOLES) if (motif.test(texte)) lectures.set(code, role);
-  return { lectures: [...lectures].map(([code, role]) => ({ code, role })), inconnus: [...inconnus] };
+  for (const [motif, code, role] of SYMBOLES) if (motif.test(texte)) lectures.set(code, { code, role, options: [] });
+  return { lectures: [...lectures.values()], inconnus: [...inconnus] };
 }

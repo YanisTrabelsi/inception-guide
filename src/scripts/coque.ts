@@ -66,6 +66,31 @@ if (!CSS.supports('animation-timeline: scroll()')) {
   progresser();
 }
 
+/* Progression totale : la part des chapitres précédents, plus la position dans celui-ci */
+const avancement = $<HTMLElement>('.avancement');
+if (avancement) {
+  const debut = Number(avancement.dataset.debut), part = Number(avancement.dataset.part);
+  const jauge = $<HTMLElement>('.jauge span', avancement)!, nombre = $<HTMLElement>('.pourcent', avancement)!;
+  const format = new Intl.NumberFormat(racine.lang, { style: 'percent' });
+  let prevue = false;
+  const avancer = () => {
+    prevue = false;
+    const hauteur = racine.scrollHeight - innerHeight;
+    const valeur = debut + part * (hauteur > 0 ? Math.min(Math.max(scrollY / hauteur, 0), 1) : 1);
+    jauge.style.transform = `scaleX(${valeur})`;
+    const texte = format.format(valeur);
+    if (nombre.textContent !== texte) nombre.textContent = texte;
+  };
+  const prevoir = () => {
+    if (prevue) return;
+    prevue = true;
+    requestAnimationFrame(avancer);
+  };
+  addEventListener('scroll', prevoir, { passive: true });
+  new ResizeObserver(prevoir).observe(document.body); // un détail ouvert change la hauteur de la page
+  avancer();
+}
+
 /* Sommaire contextuel : surligne la section en cours */
 const liens = $$<HTMLAnchorElement>('.sommaire a');
 if (liens.length) {

@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Coque from '../../layouts/Coque.astro';
-import { tousLesChapitres, type Chapitre } from '../../lib/chapitres';
+import { longueur, tousLesChapitres, type Chapitre } from '../../lib/chapitres';
 import { i18n, LANGUES, type Langue } from '../../lib/i18n';
 import Titre2 from '../../components/mdx/Titre2.astro';
 import Titre3 from '../../components/mdx/Titre3.astro';
@@ -37,7 +37,7 @@ if (titres.length !== headings.length || titres.some((h, i) => h.depth !== headi
 const ancres = new Map(titres.map((h, i) => [h.slug, headings[i].slug]));
 const { titre, resume, ordre, partie } = chapitre.data;
 const sommaire = titres.map((h, i) => ({ ...h, slug: headings[i].slug })).filter((h) => h.depth === 2 || h.depth === 3);
-const minutes = Math.max(1, Math.round((chapitre.source.body ?? '').split(/\s+/).length / 200));
+const minutes = Math.max(1, Math.round(longueur(chapitre) / 200));
 
 const components = {
   h2: Titre2, h3: Titre3, a: Lien, pre: Bloc, table: Tableau, Fichier, Sequence, Capture, Approfondir, ...Notes,

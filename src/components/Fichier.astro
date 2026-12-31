@@ -3,6 +3,8 @@ import { Code } from 'astro:components';
 import type { ShikiTransformer } from 'shiki';
 import { enLigne } from '../lib/texte';
 import { i18n, LANGUES } from '../lib/i18n';
+import { ANALYSES } from '../lib/commandes';
+import Details from './Details.astro';
 
 /** Affiche un fichier de src/examples (testé dans une VM), avec des notes liées à ses lignes. */
 interface Props {
@@ -65,6 +67,7 @@ const numeroter: ShikiTransformer = {
       </ol>
     )
   }
+  {ANALYSES.includes(lang) && <Details source={source} langage={lang === 'sh' ? 'bash' : lang} />}
 </fichier-annote>
 
 <style is:global>
@@ -77,6 +80,7 @@ const numeroter: ShikiTransformer = {
     text-align: right; color: var(--encre-3); user-select: none; -webkit-user-select: none;
   }
   fichier-annote .line.vise { background: var(--accent-doux); box-shadow: -1rem 0 var(--accent-doux), 1rem 0 var(--accent-doux); }
+  .annotations + .lecture { margin-top: 0.75rem; }
   .annotations { list-style: none; margin: 0.5rem 0 0 !important; padding: 0 !important; font-size: 1rem; line-height: 1.6; }
   .annotations li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 0 1.5rem; padding: 0.75rem 0; margin: 0 !important; border-bottom: 1px solid var(--filet); }
   .annotations p { margin: 0; }

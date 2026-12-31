@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import police from '@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url';
-import { parParties } from '../lib/chapitres';
+import { parParties, situer } from '../lib/chapitres';
 import { fichierPublic, i18n, lienVers, LANGUES, type Langue } from '../lib/i18n';
 import { TEXTES_CLIENT } from '../data/textes-client';
 import Curseur from '../components/Curseur.astro';
@@ -17,6 +17,8 @@ interface Props {
 const { titre, description, actif, ordre } = Astro.props;
 const { t, lien, langue } = i18n(Astro.url);
 const parties = await parParties(langue);
+// Place du chapitre dans le guide entier ; le script y ajoute la position dans la page
+const place = actif ? await situer(actif) : undefined;
 const accueil = lien('/');
 const racine = fichierPublic('/');
 const textes = langue === 'fr' ? undefined : JSON.stringify(Object.fromEntries(TEXTES_CLIENT.map((s) => [s, t(s)])));
@@ -31,7 +33,7 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
-<html lang={LANGUES[langue].html} data-theme="light" data-ordre={ordre}>
+<html lang={LANGUES[langue].html} data-theme="light" data-ordre={ordre} data-avancement={place && ''}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -82,6 +84,13 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
         <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 3h26v26H3zM6 6v20h20V6zM9 9h14v14H9zm3 3v8h8v-8z"/><path fill="currentColor" d="M14.5 14.5h3v3h-3z"/></svg>
         {t('Guide Inception')}
       </a>
+      {place && (
+        <p class="avancement" data-debut={place.debut} data-part={place.part}>
+          <span>{t('Progression totale')}</span>
+          <span class="jauge" aria-hidden="true"><span style={`transform: scaleX(${place.debut})`} /></span>
+          <span class="pourcent">{new Intl.NumberFormat(LANGUES[langue].html, { style: 'percent' }).format(place.debut)}</span>
+        </p>
+      )}
       <Recherche />
       <button class="icone langue" type="button" popovertarget="langues" aria-label={`${LANGUES[langue].court}, ${t('Langue')}, ${LANGUES[langue].nom}`}>
         {LANGUES[langue].court}
@@ -177,6 +186,11 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
     @keyframes remplir { to { transform: scaleX(1); } }
   }
 
+  .avancement { display: flex; align-items: center; gap: 0.6rem; margin: 0; font-size: 0.875rem; color: var(--encre-2); white-space: nowrap; }
+  .jauge { width: 8rem; height: 6px; border-radius: 3px; background: var(--filet); overflow: hidden; }
+  .jauge span { display: block; height: 100%; background: var(--accent); transform-origin: left; }
+  .pourcent { min-width: 2.8rem; text-align: right; font-weight: 640; font-variant-numeric: tabular-nums; color: var(--encre); }
+
   .coque { display: grid; grid-template-columns: var(--lateral) minmax(0, 1fr); }
   .lateral {
     position: sticky; top: var(--entete); height: calc(100dvh - var(--entete));
@@ -208,6 +222,10 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
   .login p { grid-column: 1 / -1; margin: 0; font-size: 0.8125rem; color: var(--encre-3); }
 
   @media (max-width: 60rem) {
+    /* Sur une seconde ligne : --entete tient compte de sa hauteur dans global.css */
+    :global([data-avancement]) .entete { padding-bottom: 1.6rem; }
+    .avancement { position: absolute; inset: auto 1.25rem 0; height: 1.6rem; }
+    .jauge { flex: 1; width: auto; }
     .menu { display: grid; }
     .coque { display: block; }
     .lateral {
@@ -219,5 +237,7 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
   }
   @media (max-width: 26rem) {
     .entete { gap: 0.35rem; padding-inline: 1rem; }
+    .avancement { inset-inline: 1rem; }
   }
+  @media (max-width: 21.5rem) { .entete { gap: 0.15rem; padding-inline: 0.8rem; } }
 </style>

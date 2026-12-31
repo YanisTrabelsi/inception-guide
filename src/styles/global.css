@@ -55,6 +55,8 @@ html:active-view-transition-type(recule) { --decalage: -28px; }
   --sommaire: 15.5rem;
   --lecture: 46rem;
 }
+/* La progression totale occupe une seconde ligne de l'en-tête (Coque.astro) */
+@media (max-width: 60rem) { :root[data-avancement] { --entete: 5.35rem; } }
 
 :root[data-theme='dark'] {
   color-scheme: dark;

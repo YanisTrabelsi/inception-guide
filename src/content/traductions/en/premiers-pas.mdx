@@ -17,7 +17,7 @@ Hello from a container
 Here is what each part of the command does:
 
 - `docker run` creates a container and starts it;
-- `--rm` removes it as soon as it stops;
+- `--rm`, short for *remove*, deletes it as soon as it stops;
 - `debian:12-slim` is the image to use;
 - `echo "Hello…"` is the command to run **in the container**.
 
@@ -40,7 +40,7 @@ The `latest` tag is forbidden in the project.
 
 ## Opening a shell in a container
 
-The `-it` options let you interact with the program you start, here the `bash` shell:
+To use a shell in a container, you need two options. `-i` (*interactive*) passes what you type on the keyboard to the program. `-t` (*tty*, another name for the terminal) gives it a terminal. You write them together, as `-it`:
 
 ```console
 $ docker run --rm -it debian:12-slim bash

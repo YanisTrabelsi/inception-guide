@@ -186,7 +186,7 @@ services:
         condition: service_healthy         # attend la réussite du healthcheck
 ```
 
-`mariadb-admin` est un outil d'administration fourni avec MariaDB. Sa commande `ping` vérifie que le serveur répond, et `--silent` masque ses messages.
+`mariadb-admin` est un outil d'administration fourni avec MariaDB. Sa commande `ping` vérifie que le serveur répond, et `--silent` masque l'erreur affichée lorsqu'il ne répond pas.
 
 Cet extrait sera intégré au fichier du projet au chapitre 12.
 

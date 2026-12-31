@@ -17,16 +17,16 @@ interface Dictionnaire { textes: Record<string, string>; glossaire: Record<strin
 const fichiers = import.meta.glob<Dictionnaire>('../i18n/*.json', { eager: true, import: 'default' });
 export const dictionnaire = (l: Langue): Dictionnaire => fichiers[`../i18n/${l}.json`] ?? { textes: {}, glossaire: {} };
 
-/** Avec I18N_EXTRAIRE=1, les textes à traduire sont listés au lieu d'arrêter la construction. */
+/** Avec I18N_EXTRAIRE=1, tous les textes utilisés sont listés, et un texte non traduit n'arrête pas la construction. */
 const extraire = process.env.I18N_EXTRAIRE === '1';
-export const absents = new Set<string>();
+const listes = new Set<string>();
 export function traduire(langue: Langue, source: string, valeurs: Record<string, string | number> = {}): string {
   let texte = source;
   if (langue !== 'fr' && source.trim()) {
+    if (extraire && !listes.has(source)) { listes.add(source); console.log(`@@I18N ${JSON.stringify(source)}`); }
     const trouve = dictionnaire(langue).textes[source];
     if (trouve !== undefined) texte = trouve;
-    else if (extraire) { if (!absents.has(source)) { absents.add(source); console.log(`@@I18N ${JSON.stringify(source)}`); } }
-    else throw new Error(`Traduction absente (${langue}) dans src/i18n/${langue}.json : ${source}`);
+    else if (!extraire) throw new Error(`Traduction absente (${langue}) dans src/i18n/${langue}.json : ${source}`);
   }
   return texte.replace(/\{(\w+)\}/g, (tout, cle) => (cle in valeurs ? String(valeurs[cle]) : tout));
 }

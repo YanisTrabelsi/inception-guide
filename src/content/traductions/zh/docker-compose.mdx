@@ -184,7 +184,7 @@ services:
         condition: service_healthy         # 等待健康检查通过
 ```
 
-`mariadb-admin` 是 MariaDB 自带的管理工具。它的 `ping` 命令检查服务器是否有响应，`--silent` 不显示消息。
+`mariadb-admin` 是 MariaDB 自带的管理工具。它的 `ping` 命令检查服务器是否有响应，`--silent` 会隐藏服务器没有响应时的错误信息。
 
 第 12 章会把这段内容写入项目文件。
 
